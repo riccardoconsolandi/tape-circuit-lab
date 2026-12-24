@@ -1,0 +1,206 @@
+# Component library and teaching circuits
+
+All circuits in [examples/teaching](../examples/teaching) are original educational
+topologies. Load them using the example name or pass the JSON as the circuit
+in a revision-checked replace operation. Select node out. A result includes
+the generated deck, SHA-256 and ngspice log. All model names are case insensitive.
+
+## Audio and tube examples of specification section 19
+
+Source: `backend/app/classics.py`. The topologies are the usual textbook ones.
+**Every value is illustrative**, chosen for this project; none is taken from a
+schematic or a datasheet of a commercial unit, and a "style" name says which
+family of sounds is meant, not that the circuit is a copy. Schematics of real
+pedals differ. Probe `out`. References are calculated in
+`backend/tests/test_demos.py` without the simulator.
+
+| Example | What it shows | Equations and reference check | Limits |
+|---|---|---|---|
+| `germanium_fuzz` | PNP feedback pair on −9 V, positive ground | Q1: Vbe ≈ Vt ln(Ic/Is); Q2: Ie = Ic (β+1)/β, β = 80 | Generic germanium set: no leakage, no temperature drift, the two things that change real units most |
+| `big_muff` | Booster, two stages with diodes in feedback, tone blend, recovery | Kirchhoff on each stage; the diode pairs hold one junction drop | Reduced transistor and diode sets |
+| `rat` | Op amp gain with a variable feedback resistor, diodes to ground, low-pass | Gain = 1 + Zf/Zg, Zf = P1 ∥ C2, Zg = R2 + C3, after the input high-pass C1 R1 | Ideal op amps: no slew rate or bandwidth limit, both of which shape a real unit |
+| `baxandall` | Feedback bass and treble control | Nodal equations; both pots at centre give −1 at every frequency by symmetry | Ideal op amp, linear pots |
+| `triode_load_line` | Common-cathode stage for the **Device curves** analysis | Ip = 0.001 (Vgk + Vpk/100)^1.5 and Ip = (V2 − Vpk)/(R1 + R2) | Generic triode, no grid current |
+| `single_ended` | Triode, output transformer, 8 Ω load | Bias from the triode law; gain = μ Z/(rp + Rpri + Z) · n · k · RL/(RL + Rsec) | Generic triode and transformer: no core saturation, no capacitances, no output power claim |
+
+`triode_load_line` and `single_ended` run on 250 V: a real build is lethal.
+
+## Pin order and value
+
+| ID | Pins a, b, c in order | SI value | Fidelity |
+|---|---|---|---|
+| R, L, C | first, second | Ω, H, F | Ideal lumped |
+| V, I | positive, negative | V, A | Ideal independent source, positive current from a to b |
+| P | end, end, wiper | Ω total | Two ideal resistors. Segment a–c is position × value. Both segments have a 1 µΩ minimum |
+| D | anode, cathode | parallel multiplier | ngspice d |
+| Q | collector, base, emitter | parallel multiplier | npn or pnp, also reduced teaching sets below |
+| J | drain, gate, source | parallel multiplier | njf or pjf |
+| M | drain, gate, source | parallel multiplier | nmos or pmos, bulk tied to source |
+| U | + input, − input, output | open-loop voltage gain | Ideal VCVS, output referred to ground, no rails, pole, slew rate or saturation |
+| T | plate, grid, cathode | parallel multiplier | Generated idealized triode subcircuit |
+| X | first, second, third | fixed at 1 | User-supplied restricted linear subcircuit |
+| Y | plus, minus | fixed at 1 | Moving-coil loudspeaker in free air, see below |
+| G | XLR 1 shield, 2 hot, 3 cold; electret: output, ground | sound pressure, Pa | Microphone, see below |
+| N | plus, minus | internal resistance, Ω | Voltmeter, ammeter or VU meter: a resistor whose reading is reported |
+| K | jack: tip, (ring), sleeve; XLR: 1, 2, 3 | fixed at 1 | Terminals only, no contact resistance or capacitance |
+
+A microphone, if there is one, is the signal drive. Otherwise the first independent source is. AC excitation is one SI
+unit, transient is a step at 1 µs and other sources are held at DC. Current
+mode reports the signed current entering the first voltage drive. Impedance
+reports its differential driving-point impedance from −1/I, with the unit AC
+voltage imposed across a and b. Both ignore the voltage probe location. Noise
+reports output voltage density in V/√Hz. These three modes and DC sweep require
+a voltage drive. Parameter, temperature and Monte Carlo results are **DC**
+probe voltages. Varying an ideal capacitor at DC gives no change. Monte Carlo
+varies one selected component uniformly over ±tolerance with seed 42 by default.
+The exported ensemble deck corresponds to the last trial. Use values and
+trial_hashes to reconstruct and verify each trial.
+
+The generic triode uses Ipk = 0.001 × value × max(Vgk + Vpk / 100, 0)^(3/2)
+in amperes, voltages in volts. This illustrative space-charge law applies to
+positive plate bias and nonpositive grid bias. It omits grid current,
+capacitance, heater effects and reverse operation. Its constants define a
+teaching exercise. No commercial tube is implied.
+
+## Model provenance and import
+
+Blank models select the first standard primitive in each row with ngspice 47
+defaults. For Q, 2n3904 and 2n2222 select **reduced DC parameter sets** from
+[E. Hellen’s UNCG teaching examples](https://home.uncg.edu/~ehhellen/spice_stuff.html).
+The local implementation stores seven numeric properties per transistor
+(IS, BF, VAF, IKF, NE, ISE, BR) in app/models.py and regenerates a card.
+Other terms use simulator defaults. The teaching source does not establish
+redistribution rights for complete vendor libraries. No such file is bundled.
+These reductions omit junction capacitances and transit times, so avoid
+high-frequency device claims. No model in this release has experimental
+validation. Full manufacturer models and other named commercial components
+remain unavailable unless supplied by the user in a supported form.
+
+Set provenance first, including source, license and version. Clear a named
+preset before changing its provenance. Only import data you may use and share.
+The following grammar examples illustrate the parser with generic parameters.
+
+    .model illustrative NPN(IS=10f BF=100)
+
+Card names are replaced by unique internal names. Allowed parameter keys
+are listed in models.PARAMS. Supported decimal suffixes are T, G, MEG, K,
+M (milli), U, N, P and F. For X provide a multiline definition with distinct
+external pins and 1–64 unique R, L, C or E elements. Use SI numbers without
+suffixes in subcircuits. Node 0 is global.
+
+    .subckt gain ip im out
+    E1 out 0 ip im 100
+    .ends gain
+
+Nested macros, arbitrary expressions, includes, executable control blocks and
+external files are unsupported. The parser rebuilds cards from validated
+tokens. The electrical check tests ground paths and ideal V/L loops. This
+conservative connectivity test cannot prove a unique nonlinear operating
+point. Inspect the simulator log for warnings.
+
+## Reliability levels
+
+`reliability.py` grades every named model (specification §8.3). Level 2,
+documented source: the reduced DC sets of the two named transistors and the
+loudspeakers and microphones whose entry records a datasheet. Level 1, ideal or
+illustrative: everything else in the catalog. A card imported by the user is
+shown as level 2 with the note that the source is as declared and not checked.
+No entry is level 3: that needs measured data of the real part, stated
+conditions, error figures and a range of validity, and none exists here.
+
+## Loudspeakers, microphones, meters and connectors
+
+Numbers and sources are in [audio.json](../backend/app/audio.json); the networks
+are in `audio_parts.py`. Entries marked `datasheet` cite the page they were read
+from. Entries marked `illustrative` describe no commercial product. Pages were
+read on 22 December 2026 and makers may revise them.
+
+**Loudspeaker.** Re and Le in series with a parallel Res, Lces, Cmes:
+Res = Re·Qms/Qes, Cmes = Qes/(2π·fs·Re), Lces = Re/(2π·fs·Qes). Custom form:
+`speaker(re=7.2 le=0.9m fs=120 qms=4.85 qes=1.32)`. Omitted: enclosure, sound
+output, coil heating, excursion limits, change of Le with frequency. Above about
+1 kHz the impedance of a large driver is therefore only approximate. The rated
+power of a catalog driver fills the part's power limit and produces a warning.
+
+**Microphone.** The value is a peak pressure: 1 Pa is 94 dB SPL as an RMS value.
+AC gain is in V/Pa. In transient, FFT and WAV settings one unit of amplitude is
+1 Pa. Forms: `dynamic(z=300 sens=1.6m)`, `condenser(z=50 sens=15.75m iq=3.2m)`,
+`electret(rl=2200 sens=6.31m idc=0.5m)`, with sens in V/Pa.
+The dynamic type is a floating source between pins 2 and 3, so it may be used
+unbalanced. The condenser type has two opposite outputs referred to pin 1, draws
+its current through the phantom feeds and goes silent below about 20 V. That
+threshold is illustrative, not a device limit. Omitted: frequency response,
+self-noise, clipping and maximum SPL, directivity. The KM 184 sensitivity is the
+published loaded value converted to open circuit for its 50 Ω. Published R-121
+sensitivities differ between documents; the product page value is used.
+
+**P48 phantom power.** 48 V ± 4 V through two equal 6.81 kΩ resistors to pins 2
+and 3. With 3.2 mA drawn the pins sit at 48 − 6810 × 1.6 mA = 37.1 V.
+
+**Meters.** DC reading, plus RMS in Power and Energy. The VU reading responds to
+the rectified mean and is 0 at 1.228 V RMS of sine. Needle ballistics are omitted.
+
+**Connector contacts.** TS: tip signal, sleeve ground. TRS: tip hot or left, ring
+cold or right, sleeve shield. XLR: 1 shield, 2 hot, 3 cold. TRRS is labelled by
+position; CTIA headsets use ring 2 as ground and the sleeve for the microphone.
+Switched jack contacts are not modelled: use a switch.
+
+**Generic diodes.** Zener voltages hold at 5 mA. LED forward voltages at 20 mA
+follow typical values printed by Vishay (document 83012) for red, yellow and
+green, and 3.2 V for blue and white. None of these names is a commercial part.
+
+## Examples and checks
+
+| Example | Exercise and numerical reference |
+|---|---|
+| divider | Equal 1 kΩ arms at 2 V give 1 V. Use this example for DC sweeps and Monte Carlo |
+| rc, highpass | Complementary one-pole filters, 1/(2πRC) ≈ 159.155 Hz |
+| rl, rlc | 1 ms RL time constant and series resonance at 1/(2π√LC) ≈ 1591.55 Hz |
+| pot | Midpoint loaded by 1 MΩ gives about 0.997506 V |
+| bjt | Common emitter with collector at 4.95937 V for 2n3904 or 4.84695 V for 2n2222 |
+| pnp | Negative rail common emitter with collector at −5.505 V |
+| clip | Antiparallel default diodes. A ±2 V DC sweep gives approximately ±0.663 V |
+| fuzz | Single-transistor fuzz stage with bypassed emitter, 9 V supply and 1 V step. No commercial pedal replication |
+| jfet, mosfet | Common-source stages using generic model defaults. Quiescent outputs 11.255 V and 11.807 V |
+| opamp | Inverting gain −10/(1+11/100000) |
+| tube | Common cathode. Plate 181.495 V, cathode 1.028 V |
+
+The reference suite in backend/tests/test_engine.py exercises all examples
+at OP, AC and transient, with separate physical checks for selected circuits.
+
+## Additional original demonstrations
+
+Use Examples or import the corresponding JSON from examples/teaching. Probe
+out and run OP and AC. For transient use Setup → Transient source with
+waveform set to sine, frequency 1000 Hz, stop 0.01 s and maxstep 2 µs.
+Amplitude defaults to the first voltage source value and offset to zero.
+Exceptions are listed below. All examples use the component assumptions
+above. Each project embeds its own short teaching note.
+
+| Name | Circuit and reference |
+|---|---|
+| ohm | 5 V across 1 kΩ draws 5 mA. The drive current plot reads −5 mA. |
+| diode | 2 V via 1 kΩ gives 0.66264 V at the anode. Sweep the source and calculate current from the series voltage drop. |
+| halfwave | A 5 V peak sine gives a positive peak of 4.307 V and negligible negative conduction. |
+| fullwave | A floating input drives a bridge into 1 kΩ. Both half cycles produce 3.623 V peaks. No reservoir capacitor. |
+| buffer | Unity feedback gives A/(1+A) at A = 100000. |
+| noninverting | Equal feedback resistors give 2/(1+2/A). |
+| active_lpf, active_hpf | An isolated 10 kΩ, 10 nF input network feeds the non-inverting stage. Multiply its gain by 1/(1+sRC) or sRC/(1+sRC). Cutoff is 1591.55 Hz. |
+| differential | Matched ratios give 2(V1−V2)/(1+3/A). Expect 1.499955 V for V1 = 1 V, V2 = 0.25 V. |
+| common_collector | Use 10 mV peak with 2 V offset. Emitter bias is 1.32934 V and AC gain is 0.98025. |
+| common_base | Apply 10 mV peak through 1 kΩ to the emitter at fixed 1.5 V base voltage. Positive AC gain is 4.52049 and collector bias is 5.07977 V. |
+| treble | A 10 nF input capacitor replaces the 1 µF capacitor in the common-emitter stage. Compare 100 Hz and 10 kHz. |
+| pickup | A 6 kΩ and 2.5 H series winding drives a 250 kΩ load shunted by 500 pF. H = 1/[1+(R+sL)(1/Rload+sC)]. Illustrative values omit magnetic losses and mechanical coupling. |
+| tone | A 100 kΩ rheostat sets the resistance in series with a 22 nF shunt capacitor. Lower position increases treble loss. |
+| asymmetric | With 2 V peak drive, expect about +0.663 V and −1.292 V due to unequal diode counts. |
+| overdrive | Diodes across a 100 kΩ feedback resistor compress the gain. At 0.5 V peak drive expect ±0.574 V. Set V1 to zero before checking the incremental gain near −10. |
+| cathode_follower | Apply 10 mV peak at zero offset. Expect 1.92853 V cathode bias and gain 0.83272 under the generic 3/2 law. |
+| tube_clip | A 4 V peak drive produces cutoff at the 250 V supply and a trough near 53.86 V. Positive grid behavior is illustrative because grid current is omitted. |
+
+The tests in backend/tests/test_demos.py reopen every JSON through Circuit,
+compare the new linear networks with complex analytic references at thirteen
+frequencies, and check nonlinear behavior in actual ngspice traces. The 1 mV
+rectifier peak budget covers a 2 µs time grid at 1 kHz. Incremental gains
+use a 1% allowance for curvature at 10 mV. Nonlinear bounds are software
+regression checks for the stated models. No commercial pedal replication or
+measured hardware response is implied.
