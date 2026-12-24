@@ -1,0 +1,252 @@
+"""Bounded deterministic placer, strip splitting and nearest-tree routing."""
+import math
+import time
+from collections import defaultdict
+from .boards import blank
+from .connectivity import Conductors, intended, contacts
+from .placement import placement, validate, exclusions, geometry, box, overlap, usable, refusal
+from .packages import CATALOG, package_for
+from .selection import needs, recommend, suits
+
+
+def locate(circuit, board, check, parallel):
+    holes = board['holes']
+    index = {tuple(v):h for h,v in holes.items()}
+    offsets = board['kind']=='stripboard' and board['direction']=='vertical'
+    linewise = 90 if offsets else 0
+    rotation = linewise if parallel else 90-linewise
+    used = [box(board,v) for v in board['placements'].values()]
+    graph = Conductors(board)
+    labels = intended(circuit)
+    claimed = {graph.root(h):labels[t] for t,h in contacts(board).items()}
+    rail = {h for group in board['power'].values() for h in group}
+    candidates = sorted((h for h in holes if h not in rail),
+                        key=lambda h:holes[h][1]+holes[h][0])
+    for p in circuit.parts:
+        if p.id in board['placements']:
+            continue
+        pkg = package_for(p,board.get('packages',{}).get(p.id))
+        if not usable(pkg, board['kind']):
+            raise ValueError(refusal(p, pkg, board['kind']))
+        cause = 'insufficient space'
+        rotations = [0,180] if pkg['package_type']=='DIP' and board['kind']=='breadboard' else [rotation]
+        for h, candidate_rotation in ((h,r) for h in candidates for r in rotations):
+            check()
+            try:
+                pl = placement(p,board,dict(hole=h,rotation=candidate_rotation,package=pkg['package_id']),index)
+            except ValueError as exc:
+                cause = str(exc)
+                continue
+            if rail.intersection(pl['pins'].values()):
+                continue
+            area = box(board,pl)
+            if any(overlap(area,b) for b in used):
+                continue
+            if board['kind']=='breadboard':
+                roots = [graph.root(a) for a in pl['pins'].values()]
+                if len(set(roots)) != len(roots) or any(r in claimed for r in roots):
+                    continue
+                claimed.update(dict.fromkeys(roots))
+            board['placements'][p.id] = pl
+            used.append(area)
+            break
+        else:
+            raise ValueError(f'Cannot place {p.id}. Check available space and pitch. {cause}')
+
+
+# A link through a body is kept only when the alternative is this many pitches longer.
+DETOUR = 6
+
+
+def through(a, b, area):
+    """Whether the straight link a-b enters the open rectangle of a body."""
+    lo, hi = 0., 1.
+    for axis in (0, 1):
+        start, delta = a[axis], b[axis]-a[axis]
+        near, far = area[axis]+1e-6, area[axis+2]-1e-6
+        if abs(delta) < 1e-12:
+            if not near < start < far:
+                return False
+            continue
+        t0, t1 = sorted(((near-start)/delta, (far-start)/delta))
+        lo, hi = max(lo, t0), min(hi, t1)
+        if lo >= hi:
+            return False
+    return True
+
+
+def body(board, pl):
+    """Rectangle of the body alone, without the leads that reach the holes."""
+    size = CATALOG[pl['package']]['body_mm']
+    if not size:
+        return box(board, pl)
+    x0, y0, x1, y1 = box(board, pl)
+    half = [side/board['pitch_mm']/2 for side in size[:2]]
+    if pl['rotation']%180:
+        half.reverse()
+    x, y = (x0+x1)/2, (y0+y1)/2
+    return (x-half[0], y-half[1], x+half[0], y+half[1])
+
+
+def route(circuit,b,check):
+    terminals = contacts(b)
+    expected = intended(circuit)
+    labels = {h:expected[t] for t,h in terminals.items()}
+    if b['kind']=='stripboard':
+        for line in b['groups']:
+            last = None
+            for i,h in enumerate(line):
+                if h in labels:
+                    if last is not None and last!=labels[h]:
+                        b['cuts'].append([line[i-1],h])
+                    last = labels[h]
+    graph = Conductors(b)
+    by_net = defaultdict(set)
+    owners = {}
+    for h,n in labels.items():
+        r = graph.root(h)
+        if owners.setdefault(r,n)!=n:
+            raise ValueError('Locked pins shorted at '+h)
+        by_net[n].add(r)
+    if b['power']:
+        by_net['0'].add(graph.root(b['power']['L-'][0]))
+        supply = next((p.a for p in circuit.parts if p.id[0]=='V' and p.b=='0' and p.value>0),None)
+        if supply:
+            by_net[supply].add(graph.root(b['power']['L+'][0]))
+    available = graph.groups()
+    # Wires of a turret board run underneath, clear of the bodies.
+    bodies = [] if b['kind']=='turretboard' else [
+        body(b,v) for v in b['placements'].values() if not v['external']]
+    used = set(b['unused'])
+    if b['kind']=='breadboard':
+        used.update(labels)
+    for n,roots in sorted(by_net.items()):
+        tree = {min(roots)}
+        roots -= tree
+        while roots:
+            best = None
+            for a in sorted(tree):
+                check()
+                for x in available[a]:
+                    if x in used:
+                        continue
+                    for d in sorted(roots):
+                        for y in available[d]:
+                            if y in used:
+                                continue
+                            here, there = b['holes'][x],b['holes'][y]
+                            edge = (math.dist(here,there),x,y,d)
+                            if best is not None and edge>=best:
+                                continue
+                            if any(through(here,there,area) for area in bodies):
+                                edge = (edge[0]+DETOUR,x,y,d)
+                            if best is None or edge<best:
+                                best=edge
+            if best is None:
+                raise ValueError('No free contact for '+n)
+            _,x,y,d = best
+            b['jumpers'].append([x,y])
+            if b['kind']=='breadboard':
+                used.update([x,y])
+            roots.remove(d)
+            tree.add(d)
+
+
+def cost(b,weights):
+    holes=b['holes']
+    xy=[holes[h] for h in contacts(b).values()]
+    xs,ys=zip(*xy)
+    edges = [(holes[a],holes[d]) for a,d in b['jumpers']]
+    def side(a,d,c):
+        return (d[0]-a[0])*(c[1]-a[1])-(d[1]-a[1])*(c[0]-a[0])
+    crossings = sum(side(a,d,e)*side(a,d,f)<0 and side(e,f,a)*side(e,f,d)<0
+                    for i,(a,d) in enumerate(edges) for e,f in edges[:i])
+    metrics = dict(area=(max(xs)-min(xs)+1)*(max(ys)-min(ys)+1),
+                   length=sum(math.dist(*edge) for edge in edges),
+                   jumpers=len(edges),cuts=len(b['cuts']),crossings=crossings)
+    score = 0
+    for key,default in dict(area=.1,length=1,jumpers=3,cuts=2,crossings=4).items():
+        w = float(weights.get(key,default))
+        if not 0<=w<=10000:
+            raise ValueError('Invalid routing weight')
+        score += w*metrics[key]
+    return dict(metrics,score=score)
+
+
+def generate(circuit,previous,data):
+    timeout = min(10.,max(.01,float(data.get('timeout',3))))
+    limit = time.monotonic()+timeout
+    cancel = data.get('cancel')
+    def check():
+        if time.monotonic()>limit:
+            raise TimeoutError('Routing time limit reached')
+        if cancel is not None and cancel.is_set():
+            raise TimeoutError('Routing cancelled')
+    check()
+    circuit.validate_network()
+    if exclusions(circuit,data):
+        raise ValueError('; '.join(exclusions(circuit,data)))
+    same = previous and previous['kind']==data['kind']
+    opts = {**(previous if same else {}),**data}
+    sizes = [opts.get('size',830)]
+    if opts['kind']=='breadboard' and 'size' not in opts and 'rows' not in opts:
+        sizes=[170,400,830]
+    errors = []
+    parts = {p.id:p for p in circuit.parts}
+    wanted, recommended = needs(circuit), recommend(circuit)
+    turrets = opts['kind']=='turretboard'
+    if turrets:
+        from . import turrets as board
+        from .turret_locate import locate as locate_turrets
+        kept = {k:v['package'] for k,v in (previous['placements'] if same else {}).items()}
+        fixed = any(v['locked'] for v in previous['placements'].values()) if same else False
+        # A locked part keeps the row spacing it was placed with.
+        limits = dict({'gap':previous['gap']} if fixed else {},**data)
+        sizes = board.sizes(circuit,opts,limits,{**recommended,**kept,**data.get('packages',{})})
+        if not data.get('unused'):
+            sizes = [dict(s,unused=[]) for s in sizes]
+    for size in sizes:
+        best = None
+        for parallel in ([False] if opts['kind'] in ('breadboard','turretboard') else [False,True]):
+            check()
+            try:
+                b = blank(size if turrets else dict(opts,size=size))
+            except ValueError as exc:
+                if not turrets:
+                    raise
+                errors.append(str(exc))
+                continue
+            if same:
+                b['placements'] = {k:v for k,v in previous['placements'].items() if v['locked']}
+                b['packages'] = {k:v['package'] for k,v in previous['placements'].items()}
+            # Bodies that do not suit the voltages or power give way to documented ones;
+            # a choice made now, or a locked part, stays.
+            choices = b.setdefault('packages',{})
+            for name,key in recommended.items():
+                old = choices.get(name)
+                if name not in b['placements'] and (not old or not suits(parts[name],old,wanted.get(name))):
+                    choices[name] = key
+            choices.update(data.get('packages',{}))
+            try:
+                problems,_ = geometry(circuit,b)
+                if problems:
+                    raise ValueError('; '.join(problems))
+                if turrets:
+                    locate_turrets(circuit,b,check)
+                    if not data.get('cols'):
+                        b = board.trim(b,blank)
+                else:
+                    locate(circuit,b,check,parallel)
+                route(circuit,b,check)
+                report = validate(circuit,b)
+                if not report['valid']:
+                    raise ValueError('; '.join(report['errors']))
+                b['cost']=cost(b,data.get('weights',{}))
+                check()
+                if not best or b['cost']['score']<best['cost']['score']:
+                    best=b
+            except ValueError as exc:
+                errors.append(str(exc))
+        if best:
+            return best
+    raise ValueError('Routing failed. '+' / '.join(dict.fromkeys(errors)))

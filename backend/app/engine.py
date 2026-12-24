@@ -1,0 +1,266 @@
+"""Bounded SPICE decks and the ngspice run.
+
+Nothing here knows about the analyses built on them (spice, analysis,
+families), so none of them has to import each other back.
+"""
+import hashlib
+import math
+import os
+import pathlib
+import shutil
+import subprocess
+import tempfile
+import time
+
+from .audio_parts import default_drive, rest, stimulus
+from .core import Circuit
+from .logs import log
+from .models import component
+
+
+def sweep(options, lo, hi, count):
+    start = float(options.get('start', lo))
+    stop = float(options.get('stop', hi))
+    steps = int(options.get('steps', count))
+    if not (-1e12 <= start < stop <= 1e12 and 2 <= steps <= 5001):
+        raise ValueError('Expected increasing range and 2–5001 points')
+    delta = (stop-start)/(steps-1)
+    if delta <= max(math.ulp(start), math.ulp(stop)):
+        raise ValueError('Step below floating-point resolution')
+    return start, stop, delta, steps
+
+
+def frequency_sweep(options):
+    start = float(options.get('start', 1))
+    stop = float(options.get('stop', 1e6))
+    if not 1e-6 <= start < stop <= 1e12:
+        raise ValueError('Use increasing frequencies from 1 µHz to 1 THz')
+    scale = options.get('scale', 'log')
+    if scale == 'linear':
+        points = options.get('points', 201)
+        if type(points) is not int or not 2 <= points <= 20000:
+            raise ValueError('Use 2–20000 linear sweep points')
+        if (stop-start)/(points-1) <= max(math.ulp(start), math.ulp(stop)):
+            raise ValueError('Frequency step below floating-point resolution')
+        return f'lin {points} {start:.17g} {stop:.17g}'
+    if scale != 'log':
+        raise ValueError('Expected linear or log frequency scale')
+    density = options.get('points_per_decade', 200)
+    if type(density) is not int or not 1 <= density <= 2000:
+        raise ValueError('Use 1–2000 points per decade')
+    intervals = density * math.log10(stop / start)
+    if not 1-1e-10 <= intervals <= 20000:
+        raise ValueError('Use a range spanning 1–20000 logarithmic intervals')
+    if (start, stop, density) == (1, 1e6, 200):
+        return 'dec 200 1 1Meg'
+    return f'dec {density} {start:.17g} {stop:.17g}'
+
+
+def transient_probes(c, probe, options):
+    probes = options.get('probes', [probe])
+    if (not isinstance(probes, list) or not 1 <= len(probes) <= 16
+            or not all(isinstance(n, str) and n in c.nodes() for n in probes)
+            or len(set(probes)) != len(probes)):
+        raise ValueError('Choose 1–16 distinct transient voltage probes')
+    if probe not in probes:
+        raise ValueError('Primary probe must be among transient probes')
+    if float(options.get('stop', .01))/float(options.get('maxstep', 2e-6)) * len(probes) > 500000:
+        raise ValueError('Transient request exceeds 500000 requested voltage samples')
+    return probes
+
+
+def transient(options, nominal):
+    waveform = options.get('waveform', 'step')
+    amplitude = float(options.get('amplitude', nominal))
+    offset = float(options.get('offset', 0))
+    stop = float(options.get('stop', .01))
+    step = float(options.get('maxstep', 2e-6))
+    if not (math.isfinite(amplitude) and math.isfinite(offset+amplitude)):
+        raise ValueError('Expected finite amplitude and DC offset')
+    if not 1e-12 <= step <= stop <= 10 or stop / step > 100000:
+        raise ValueError('Use 1 ps ≤ maxstep ≤ stop ≤ 10 s and stop/maxstep ≤ 100000')
+    if waveform == 'sine':
+        freq = float(options.get('frequency', 1000))
+        if not 0 < freq <= 1/(16*step):
+            raise ValueError('Use positive frequency and at least 16 steps per cycle')
+        signal = f'SIN({offset:.17g} {amplitude:.17g} {freq:.17g})'
+    elif waveform in ('square', 'triangle'):
+        freq = float(options.get('frequency', 1000))
+        if not 0 < freq <= 1/(16*step):
+            raise ValueError('Use positive frequency and at least 16 steps per cycle')
+        period = 1/freq
+        if waveform == 'square':        # 50 % duty, 1 ns edges, between offset and offset + amplitude
+            signal = f'PULSE({offset:.17g} {offset+amplitude:.17g} 0 1n 1n {period/2-1e-9:.17g} {period:.17g})'
+        else:                           # symmetric ramp up then down
+            signal = f'PULSE({offset:.17g} {offset+amplitude:.17g} 0 {period/2:.17g} {period/2:.17g} 0 {period:.17g})'
+    elif waveform == 'step':
+        if stop <= 1.001e-6:
+            raise ValueError('Stop after the 1 µs delay and 1 ns rising edge')
+        duration = '100m 200m' if stop <= .1 else '11 22'
+        signal = f'PULSE({offset:.17g} {offset+amplitude:.17g} 1u 1n 1n {duration})'
+    elif waveform in ('pulse', 'ramp'):
+        # One event on a quiet baseline; a narrow pulse approximates an impulse of known area.
+        delay = float(options.get('delay', stop/10))
+        rise = float(options.get('rise', 1e-9 if waveform == 'pulse' else stop/10))
+        width = float(options.get('width', stop/100)) if waveform == 'pulse' else 10*stop
+        if not (1e-12 <= rise and 0 <= delay and 0 < width
+                and delay + rise + (width if waveform == 'pulse' else 0) < stop):
+            raise ValueError('The event must start and end before the stop time')
+        signal = f'PULSE({offset:.17g} {offset+amplitude:.17g} {delay:.17g} {rise:.17g} {rise:.17g} {width:.17g} {100*stop:.17g})'
+    elif waveform == 'points':
+        points = options.get('points')
+        if not isinstance(points, list) or not 2 <= len(points) <= 1000 or any(
+                not isinstance(p, list) or len(p) != 2 for p in points):
+            raise ValueError('Enter 2–1000 time and voltage pairs')
+        pairs = [(float(t), float(v)) for t, v in points]
+        if (pairs[0][0] < 0 or not all(math.isfinite(v) and abs(v) <= 1e6 for _, v in pairs)
+                or any(b[0] <= a[0] for a, b in zip(pairs, pairs[1:]))):
+            raise ValueError('Times must increase from zero and voltages must be finite')
+        signal = 'PWL('+' '.join(f'{t:.17g} {v:.17g}' for t, v in pairs)+')'
+    else:
+        raise ValueError('Expected step, sine, square, triangle, pulse, ramp or points waveform')
+    command = 'tran 2u 10m' if (step, stop) == (2e-6, .01) else (
+        f'tran {step:.17g} {stop:.17g} 0 {step:.17g}')
+    return signal, command
+
+
+def deck(c: Circuit, mode: str, probe: str, options=None):
+    c = Circuit.model_validate(c.model_dump())
+    c.validate_network()
+    options = options or {}
+    if probe not in c.nodes():
+        raise ValueError('Invalid probe')
+    lines = ['TAPE Circuit Lab']
+    wanted = (options or {}).get('source')
+    sources = [p for p in c.parts if p.id[0] in 'VIG']
+    if wanted:
+        # Explicit choice of the stimulus; otherwise a microphone, then the first V or I in the list, drives the analysis.
+        drive = next((p for p in sources if p.id == wanted), None)
+        if drive is None:
+            raise ValueError('Unknown drive source '+str(wanted))
+    else:
+        drive = default_drive(sources)
+    if mode in ('current','noise','impedance') and drive.id[0] not in ('VG' if mode == 'noise' else 'V'):
+        raise ValueError('Select a circuit with a voltage source first')
+    for p in c.parts:
+        if p.id[0] not in 'VI':
+            lines.extend(component(p))
+            if p.id[0] != 'G':
+                continue
+        value = f'{rest(p):.17g}'
+        if p == drive and mode in ('tran','current'):
+            value, tran_command = transient(options, drive.value)
+        else:
+            value = 'DC '+value+(' AC 1' if p == drive else '')
+        name, plus, minus = stimulus(p)
+        lines.append(f'{name} {plus} {minus} {value}')
+    vector = f'v({probe})'
+    if mode == 'op':
+        command = 'op'
+        vector = ' '.join(f'v({n})' for n in c.nodes())
+    elif mode in ('ac','impedance','group_delay'):
+        command = 'ac '+frequency_sweep(options)
+        if mode == 'impedance':
+            command += f'\nlet zin = -1/i({drive.id})'
+            vector = 'zin'
+    elif mode in ('tran','current'):
+        command = tran_command
+        if mode == 'current':
+            vector = f'i({drive.id})'
+        elif 'probes' in options:
+            vector = ' '.join(f'v({n})' for n in transient_probes(c, probe, options))
+    elif mode == 'noise':
+        command = f'noise {vector} {stimulus(drive)[0]} {frequency_sweep(options)}\nsetplot noise1'
+        vector = 'onoise_spectrum'
+    elif mode in ('dc','temperature'):
+        thermal = mode == 'temperature'
+        start, stop, delta, _ = sweep(options,*((-40,125,34) if thermal else (-2,2,401)))
+        if thermal and not (-200 <= start < stop <= 500):
+            raise ValueError('Temperature must be within -200..500 °C')
+        variable = 'temp' if thermal else stimulus(drive)[0]
+        command = f'dc {variable} {start:.17g} {stop:.17g} {delta:.17g}'
+    else:
+        raise ValueError('Invalid analysis')
+    return '\n'.join(lines+['.control','set wr_singlescale','set numdgt=15',command,
+                           'wrdata data '+vector,'quit','.endc','.end',''])
+
+
+def check_cancel(cancel):
+    if cancel is not None and cancel.is_set():
+        raise ValueError('Simulation cancelled')
+
+
+def simulator():
+    """Path of ngspice: TAPE_NGSPICE when set, otherwise the first one on PATH."""
+    chosen = os.environ.get('TAPE_NGSPICE')
+    if chosen:
+        path = pathlib.Path(chosen).expanduser()
+        # A wrong setting is reported, never replaced by another version in silence.
+        return str(path) if path.is_absolute() and path.is_file() and os.access(path, os.X_OK) else None
+    return shutil.which('ngspice')
+
+
+def time_limit(seconds):
+    """TAPE_NGSPICE_SECONDS (1-3600) replaces the limit of every run."""
+    chosen = os.environ.get('TAPE_NGSPICE_SECONDS', '')
+    return int(chosen) if chosen.isdecimal() and 1 <= int(chosen) <= 3600 else seconds
+
+
+def run_deck(source, cancel=None, seconds=15, row_limit=250000):
+    """Run one generated deck and record how it ended, without its content."""
+    begin, outcome, rows = time.monotonic(), 'failed', []
+    try:
+        rows, text = _run_deck(source, cancel, seconds, row_limit)
+        outcome = 'ok'
+        return rows, text
+    except ValueError as error:
+        starts = {'Simulation cancelled': 'cancelled', 'ngspice timeout': 'timeout',
+                  'ngspice unavailable': 'unavailable', 'ngspice did not converge': 'no_convergence'}
+        outcome = next((v for k, v in starts.items() if str(error).startswith(k)), outcome)
+        raise
+    finally:
+        log('ngspice', outcome=outcome, ms=round(1000*(time.monotonic()-begin)), rows=len(rows),
+            deck=hashlib.sha256(source.encode()).hexdigest()[:16])
+
+
+def _run_deck(source, cancel, seconds, row_limit):
+    check_cancel(cancel)
+    seconds = time_limit(seconds)
+    binary = simulator()
+    if not binary:
+        raise ValueError('ngspice unavailable')
+    with tempfile.TemporaryDirectory() as d:
+        path = pathlib.Path(d)
+        (path/'run.cir').write_text(source)
+        with subprocess.Popen([binary,'-n','-b','run.cir'],cwd=d,stdout=subprocess.PIPE,
+                              stderr=subprocess.STDOUT,text=True,errors='replace') as run:
+            try:
+                for _ in range(10*seconds):
+                    check_cancel(cancel)
+                    try:
+                        log = run.communicate(timeout=.1)[0]
+                        break
+                    except subprocess.TimeoutExpired:
+                        pass
+                else:
+                    raise ValueError(f'ngspice timeout ({seconds} s)')
+            finally:
+                if run.poll() is None:
+                    run.kill()
+                    run.wait()
+        if run.returncode or not (path/'data').exists() or any(
+            x in log.lower() for x in ('error:', 'singular matrix','aborted','timestep too small',
+                                       'unknown parameter','unrecognized parameter','no convergence')):
+            if any(x in log.lower() for x in ('timestep too small', 'no convergence', 'singular matrix')):
+                raise ValueError('ngspice did not converge. Try a smaller maximum step, check ideal parts '
+                                 'and floating nodes. '+log[-1200:])
+            raise ValueError(log[-1500:] or 'ngspice failed')
+        rows = []
+        with (path/'data').open() as stream:
+            for line in stream:
+                if len(rows) >= row_limit:
+                    raise ValueError(f'Adaptive output exceeds {row_limit} rows. Shorten the transient.')
+                rows.append(list(map(float,line.split())))
+    if not rows or any(not all(map(math.isfinite,r)) for r in rows):
+        raise ValueError('Invalid ngspice output')
+    return rows, log
