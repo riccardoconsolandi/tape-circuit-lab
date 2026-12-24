@@ -81,7 +81,7 @@ This run is a candidate gate, not final native release signoff.
 | b984b7b2 (source 27e59f6b) | Every row passed: 1021 backend tests and 17 subtests, 720 Flutter tests | Failed: rectifier diodes rated too low (RC-B81) |
 | 20ec7d23 (source 861a5228) | Every row passed: 1033 backend tests and 17 subtests, 720 Flutter tests | Rectifiers confirmed; plot cut off in the smallest window with the alert (RC-B84) |
 | 19ee5979 (source 8813c62b) | Every row passed: 1033 backend tests and 17 subtests, 722 Flutter tests | Hazards missing in most exports, reports in English only, raw error on a missing jumper: RC-B85 to RC-B88 |
-| d5ae4b5f (source 1af80bac) | Every row passed: 1041 backend tests and 17 subtests, 726 Flutter tests | Background half done, no functional defect ([record](evidence/native-acceptance-d5ae4b5f.md)). Keyboard, macOS panels, listening and trackpad open |
+| d5ae4b5f (source 1af80bac) | Every row passed: 1041 backend tests and 17 subtests, 726 Flutter tests | Background and full-screen halves done ([record](evidence/native-acceptance-d5ae4b5f.md)). RC-B89 open: a redundant audio run, correct result. Listening and trackpad open |
 
 Measured on a WAV exported from the native window, away from the app: 220 Hz
 through 10 kohm of source resistance, 20 kohm and 100 nF gives a ratio of
