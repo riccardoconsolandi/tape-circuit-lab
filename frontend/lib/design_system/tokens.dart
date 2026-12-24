@@ -19,7 +19,7 @@ abstract final class TapeSize {
   static const control = 36.0;
 
   /// Buttons of the side column and of the status bar.
-  static const compact = 30.0;
+  static const compact = 28.0;
   static const icon = 16.0;
 
   /// Each field column needs at least this width.
@@ -130,7 +130,7 @@ class TapeTokens extends ThemeExtension<TapeTokens> {
   TextStyle get dialogTitle => TextStyle(
     fontFamily: family,
     letterSpacing: 0,
-    fontSize: 20,
+    fontSize: 18,
     height: 1.3,
     fontWeight: FontWeight.w600,
     color: text,
@@ -138,7 +138,7 @@ class TapeTokens extends ThemeExtension<TapeTokens> {
   TextStyle get sectionTitle => TextStyle(
     fontFamily: family,
     letterSpacing: 0,
-    fontSize: 13,
+    fontSize: 12,
     height: 1.4,
     fontWeight: FontWeight.w500,
     color: text,
@@ -146,17 +146,17 @@ class TapeTokens extends ThemeExtension<TapeTokens> {
 
   /// Titles of the side column.
   TextStyle get panelTitle =>
-      sectionTitle.copyWith(fontSize: 15, fontWeight: FontWeight.w600);
+      sectionTitle.copyWith(fontSize: 14, fontWeight: FontWeight.w600);
 
   /// Name of the selected part.
   TextStyle get partTitle =>
-      sectionTitle.copyWith(fontSize: 20, fontWeight: FontWeight.w600);
+      sectionTitle.copyWith(fontSize: 17, fontWeight: FontWeight.w600);
 
   /// Small captions above a group of controls.
   TextStyle get caption => TextStyle(
     fontFamily: family,
     letterSpacing: 0,
-    fontSize: 11,
+    fontSize: 10.5,
     height: 1.35,
     fontWeight: FontWeight.w600,
     color: faint,
@@ -164,21 +164,21 @@ class TapeTokens extends ThemeExtension<TapeTokens> {
   TextStyle get label => TextStyle(
     fontFamily: family,
     letterSpacing: 0,
-    fontSize: 13,
+    fontSize: 12,
     height: 1.35,
     color: secondary,
   );
   TextStyle get control => TextStyle(
     fontFamily: family,
     letterSpacing: 0,
-    fontSize: 13,
+    fontSize: 12,
     height: 1.35,
     color: text,
   );
   TextStyle get description => TextStyle(
     fontFamily: family,
     letterSpacing: 0,
-    fontSize: 12,
+    fontSize: 11,
     height: 1.45,
     color: faint,
   );
@@ -187,7 +187,7 @@ class TapeTokens extends ThemeExtension<TapeTokens> {
   TextStyle get value => TextStyle(
     fontFamily: family,
     letterSpacing: 0,
-    fontSize: 14,
+    fontSize: 13,
     height: 1.35,
     color: text,
     fontFeatures: const [FontFeature.tabularFigures()],

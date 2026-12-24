@@ -81,7 +81,7 @@ abstract final class TapeTheme {
       TextStyle(
         fontFamily: TapeTokens.family,
         letterSpacing: 0,
-        fontSize: 13,
+        fontSize: 12,
         fontWeight: FontWeight.w500,
       ),
     );

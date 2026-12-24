@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 import 'component_info_text.dart';
+import 'math_text.dart';
 import 'si.dart';
 import 'tokens.dart';
 
@@ -67,7 +68,8 @@ InfoGraph _diodes(String? type) {
         'Example: breakdown at 5.1 V. On the left the Zener holds its voltage.',
         'Esempio: rottura a 5,1 V. A sinistra lo Zener mantiene la sua tensione.',
       ),
-      formula: 'I = Is · (e^(V/VT) − 1) − IBV · e^(−(V + VZ)/VT)',
+      formula:
+          r'I = I_s \left( e^{V / V_T} - 1 \right) - I_{BV} \cdot e^{-\left(V + V_Z\right) / V_T}',
       x: ('Voltage', 'Tensione'),
       y: ('Current', 'Corrente'),
       xUnit: 'V',
@@ -91,7 +93,7 @@ InfoGraph _diodes(String? type) {
       'With the illustrative parameters of the models of this program, without series resistance.',
       'Con i parametri indicativi dei modelli di questo programma, senza resistenza in serie.',
     ),
-    formula: 'I = Is · (e^(V / (n · VT)) − 1)',
+    formula: r'I = I_s \left( e^{V / \left(n V_T\right)} - 1 \right)',
     x: ('Voltage', 'Tensione'),
     y: ('Current', 'Corrente'),
     xUnit: 'V',
@@ -114,7 +116,7 @@ InfoGraph? infoGraph(String kind, [String? type]) => switch (kind) {
       'A straight line: twice the voltage, twice the current.',
       'Una retta: con il doppio della tensione passa il doppio della corrente.',
     ),
-    formula: 'I = V / R',
+    formula: r'I = \frac{V}{R}',
     x: ('Voltage', 'Tensione'),
     y: ('Current', 'Corrente'),
     xUnit: 'V',
@@ -131,10 +133,10 @@ InfoGraph? infoGraph(String kind, [String? type]) => switch (kind) {
   'C' => InfoGraph(
     title: ('Charging through a resistor', 'Carica attraverso un resistore'),
     example: (
-      'Supply of 1 V. Time is counted in time constants, τ = R · C.',
-      'Alimentazione di 1 V. Il tempo è contato in costanti di tempo, τ = R · C.',
+      r'Supply of 1 V. Time is counted in time constants, $\tau = R C$.',
+      r'Alimentazione di 1 V. Il tempo è contato in costanti di tempo, $\tau = R C$.',
     ),
-    formula: 'v = 1 − e^(−t/τ)     i · R = e^(−t/τ)',
+    formula: r'v = 1 - e^{-t / \tau} \quad i \cdot R = e^{-t / \tau}',
     x: ('Time in units of τ', 'Tempo in unità di τ'),
     y: ('Voltage', 'Tensione'),
     yUnit: 'V',
@@ -150,10 +152,11 @@ InfoGraph? infoGraph(String kind, [String? type]) => switch (kind) {
   'L' => InfoGraph(
     title: ('Current after switching on', 'Corrente dopo l’accensione'),
     example: (
-      'The current grows little by little up to V / R. Time constant τ = L / R.',
-      'La corrente cresce poco alla volta fino a V / R. Costante di tempo τ = L / R.',
+      r'The current grows little by little up to $V / R$. Time constant $\tau = L / R$.',
+      r'La corrente cresce poco alla volta fino a $V / R$. Costante di tempo $\tau = L / R$.',
     ),
-    formula: 'i · R / V = 1 − e^(−t/τ)     vL / V = e^(−t/τ)',
+    formula:
+        r'\frac{i \cdot R}{V} = 1 - e^{-t / \tau} \quad \frac{v_L}{V} = e^{-t / \tau}',
     x: ('Time in units of τ', 'Tempo in unità di τ'),
     y: ('Fraction of the final value', 'Frazione del valore finale'),
     x0: 0,
@@ -168,7 +171,7 @@ InfoGraph? infoGraph(String kind, [String? type]) => switch (kind) {
   'V' => InfoGraph(
     title: ('Voltage under load', 'Tensione sotto carico'),
     example: ('Example: 9 V battery.', 'Esempio: batteria da 9 V.'),
-    formula: 'V = E − Ri · I',
+    formula: r'V = E - R_i \cdot I',
     x: ('Current', 'Corrente'),
     y: ('Voltage', 'Tensione'),
     xUnit: 'A',
@@ -179,13 +182,13 @@ InfoGraph? infoGraph(String kind, [String? type]) => switch (kind) {
     y1: 10,
     curves: [
       InfoCurve(('Ideal', 'Ideale'), (_) => 9),
-      InfoCurve(('Ri = 2 Ω', 'Ri = 2 Ω'), (i) => 9 - 2 * i),
+      InfoCurve((r'$R_i$ = 2 Ω', r'$R_i$ = 2 Ω'), (i) => 9 - 2 * i),
     ],
   ),
   'I' => InfoGraph(
     title: ('Current under load', 'Corrente sotto carico'),
     example: ('Example: 1 mA source.', 'Esempio: generatore da 1 mA.'),
-    formula: 'I = Is − V / Ro',
+    formula: r'I = I_s - \frac{V}{R_o}',
     x: ('Voltage', 'Tensione'),
     y: ('Current', 'Corrente'),
     xUnit: 'V',
@@ -196,7 +199,7 @@ InfoGraph? infoGraph(String kind, [String? type]) => switch (kind) {
     y1: .0012,
     curves: [
       InfoCurve(('Ideal', 'Ideale'), (_) => .001),
-      InfoCurve(('Ro = 50 kΩ', 'Ro = 50 kΩ'), (v) => .001 - v / 50000),
+      InfoCurve((r'$R_o$ = 50 kΩ', r'$R_o$ = 50 kΩ'), (v) => .001 - v / 50000),
     ],
   ),
   'D' when type == 'varicap' => InfoGraph(
@@ -208,7 +211,7 @@ InfoGraph? infoGraph(String kind, [String? type]) => switch (kind) {
       'With 45 pF at rest: more reverse voltage, less capacitance.',
       'Con 45 pF a riposo: più tensione inversa, meno capacità.',
     ),
-    formula: 'C = C0 / √(1 + V / 0.75)',
+    formula: r'C = \frac{C_0}{\sqrt{1 + V / 0.75}}',
     x: ('Reverse voltage', 'Tensione inversa'),
     y: ('Capacitance', 'Capacità'),
     xUnit: 'V',
@@ -226,10 +229,10 @@ InfoGraph? infoGraph(String kind, [String? type]) => switch (kind) {
       'Corrente di collettore e tensione di base',
     ),
     example: (
-      'NPN with Is = 10 fA; germanium with Is = 10 nA. For a PNP the signs are reversed.',
-      'NPN con Is = 10 fA; germanio con Is = 10 nA. Per un PNP i segni sono invertiti.',
+      r'NPN with $I_s$ = 10 fA; germanium with $I_s$ = 10 nA. For a PNP the signs are reversed.',
+      r'NPN con $I_s$ = 10 fA; germanio con $I_s$ = 10 nA. Per un PNP i segni sono invertiti.',
     ),
-    formula: 'Ic = Is · e^(Vbe / VT)',
+    formula: r'I_C = I_s \cdot e^{V_{BE} / V_T}',
     x: ('Base-emitter voltage', 'Tensione base-emettitore'),
     y: ('Collector current', 'Corrente di collettore'),
     xUnit: 'V',
@@ -250,10 +253,10 @@ InfoGraph? infoGraph(String kind, [String? type]) => switch (kind) {
       'Corrente di drain e tensione di gate',
     ),
     example: (
-      'N channel with Idss = 5 mA and Vp = −2 V. For a P channel the signs are reversed.',
-      'Canale N con Idss = 5 mA e Vp = −2 V. Per un canale P i segni sono invertiti.',
+      r'N channel with $I_{DSS}$ = 5 mA and $V_P$ = −2 V. For a P channel the signs are reversed.',
+      r'Canale N con $I_{DSS}$ = 5 mA e $V_P$ = −2 V. Per un canale P i segni sono invertiti.',
     ),
-    formula: 'Id = Idss · (1 − Vgs / Vp)²',
+    formula: r'I_D = I_{DSS} \left( 1 - \frac{V_{GS}}{V_P} \right)^2',
     x: ('Gate-source voltage', 'Tensione gate-source'),
     y: ('Drain current', 'Corrente di drain'),
     xUnit: 'V',
@@ -272,10 +275,10 @@ InfoGraph? infoGraph(String kind, [String? type]) => switch (kind) {
       'Corrente di drain e tensione di gate',
     ),
     example: (
-      'N channel with Vth = 2 V and K = 10 mA/V². For a P channel the signs are reversed.',
-      'Canale N con Vth = 2 V e K = 10 mA/V². Per un canale P i segni sono invertiti.',
+      r'N channel with $V_{th}$ = 2 V and K = 10 mA/V². For a P channel the signs are reversed.',
+      r'Canale N con $V_{th}$ = 2 V e K = 10 mA/V². Per un canale P i segni sono invertiti.',
     ),
-    formula: 'Id = ½ · K · (Vgs − Vth)²',
+    formula: r'I_D = \frac{1}{2} K \left( V_{GS} - V_{th} \right)^2',
     x: ('Gate-source voltage', 'Tensione gate-source'),
     y: ('Drain current', 'Corrente di drain'),
     xUnit: 'V',
@@ -292,7 +295,7 @@ InfoGraph? infoGraph(String kind, [String? type]) => switch (kind) {
       'Linear track with 1 V across it.',
       'Pista lineare con 1 V ai capi.',
     ),
-    formula: 'Vout = x / (1 + x · (1 − x) · R / RL)',
+    formula: r'V_{out} = \frac{x}{1 + x \left(1 - x\right) \frac{R}{R_L}}',
     x: ('Position x', 'Posizione x'),
     y: ('Output', 'Uscita'),
     yUnit: 'V',
@@ -303,8 +306,8 @@ InfoGraph? infoGraph(String kind, [String? type]) => switch (kind) {
     curves: [
       InfoCurve(('No load', 'Senza carico'), (x) => x),
       InfoCurve((
-        'Load RL = R / 5',
-        'Carico RL = R / 5',
+        r'Load $R_L = R / 5$',
+        r'Carico $R_L = R / 5$',
       ), (x) => x / (1 + 5 * x * (1 - x))),
     ],
   ),
@@ -314,7 +317,8 @@ InfoGraph? infoGraph(String kind, [String? type]) => switch (kind) {
       'Example of a real op amp: gain-bandwidth product of 1 MHz. More gain, less bandwidth.',
       'Esempio di operazionale reale: prodotto guadagno-banda di 1 MHz. Più guadagno, meno banda.',
     ),
-    formula: 'G(f) = G / √(1 + (f · G / GBW)²)',
+    formula:
+        r'G\left(f\right) = \frac{G}{\sqrt{1 + \left( f G / \text{GBW} \right)^2}}',
     x: ('Frequency', 'Frequenza'),
     y: ('Gain in dB', 'Guadagno in dB'),
     xUnit: 'Hz',
@@ -337,7 +341,7 @@ InfoGraph? infoGraph(String kind, [String? type]) => switch (kind) {
       'Example: twice the turns on the primary. The secondary has half the voltage.',
       'Esempio: il doppio delle spire al primario. Il secondario ha metà tensione.',
     ),
-    formula: 'v2 = v1 · N2 / N1',
+    formula: r'v_2 = v_1 \cdot \frac{N_2}{N_1}',
     x: ('Periods', 'Periodi'),
     y: ('Voltage', 'Tensione'),
     yUnit: 'V',
@@ -359,10 +363,10 @@ InfoGraph? infoGraph(String kind, [String? type]) => switch (kind) {
       'Corrente e tensione di placca',
     ),
     example: (
-      'Ideal triode with μ = 100 and G = 2 mA/V^1.5. The more negative the grid, the less current.',
-      'Triodo ideale con μ = 100 e G = 2 mA/V^1,5. Più la griglia è negativa, meno corrente passa.',
+      r'Ideal triode with $\mu$ = 100 and G = 2 $\text{mA/V}^{3/2}$. The more negative the grid, the less current.',
+      r'Triodo ideale con $\mu$ = 100 e G = 2 $\text{mA/V}^{3/2}$. Più la griglia è negativa, meno corrente passa.',
     ),
-    formula: 'Ia = G · (Vg + Va / μ)^1.5',
+    formula: r'I_a = G \left( V_g + \frac{V_a}{\mu} \right)^{3/2}',
     x: ('Plate voltage', 'Tensione di placca'),
     y: ('Plate current', 'Corrente di placca'),
     xUnit: 'V',
@@ -374,8 +378,8 @@ InfoGraph? infoGraph(String kind, [String? type]) => switch (kind) {
     curves: [
       for (final g in [0, -1, -2])
         InfoCurve((
-          'Vg = $g V',
-          'Vg = $g V',
+          '\$V_g = $g\$ V',
+          '\$V_g = $g\$ V',
         ), (v) => .002 * math.pow(math.max(0, g + v / 100), 1.5)),
     ],
   ),
@@ -388,7 +392,8 @@ InfoGraph? infoGraph(String kind, [String? type]) => switch (kind) {
       'Example: coil of 6.5 Ω and 0.3 mH, resonance at 100 Hz with Q = 3 and a peak of 30 Ω more.',
       'Esempio: bobina da 6,5 Ω e 0,3 mH, risonanza a 100 Hz con Q = 3 e un picco di altri 30 Ω.',
     ),
-    formula: 'Z = Re + jωLe + Rm / (1 + jQ · (f/fs − fs/f))',
+    formula:
+        r'Z = R_e + j \omega L_e + \frac{R_m}{1 + j Q \left( \frac{f}{f_s} - \frac{f_s}{f} \right)}',
     x: ('Frequency', 'Frequenza'),
     y: ('Impedance', 'Impedenza'),
     xUnit: 'Hz',
@@ -411,7 +416,7 @@ InfoGraph? infoGraph(String kind, [String? type]) => switch (kind) {
       'Ten times the pressure adds 20 dB.',
       'Una pressione dieci volte maggiore aggiunge 20 dB.',
     ),
-    formula: 'L = 20 · log10(p / 20 µPa)',
+    formula: r'L = 20 \log_{10} \left( \frac{p}{20\,\text{µPa}} \right)',
     x: ('Sound pressure', 'Pressione sonora'),
     y: ('Level in dB SPL', 'Livello in dB SPL'),
     xUnit: 'Pa',
@@ -428,7 +433,7 @@ InfoGraph? infoGraph(String kind, [String? type]) => switch (kind) {
       'The higher the resistance of the source, the more a voltmeter lowers it.',
       'Più è alta la resistenza della sorgente, più il voltmetro ne abbassa la tensione.',
     ),
-    formula: 'Vm / V = Rm / (Rm + Rs)',
+    formula: r'\frac{V_m}{V} = \frac{R_m}{R_m + R_s}',
     x: ('Source resistance', 'Resistenza della sorgente'),
     y: ('Reading in %', 'Lettura in %'),
     xUnit: 'Ω',
@@ -438,8 +443,14 @@ InfoGraph? infoGraph(String kind, [String? type]) => switch (kind) {
     y1: 100,
     logX: true,
     curves: [
-      InfoCurve(('Rm = 10 MΩ', 'Rm = 10 MΩ'), (r) => 100 * 1e7 / (1e7 + r)),
-      InfoCurve(('Rm = 100 kΩ', 'Rm = 100 kΩ'), (r) => 100 * 1e5 / (1e5 + r)),
+      InfoCurve((
+        r'$R_m$ = 10 MΩ',
+        r'$R_m$ = 10 MΩ',
+      ), (r) => 100 * 1e7 / (1e7 + r)),
+      InfoCurve((
+        r'$R_m$ = 100 kΩ',
+        r'$R_m$ = 100 kΩ',
+      ), (r) => 100 * 1e5 / (1e5 + r)),
     ],
   ),
   _ => null,
@@ -462,7 +473,8 @@ class InfoGraphView extends StatelessWidget {
         Semantics(
           image: true,
           label:
-              '${graph.title.of(locale)}. ${graph.example.of(locale)} ${graph.formula}',
+              '${graph.title.of(locale)}. ${plainProse(graph.example.of(locale))} '
+              '${plainMath(graph.formula)}',
           child: SizedBox(
             height: 220,
             child: CustomPaint(painter: InfoGraphPainter(graph, locale, t)),
@@ -480,7 +492,7 @@ class InfoGraphView extends StatelessWidget {
                   children: [
                     Container(width: 14, height: 3, color: colors(t)[i]),
                     const SizedBox(width: TapeSpace.sm),
-                    Text(c.name.of(locale), style: t.label),
+                    MathProse(c.name.of(locale), style: t.label),
                   ],
                 ),
           ],

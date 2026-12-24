@@ -130,7 +130,7 @@ class SideButton extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (icon != null) ...[Icon(icon, size: 15), const SizedBox(width: 6)],
+          if (icon != null) ...[Icon(icon, size: 14), const SizedBox(width: 6)],
           Flexible(child: Text(label)),
         ],
       ),
@@ -205,7 +205,7 @@ class SideValue extends StatelessWidget {
                 semanticLabel: '$label $value',
                 padding: const EdgeInsets.symmetric(
                   horizontal: TapeSpace.sm,
-                  vertical: 5,
+                  vertical: 4,
                 ),
                 builder: (_, color) => Row(
                   children: [
@@ -214,7 +214,7 @@ class SideValue extends StatelessWidget {
                         value,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: t.value.copyWith(fontSize: 13, color: color),
+                        style: t.value.copyWith(fontSize: 12, color: color),
                       ),
                     ),
                     Icon(Icons.edit_outlined, size: 13, color: t.faint),
@@ -266,7 +266,7 @@ class StatusItem extends StatelessWidget {
               value,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: t.control.copyWith(fontSize: 12, color: color),
+              style: t.control.copyWith(fontSize: 11.5, color: color),
             ),
           ),
         ],

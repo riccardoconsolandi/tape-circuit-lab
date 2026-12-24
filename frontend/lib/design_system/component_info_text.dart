@@ -23,7 +23,8 @@ class ComponentInfo {
   /// What it is used for, and what to watch.
   final List<Both> uses, cautions;
 
-  /// A formula and what it says.
+  /// A formula in TeX, as [MathView] reads it, and what it says. In the prose
+  /// a formula stands between dollar signs.
   final List<(String, Both)> formulas;
   final List<InfoType> types;
   const ComponentInfo({
@@ -127,19 +128,22 @@ const componentInfo = <String, ComponentInfo>{
     ],
     formulas: [
       (
-        'V = R · I',
+        r'V = R \cdot I',
         (
           'Ohm’s law: voltage is resistance times current.',
           'Legge di Ohm: la tensione è la resistenza per la corrente.',
         ),
       ),
       (
-        'P = V · I = R · I²',
+        r'P = V \cdot I = R \cdot I^2',
         ('Power turned into heat.', 'Potenza trasformata in calore.'),
       ),
-      ('Rs = R1 + R2', ('Two in series add up.', 'Due in serie si sommano.')),
       (
-        'Rp = R1 · R2 / (R1 + R2)',
+        r'R_s = R_1 + R_2',
+        ('Two in series add up.', 'Due in serie si sommano.'),
+      ),
+      (
+        r'R_p = \frac{R_1 \cdot R_2}{R_1 + R_2}',
         (
           'Two in parallel: less than the smaller one.',
           'Due in parallelo: meno della più piccola.',
@@ -197,34 +201,34 @@ const componentInfo = <String, ComponentInfo>{
     ],
     formulas: [
       (
-        'i = C · dv/dt',
+        r'i = C \cdot \frac{dv}{dt}',
         (
           'Current flows only while the voltage changes.',
           'La corrente passa solo mentre la tensione cambia.',
         ),
       ),
       (
-        'τ = R · C',
+        r'\tau = R \cdot C',
         (
-          'Time constant: after one τ it has reached 63 %, after five it is practically charged.',
-          'Costante di tempo: dopo un τ è al 63 %, dopo cinque è praticamente carico.',
+          r'Time constant: after one $\tau$ it has reached 63 %, after five it is practically charged.',
+          r'Costante di tempo: dopo un $\tau$ è al 63 %, dopo cinque è praticamente carico.',
         ),
       ),
       (
-        'Xc = 1 / (2π · f · C)',
+        r'X_C = \frac{1}{2\pi f C}',
         (
           'Its opposition to AC falls as the frequency rises.',
           'La sua opposizione alla corrente alternata cala al crescere della frequenza.',
         ),
       ),
       (
-        'fc = 1 / (2π · R · C)',
+        r'f_c = \frac{1}{2\pi R C}',
         (
           'Cutoff frequency of an RC filter.',
           'Frequenza di taglio di un filtro RC.',
         ),
       ),
-      ('E = ½ · C · V²', ('Stored energy.', 'Energia accumulata.')),
+      (r'E = \frac{1}{2} C V^2', ('Stored energy.', 'Energia accumulata.')),
     ],
     types: [
       InfoType(
@@ -288,27 +292,27 @@ const componentInfo = <String, ComponentInfo>{
     ],
     formulas: [
       (
-        'v = L · di/dt',
+        r'v = L \cdot \frac{di}{dt}',
         (
           'Voltage appears only while the current changes.',
           'C’è tensione solo mentre la corrente cambia.',
         ),
       ),
       (
-        'XL = 2π · f · L',
+        r'X_L = 2\pi f L',
         (
           'Its opposition to AC grows with frequency.',
           'La sua opposizione alla corrente alternata cresce con la frequenza.',
         ),
       ),
       (
-        'τ = L / R',
+        r'\tau = \frac{L}{R}',
         (
           'Time constant with a resistor in series.',
           'Costante di tempo con un resistore in serie.',
         ),
       ),
-      ('E = ½ · L · I²', ('Stored energy.', 'Energia accumulata.')),
+      (r'E = \frac{1}{2} L I^2', ('Stored energy.', 'Energia accumulata.')),
     ],
     types: [
       InfoType(
@@ -357,21 +361,21 @@ const componentInfo = <String, ComponentInfo>{
     ],
     formulas: [
       (
-        'V = E − Ri · I',
+        r'V = E - R_i \cdot I',
         (
-          'Real source: the internal resistance Ri takes a part of E.',
-          'Generatore reale: la resistenza interna Ri si prende una parte di E.',
+          r'Real source: the internal resistance $R_i$ takes a part of E.',
+          r'Generatore reale: la resistenza interna $R_i$ si prende una parte di E.',
         ),
       ),
       (
-        'v(t) = A · sin(2π · f · t)',
+        r'v\left(t\right) = A \cdot \sin\left(2\pi f t\right)',
         (
           'Sine of amplitude A and frequency f.',
           'Sinusoide di ampiezza A e frequenza f.',
         ),
       ),
       (
-        'Vrms = A / √2',
+        r'V_{RMS} = \frac{A}{\sqrt{2}}',
         (
           'Effective value of a sine: the one a multimeter shows.',
           'Valore efficace di una sinusoide: quello che mostra il multimetro.',
@@ -406,17 +410,17 @@ const componentInfo = <String, ComponentInfo>{
     ],
     formulas: [
       (
-        'V = I · R',
+        r'V = I \cdot R',
         (
           'The load decides the voltage.',
           'È il carico a decidere la tensione.',
         ),
       ),
       (
-        'I = Is − V / Ro',
+        r'I = I_s - \frac{V}{R_o}',
         (
-          'Real source: a part of the current Is is lost in the output resistance Ro.',
-          'Generatore reale: una parte della corrente Is si perde nella resistenza d’uscita Ro.',
+          r'Real source: a part of the current $I_s$ is lost in the output resistance $R_o$.',
+          r'Generatore reale: una parte della corrente $I_s$ si perde nella resistenza d’uscita $R_o$.',
         ),
       ),
     ],
@@ -456,21 +460,21 @@ const componentInfo = <String, ComponentInfo>{
     ],
     formulas: [
       (
-        'I = Is · (e^(V / (n · VT)) − 1)',
+        r'I = I_s \left( e^{V / \left(n V_T\right)} - 1 \right)',
         (
-          'Shockley’s equation. Is is the tiny reverse current, n a number between 1 and 2.',
-          'Equazione di Shockley. Is è la piccolissima corrente inversa, n un numero fra 1 e 2.',
+          r'Shockley’s equation. $I_s$ is the tiny reverse current, n a number between 1 and 2.',
+          r'Equazione di Shockley. $I_s$ è la piccolissima corrente inversa, n un numero fra 1 e 2.',
         ),
       ),
       (
-        'VT = k · T / q ≈ 26 mV',
+        r'V_T = \frac{k T}{q} \approx 26\,\text{mV}',
         (
           'Thermal voltage at room temperature.',
           'Tensione termica a temperatura ambiente.',
         ),
       ),
       (
-        'R = (Vs − Vd) / I',
+        r'R = \frac{V_s - V_d}{I}',
         (
           'Series resistor for a wanted current: supply minus diode voltage, divided by the current.',
           'Resistore in serie per la corrente voluta: alimentazione meno tensione del diodo, diviso la corrente.',
@@ -561,8 +565,8 @@ const componentInfo = <String, ComponentInfo>{
     ],
     cautions: [
       (
-        'The gain β changes a lot from piece to piece: a good circuit does not depend on it.',
-        'Il guadagno β cambia molto da un pezzo all’altro: un buon circuito non dipende dal suo valore.',
+        r'The gain $\beta$ changes a lot from piece to piece: a good circuit does not depend on it.',
+        r'Il guadagno $\beta$ cambia molto da un pezzo all’altro: un buon circuito non dipende dal suo valore.',
       ),
       (
         'The order of the pins changes between models. Check the datasheet.',
@@ -575,35 +579,35 @@ const componentInfo = <String, ComponentInfo>{
     ],
     formulas: [
       (
-        'Ic = β · Ib',
+        r'I_C = \beta \cdot I_B',
         (
-          'Active region: the collector current is β times the base current.',
-          'Regione attiva: la corrente di collettore è β volte quella di base.',
+          r'Active region: the collector current is $\beta$ times the base current.',
+          r'Regione attiva: la corrente di collettore è $\beta$ volte quella di base.',
         ),
       ),
       (
-        'Ie = Ic + Ib',
+        r'I_E = I_C + I_B',
         (
           'What enters must leave through the emitter.',
           'Ciò che entra esce dall’emettitore.',
         ),
       ),
       (
-        'Ic ≈ Is · e^(Vbe / VT)',
+        r'I_C \approx I_s \cdot e^{V_{BE} / V_T}',
         (
           'A few millivolts on the base change the current a lot.',
           'Pochi millivolt sulla base cambiano molto la corrente.',
         ),
       ),
       (
-        'gm = Ic / VT',
+        r'g_m = \frac{I_C}{V_T}',
         (
           'Transconductance: how strongly the base voltage drives the current.',
           'Transconduttanza: quanto la tensione di base comanda la corrente.',
         ),
       ),
       (
-        'Av ≈ −Rc / Re',
+        r'A_v \approx -\frac{R_C}{R_E}',
         (
           'Gain of a common emitter with an emitter resistor. The minus means inverted.',
           'Guadagno di un emettitore comune con resistore di emettitore. Il meno indica che inverte.',
@@ -658,8 +662,8 @@ const componentInfo = <String, ComponentInfo>{
     ],
     cautions: [
       (
-        'Idss and Vp vary a lot between pieces of the same model.',
-        'Idss e Vp variano molto fra pezzi dello stesso modello.',
+        r'$I_{DSS}$ and $V_P$ vary a lot between pieces of the same model.',
+        r'$I_{DSS}$ e $V_P$ variano molto fra pezzi dello stesso modello.',
       ),
       (
         'Keep the gate junction reversed: a forward gate takes current.',
@@ -668,21 +672,21 @@ const componentInfo = <String, ComponentInfo>{
     ],
     formulas: [
       (
-        'Id = Idss · (1 − Vgs / Vp)²',
+        r'I_D = I_{DSS} \left( 1 - \frac{V_{GS}}{V_P} \right)^2',
         (
-          'Current in the active region. Idss is the current with the gate at the source voltage, Vp closes the channel.',
-          'Corrente nella regione attiva. Idss è la corrente con il gate alla tensione del source, Vp chiude il canale.',
+          r'Current in the active region. $I_{DSS}$ is the current with the gate at the source voltage, $V_P$ closes the channel.',
+          r'Corrente nella regione attiva. $I_{DSS}$ è la corrente con il gate alla tensione del source, $V_P$ chiude il canale.',
         ),
       ),
       (
-        'gm = 2 · √(Idss · Id) / |Vp|',
+        r'g_m = \frac{2 \sqrt{I_{DSS} \cdot I_D}}{\left|V_P\right|}',
         (
           'How much the gate voltage moves the current.',
           'Quanto la tensione di gate muove la corrente.',
         ),
       ),
       (
-        'Av ≈ −gm · Rd',
+        r'A_v \approx -g_m \cdot R_D',
         (
           'Gain of a common source stage with a bypassed source.',
           'Guadagno di uno stadio a source comune con source a massa per il segnale.',
@@ -743,21 +747,21 @@ const componentInfo = <String, ComponentInfo>{
     ],
     formulas: [
       (
-        'Id = ½ · K · (Vgs − Vth)²',
+        r'I_D = \frac{1}{2} K \left( V_{GS} - V_{th} \right)^2',
         (
-          'Current in saturation, above the threshold Vth.',
-          'Corrente in saturazione, sopra la soglia Vth.',
+          r'Current in saturation, above the threshold $V_{th}$.',
+          r'Corrente in saturazione, sopra la soglia $V_{th}$.',
         ),
       ),
       (
-        'gm = K · (Vgs − Vth)',
+        r'g_m = K \left( V_{GS} - V_{th} \right)',
         (
           'How much the gate voltage moves the current.',
           'Quanto la tensione di gate muove la corrente.',
         ),
       ),
       (
-        'P = Rds(on) · I²',
+        r'P = R_{DS(on)} \cdot I^2',
         (
           'Heat when it works as a closed switch.',
           'Calore quando lavora come interruttore chiuso.',
@@ -815,15 +819,18 @@ const componentInfo = <String, ComponentInfo>{
     ],
     formulas: [
       (
-        'Vout = Vin · x',
+        r'V_{out} = V_{in} \cdot x',
         (
           'Without load. x is the position, from 0 to 1.',
           'Senza carico. x è la posizione, da 0 a 1.',
         ),
       ),
       (
-        'Vout = Vin · x / (1 + x · (1 − x) · R / RL)',
-        ('With a load RL on the wiper.', 'Con un carico RL sul cursore.'),
+        r'V_{out} = V_{in} \cdot \frac{x}{1 + x \left(1 - x\right) \frac{R}{R_L}}',
+        (
+          r'With a load $R_L$ on the wiper.',
+          r'Con un carico $R_L$ sul cursore.',
+        ),
       ),
     ],
     types: [
@@ -885,19 +892,22 @@ const componentInfo = <String, ComponentInfo>{
     ],
     formulas: [
       (
-        'Vout = A · (V+ − V−)',
+        r'V_{out} = A \left( V_+ - V_- \right)',
         (
           'A is the open-loop gain, often above 100 000.',
           'A è il guadagno ad anello aperto, spesso oltre 100 000.',
         ),
       ),
       (
-        'G = 1 + R2 / R1',
+        r'G = 1 + \frac{R_2}{R_1}',
         ('Non-inverting amplifier.', 'Amplificatore non invertente.'),
       ),
-      ('G = −R2 / R1', ('Inverting amplifier.', 'Amplificatore invertente.')),
       (
-        'B ≈ GBW / G',
+        r'G = -\frac{R_2}{R_1}',
+        ('Inverting amplifier.', 'Amplificatore invertente.'),
+      ),
+      (
+        r'B \approx \frac{\text{GBW}}{G}',
         (
           'Bandwidth: the gain-bandwidth product divided by the gain.',
           'Banda: il prodotto guadagno-banda diviso il guadagno.',
@@ -952,7 +962,7 @@ const componentInfo = <String, ComponentInfo>{
     ],
     formulas: [
       (
-        'V = Ron · I',
+        r'V = R_{on} \cdot I',
         (
           'A closed contact loses very little: Ron is a fraction of an ohm.',
           'Un contatto chiuso perde pochissimo: Ron è una frazione di ohm.',
@@ -1017,7 +1027,7 @@ const componentInfo = <String, ComponentInfo>{
     ],
     formulas: [
       (
-        'V = V(hot) − V(cold)',
+        r'V = V_{hot} - V_{cold}',
         (
           'Balanced line: the noise common to both wires disappears.',
           'Linea bilanciata: il disturbo comune ai due fili sparisce.',
@@ -1086,18 +1096,18 @@ const componentInfo = <String, ComponentInfo>{
     ],
     formulas: [
       (
-        'V2 / V1 = N2 / N1',
+        r'\frac{V_2}{V_1} = \frac{N_2}{N_1}',
         ('The voltages follow the turns.', 'Le tensioni seguono le spire.'),
       ),
       (
-        'I2 / I1 = N1 / N2',
+        r'\frac{I_2}{I_1} = \frac{N_1}{N_2}',
         (
           'The currents do the opposite: the power stays the same.',
           'Le correnti fanno il contrario: la potenza resta uguale.',
         ),
       ),
       (
-        'Z1 = Z2 · (N1 / N2)²',
+        r'Z_1 = Z_2 \left( \frac{N_1}{N_2} \right)^2',
         (
           'How a load looks from the primary.',
           'Come il primario vede il carico.',
@@ -1154,24 +1164,24 @@ const componentInfo = <String, ComponentInfo>{
     ],
     formulas: [
       (
-        'Ia = G · (Vg + Va / μ)^1.5',
+        r'I_a = G \left( V_g + \frac{V_a}{\mu} \right)^{3/2}',
         (
-          'Ideal law: plate current from grid voltage Vg and plate voltage Va.',
-          'Legge ideale: corrente di placca dalla tensione di griglia Vg e di placca Va.',
+          r'Ideal law: plate current from grid voltage $V_g$ and plate voltage $V_a$.',
+          r'Legge ideale: corrente di placca dalla tensione di griglia $V_g$ e di placca $V_a$.',
         ),
       ),
       (
-        'μ = gm · ra',
+        r'\mu = g_m \cdot r_a',
         (
           'Amplification factor: transconductance times plate resistance.',
           'Fattore di amplificazione: transconduttanza per resistenza di placca.',
         ),
       ),
       (
-        'Av = −μ · Ra / (Ra + ra)',
+        r'A_v = -\mu \cdot \frac{R_a}{R_a + r_a}',
         (
-          'Gain with a plate resistor Ra and a bypassed cathode.',
-          'Guadagno con un resistore di placca Ra e catodo a massa per il segnale.',
+          r'Gain with a plate resistor $R_a$ and a bypassed cathode.',
+          r'Guadagno con un resistore di placca $R_a$ e catodo a massa per il segnale.',
         ),
       ),
     ],
@@ -1225,14 +1235,14 @@ const componentInfo = <String, ComponentInfo>{
     ],
     formulas: [
       (
-        'Ia = G · (Vg + Va / μ)^1.5',
+        r'I_a = G \left( V_g + \frac{V_a}{\mu} \right)^{3/2}',
         (
           'Ideal law of one triode section.',
           'Legge ideale di una sezione triodo.',
         ),
       ),
       (
-        'P = Vh · Ih',
+        r'P = V_h \cdot I_h',
         (
           'Power spent to heat the cathode.',
           'Potenza spesa per scaldare il catodo.',
@@ -1285,7 +1295,7 @@ const componentInfo = <String, ComponentInfo>{
     ],
     formulas: [
       (
-        'ΣI = 0',
+        r'\sum I = 0',
         (
           'Kirchhoff: all currents entering the box add up to zero.',
           'Kirchhoff: le correnti che entrano nella scatola hanno somma zero.',
@@ -1324,21 +1334,21 @@ const componentInfo = <String, ComponentInfo>{
     ],
     formulas: [
       (
-        'F = B · l · i',
+        r'F = B \cdot l \cdot i',
         (
           'Force on the coil: magnetic field, wire length, current.',
           'Forza sulla bobina: campo magnetico, lunghezza del filo, corrente.',
         ),
       ),
       (
-        'P = V² / R',
+        r'P = \frac{V^2}{R}',
         (
           'Electric power on a nominal resistance R.',
           'Potenza elettrica su una resistenza nominale R.',
         ),
       ),
       (
-        'fs = 1 / (2π · √(M · C))',
+        r'f_s = \frac{1}{2\pi \sqrt{M C}}',
         (
           'Resonance: moving mass M and softness of the suspension C.',
           'Risonanza: massa mobile M e cedevolezza della sospensione C.',
@@ -1405,14 +1415,14 @@ const componentInfo = <String, ComponentInfo>{
     ],
     formulas: [
       (
-        'V = S · p',
+        r'V = S \cdot p',
         (
           'Sensitivity S in V/Pa times sound pressure p.',
           'Sensibilità S in V/Pa per la pressione sonora p.',
         ),
       ),
       (
-        'L = 20 · log10(p / 20 µPa)',
+        r'L = 20 \log_{10} \left( \frac{p}{20\,\text{µPa}} \right)',
         (
           'Level in dB SPL. 1 Pa is 94 dB.',
           'Livello in dB SPL. 1 Pa sono 94 dB.',
@@ -1473,10 +1483,10 @@ const componentInfo = <String, ComponentInfo>{
     ],
     formulas: [
       (
-        'Vm = V · Rm / (Rm + Rs)',
+        r'V_m = V \cdot \frac{R_m}{R_m + R_s}',
         (
-          'What a voltmeter of resistance Rm reads on a source of resistance Rs.',
-          'Che cosa legge un voltmetro di resistenza Rm su una sorgente di resistenza Rs.',
+          r'What a voltmeter of resistance $R_m$ reads on a source of resistance $R_s$.',
+          r'Che cosa legge un voltmetro di resistenza $R_m$ su una sorgente di resistenza $R_s$.',
         ),
       ),
     ],

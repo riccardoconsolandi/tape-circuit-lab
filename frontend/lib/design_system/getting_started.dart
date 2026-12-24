@@ -68,7 +68,7 @@ class _GettingStartedState extends State<GettingStarted> {
             padding: const EdgeInsets.all(TapeSpace.xl),
             child: SelectableText(
               open.$2,
-              style: t.control.copyWith(fontSize: 14, height: 1.6),
+              style: t.control.copyWith(fontSize: 13, height: 1.6),
             ),
           ),
         ),

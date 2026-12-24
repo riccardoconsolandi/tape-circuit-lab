@@ -780,7 +780,7 @@ class TapeFigure extends StatelessWidget {
                 value,
                 textAlign: TextAlign.end,
                 style: t.value.copyWith(
-                  fontSize: strong ? 14 : 13,
+                  fontSize: strong ? 13 : 12,
                   fontWeight: strong ? FontWeight.w600 : null,
                 ),
               ),
@@ -827,7 +827,7 @@ class DrawFailure extends StatelessWidget {
         child: Text(
           l?.drawFailed ?? 'This part of the window could not be drawn.',
           textDirection: TextDirection.ltr,
-          style: const TextStyle(color: Color(0xFFE5B86A), fontSize: 13),
+          style: const TextStyle(color: Color(0xFFE5B86A), fontSize: 12),
         ),
       ),
     );

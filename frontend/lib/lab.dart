@@ -614,7 +614,7 @@ class _SignalLabDialogState extends State<SignalLabDialog> {
                 formula,
                 style: TapeTokens.of(
                   context,
-                ).value.copyWith(fontSize: 13, height: 1.6),
+                ).value.copyWith(fontSize: 12, height: 1.6),
               ),
             ),
           ),

@@ -4,6 +4,7 @@ import 'component_guides.dart';
 import 'component_info_graph.dart';
 import 'component_info_text.dart';
 import 'dialog.dart';
+import 'math_text.dart';
 
 /// What a component is, in plain words: the idea, the formulas, the kinds of
 /// the same family and how it is used.
@@ -34,7 +35,7 @@ class _ComponentInfoDialogState extends State<ComponentInfoDialog> {
                   child: Icon(icon, size: TapeSize.icon, color: color),
                 ),
                 const SizedBox(width: TapeSpace.sm),
-                Expanded(child: Text(s, style: _reading(t))),
+                Expanded(child: MathProse(s, style: _reading(t))),
               ],
             ),
           ),
@@ -44,7 +45,7 @@ class _ComponentInfoDialogState extends State<ComponentInfoDialog> {
 
   /// Text meant to be read, not scanned.
   static TextStyle _reading(TapeTokens t) =>
-      t.control.copyWith(fontSize: 14, height: 1.5);
+      t.control.copyWith(fontSize: 13, height: 1.5);
 
   Widget _type(InfoType type, bool current) {
     final l = AppLocalizations.of(context);
@@ -62,13 +63,13 @@ class _ComponentInfoDialogState extends State<ComponentInfoDialog> {
           Text(
             type.name.of(l.localeName),
             style: t.sectionTitle.copyWith(
-              fontSize: 14,
+              fontSize: 13,
               fontWeight: FontWeight.w600,
             ),
           ),
           if (current) Text(l.infoThisOne, style: t.description),
           const SizedBox(height: TapeSpace.xs),
-          Text(type.text.of(l.localeName), style: t.control),
+          MathProse(type.text.of(l.localeName), style: t.control),
         ],
       ),
     );
@@ -118,16 +119,9 @@ class _ComponentInfoDialogState extends State<ComponentInfoDialog> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
-                            formula,
-                            style: t.value.copyWith(
-                              fontSize: 18,
-                              fontWeight: FontWeight.w600,
-                              color: t.accent,
-                            ),
-                          ),
-                          const SizedBox(height: 2),
-                          Text(meaning.of(locale), style: _reading(t)),
+                          MathView(formula, size: 21, color: t.text),
+                          const SizedBox(height: TapeSpace.sm),
+                          MathProse(meaning.of(locale), style: _reading(t)),
                         ],
                       ),
                     ),
@@ -136,9 +130,18 @@ class _ComponentInfoDialogState extends State<ComponentInfoDialog> {
               if (graph != null)
                 TapeSection(
                   title: graph.title.of(locale),
-                  description:
-                      '${graph.example.of(locale)} ${l.infoGraphNote(graph.formula)}',
-                  child: InfoGraphView(graph, locale),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      MathProse(
+                        '${graph.example.of(locale)} '
+                        '${l.infoGraphNote('\$${graph.formula}\$')}',
+                        style: t.description,
+                      ),
+                      const SizedBox(height: TapeSpace.md),
+                      InfoGraphView(graph, locale),
+                    ],
+                  ),
                 ),
             ],
           ),
@@ -176,15 +179,15 @@ class _ComponentInfoDialogState extends State<ComponentInfoDialog> {
               if (type != null)
                 TapeSection(
                   title: type.name.of(locale),
-                  child: Text(type.text.of(locale), style: _reading(t)),
+                  child: MathProse(type.text.of(locale), style: _reading(t)),
                 ),
               TapeSection(
                 title: type == null ? null : l.infoFamily(family),
-                child: Text(info.theory.of(locale), style: _reading(t)),
+                child: MathProse(info.theory.of(locale), style: _reading(t)),
               ),
               TapeSection(
                 title: l.infoPicture,
-                child: Text(info.picture.of(locale), style: _reading(t)),
+                child: MathProse(info.picture.of(locale), style: _reading(t)),
               ),
             ],
           ),
