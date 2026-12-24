@@ -27,7 +27,8 @@ String electrical(Json c) => jsonEncode([
         'secondary_ohms',
         'heater_ohms',
       ])
-        k: p[k],
+        // A reply may write 1 where the stored circuit has 1.0.
+        k: p[k] is num ? (p[k] as num).toDouble() : p[k],
     },
 ]);
 
