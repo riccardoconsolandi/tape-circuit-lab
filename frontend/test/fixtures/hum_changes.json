@@ -1,0 +1,3065 @@
+{
+ "bad_chain": [
+  {
+   "idea": {
+    "kind": "star",
+    "length_mm": 50
+   },
+   "options": {
+    "chassis": {
+     "chassis": {
+      "earth_volts": 0,
+      "metal": true,
+      "protection": "earth"
+     }
+    },
+    "frequency": 50,
+    "grid": {
+     "quality": "ideal",
+     "region": "europe"
+    },
+    "joins": [
+     {
+      "chassis": "chassis",
+      "point": "v1_b"
+     }
+    ],
+    "mains": {
+     "V2": {
+      "rms": 200
+     },
+     "V3": {
+      "phase": 180,
+      "rms": 200
+     }
+    },
+    "signal": {
+     "amplitude": 0.1,
+     "source": "V1"
+    },
+    "terminals": {
+     "C1.b": "c1_b",
+     "C3.b": "c3_b",
+     "C4.b": "c4_b",
+     "C5.b": "c5_b",
+     "F1.d": "f1_d",
+     "R1.b": "r1_b",
+     "R3.b": "r3_b",
+     "R4.b": "r4_b",
+     "R5.b": "r5_b",
+     "R7.b": "r7_b",
+     "V1.b": "v1_b",
+     "V2.b": "v2_b",
+     "V3.b": "v3_b"
+    },
+    "wires": [
+     {
+      "a": "v2_b",
+      "area_mm2": 0.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "v3_b",
+      "area_mm2": 0.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "v1_b",
+      "area_mm2": 0.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "r1_b",
+      "area_mm2": 0.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "r3_b",
+      "area_mm2": 0.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "r5_b",
+      "area_mm2": 0.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "f1_d",
+      "area_mm2": 0.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "c1_b",
+      "area_mm2": 0.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "c4_b",
+      "area_mm2": 0.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "r4_b",
+      "area_mm2": 0.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "c3_b",
+      "area_mm2": 0.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "r7_b",
+      "area_mm2": 0.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "c5_b",
+      "area_mm2": 0.5,
+      "b": "star",
+      "length_mm": 50
+     }
+    ]
+   }
+  },
+  {
+   "idea": {
+    "area_mm2": 2.5,
+    "kind": "thicker_wires"
+   },
+   "options": {
+    "chassis": {
+     "chassis": {
+      "earth_volts": 0,
+      "metal": true,
+      "protection": "earth"
+     }
+    },
+    "frequency": 50,
+    "grid": {
+     "quality": "ideal",
+     "region": "europe"
+    },
+    "joins": [
+     {
+      "chassis": "chassis",
+      "point": "v1_b"
+     }
+    ],
+    "mains": {
+     "V2": {
+      "rms": 200
+     },
+     "V3": {
+      "phase": 180,
+      "rms": 200
+     }
+    },
+    "signal": {
+     "amplitude": 0.1,
+     "source": "V1"
+    },
+    "terminals": {
+     "C1.b": "c1_b",
+     "C3.b": "c3_b",
+     "C4.b": "c4_b",
+     "C5.b": "c5_b",
+     "F1.d": "f1_d",
+     "R1.b": "r1_b",
+     "R3.b": "r3_b",
+     "R4.b": "r4_b",
+     "R5.b": "r5_b",
+     "R7.b": "r7_b",
+     "V1.b": "v1_b",
+     "V2.b": "v2_b",
+     "V3.b": "v3_b"
+    },
+    "wires": [
+     {
+      "a": "v2_b",
+      "area_mm2": 2.5,
+      "b": "v3_b",
+      "length_mm": 50
+     },
+     {
+      "a": "v3_b",
+      "area_mm2": 2.5,
+      "b": "v1_b",
+      "length_mm": 50
+     },
+     {
+      "a": "v1_b",
+      "area_mm2": 2.5,
+      "b": "r1_b",
+      "length_mm": 50
+     },
+     {
+      "a": "r1_b",
+      "area_mm2": 2.5,
+      "b": "r3_b",
+      "length_mm": 50
+     },
+     {
+      "a": "r3_b",
+      "area_mm2": 2.5,
+      "b": "r5_b",
+      "length_mm": 50
+     },
+     {
+      "a": "r5_b",
+      "area_mm2": 2.5,
+      "b": "f1_d",
+      "length_mm": 50
+     },
+     {
+      "a": "f1_d",
+      "area_mm2": 2.5,
+      "b": "c1_b",
+      "length_mm": 50
+     },
+     {
+      "a": "c1_b",
+      "area_mm2": 2.5,
+      "b": "c4_b",
+      "length_mm": 50
+     },
+     {
+      "a": "c4_b",
+      "area_mm2": 2.5,
+      "b": "r4_b",
+      "length_mm": 50
+     },
+     {
+      "a": "r4_b",
+      "area_mm2": 2.5,
+      "b": "c3_b",
+      "length_mm": 50
+     },
+     {
+      "a": "c3_b",
+      "area_mm2": 2.5,
+      "b": "r7_b",
+      "length_mm": 50
+     },
+     {
+      "a": "r7_b",
+      "area_mm2": 2.5,
+      "b": "c5_b",
+      "length_mm": 50
+     }
+    ]
+   }
+  }
+ ],
+ "cables": [
+  {
+   "idea": {
+    "area_mm2": 2.5,
+    "kind": "thicker_wires"
+   },
+   "options": {
+    "cables": [
+     {
+      "beside": "heater",
+      "beside_return_mm": 10,
+      "chassis": "chassis",
+      "distance_mm": 10,
+      "end": "T1.b",
+      "ground": "v1_b",
+      "height_mm": 5,
+      "length_mm": 100,
+      "return_mm": 10
+     },
+     {
+      "beside": "V2.a",
+      "beside_return_mm": 10,
+      "distance_mm": 10,
+      "end": "T2.b",
+      "ground": "v1_b",
+      "length_mm": 100,
+      "return_mm": 10
+     }
+    ],
+    "chassis": {
+     "chassis": {
+      "earth_volts": 0,
+      "metal": true,
+      "protection": "earth"
+     }
+    },
+    "frequency": 50,
+    "grid": {
+     "quality": "ideal",
+     "region": "europe"
+    },
+    "heater": {
+     "amps": 0.6,
+     "point": "v1_b",
+     "reference": "centre",
+     "rms": 6.3,
+     "spacing_mm": 2.5
+    },
+    "joins": [
+     {
+      "chassis": "chassis",
+      "point": "v1_b"
+     }
+    ],
+    "mains": {
+     "V2": {
+      "rms": 200
+     },
+     "V3": {
+      "phase": 180,
+      "rms": 200
+     }
+    },
+    "signal": {
+     "amplitude": 0.1,
+     "source": "V1"
+    },
+    "terminals": {
+     "C1.b": "c1_b",
+     "C3.b": "c3_b",
+     "C4.b": "c4_b",
+     "C5.b": "c5_b",
+     "F1.d": "f1_d",
+     "R1.b": "r1_b",
+     "R3.b": "r3_b",
+     "R4.b": "r4_b",
+     "R5.b": "r5_b",
+     "R7.b": "r7_b",
+     "V1.b": "v1_b",
+     "V2.b": "v2_b",
+     "V3.b": "v3_b"
+    },
+    "wires": [
+     {
+      "a": "v1_b",
+      "area_mm2": 2.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "r1_b",
+      "area_mm2": 2.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "r3_b",
+      "area_mm2": 2.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "c1_b",
+      "area_mm2": 2.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "c4_b",
+      "area_mm2": 2.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "r4_b",
+      "area_mm2": 2.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "r5_b",
+      "area_mm2": 2.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "c3_b",
+      "area_mm2": 2.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "f1_d",
+      "area_mm2": 2.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "r7_b",
+      "area_mm2": 2.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "v2_b",
+      "area_mm2": 2.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "v3_b",
+      "area_mm2": 2.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "c5_b",
+      "area_mm2": 2.5,
+      "b": "star",
+      "length_mm": 50
+     }
+    ]
+   }
+  },
+  {
+   "idea": {
+    "kind": "twist_heater",
+    "pitch_mm": 20
+   },
+   "options": {
+    "cables": [
+     {
+      "beside": "heater",
+      "beside_return_mm": 10,
+      "chassis": "chassis",
+      "distance_mm": 10,
+      "end": "T1.b",
+      "ground": "v1_b",
+      "height_mm": 5,
+      "length_mm": 100,
+      "return_mm": 10
+     },
+     {
+      "beside": "V2.a",
+      "beside_return_mm": 10,
+      "distance_mm": 10,
+      "end": "T2.b",
+      "ground": "v1_b",
+      "length_mm": 100,
+      "return_mm": 10
+     }
+    ],
+    "chassis": {
+     "chassis": {
+      "earth_volts": 0,
+      "metal": true,
+      "protection": "earth"
+     }
+    },
+    "frequency": 50,
+    "grid": {
+     "quality": "ideal",
+     "region": "europe"
+    },
+    "heater": {
+     "amps": 0.6,
+     "pitch_mm": 20,
+     "point": "v1_b",
+     "reference": "centre",
+     "rms": 6.3,
+     "spacing_mm": 2.5
+    },
+    "joins": [
+     {
+      "chassis": "chassis",
+      "point": "v1_b"
+     }
+    ],
+    "mains": {
+     "V2": {
+      "rms": 200
+     },
+     "V3": {
+      "phase": 180,
+      "rms": 200
+     }
+    },
+    "signal": {
+     "amplitude": 0.1,
+     "source": "V1"
+    },
+    "terminals": {
+     "C1.b": "c1_b",
+     "C3.b": "c3_b",
+     "C4.b": "c4_b",
+     "C5.b": "c5_b",
+     "F1.d": "f1_d",
+     "R1.b": "r1_b",
+     "R3.b": "r3_b",
+     "R4.b": "r4_b",
+     "R5.b": "r5_b",
+     "R7.b": "r7_b",
+     "V1.b": "v1_b",
+     "V2.b": "v2_b",
+     "V3.b": "v3_b"
+    },
+    "wires": [
+     {
+      "a": "v1_b",
+      "area_mm2": 0.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "r1_b",
+      "area_mm2": 0.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "r3_b",
+      "area_mm2": 0.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "c1_b",
+      "area_mm2": 0.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "c4_b",
+      "area_mm2": 0.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "r4_b",
+      "area_mm2": 0.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "r5_b",
+      "area_mm2": 0.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "c3_b",
+      "area_mm2": 0.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "f1_d",
+      "area_mm2": 0.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "r7_b",
+      "area_mm2": 0.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "v2_b",
+      "area_mm2": 0.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "v3_b",
+      "area_mm2": 0.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "c5_b",
+      "area_mm2": 0.5,
+      "b": "star",
+      "length_mm": 50
+     }
+    ]
+   }
+  },
+  {
+   "idea": {
+    "beside": "heater",
+    "distance_mm": 30,
+    "end": "T1.b",
+    "index": 0,
+    "kind": "cable_apart"
+   },
+   "options": {
+    "cables": [
+     {
+      "beside": "heater",
+      "beside_return_mm": 10,
+      "chassis": "chassis",
+      "distance_mm": 30,
+      "end": "T1.b",
+      "ground": "v1_b",
+      "height_mm": 5,
+      "length_mm": 100,
+      "return_mm": 10
+     },
+     {
+      "beside": "V2.a",
+      "beside_return_mm": 10,
+      "distance_mm": 10,
+      "end": "T2.b",
+      "ground": "v1_b",
+      "length_mm": 100,
+      "return_mm": 10
+     }
+    ],
+    "chassis": {
+     "chassis": {
+      "earth_volts": 0,
+      "metal": true,
+      "protection": "earth"
+     }
+    },
+    "frequency": 50,
+    "grid": {
+     "quality": "ideal",
+     "region": "europe"
+    },
+    "heater": {
+     "amps": 0.6,
+     "point": "v1_b",
+     "reference": "centre",
+     "rms": 6.3,
+     "spacing_mm": 2.5
+    },
+    "joins": [
+     {
+      "chassis": "chassis",
+      "point": "v1_b"
+     }
+    ],
+    "mains": {
+     "V2": {
+      "rms": 200
+     },
+     "V3": {
+      "phase": 180,
+      "rms": 200
+     }
+    },
+    "signal": {
+     "amplitude": 0.1,
+     "source": "V1"
+    },
+    "terminals": {
+     "C1.b": "c1_b",
+     "C3.b": "c3_b",
+     "C4.b": "c4_b",
+     "C5.b": "c5_b",
+     "F1.d": "f1_d",
+     "R1.b": "r1_b",
+     "R3.b": "r3_b",
+     "R4.b": "r4_b",
+     "R5.b": "r5_b",
+     "R7.b": "r7_b",
+     "V1.b": "v1_b",
+     "V2.b": "v2_b",
+     "V3.b": "v3_b"
+    },
+    "wires": [
+     {
+      "a": "v1_b",
+      "area_mm2": 0.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "r1_b",
+      "area_mm2": 0.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "r3_b",
+      "area_mm2": 0.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "c1_b",
+      "area_mm2": 0.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "c4_b",
+      "area_mm2": 0.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "r4_b",
+      "area_mm2": 0.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "r5_b",
+      "area_mm2": 0.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "c3_b",
+      "area_mm2": 0.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "f1_d",
+      "area_mm2": 0.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "r7_b",
+      "area_mm2": 0.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "v2_b",
+      "area_mm2": 0.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "v3_b",
+      "area_mm2": 0.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "c5_b",
+      "area_mm2": 0.5,
+      "b": "star",
+      "length_mm": 50
+     }
+    ]
+   }
+  },
+  {
+   "idea": {
+    "beside": "heater",
+    "end": "T1.b",
+    "index": 0,
+    "kind": "cable_shield",
+    "point": "f1_d"
+   },
+   "options": {
+    "cables": [
+     {
+      "beside": "heater",
+      "beside_return_mm": 10,
+      "chassis": "chassis",
+      "distance_mm": 10,
+      "end": "T1.b",
+      "ground": "v1_b",
+      "height_mm": 5,
+      "length_mm": 100,
+      "return_mm": 10,
+      "shield": {
+       "point": "v1_b"
+      }
+     },
+     {
+      "beside": "V2.a",
+      "beside_return_mm": 10,
+      "distance_mm": 10,
+      "end": "T2.b",
+      "ground": "v1_b",
+      "length_mm": 100,
+      "return_mm": 10
+     }
+    ],
+    "chassis": {
+     "chassis": {
+      "earth_volts": 0,
+      "metal": true,
+      "protection": "earth"
+     }
+    },
+    "frequency": 50,
+    "grid": {
+     "quality": "ideal",
+     "region": "europe"
+    },
+    "heater": {
+     "amps": 0.6,
+     "point": "v1_b",
+     "reference": "centre",
+     "rms": 6.3,
+     "spacing_mm": 2.5
+    },
+    "joins": [
+     {
+      "chassis": "chassis",
+      "point": "v1_b"
+     }
+    ],
+    "mains": {
+     "V2": {
+      "rms": 200
+     },
+     "V3": {
+      "phase": 180,
+      "rms": 200
+     }
+    },
+    "signal": {
+     "amplitude": 0.1,
+     "source": "V1"
+    },
+    "terminals": {
+     "C1.b": "c1_b",
+     "C3.b": "c3_b",
+     "C4.b": "c4_b",
+     "C5.b": "c5_b",
+     "F1.d": "f1_d",
+     "R1.b": "r1_b",
+     "R3.b": "r3_b",
+     "R4.b": "r4_b",
+     "R5.b": "r5_b",
+     "R7.b": "r7_b",
+     "V1.b": "v1_b",
+     "V2.b": "v2_b",
+     "V3.b": "v3_b"
+    },
+    "wires": [
+     {
+      "a": "v1_b",
+      "area_mm2": 0.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "r1_b",
+      "area_mm2": 0.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "r3_b",
+      "area_mm2": 0.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "c1_b",
+      "area_mm2": 0.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "c4_b",
+      "area_mm2": 0.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "r4_b",
+      "area_mm2": 0.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "r5_b",
+      "area_mm2": 0.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "c3_b",
+      "area_mm2": 0.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "f1_d",
+      "area_mm2": 0.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "r7_b",
+      "area_mm2": 0.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "v2_b",
+      "area_mm2": 0.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "v3_b",
+      "area_mm2": 0.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "c5_b",
+      "area_mm2": 0.5,
+      "b": "star",
+      "length_mm": 50
+     }
+    ]
+   }
+  },
+  {
+   "idea": {
+    "beside": "V2.a",
+    "distance_mm": 30,
+    "end": "T2.b",
+    "index": 1,
+    "kind": "cable_apart"
+   },
+   "options": {
+    "cables": [
+     {
+      "beside": "heater",
+      "beside_return_mm": 10,
+      "chassis": "chassis",
+      "distance_mm": 10,
+      "end": "T1.b",
+      "ground": "v1_b",
+      "height_mm": 5,
+      "length_mm": 100,
+      "return_mm": 10
+     },
+     {
+      "beside": "V2.a",
+      "beside_return_mm": 10,
+      "distance_mm": 30,
+      "end": "T2.b",
+      "ground": "v1_b",
+      "length_mm": 100,
+      "return_mm": 10
+     }
+    ],
+    "chassis": {
+     "chassis": {
+      "earth_volts": 0,
+      "metal": true,
+      "protection": "earth"
+     }
+    },
+    "frequency": 50,
+    "grid": {
+     "quality": "ideal",
+     "region": "europe"
+    },
+    "heater": {
+     "amps": 0.6,
+     "point": "v1_b",
+     "reference": "centre",
+     "rms": 6.3,
+     "spacing_mm": 2.5
+    },
+    "joins": [
+     {
+      "chassis": "chassis",
+      "point": "v1_b"
+     }
+    ],
+    "mains": {
+     "V2": {
+      "rms": 200
+     },
+     "V3": {
+      "phase": 180,
+      "rms": 200
+     }
+    },
+    "signal": {
+     "amplitude": 0.1,
+     "source": "V1"
+    },
+    "terminals": {
+     "C1.b": "c1_b",
+     "C3.b": "c3_b",
+     "C4.b": "c4_b",
+     "C5.b": "c5_b",
+     "F1.d": "f1_d",
+     "R1.b": "r1_b",
+     "R3.b": "r3_b",
+     "R4.b": "r4_b",
+     "R5.b": "r5_b",
+     "R7.b": "r7_b",
+     "V1.b": "v1_b",
+     "V2.b": "v2_b",
+     "V3.b": "v3_b"
+    },
+    "wires": [
+     {
+      "a": "v1_b",
+      "area_mm2": 0.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "r1_b",
+      "area_mm2": 0.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "r3_b",
+      "area_mm2": 0.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "c1_b",
+      "area_mm2": 0.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "c4_b",
+      "area_mm2": 0.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "r4_b",
+      "area_mm2": 0.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "r5_b",
+      "area_mm2": 0.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "c3_b",
+      "area_mm2": 0.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "f1_d",
+      "area_mm2": 0.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "r7_b",
+      "area_mm2": 0.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "v2_b",
+      "area_mm2": 0.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "v3_b",
+      "area_mm2": 0.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "c5_b",
+      "area_mm2": 0.5,
+      "b": "star",
+      "length_mm": 50
+     }
+    ]
+   }
+  },
+  {
+   "idea": {
+    "beside": "V2.a",
+    "end": "T2.b",
+    "index": 1,
+    "kind": "cable_shield",
+    "point": "f1_d"
+   },
+   "options": {
+    "cables": [
+     {
+      "beside": "heater",
+      "beside_return_mm": 10,
+      "chassis": "chassis",
+      "distance_mm": 10,
+      "end": "T1.b",
+      "ground": "v1_b",
+      "height_mm": 5,
+      "length_mm": 100,
+      "return_mm": 10
+     },
+     {
+      "beside": "V2.a",
+      "beside_return_mm": 10,
+      "distance_mm": 10,
+      "end": "T2.b",
+      "ground": "v1_b",
+      "length_mm": 100,
+      "return_mm": 10,
+      "shield": {
+       "point": "v1_b"
+      }
+     }
+    ],
+    "chassis": {
+     "chassis": {
+      "earth_volts": 0,
+      "metal": true,
+      "protection": "earth"
+     }
+    },
+    "frequency": 50,
+    "grid": {
+     "quality": "ideal",
+     "region": "europe"
+    },
+    "heater": {
+     "amps": 0.6,
+     "point": "v1_b",
+     "reference": "centre",
+     "rms": 6.3,
+     "spacing_mm": 2.5
+    },
+    "joins": [
+     {
+      "chassis": "chassis",
+      "point": "v1_b"
+     }
+    ],
+    "mains": {
+     "V2": {
+      "rms": 200
+     },
+     "V3": {
+      "phase": 180,
+      "rms": 200
+     }
+    },
+    "signal": {
+     "amplitude": 0.1,
+     "source": "V1"
+    },
+    "terminals": {
+     "C1.b": "c1_b",
+     "C3.b": "c3_b",
+     "C4.b": "c4_b",
+     "C5.b": "c5_b",
+     "F1.d": "f1_d",
+     "R1.b": "r1_b",
+     "R3.b": "r3_b",
+     "R4.b": "r4_b",
+     "R5.b": "r5_b",
+     "R7.b": "r7_b",
+     "V1.b": "v1_b",
+     "V2.b": "v2_b",
+     "V3.b": "v3_b"
+    },
+    "wires": [
+     {
+      "a": "v1_b",
+      "area_mm2": 0.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "r1_b",
+      "area_mm2": 0.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "r3_b",
+      "area_mm2": 0.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "c1_b",
+      "area_mm2": 0.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "c4_b",
+      "area_mm2": 0.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "r4_b",
+      "area_mm2": 0.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "r5_b",
+      "area_mm2": 0.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "c3_b",
+      "area_mm2": 0.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "f1_d",
+      "area_mm2": 0.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "r7_b",
+      "area_mm2": 0.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "v2_b",
+      "area_mm2": 0.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "v3_b",
+      "area_mm2": 0.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "c5_b",
+      "area_mm2": 0.5,
+      "b": "star",
+      "length_mm": 50
+     }
+    ]
+   }
+  }
+ ],
+ "chain": [
+  {
+   "idea": {
+    "kind": "star",
+    "length_mm": 50
+   },
+   "options": {
+    "chassis": {
+     "chassis": {
+      "earth_volts": 0,
+      "metal": true,
+      "protection": "earth"
+     },
+     "other": {
+      "earth_volts": 0.02,
+      "metal": true,
+      "protection": "earth"
+     }
+    },
+    "frequency": 50,
+    "grid": {
+     "quality": "ideal",
+     "region": "europe"
+    },
+    "joins": [
+     {
+      "chassis": "chassis",
+      "point": "v1_b"
+     },
+     {
+      "chassis": "other",
+      "point": "remote"
+     }
+    ],
+    "mains": {
+     "V2": {
+      "rms": 200
+     },
+     "V3": {
+      "phase": 180,
+      "rms": 200
+     }
+    },
+    "signal": {
+     "amplitude": 0.1,
+     "source": "V1"
+    },
+    "terminals": {
+     "C1.b": "c1_b",
+     "C3.b": "c3_b",
+     "C4.b": "c4_b",
+     "C5.b": "c5_b",
+     "F1.d": "f1_d",
+     "R1.b": "r1_b",
+     "R3.b": "r3_b",
+     "R4.b": "r4_b",
+     "R5.b": "r5_b",
+     "R7.b": "r7_b",
+     "V1.b": "remote",
+     "V2.b": "v2_b",
+     "V3.b": "v3_b"
+    },
+    "wires": [
+     {
+      "a": "v1_b",
+      "area_mm2": 0.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "r1_b",
+      "area_mm2": 0.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "r3_b",
+      "area_mm2": 0.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "c1_b",
+      "area_mm2": 0.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "c4_b",
+      "area_mm2": 0.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "r4_b",
+      "area_mm2": 0.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "r5_b",
+      "area_mm2": 0.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "c3_b",
+      "area_mm2": 0.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "f1_d",
+      "area_mm2": 0.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "r7_b",
+      "area_mm2": 0.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "v2_b",
+      "area_mm2": 0.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "v3_b",
+      "area_mm2": 0.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "c5_b",
+      "area_mm2": 0.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "remote",
+      "b": "v1_b",
+      "length_mm": 3000,
+      "ohms": 0.1428
+     }
+    ]
+   }
+  },
+  {
+   "idea": {
+    "area_mm2": 2.5,
+    "kind": "thicker_wires"
+   },
+   "options": {
+    "chassis": {
+     "chassis": {
+      "earth_volts": 0,
+      "metal": true,
+      "protection": "earth"
+     },
+     "other": {
+      "earth_volts": 0.02,
+      "metal": true,
+      "protection": "earth"
+     }
+    },
+    "frequency": 50,
+    "grid": {
+     "quality": "ideal",
+     "region": "europe"
+    },
+    "joins": [
+     {
+      "chassis": "chassis",
+      "point": "v1_b"
+     },
+     {
+      "chassis": "other",
+      "point": "remote"
+     }
+    ],
+    "mains": {
+     "V2": {
+      "rms": 200
+     },
+     "V3": {
+      "phase": 180,
+      "rms": 200
+     }
+    },
+    "signal": {
+     "amplitude": 0.1,
+     "source": "V1"
+    },
+    "terminals": {
+     "C1.b": "c1_b",
+     "C3.b": "c3_b",
+     "C4.b": "c4_b",
+     "C5.b": "c5_b",
+     "F1.d": "f1_d",
+     "R1.b": "r1_b",
+     "R3.b": "r3_b",
+     "R4.b": "r4_b",
+     "R5.b": "r5_b",
+     "R7.b": "r7_b",
+     "V1.b": "remote",
+     "V2.b": "v2_b",
+     "V3.b": "v3_b"
+    },
+    "wires": [
+     {
+      "a": "v1_b",
+      "area_mm2": 2.5,
+      "b": "r1_b",
+      "length_mm": 50
+     },
+     {
+      "a": "r1_b",
+      "area_mm2": 2.5,
+      "b": "r3_b",
+      "length_mm": 50
+     },
+     {
+      "a": "r3_b",
+      "area_mm2": 2.5,
+      "b": "c1_b",
+      "length_mm": 50
+     },
+     {
+      "a": "c1_b",
+      "area_mm2": 2.5,
+      "b": "c4_b",
+      "length_mm": 50
+     },
+     {
+      "a": "c4_b",
+      "area_mm2": 2.5,
+      "b": "r4_b",
+      "length_mm": 50
+     },
+     {
+      "a": "r4_b",
+      "area_mm2": 2.5,
+      "b": "r5_b",
+      "length_mm": 50
+     },
+     {
+      "a": "r5_b",
+      "area_mm2": 2.5,
+      "b": "c3_b",
+      "length_mm": 50
+     },
+     {
+      "a": "c3_b",
+      "area_mm2": 2.5,
+      "b": "f1_d",
+      "length_mm": 50
+     },
+     {
+      "a": "f1_d",
+      "area_mm2": 2.5,
+      "b": "r7_b",
+      "length_mm": 50
+     },
+     {
+      "a": "r7_b",
+      "area_mm2": 2.5,
+      "b": "v2_b",
+      "length_mm": 50
+     },
+     {
+      "a": "v2_b",
+      "area_mm2": 2.5,
+      "b": "v3_b",
+      "length_mm": 50
+     },
+     {
+      "a": "v3_b",
+      "area_mm2": 2.5,
+      "b": "c5_b",
+      "length_mm": 50
+     },
+     {
+      "a": "remote",
+      "b": "v1_b",
+      "length_mm": 3000,
+      "ohms": 0.1428
+     }
+    ]
+   }
+  },
+  {
+   "idea": {
+    "chassis": "chassis",
+    "index": 0,
+    "kind": "join_resistor"
+   },
+   "options": {
+    "chassis": {
+     "chassis": {
+      "earth_volts": 0,
+      "metal": true,
+      "protection": "earth"
+     },
+     "other": {
+      "earth_volts": 0.02,
+      "metal": true,
+      "protection": "earth"
+     }
+    },
+    "frequency": 50,
+    "grid": {
+     "quality": "ideal",
+     "region": "europe"
+    },
+    "joins": [
+     {
+      "chassis": "chassis",
+      "farads": 1e-07,
+      "ohms": 10,
+      "point": "v1_b"
+     },
+     {
+      "chassis": "other",
+      "point": "remote"
+     }
+    ],
+    "mains": {
+     "V2": {
+      "rms": 200
+     },
+     "V3": {
+      "phase": 180,
+      "rms": 200
+     }
+    },
+    "signal": {
+     "amplitude": 0.1,
+     "source": "V1"
+    },
+    "terminals": {
+     "C1.b": "c1_b",
+     "C3.b": "c3_b",
+     "C4.b": "c4_b",
+     "C5.b": "c5_b",
+     "F1.d": "f1_d",
+     "R1.b": "r1_b",
+     "R3.b": "r3_b",
+     "R4.b": "r4_b",
+     "R5.b": "r5_b",
+     "R7.b": "r7_b",
+     "V1.b": "remote",
+     "V2.b": "v2_b",
+     "V3.b": "v3_b"
+    },
+    "wires": [
+     {
+      "a": "v1_b",
+      "area_mm2": 0.5,
+      "b": "r1_b",
+      "length_mm": 50
+     },
+     {
+      "a": "r1_b",
+      "area_mm2": 0.5,
+      "b": "r3_b",
+      "length_mm": 50
+     },
+     {
+      "a": "r3_b",
+      "area_mm2": 0.5,
+      "b": "c1_b",
+      "length_mm": 50
+     },
+     {
+      "a": "c1_b",
+      "area_mm2": 0.5,
+      "b": "c4_b",
+      "length_mm": 50
+     },
+     {
+      "a": "c4_b",
+      "area_mm2": 0.5,
+      "b": "r4_b",
+      "length_mm": 50
+     },
+     {
+      "a": "r4_b",
+      "area_mm2": 0.5,
+      "b": "r5_b",
+      "length_mm": 50
+     },
+     {
+      "a": "r5_b",
+      "area_mm2": 0.5,
+      "b": "c3_b",
+      "length_mm": 50
+     },
+     {
+      "a": "c3_b",
+      "area_mm2": 0.5,
+      "b": "f1_d",
+      "length_mm": 50
+     },
+     {
+      "a": "f1_d",
+      "area_mm2": 0.5,
+      "b": "r7_b",
+      "length_mm": 50
+     },
+     {
+      "a": "r7_b",
+      "area_mm2": 0.5,
+      "b": "v2_b",
+      "length_mm": 50
+     },
+     {
+      "a": "v2_b",
+      "area_mm2": 0.5,
+      "b": "v3_b",
+      "length_mm": 50
+     },
+     {
+      "a": "v3_b",
+      "area_mm2": 0.5,
+      "b": "c5_b",
+      "length_mm": 50
+     },
+     {
+      "a": "remote",
+      "b": "v1_b",
+      "length_mm": 3000,
+      "ohms": 0.1428
+     }
+    ]
+   }
+  }
+ ],
+ "fields": [
+  {
+   "idea": {
+    "area_mm2": 2.5,
+    "kind": "thicker_wires"
+   },
+   "options": {
+    "chassis": {
+     "chassis": {
+      "earth_volts": 0,
+      "metal": true,
+      "protection": "earth"
+     }
+    },
+    "frequency": 60,
+    "grid": {
+     "quality": "typical",
+     "region": "usa",
+     "tone": {
+      "frequency": 200,
+      "percent": 1
+     }
+    },
+    "joins": [
+     {
+      "chassis": "chassis",
+      "point": "v1_b"
+     }
+    ],
+    "mains": {
+     "V2": {
+      "rms": 200
+     },
+     "V3": {
+      "phase": 180,
+      "rms": 200
+     }
+    },
+    "pickups": [
+     {
+      "at": [
+       0,
+       0,
+       0
+      ],
+      "end": "T1.b",
+      "length_mm": 50,
+      "normal": "z",
+      "turns": 1,
+      "width_mm": 10
+     }
+    ],
+    "signal": {
+     "amplitude": 0.1,
+     "source": "V1"
+    },
+    "terminals": {
+     "C1.b": "c1_b",
+     "C3.b": "c3_b",
+     "C4.b": "c4_b",
+     "C5.b": "c5_b",
+     "F1.d": "f1_d",
+     "R1.b": "r1_b",
+     "R3.b": "r3_b",
+     "R4.b": "r4_b",
+     "R5.b": "r5_b",
+     "R7.b": "r7_b",
+     "V1.b": "v1_b",
+     "V2.b": "v2_b",
+     "V3.b": "v3_b"
+    },
+    "transformers": [
+     {
+      "at": [
+       0,
+       -100,
+       20
+      ],
+      "axis": "z",
+      "measured_mm": 100,
+      "microtesla": 20,
+      "radius_mm": 25
+     }
+    ],
+    "wires": [
+     {
+      "a": "v1_b",
+      "area_mm2": 2.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "r1_b",
+      "area_mm2": 2.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "r3_b",
+      "area_mm2": 2.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "c1_b",
+      "area_mm2": 2.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "c4_b",
+      "area_mm2": 2.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "r4_b",
+      "area_mm2": 2.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "r5_b",
+      "area_mm2": 2.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "c3_b",
+      "area_mm2": 2.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "f1_d",
+      "area_mm2": 2.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "r7_b",
+      "area_mm2": 2.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "v2_b",
+      "area_mm2": 2.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "v3_b",
+      "area_mm2": 2.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "c5_b",
+      "area_mm2": 2.5,
+      "b": "star",
+      "length_mm": 50
+     }
+    ],
+    "without": [
+     "level"
+    ]
+   }
+  },
+  {
+   "idea": {
+    "axis": "x",
+    "index": 0,
+    "kind": "turn_transformer"
+   },
+   "options": {
+    "chassis": {
+     "chassis": {
+      "earth_volts": 0,
+      "metal": true,
+      "protection": "earth"
+     }
+    },
+    "frequency": 60,
+    "grid": {
+     "quality": "typical",
+     "region": "usa",
+     "tone": {
+      "frequency": 200,
+      "percent": 1
+     }
+    },
+    "joins": [
+     {
+      "chassis": "chassis",
+      "point": "v1_b"
+     }
+    ],
+    "mains": {
+     "V2": {
+      "rms": 200
+     },
+     "V3": {
+      "phase": 180,
+      "rms": 200
+     }
+    },
+    "pickups": [
+     {
+      "at": [
+       0,
+       0,
+       0
+      ],
+      "end": "T1.b",
+      "length_mm": 50,
+      "normal": "z",
+      "turns": 1,
+      "width_mm": 10
+     }
+    ],
+    "signal": {
+     "amplitude": 0.1,
+     "source": "V1"
+    },
+    "terminals": {
+     "C1.b": "c1_b",
+     "C3.b": "c3_b",
+     "C4.b": "c4_b",
+     "C5.b": "c5_b",
+     "F1.d": "f1_d",
+     "R1.b": "r1_b",
+     "R3.b": "r3_b",
+     "R4.b": "r4_b",
+     "R5.b": "r5_b",
+     "R7.b": "r7_b",
+     "V1.b": "v1_b",
+     "V2.b": "v2_b",
+     "V3.b": "v3_b"
+    },
+    "transformers": [
+     {
+      "at": [
+       0,
+       -100,
+       20
+      ],
+      "axis": "x",
+      "measured_mm": 100,
+      "microtesla": 20,
+      "radius_mm": 25
+     }
+    ],
+    "wires": [
+     {
+      "a": "v1_b",
+      "area_mm2": 0.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "r1_b",
+      "area_mm2": 0.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "r3_b",
+      "area_mm2": 0.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "c1_b",
+      "area_mm2": 0.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "c4_b",
+      "area_mm2": 0.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "r4_b",
+      "area_mm2": 0.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "r5_b",
+      "area_mm2": 0.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "c3_b",
+      "area_mm2": 0.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "f1_d",
+      "area_mm2": 0.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "r7_b",
+      "area_mm2": 0.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "v2_b",
+      "area_mm2": 0.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "v3_b",
+      "area_mm2": 0.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "c5_b",
+      "area_mm2": 0.5,
+      "b": "star",
+      "length_mm": 50
+     }
+    ],
+    "without": [
+     "level"
+    ]
+   }
+  },
+  {
+   "idea": {
+    "at": [
+     0.0,
+     -200.0,
+     20.0
+    ],
+    "by_mm": 100,
+    "index": 0,
+    "kind": "move_transformer"
+   },
+   "options": {
+    "chassis": {
+     "chassis": {
+      "earth_volts": 0,
+      "metal": true,
+      "protection": "earth"
+     }
+    },
+    "frequency": 60,
+    "grid": {
+     "quality": "typical",
+     "region": "usa",
+     "tone": {
+      "frequency": 200,
+      "percent": 1
+     }
+    },
+    "joins": [
+     {
+      "chassis": "chassis",
+      "point": "v1_b"
+     }
+    ],
+    "mains": {
+     "V2": {
+      "rms": 200
+     },
+     "V3": {
+      "phase": 180,
+      "rms": 200
+     }
+    },
+    "pickups": [
+     {
+      "at": [
+       0,
+       0,
+       0
+      ],
+      "end": "T1.b",
+      "length_mm": 50,
+      "normal": "z",
+      "turns": 1,
+      "width_mm": 10
+     }
+    ],
+    "signal": {
+     "amplitude": 0.1,
+     "source": "V1"
+    },
+    "terminals": {
+     "C1.b": "c1_b",
+     "C3.b": "c3_b",
+     "C4.b": "c4_b",
+     "C5.b": "c5_b",
+     "F1.d": "f1_d",
+     "R1.b": "r1_b",
+     "R3.b": "r3_b",
+     "R4.b": "r4_b",
+     "R5.b": "r5_b",
+     "R7.b": "r7_b",
+     "V1.b": "v1_b",
+     "V2.b": "v2_b",
+     "V3.b": "v3_b"
+    },
+    "transformers": [
+     {
+      "at": [
+       0.0,
+       -200.0,
+       20.0
+      ],
+      "axis": "z",
+      "measured_mm": 100,
+      "microtesla": 20,
+      "radius_mm": 25
+     }
+    ],
+    "wires": [
+     {
+      "a": "v1_b",
+      "area_mm2": 0.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "r1_b",
+      "area_mm2": 0.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "r3_b",
+      "area_mm2": 0.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "c1_b",
+      "area_mm2": 0.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "c4_b",
+      "area_mm2": 0.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "r4_b",
+      "area_mm2": 0.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "r5_b",
+      "area_mm2": 0.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "c3_b",
+      "area_mm2": 0.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "f1_d",
+      "area_mm2": 0.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "r7_b",
+      "area_mm2": 0.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "v2_b",
+      "area_mm2": 0.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "v3_b",
+      "area_mm2": 0.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "c5_b",
+      "area_mm2": 0.5,
+      "b": "star",
+      "length_mm": 50
+     }
+    ],
+    "without": [
+     "level"
+    ]
+   }
+  }
+ ],
+ "good_chain": [
+  {
+   "idea": {
+    "kind": "star",
+    "length_mm": 50
+   },
+   "options": {
+    "chassis": {
+     "chassis": {
+      "earth_volts": 0,
+      "metal": true,
+      "protection": "earth"
+     }
+    },
+    "frequency": 50,
+    "grid": {
+     "quality": "ideal",
+     "region": "europe"
+    },
+    "joins": [
+     {
+      "chassis": "chassis",
+      "point": "v1_b"
+     }
+    ],
+    "mains": {
+     "V2": {
+      "rms": 200
+     },
+     "V3": {
+      "phase": 180,
+      "rms": 200
+     }
+    },
+    "signal": {
+     "amplitude": 0.1,
+     "source": "V1"
+    },
+    "terminals": {
+     "C1.b": "c1_b",
+     "C3.b": "c3_b",
+     "C4.b": "c4_b",
+     "C5.b": "c5_b",
+     "F1.d": "f1_d",
+     "R1.b": "r1_b",
+     "R3.b": "r3_b",
+     "R4.b": "r4_b",
+     "R5.b": "r5_b",
+     "R7.b": "r7_b",
+     "V1.b": "v1_b",
+     "V2.b": "v2_b",
+     "V3.b": "v3_b"
+    },
+    "wires": [
+     {
+      "a": "v1_b",
+      "area_mm2": 0.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "r1_b",
+      "area_mm2": 0.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "r3_b",
+      "area_mm2": 0.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "c1_b",
+      "area_mm2": 0.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "c4_b",
+      "area_mm2": 0.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "r4_b",
+      "area_mm2": 0.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "r5_b",
+      "area_mm2": 0.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "c3_b",
+      "area_mm2": 0.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "f1_d",
+      "area_mm2": 0.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "r7_b",
+      "area_mm2": 0.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "v2_b",
+      "area_mm2": 0.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "v3_b",
+      "area_mm2": 0.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "c5_b",
+      "area_mm2": 0.5,
+      "b": "star",
+      "length_mm": 50
+     }
+    ]
+   }
+  },
+  {
+   "idea": {
+    "area_mm2": 2.5,
+    "kind": "thicker_wires"
+   },
+   "options": {
+    "chassis": {
+     "chassis": {
+      "earth_volts": 0,
+      "metal": true,
+      "protection": "earth"
+     }
+    },
+    "frequency": 50,
+    "grid": {
+     "quality": "ideal",
+     "region": "europe"
+    },
+    "joins": [
+     {
+      "chassis": "chassis",
+      "point": "v1_b"
+     }
+    ],
+    "mains": {
+     "V2": {
+      "rms": 200
+     },
+     "V3": {
+      "phase": 180,
+      "rms": 200
+     }
+    },
+    "signal": {
+     "amplitude": 0.1,
+     "source": "V1"
+    },
+    "terminals": {
+     "C1.b": "c1_b",
+     "C3.b": "c3_b",
+     "C4.b": "c4_b",
+     "C5.b": "c5_b",
+     "F1.d": "f1_d",
+     "R1.b": "r1_b",
+     "R3.b": "r3_b",
+     "R4.b": "r4_b",
+     "R5.b": "r5_b",
+     "R7.b": "r7_b",
+     "V1.b": "v1_b",
+     "V2.b": "v2_b",
+     "V3.b": "v3_b"
+    },
+    "wires": [
+     {
+      "a": "v1_b",
+      "area_mm2": 2.5,
+      "b": "r1_b",
+      "length_mm": 50
+     },
+     {
+      "a": "r1_b",
+      "area_mm2": 2.5,
+      "b": "r3_b",
+      "length_mm": 50
+     },
+     {
+      "a": "r3_b",
+      "area_mm2": 2.5,
+      "b": "c1_b",
+      "length_mm": 50
+     },
+     {
+      "a": "c1_b",
+      "area_mm2": 2.5,
+      "b": "c4_b",
+      "length_mm": 50
+     },
+     {
+      "a": "c4_b",
+      "area_mm2": 2.5,
+      "b": "r4_b",
+      "length_mm": 50
+     },
+     {
+      "a": "r4_b",
+      "area_mm2": 2.5,
+      "b": "r5_b",
+      "length_mm": 50
+     },
+     {
+      "a": "r5_b",
+      "area_mm2": 2.5,
+      "b": "c3_b",
+      "length_mm": 50
+     },
+     {
+      "a": "c3_b",
+      "area_mm2": 2.5,
+      "b": "f1_d",
+      "length_mm": 50
+     },
+     {
+      "a": "f1_d",
+      "area_mm2": 2.5,
+      "b": "r7_b",
+      "length_mm": 50
+     },
+     {
+      "a": "r7_b",
+      "area_mm2": 2.5,
+      "b": "v2_b",
+      "length_mm": 50
+     },
+     {
+      "a": "v2_b",
+      "area_mm2": 2.5,
+      "b": "v3_b",
+      "length_mm": 50
+     },
+     {
+      "a": "v3_b",
+      "area_mm2": 2.5,
+      "b": "c5_b",
+      "length_mm": 50
+     }
+    ]
+   }
+  }
+ ],
+ "star": [
+  {
+   "idea": {
+    "area_mm2": 2.5,
+    "kind": "thicker_wires"
+   },
+   "options": {
+    "chassis": {
+     "chassis": {
+      "earth_volts": 0,
+      "metal": true,
+      "protection": "earth"
+     },
+     "other": {
+      "earth_volts": 0.02,
+      "metal": true,
+      "protection": "earth"
+     }
+    },
+    "frequency": 50,
+    "grid": {
+     "quality": "ideal",
+     "region": "europe"
+    },
+    "joins": [
+     {
+      "chassis": "chassis",
+      "point": "v1_b"
+     },
+     {
+      "chassis": "other",
+      "point": "remote"
+     }
+    ],
+    "mains": {
+     "V2": {
+      "rms": 200
+     },
+     "V3": {
+      "phase": 180,
+      "rms": 200
+     }
+    },
+    "signal": {
+     "amplitude": 0.1,
+     "source": "V1"
+    },
+    "terminals": {
+     "C1.b": "c1_b",
+     "C3.b": "c3_b",
+     "C4.b": "c4_b",
+     "C5.b": "c5_b",
+     "F1.d": "f1_d",
+     "R1.b": "r1_b",
+     "R3.b": "r3_b",
+     "R4.b": "r4_b",
+     "R5.b": "r5_b",
+     "R7.b": "r7_b",
+     "V1.b": "remote",
+     "V2.b": "v2_b",
+     "V3.b": "v3_b"
+    },
+    "wires": [
+     {
+      "a": "v1_b",
+      "area_mm2": 2.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "r1_b",
+      "area_mm2": 2.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "r3_b",
+      "area_mm2": 2.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "c1_b",
+      "area_mm2": 2.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "c4_b",
+      "area_mm2": 2.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "r4_b",
+      "area_mm2": 2.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "r5_b",
+      "area_mm2": 2.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "c3_b",
+      "area_mm2": 2.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "f1_d",
+      "area_mm2": 2.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "r7_b",
+      "area_mm2": 2.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "v2_b",
+      "area_mm2": 2.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "v3_b",
+      "area_mm2": 2.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "c5_b",
+      "area_mm2": 2.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "remote",
+      "b": "v1_b",
+      "length_mm": 3000,
+      "ohms": 0.1428
+     }
+    ]
+   }
+  },
+  {
+   "idea": {
+    "chassis": "chassis",
+    "index": 0,
+    "kind": "join_resistor"
+   },
+   "options": {
+    "chassis": {
+     "chassis": {
+      "earth_volts": 0,
+      "metal": true,
+      "protection": "earth"
+     },
+     "other": {
+      "earth_volts": 0.02,
+      "metal": true,
+      "protection": "earth"
+     }
+    },
+    "frequency": 50,
+    "grid": {
+     "quality": "ideal",
+     "region": "europe"
+    },
+    "joins": [
+     {
+      "chassis": "chassis",
+      "farads": 1e-07,
+      "ohms": 10,
+      "point": "v1_b"
+     },
+     {
+      "chassis": "other",
+      "point": "remote"
+     }
+    ],
+    "mains": {
+     "V2": {
+      "rms": 200
+     },
+     "V3": {
+      "phase": 180,
+      "rms": 200
+     }
+    },
+    "signal": {
+     "amplitude": 0.1,
+     "source": "V1"
+    },
+    "terminals": {
+     "C1.b": "c1_b",
+     "C3.b": "c3_b",
+     "C4.b": "c4_b",
+     "C5.b": "c5_b",
+     "F1.d": "f1_d",
+     "R1.b": "r1_b",
+     "R3.b": "r3_b",
+     "R4.b": "r4_b",
+     "R5.b": "r5_b",
+     "R7.b": "r7_b",
+     "V1.b": "remote",
+     "V2.b": "v2_b",
+     "V3.b": "v3_b"
+    },
+    "wires": [
+     {
+      "a": "v1_b",
+      "area_mm2": 0.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "r1_b",
+      "area_mm2": 0.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "r3_b",
+      "area_mm2": 0.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "c1_b",
+      "area_mm2": 0.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "c4_b",
+      "area_mm2": 0.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "r4_b",
+      "area_mm2": 0.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "r5_b",
+      "area_mm2": 0.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "c3_b",
+      "area_mm2": 0.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "f1_d",
+      "area_mm2": 0.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "r7_b",
+      "area_mm2": 0.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "v2_b",
+      "area_mm2": 0.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "v3_b",
+      "area_mm2": 0.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "c5_b",
+      "area_mm2": 0.5,
+      "b": "star",
+      "length_mm": 50
+     },
+     {
+      "a": "remote",
+      "b": "v1_b",
+      "length_mm": 3000,
+      "ohms": 0.1428
+     }
+    ]
+   }
+  }
+ ],
+ "turretboard": [
+  {
+   "idea": {
+    "kind": "star",
+    "length_mm": 115
+   },
+   "options": {
+    "chassis": {
+     "chassis": {
+      "earth_volts": 0,
+      "metal": true,
+      "protection": "earth"
+     },
+     "other": {
+      "earth_volts": 0.02,
+      "metal": true,
+      "protection": "earth"
+     }
+    },
+    "frequency": 50,
+    "grid": {
+     "quality": "ideal",
+     "region": "europe"
+    },
+    "joins": [
+     {
+      "chassis": "chassis",
+      "point": "v1_b"
+     },
+     {
+      "chassis": "other",
+      "point": "remote"
+     }
+    ],
+    "mains": {
+     "V2": {
+      "rms": 200
+     },
+     "V3": {
+      "phase": 180,
+      "rms": 200
+     }
+    },
+    "signal": {
+     "amplitude": 0.1,
+     "source": "V1"
+    },
+    "terminals": {
+     "C1.b": "c1_b",
+     "C3.b": "c3_b",
+     "C4.b": "c4_b",
+     "C5.b": "c5_b",
+     "F1.d": "f1_d",
+     "R1.b": "r1_b",
+     "R3.b": "r3_b",
+     "R4.b": "r4_b",
+     "R5.b": "r5_b",
+     "R7.b": "r7_b",
+     "V1.b": "remote",
+     "V2.b": "v2_b",
+     "V3.b": "v3_b"
+    },
+    "wires": [
+     {
+      "a": "v1_b",
+      "area_mm2": 0.5,
+      "b": "star",
+      "length_mm": 115
+     },
+     {
+      "a": "c1_b",
+      "area_mm2": 0.5,
+      "b": "star",
+      "length_mm": 115
+     },
+     {
+      "a": "c3_b",
+      "area_mm2": 0.5,
+      "b": "star",
+      "length_mm": 115
+     },
+     {
+      "a": "c4_b",
+      "area_mm2": 0.5,
+      "b": "star",
+      "length_mm": 115
+     },
+     {
+      "a": "c5_b",
+      "area_mm2": 0.5,
+      "b": "star",
+      "length_mm": 115
+     },
+     {
+      "a": "f1_d",
+      "area_mm2": 0.5,
+      "b": "star",
+      "length_mm": 115
+     },
+     {
+      "a": "r1_b",
+      "area_mm2": 0.5,
+      "b": "star",
+      "length_mm": 115
+     },
+     {
+      "a": "r3_b",
+      "area_mm2": 0.5,
+      "b": "star",
+      "length_mm": 115
+     },
+     {
+      "a": "r4_b",
+      "area_mm2": 0.5,
+      "b": "star",
+      "length_mm": 115
+     },
+     {
+      "a": "r5_b",
+      "area_mm2": 0.5,
+      "b": "star",
+      "length_mm": 115
+     },
+     {
+      "a": "r7_b",
+      "area_mm2": 0.5,
+      "b": "star",
+      "length_mm": 115
+     },
+     {
+      "a": "v2_b",
+      "area_mm2": 0.5,
+      "b": "star",
+      "length_mm": 115
+     },
+     {
+      "a": "v3_b",
+      "area_mm2": 0.5,
+      "b": "star",
+      "length_mm": 115
+     },
+     {
+      "a": "remote",
+      "b": "v1_b",
+      "length_mm": 3000,
+      "ohms": 0.1428
+     }
+    ]
+   }
+  },
+  {
+   "idea": {
+    "area_mm2": 2.5,
+    "kind": "thicker_wires"
+   },
+   "options": {
+    "board": {
+     "area_mm2": 2.5,
+     "kind": "turretboard"
+    },
+    "chassis": {
+     "chassis": {
+      "earth_volts": 0,
+      "metal": true,
+      "protection": "earth"
+     },
+     "other": {
+      "earth_volts": 0.02,
+      "metal": true,
+      "protection": "earth"
+     }
+    },
+    "frequency": 50,
+    "grid": {
+     "quality": "ideal",
+     "region": "europe"
+    },
+    "joins": [
+     {
+      "chassis": "chassis",
+      "point": "a2"
+     },
+     {
+      "chassis": "other",
+      "point": "remote"
+     }
+    ],
+    "mains": {
+     "V2": {
+      "rms": 200
+     },
+     "V3": {
+      "phase": 180,
+      "rms": 200
+     }
+    },
+    "signal": {
+     "amplitude": 0.1,
+     "source": "V1"
+    },
+    "terminals": {
+     "V1.b": "remote"
+    },
+    "wires": [
+     {
+      "a": "remote",
+      "b": "a2",
+      "length_mm": 3000,
+      "ohms": 0.1428
+     }
+    ]
+   }
+  },
+  {
+   "idea": {
+    "chassis": "chassis",
+    "index": 0,
+    "kind": "join_resistor"
+   },
+   "options": {
+    "board": {
+     "area_mm2": 0.5,
+     "kind": "turretboard"
+    },
+    "chassis": {
+     "chassis": {
+      "earth_volts": 0,
+      "metal": true,
+      "protection": "earth"
+     },
+     "other": {
+      "earth_volts": 0.02,
+      "metal": true,
+      "protection": "earth"
+     }
+    },
+    "frequency": 50,
+    "grid": {
+     "quality": "ideal",
+     "region": "europe"
+    },
+    "joins": [
+     {
+      "chassis": "chassis",
+      "farads": 1e-07,
+      "ohms": 10,
+      "point": "a2"
+     },
+     {
+      "chassis": "other",
+      "point": "remote"
+     }
+    ],
+    "mains": {
+     "V2": {
+      "rms": 200
+     },
+     "V3": {
+      "phase": 180,
+      "rms": 200
+     }
+    },
+    "signal": {
+     "amplitude": 0.1,
+     "source": "V1"
+    },
+    "terminals": {
+     "V1.b": "remote"
+    },
+    "wires": [
+     {
+      "a": "remote",
+      "b": "a2",
+      "length_mm": 3000,
+      "ohms": 0.1428
+     }
+    ]
+   }
+  }
+ ]
+}

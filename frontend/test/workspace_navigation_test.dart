@@ -1,0 +1,80 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:tape_circuit_lab/design_system/workspace_navigation.dart';
+import 'package:tape_circuit_lab/l10n/app_localizations.dart';
+
+void main() {
+  testWidgets('switches editor and opens lab without losing selection', (
+    tester,
+  ) async {
+    var current = 'schematic';
+    var labOpened = false;
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: const [
+          AppLocalizations.delegate,
+          ...GlobalMaterialLocalizations.delegates,
+        ],
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: StatefulBuilder(
+          builder: (context, update) => Scaffold(
+            body: WorkspaceNavigation(
+              current: current,
+              onSelect: (value) => update(() => current = value),
+              onLab: () => labOpened = true,
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.byKey(const ValueKey('workspace-stripboard')));
+    await tester.pump();
+    expect(current, 'stripboard');
+    expect(
+      tester
+          .widget<Semantics>(
+            find
+                .ancestor(
+                  of: find.byKey(const ValueKey('workspace-stripboard')),
+                  matching: find.byType(Semantics),
+                )
+                .first,
+          )
+          .properties
+          .selected,
+      isTrue,
+    );
+    await tester.tap(find.byKey(const ValueKey('workspace-lab')));
+    expect(labOpened, isTrue);
+    expect(current, 'stripboard');
+  });
+
+  testWidgets('destinations wrap in a narrow window and remain reachable', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(480, 600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    String? selected;
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: const [
+          AppLocalizations.delegate,
+          ...GlobalMaterialLocalizations.delegates,
+        ],
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: WorkspaceNavigation(
+            current: 'schematic',
+            onSelect: (value) => selected = value,
+            onLab: () {},
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.byKey(const ValueKey('workspace-stripboard')));
+    expect(selected, 'stripboard');
+    expect(tester.takeException(), isNull);
+  });
+}

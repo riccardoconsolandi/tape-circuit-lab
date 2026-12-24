@@ -1,0 +1,2075 @@
+{
+  "@@locale": "it",
+  "schematic": "Schema",
+  "breadboard": "Breadboard",
+  "perfboard": "Millefori",
+  "stripboard": "Basetta a piste",
+  "signalLab": "Laboratorio segnali",
+  "language": "Lingua",
+  "systemDefault": "Impostazione di sistema",
+  "italian": "Italiano",
+  "english": "English",
+  "select": "Seleziona",
+  "wire": "Collegamento",
+  "ground": "Massa",
+  "resistor": "Resistore",
+  "capacitor": "Condensatore",
+  "inductor": "Induttore",
+  "voltageSource": "Generatore di tensione",
+  "currentSource": "Generatore di corrente",
+  "diode": "Diodo",
+  "transistor": "Transistor",
+  "potentiometer": "Potenziometro",
+  "operationalAmplifier": "Amplificatore operazionale",
+  "switchComponent": "Interruttore",
+  "connector": "Connettore",
+  "transformer": "Trasformatore",
+  "guideR": "Resistore\nLimita la corrente e converte energia elettrica in calore.\nPer un resistore lineare ideale: V = R·I; potenza assorbita P = V·I.",
+  "guideC": "Condensatore\nImmagazzina energia nel campo elettrico e può accoppiare o filtrare segnali.\nPer capacità costante: i = C·dv/dt; energia E = ½C·V².",
+  "guideL": "Induttore\nImmagazzina energia nel campo magnetico e si oppone alle variazioni di corrente.\nPer induttanza costante: v = L·di/dt; energia E = ½L·I².",
+  "guideV": "Generatore di tensione\nImpone una tensione fra i terminali. Una sorgente ideale non ha limite di corrente; un alimentatore reale sì.",
+  "guideI": "Generatore di corrente\nImpone una corrente nei terminali. Una sorgente ideale non ha limite di tensione disponibile; una reale sì.",
+  "guideD": "Diodo\nUna giunzione a semiconduttore conduce in modo asimmetrico e può raddrizzare o limitare segnali. La corrente dipende in modo non lineare da tensione, temperatura e modello.",
+  "guideQ": "Transistor BJT\nPuò amplificare o funzionare da interruttore. La corrente di collettore dipende dalla tensione base-emettitore e dalla regione di funzionamento; il guadagno non è universale.",
+  "guideJ": "JFET\nUn transistor a effetto di campo controlla la corrente nel canale tramite la tensione gate-source. Il comportamento dipende dalla polarizzazione e dal modello.",
+  "guideM": "MOSFET\nUn transistor a effetto di campo controlla la corrente nel canale tramite la tensione di gate. La soglia non indica la piena conduzione: contano modello e limiti nominali.",
+  "guideP": "Potenziometro\nUn partitore resistivo regolabile. Con un carico collegato, l’uscita dipende sia dalla resistenza sia dal circuito.",
+  "guideU": "Amplificatore operazionale\nAmplifica la differenza tra gli ingressi, spesso con retroazione. I modelli ideali trascurano limiti come alimentazione, banda e corrente d’uscita.",
+  "guideA": "Operazionale doppio alimentato\nAmplificatore con collegamenti di alimentazione espliciti. Comportamento e limiti dipendono da modello e alimentazione.",
+  "guideS": "Interruttore\nCambia la connessione fra i terminali. I modelli idealizzati possono trascurare resistenza di contatto, rimbalzo e limiti nominali.",
+  "guideK": "Connettore\nDefinisce terminali elettrici esterni. Prima del montaggio verifica piedinatura e valori nominali.",
+  "guideF": "Trasformatore\nAvvolgimenti accoppiati trasferiscono energia attraverso il flusso magnetico. La tensione indotta segue la legge di Faraday; i modelli possono trascurare saturazione e perdite.",
+  "guideT": "Triodo\nUna valvola usa la tensione di griglia per controllare la corrente di placca. Il modello dipende dalla polarizzazione; i circuiti reali possono avere tensioni pericolose.",
+  "guideH": "Valvola multisezione\nModello virtuale di valvola a più terminali. Verifica ipotesi e piedinatura; i circuiti reali possono avere tensioni pericolose.",
+  "guideX": "Sottocircuito\nBlocco circuitale riutilizzabile. Comportamento, terminali e limiti dipendono dal modello scelto.",
+  "paletteHint": "Sosta su un elemento per scoprirne funzione e principi.",
+  "newAction": "Nuovo",
+  "saveAction": "Salva",
+  "openAction": "Apri",
+  "modelsAction": "Modelli",
+  "undoAction": "Annulla",
+  "redoAction": "Ripeti",
+  "presentAction": "Presenta",
+  "exitAction": "Esci",
+  "annotateAction": "Annota",
+  "examplesMenu": "Esempi",
+  "helpTitle": "Guida iniziale",
+  "helpSearch": "Cerca nella guida",
+  "helpNoResults": "Nessun argomento trovato",
+  "helpStartTitle": "Creare, aprire e salvare un progetto",
+  "helpStartBody": "File → Nuovo svuota il disegno ed Esempi carica un circuito pronto: entrambi sostituiscono la bozza corrente e Annulla la riporta indietro. Home elenca i progetti salvati e i primi esempi.\nSalva crea un’istantanea con nome (lettere, cifre, - e _). File → Apri le elenca. Se il nome è già usato, l’app chiede conferma prima di sostituire la copia; Salva con nome… parte da un nome vuoto.\nLa bozza corrente è conservata automaticamente, anche dopo la chiusura.",
+  "helpEditTitle": "Inserire, selezionare, spostare e ruotare componenti",
+  "helpEditBody": "In Schema apri una finestrella a sinistra e scegli un componente, oppure premi la sua lettera: R resistore, C condensatore, L induttore, V e I generatori, D diodo, Q transistor e così via; ogni lettera è scritta nell’elenco. Il simbolo segue il mouse e ogni clic ne inserisce uno. Spazio o ⌘R lo ruota. Esc o il tasto destro lo posa.\nCon Seleziona, fai clic su un componente per ispezionarlo e trascinalo per spostarlo. Trascina nel vuoto per selezionare un’area, ⌘A seleziona tutto: poi trascina un componente per spostarli tutti. Spazio o ⌘R ruota la selezione, Canc la elimina. Maiusc+clic aggiunge o toglie un componente.\nLa rotella o due dita che si allargano ingrandiscono nel punto del puntatore; due dita o il trascinamento col tasto destro spostano il foglio. ⌘0 adatta il circuito; gli stessi comandi sono in basso a destra.\nSpostare il disegno non cambia mai i collegamenti elettrici.",
+  "helpSimulationTitle": "Punto di lavoro",
+  "helpSimulationBody": "OP calcola tensioni e correnti continue a regime, con condensatori aperti e induttori in corto. Con i transistor parti da qui: se la polarizzazione è sbagliata, lo sarà ogni altra analisi.\nLa legge di Ohm V = R·I e la potenza P = V·I legano i numeri.\nI risultati compaiono sullo schema accanto ai nodi, con la regione di ogni transistor: attiva, saturazione o interdizione. Nel pannello delle analisi, Curve del dispositivo disegna le caratteristiche di uscita di un componente con la retta di carico imposta dal resto del circuito. La retta trascura la corrente di base.",
+  "helpAudioTitle": "Importare, simulare e confrontare audio",
+  "helpAudioBody": "Apri Laboratorio segnali → Audio. Scegli la sorgente e la tensione di picco corrispondente al fondo scala, poi Carica e simula un WAV. Si elaborano fino a 48.000 campioni, non in tempo reale.\nPuoi scegliere la resistenza della sorgente, il sovracampionamento (più punti, meno aliasing, più attesa) e la frequenza del WAV prodotto.\nRiproduci originale ed elaborato per confrontarli: l’A/B usa un unico guadagno, quindi la differenza di livello è reale. Dopo una modifica al circuito usa Risimula WAV: il risultato precedente non è più attuale. Il volume di ascolto non è la tensione simulata; parti basso.",
+  "helpPhysicalTitle": "Costruire su breadboard, millefori, basetta a piste o scheda a torrette",
+  "helpPhysicalBody": "Scegli la basetta, poi Genera, oppure Nuova e posiziona i componenti a mano con Piazza. Trascina per spostare; Ruota, Blocca e Contenitore sono nella barra. Su una basetta a piste, Aggiungi taglio interrompe una pista tra due fori.\nPer circuiti a valvole e ad alta tensione usa la scheda a torrette: i componenti vanno tra le torrette, valvole e trasformatori sul telaio. In Opzioni c’è la distanza minima tra reti, da prendere dalla norma applicabile.\nVerifica confronta il rame con lo schema e trova corti e collegamenti mancanti. OP come cablato simula ciò che la basetta collega davvero.\nControlla sempre piedinatura, polarità e valori nominali sul componente reale. Il programma non certifica la sicurezza dei circuiti di rete o ad alta tensione.",
+  "helpAiTitle": "Collegare un client AI o MCP",
+  "helpAiBody": "L’accesso esterno resta spento finché non lo attivi con Accesso esterno nella riga delle aree. Scegli Leggere e simulare, oppure consenti anche le modifiche, poi copia la voce per Codex o Claude nella configurazione del client.\nIl client lavora sul progetto aperto qui: le sue modifiche compaiono in questa finestra e Annulla le ripristina. Se modificate entrambi, la richiesta più vecchia è rifiutata. Disattivare l’accesso lo revoca subito. Salva prima di far modificare un client e controlla i suoi risultati.",
+  "exampleMore": "Altri esempi…",
+  "exampleRc": "Filtro RC passa-basso",
+  "exampleDivider": "Partitore di tensione",
+  "exampleHighpass": "Filtro RC passa-alto",
+  "exampleBjt": "Amplificatore a transistor",
+  "exampleClip": "Clipping a diodi",
+  "exampleFuzz": "Stadio fuzz",
+  "exampleOpamp": "Operazionale non invertente",
+  "examplePot": "Potenziometro",
+  "boardMenu": "Basetta",
+  "viewMenu": "Vista",
+  "setupMenu": "Configurazione",
+  "analysisHeading": "Analisi",
+  "optionsAction": "Opzioni",
+  "runAction": "Esegui",
+  "inspectorHint": "Seleziona un componente per modificarlo. Trascinalo per spostarlo, oppure trascina nel vuoto per selezionare un’area. Clicca un pin per misurare, un collegamento per selezionarlo.",
+  "guideSelect": "Seleziona e ispeziona un componente. Trascinalo per cambiarne la posizione senza modificare i collegamenti elettrici.",
+  "guideWire": "Collega due terminali allo stesso nodo elettrico. La legge di Kirchhoff delle correnti afferma che la somma algebrica delle correnti in un nodo è zero.",
+  "guideGround": "Nodo di riferimento per le tensioni del circuito. Scegliere un riferimento non realizza di per sé la messa a terra di protezione e non rende sicuro un circuito.",
+  "guideOp": "Punto di lavoro: calcola tensioni e correnti continue per i modelli e le condizioni di polarizzazione scelti.",
+  "guideAc": "Analisi AC: calcola la risposta in frequenza per piccoli segnali intorno al punto di lavoro. Non è un’analisi della distorsione a grande segnale.",
+  "guideTran": "Analisi transitoria: segue tensioni e correnti nel tempo, usando i modelli del circuito e lo stimolo specificato.",
+  "labTitle": "Laboratorio segnali ed esportazione",
+  "labAnalysis": "Analisi",
+  "labAudio": "Audio",
+  "labExport": "Esporta",
+  "labFrequency": "Frequenza sinusoidale",
+  "labAmplitude": "Picco / fondo scala",
+  "labTone2": "Secondo tono",
+  "labOffset": "Offset continuo",
+  "labSettling": "Cicli di assestamento",
+  "labWav": "Elaborazione offline, fino a 48.000 campioni. A e B vengono riprodotti con lo stesso guadagno.",
+  "labStartFrame": "Campione iniziale",
+  "labLength": "Lunghezza",
+  "labRemoveDc": "Rimuovi continua dal segnale elaborato",
+  "labLoad": "Carica e simula",
+  "labResimulate": "Risimula WAV",
+  "labClose": "Chiudi",
+  "labCancelJob": "Annulla simulazione",
+  "labDrive": "Generatore",
+  "labLoop": "Ripeti",
+  "labVolume": "Volume",
+  "labStop": "Ferma",
+  "labPause": "Pausa",
+  "labResume": "Riprendi",
+  "validateAction": "Verifica",
+  "importZip": "Importa ZIP",
+  "exportZip": "Esporta ZIP",
+  "exportZipResults": "Esporta ZIP + risultati",
+  "exportFolder": "Cartella di esportazione…",
+  "askSave": "Chiedi dove salvare",
+  "importJson": "Importa JSON",
+  "copyJson": "Copia JSON",
+  "recoverAction": "Recupera",
+  "clearWav": "Rimuovi WAV salvato",
+  "splitToggle": "Attiva/disattiva vista affiancata",
+  "dedicatedWindow": "Apri finestra dedicata",
+  "liveSettings": "Impostazioni Live",
+  "resetZoom": "Reimposta zoom",
+  "fitWindow": "Adatta alla finestra",
+  "toggleLibrary": "Mostra/nascondi libreria",
+  "toggleInspector": "Mostra/nascondi proprietà",
+  "acRange": "Intervallo AC",
+  "transientSource": "Sorgente transitoria",
+  "rotateAction": "Ruota",
+  "duplicateAction": "Duplica",
+  "deleteAction": "Elimina",
+  "importModel": "Importa modello",
+  "packagePinout": "Contenitore e piedinatura",
+  "toleranceRatings": "Tolleranza e valori nominali",
+  "modelCatalog": "Catalogo dei modelli",
+  "reducedDcTeachingSets": "Modelli didattici DC semplificati · NPN",
+  "modelCatalogDisclaimer": "Non sono disponibili modelli del produttore verificati o validazioni sperimentali. Gli altri dispositivi integrati usano modelli ideali o generici.",
+  "unavailableModels": "Modelli non disponibili",
+  "changeTubeTerminalMap": "Modifica la piedinatura della valvola",
+  "tubeTerminalMapWarning": "La nuova valvola ha una piedinatura diversa. Sarà scollegata per consentire nuovi collegamenti. Annulla ripristina il tipo e i collegamenti precedenti.",
+  "changeType": "Cambia tipo",
+  "probeAction": "Sonda {terminal}",
+  "@probeAction": {
+    "placeholders": {
+      "terminal": {
+        "type": "String"
+      }
+    }
+  },
+  "probeMeasuring": "Misura in corso…",
+  "probeFailed": "Misura non riuscita",
+  "probeNoData": "Nessuna misura",
+  "probeNoInput": "Guadagno non disponibile: ingresso non rilevato",
+  "probeNoSignal": "Nessun segnale su questo nodo: il guadagno è zero",
+  "probeTimeView": "Vista nel tempo",
+  "probeFrequencyView": "Vista in frequenza",
+  "probeGround": "La massa non può essere misurata",
+  "probeNoSource": "Nessuna sorgente di stimolo da usare come ingresso",
+  "probeSourceUnavailable": "La sorgente di stimolo configurata non è disponibile",
+  "probeDifferentialUnsupported": "L'ingresso differenziale della sorgente non è ancora supportato",
+  "probeSourceGround": "Il nodo positivo del generatore è a massa",
+  "probeRcLowPass": "Possibile passa-basso RC ({parts})",
+  "@probeRcLowPass": {
+    "placeholders": {
+      "parts": {
+        "type": "String"
+      }
+    }
+  },
+  "boardSelectHint": "Seleziona un componente o ispeziona un foro.",
+  "boardChanged": "Circuito modificato • seleziona un componente o ispeziona un foro.",
+  "boardWorking": "Elaborazione…",
+  "boardUpdated": "Aggiornato • esegui Verifica per controllare questa revisione",
+  "boardUnpowered": "Solo continuità a circuito non alimentato • nessuna certificazione di sicurezza",
+  "boardChooseFirst": "Scegli prima un componente",
+  "boardSaveCancelled": "Salvataggio annullato",
+  "boardNoIssues": "Nessun problema rilevato. Controlla contenitore e valori nominali reali prima dell'uso.",
+  "boardCancel": "Annulla",
+  "boardClose": "Chiudi",
+  "boardApply": "Applica",
+  "boardOptionsPrompt": "Opzioni basetta • applicate con Nuova o Genera",
+  "boardExport": "Esporta",
+  "boardNew": "Nuova",
+  "boardUseOptions": "Usa le opzioni",
+  "boardReplaceTitle": "Sostituire il layout?",
+  "boardReplaceBody": "Posizioni e collegamenti attuali saranno cancellati.",
+  "boardOptions": "Opzioni",
+  "boardPackages": "Contenitori",
+  "boardShow3d": "Mostra 3D",
+  "boardHide3d": "Nascondi 3D",
+  "boardValidate": "Verifica",
+  "boardInspect": "Ispeziona",
+  "boardPan": "Sposta vista",
+  "boardPlace": "Piazza",
+  "boardAddJumper": "Aggiungi ponticello",
+  "boardRemoveJumper": "Rimuovi ponticello",
+  "boardAddSolder": "Aggiungi saldatura",
+  "boardRemoveSolder": "Rimuovi saldatura",
+  "boardAddCut": "Aggiungi taglio",
+  "boardAreaTitle": "Area occupata",
+  "boardAreaOverlay": "Contorno indicativo · non è un piano di taglio",
+  "boardAreaHide": "Nascondi contorno",
+  "boardAreaEmpty": "Non ci sono terminali posizionati, fili, saldature o tagli da misurare.",
+  "boardAreaHoles": "Estensione occupata (colonne × righe)",
+  "boardAreaCentres": "Distanza tra i centri dei fori estremi",
+  "boardAreaEnvelope": "Ingombro indicativo inclusi i componenti",
+  "boardAreaMargin": "Margine indicativo ai bordi",
+  "boardAreaUnknown": "Dimensioni esterne o sconosciute",
+  "boardAreaExceeds": "L'ingombro stimato supera i bordi della basetta attuale.",
+  "boardAreaDisclaimer": "Solo una stima: verifica dimensioni reali, percorso dei fili, continuità del rame, margini e tolleranze del materiale prima del taglio. Il layout non è stato modificato né certificato.",
+  "boardRemoveCut": "Rimuovi taglio",
+  "boardTop": "Sopra",
+  "boardBottom": "Sotto",
+  "boardCopper": "Rame",
+  "boardPart": "Componente",
+  "boardPackage": "Contenitore",
+  "boardRotate": "Ruota",
+  "boardLock": "Blocca",
+  "boardUnlock": "Sblocca",
+  "boardSpan": "Passo terminali",
+  "boardUnplace": "Rimuovi",
+  "boardPinout": "Piedinatura",
+  "boardOptimize": "Ottimizza",
+  "boardAssembly": "Montaggio",
+  "boardEndGuide": "Chiudi guida",
+  "boardAsWired": "OP come cablato",
+  "boardCircuitEdit": "Modifica schema",
+  "boardAdoptTitle": "Adottare i collegamenti fisici?",
+  "boardAdoptBody": "Sostituisce i collegamenti dello schema con questo layout. Le sole modifiche al layout non cambiano mai lo schema.",
+  "boardResetView": "Ripristina vista",
+  "boardBack": "Indietro",
+  "boardDone": "Fatto",
+  "boardReopen": "Riapri",
+  "boardNext": "Avanti",
+  "boardExpand": "Ingrandisci la basetta",
+  "boardEmpty": "Crea una basetta o genera un layout.\nControlla contenitore, polarità e valori nominali prima del montaggio.",
+  "boardInfo": "Info",
+  "boardPhysicalValidation": "Verifica fisica",
+  "boardAsWiredTitle": "Come cablato • punto di lavoro",
+  "boardUnchecked": "Non verificata",
+  "boardNeedsAttention": "Layout da controllare",
+  "boardConnectivityValid": "Connettività valida",
+  "boardConnectivityUnchecked": "Connettività non verificata",
+  "boardRatings": "Valori nominali",
+  "boardAssemblyVerified": "Montaggio verificato",
+  "boardAssemblyUnverified": "Montaggio non verificato",
+  "boardRunValidate": "Esegui Verifica per controllare il layout.",
+  "boardComponents": "componenti",
+  "boardSolderLayer": "saldature",
+  "boardCopperLayer": "rame",
+  "boardCutsLayer": "tagli",
+  "boardJumpersLayer": "ponticelli",
+  "boardBomLayer": "distinta",
+  "boardProjectLayer": "progetto",
+  "boardAssemblyLayer": "montaggio",
+  "boardWiringLayer": "cablaggio",
+  "boardGenerate": "Genera layout {board}",
+  "boardTool": "Strumento • {tool}",
+  "boardFromHole": "Da {hole} • seleziona il secondo foro",
+  "boardClickHole": "Fai clic su un foro per {part}",
+  "boardPackageChosen": "{part}: {package}. Fai clic su un foro o genera il layout.",
+  "boardSaved": "Salvato {name}",
+  "boardPending": "Basetta in preparazione • {settings}",
+  "boardProgress": "{done}/{total} completati • Passo {step}/{total}  {text}",
+  "@boardGenerate": {
+    "placeholders": {
+      "board": {
+        "type": "String"
+      }
+    }
+  },
+  "@boardTool": {
+    "placeholders": {
+      "tool": {
+        "type": "String"
+      }
+    }
+  },
+  "@boardFromHole": {
+    "placeholders": {
+      "hole": {
+        "type": "String"
+      }
+    }
+  },
+  "@boardClickHole": {
+    "placeholders": {
+      "part": {
+        "type": "String"
+      }
+    }
+  },
+  "@boardPackageChosen": {
+    "placeholders": {
+      "part": {
+        "type": "String"
+      },
+      "package": {
+        "type": "String"
+      }
+    }
+  },
+  "@boardSaved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@boardPending": {
+    "placeholders": {
+      "settings": {
+        "type": "String"
+      }
+    }
+  },
+  "@boardProgress": {
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      },
+      "step": {
+        "type": "String"
+      },
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "boardRatingScreened": "controllati",
+  "boardRatingNotRated": "non valutati",
+  "boardRatingNotRun": "non eseguiti",
+  "probeRcHighPass": "Possibile passa-alto RC ({parts})",
+  "@probeRcHighPass": {
+    "placeholders": {
+      "parts": {
+        "type": "String"
+      }
+    }
+  },
+  "probeDivider": "Possibile partitore resistivo ({parts})",
+  "@probeDivider": {
+    "placeholders": {
+      "parts": {
+        "type": "String"
+      }
+    }
+  },
+  "probeClipper": "Possibile rete di clipping a diodi ({parts})",
+  "@probeClipper": {
+    "placeholders": {
+      "parts": {
+        "type": "String"
+      }
+    }
+  },
+  "probeInverting": "Possibile amplificatore invertente ({parts})",
+  "@probeInverting": {
+    "placeholders": {
+      "parts": {
+        "type": "String"
+      }
+    }
+  },
+  "probeNonInverting": "Possibile amplificatore non invertente ({parts})",
+  "@probeNonInverting": {
+    "placeholders": {
+      "parts": {
+        "type": "String"
+      }
+    }
+  },
+  "probeBuffer": "Possibile buffer ({parts})",
+  "@probeBuffer": {
+    "placeholders": {
+      "parts": {
+        "type": "String"
+      }
+    }
+  },
+  "probeCommonEmitter": "Possibile stadio a emettitore comune ({parts})",
+  "@probeCommonEmitter": {
+    "placeholders": {
+      "parts": {
+        "type": "String"
+      }
+    }
+  },
+  "probeFollower": "Possibile inseguitore di emettitore ({parts})",
+  "@probeFollower": {
+    "placeholders": {
+      "parts": {
+        "type": "String"
+      }
+    }
+  },
+  "theme": "Tema",
+  "themeLight": "Chiaro",
+  "themeDark": "Scuro",
+  "uiMode": "Modalità",
+  "uiBeginner": "Base",
+  "uiExpert": "Esperto",
+  "beginnerPick": "Seleziona un componente per capire cosa fa e a cosa è collegato.",
+  "beginnerValue": "Valore: {value}",
+  "@beginnerValue": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "beginnerConnection": "Terminale {terminal} → nodo {node}, con {others}",
+  "@beginnerConnection": {
+    "placeholders": {
+      "terminal": {
+        "type": "String"
+      },
+      "node": {
+        "type": "String"
+      },
+      "others": {
+        "type": "String"
+      }
+    }
+  },
+  "beginnerAlone": "Terminale {terminal} → nodo {node}, nient'altro collegato",
+  "@beginnerAlone": {
+    "placeholders": {
+      "terminal": {
+        "type": "String"
+      },
+      "node": {
+        "type": "String"
+      }
+    }
+  },
+  "beginnerVoltages": "Tensioni",
+  "beginnerVoltagesHint": "Tensione a riposo di ogni nodo (punto di lavoro DC).",
+  "beginnerCurrents": "Correnti e consumo",
+  "beginnerCurrentsHint": "Correnti e potenza nel punto di lavoro DC.",
+  "beginnerResponse": "Risposta in frequenza",
+  "beginnerResponseHint": "Quanto passa ogni frequenza, e con quale fase (AC).",
+  "beginnerTime": "Segnale nel tempo",
+  "beginnerTimeHint": "La forma d'onda al nodo scelto (transitorio).",
+  "beginnerSound": "Suono e distorsione",
+  "beginnerSoundHint": "Spettro, THD e ascolto nel laboratorio segnali.",
+  "beginnerAssembly": "Per costruirlo apri Breadboard, Millefori o Basetta a piste e segui i passi di montaggio. Controlla prima i valori nominali.",
+  "uiCancel": "Annulla",
+  "uiApply": "Applica",
+  "uiClose": "Chiudi",
+  "uiStop": "Interrompi",
+  "uiHide": "Nascondi",
+  "uiClear": "Svuota",
+  "uiFlipH": "Specchia orizz.",
+  "uiFlipV": "Specchia vert.",
+  "uiGang": "Accoppia",
+  "uiPreferred": "Valori normalizzati",
+  "uiType": "Tipo",
+  "uiTubeType": "Tipo di valvola (virtuale)",
+  "uiLabExport": "Laboratorio / Esporta",
+  "realConditions": "Condizioni reali",
+  "realConditionsHelp": "TRAN mostra anche ronzio, difetti della rete e dei collegamenti, impostati in Ronzio e masse.",
+  "realIdeal": "ideale",
+  "realReal": "reale",
+  "humMarksClose": "Nascondi i punti di ronzio",
+  "uiHum": "Ronzio e masse…",
+  "uiCopyNetlist": "Copia netlist",
+  "uiCopyRows": "Copia dati",
+  "uiCopyLog": "Copia registro",
+  "uiFreezeA": "Fissa A",
+  "uiClearRef": "Rimuovi riferimento",
+  "uiPinTrace": "Fissa traccia",
+  "uiEnlargeResults": "Ingrandisci",
+  "uiRestoreResults": "Riduci",
+  "uiReady": "Pronto",
+  "uiWorking": "Elaborazione…",
+  "uiSaved": "Salvato",
+  "uiConnecting": "Connessione…",
+  "uiApplyTo": "Applica a {id}",
+  "@uiApplyTo": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "uiPartsSelected": "{count} componenti selezionati",
+  "@uiPartsSelected": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "uiSwitch": "Interruttore {state}",
+  "@uiSwitch": {
+    "placeholders": {
+      "state": {
+        "type": "String"
+      }
+    }
+  },
+  "uiLiveTitle": "Simulazione dal vivo",
+  "uiLiveHint": "Prima le analisi rapide. I cursori applicano al rilascio. L'audio riusa la sorgente associata al circuito.",
+  "uiDebounce": "Ritardo di aggiornamento  {ms} ms",
+  "@uiDebounce": {
+    "placeholders": {
+      "ms": {
+        "type": "String"
+      }
+    }
+  },
+  "uiOpTitle": "Punto di lavoro • corrente entrante nel terminale",
+  "uiAbsorbed": "Potenza assorbita",
+  "ui3dNotice": "Vista 3D • posizioni a lato e percorsi dei fili sono indicativi",
+  "ui3dReset": "Ripristina vista",
+  "ui3dFocus": "Centra selezione",
+  "ui3dChoose": "Scegli una vista della basetta",
+  "ui3dView": "Vista",
+  "ui3dProjection": "Proiezione",
+  "ui3dOrthographic": "Ortogonale",
+  "ui3dPerspective": "Prospettica",
+  "ui3dIsometric": "Isometrica",
+  "ui3dTop": "Sopra",
+  "ui3dBottom": "Sotto",
+  "ui3dFront": "Fronte",
+  "ui3dBack": "Retro",
+  "ui3dLeft": "Sinistra",
+  "ui3dRight": "Destra",
+  "ui3dJumper": "Ponticello: {from} → {to}",
+  "@ui3dJumper": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "layoutDesign": "Disposizione: progetto del circuito",
+  "layoutAnalysis": "Disposizione: analisi scientifica",
+  "layoutAudio": "Disposizione: elaborazione audio",
+  "layoutAssembly": "Disposizione: montaggio fisico",
+  "layoutPresentation": "Disposizione: presentazione",
+  "layoutReset": "Ripristina disposizione",
+  "ui3dMode": "Modalità",
+  "ui3dModeTip": "Scegli come disegnare i corpi dei componenti",
+  "ui3dModeNormal": "Normale",
+  "ui3dModeXray": "Raggi X",
+  "ui3dModeWiring": "Cablaggio",
+  "ui3dModeFocus": "Focus componente",
+  "stepPrepare": "Prepara la basetta ({board}) con l'alimentazione scollegata. Controlla passo {pitch} mm, gruppi di contatti, alloggiamento dei terminali, polarità e valori nominali. La connettività non è una certificazione di sicurezza.",
+  "@stepPrepare": {
+    "placeholders": {
+      "board": {
+        "type": "String"
+      },
+      "pitch": {
+        "type": "String"
+      }
+    }
+  },
+  "stepWarning": "Controlla prima dell'installazione. {detail}",
+  "@stepWarning": {
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "stepCut": "Interrompi il rame tra {a} e {z}. Verifica l'isolamento prima di collegare.",
+  "@stepCut": {
+    "placeholders": {
+      "a": {
+        "type": "String"
+      },
+      "z": {
+        "type": "String"
+      }
+    }
+  },
+  "stepActionInsert": "Inserisci",
+  "stepActionWire": "Collega all'esterno",
+  "stepTerminal": "{number} {label} ({terminal}) a {hole}",
+  "@stepTerminal": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      },
+      "label": {
+        "type": "String"
+      },
+      "terminal": {
+        "type": "String"
+      },
+      "hole": {
+        "type": "String"
+      }
+    }
+  },
+  "stepInsert": "{action} {id} {value} {units} · {name} · {rotation}°. {orientation}. {terminals}. {polarity} Controlla ogni terminale.",
+  "@stepInsert": {
+    "placeholders": {
+      "action": {
+        "type": "String"
+      },
+      "id": {
+        "type": "String"
+      },
+      "value": {
+        "type": "String"
+      },
+      "units": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      },
+      "rotation": {
+        "type": "String"
+      },
+      "orientation": {
+        "type": "String"
+      },
+      "terminals": {
+        "type": "String"
+      },
+      "polarity": {
+        "type": "String"
+      }
+    }
+  },
+  "stepSolder": "Salda {id} su {holes}. Controlla che non ci siano ponti.",
+  "@stepSolder": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      },
+      "holes": {
+        "type": "String"
+      }
+    }
+  },
+  "stepJoinSolder": "Unisci con saldatura",
+  "stepJoinJumper": "Inserisci un ponticello isolato",
+  "stepSolderEndpoints": "Salda le estremità. ",
+  "stepJoin": "{action} da {a} a {z}. {endpoints}Controlla la continuità.",
+  "@stepJoin": {
+    "placeholders": {
+      "action": {
+        "type": "String"
+      },
+      "a": {
+        "type": "String"
+      },
+      "z": {
+        "type": "String"
+      },
+      "endpoints": {
+        "type": "String"
+      }
+    }
+  },
+  "stepContinuity": "Con l'alimentazione scollegata controlla la continuità tra {holes}.",
+  "@stepContinuity": {
+    "placeholders": {
+      "holes": {
+        "type": "String"
+      }
+    }
+  },
+  "stepBridges": "Controlla che non ci siano ponti involontari tra reti distinte rappresentate da {holes}. Tieni conto dei percorsi attraverso i componenti. Verifica in modo indipendente prima di alimentare.",
+  "@stepBridges": {
+    "placeholders": {
+      "holes": {
+        "type": "String"
+      }
+    }
+  },
+  "ui3dModePinout": "Piedinatura",
+  "workflowGuide": "Guida di lavoro",
+  "workflowDesign": "Progetta",
+  "workflowSimulate": "Simula",
+  "workflowListen": "Ascolta",
+  "workflowPrototype": "Prototipa",
+  "workflowValidate": "Valida",
+  "workflowBuild": "Costruisci",
+  "workflowShow": "Mostra guida di lavoro",
+  "workflowHide": "Nascondi guida di lavoro",
+  "cutTitle": "Dimensioni e taglio",
+  "cutMargin": "Margine attorno a fori e corpi",
+  "cutTolerance": "Materiale in più per lato tagliato",
+  "cutInvalidNumber": "Inserisci un margine da 0 a 50 mm e un sovrametallo da 0 a 10 mm.",
+  "cutFinished": "Basetta finita",
+  "cutHoles": "fori",
+  "cutRough": "Taglio grezzo, prima di rifinire",
+  "cutEdgeDistance": "Dal centro del foro estremo al bordo",
+  "cutSides": "Lati da tagliare",
+  "cutNone": "Nessuno, la basetta ha già queste dimensioni",
+  "cutLeft": "sinistra",
+  "cutRight": "destra",
+  "cutTop": "sopra",
+  "cutBottom": "sotto",
+  "cutMissingDimensions": "Dimensioni del corpo sconosciute, non incluse",
+  "cutExternalParts": "Componenti esterni alla basetta, non inclusi",
+  "cutWirePaths": "Percorso dei fili esterni non definito",
+  "cutIndicative": "Dimensioni indicative, misura il componente reale",
+  "cutOverlap": "Corpi sovrapposti",
+  "cutJumperCrosses": "Ponticello che attraversa un corpo",
+  "cutMarginLimited": "Il margine richiesto non c’è sul lato",
+  "cutBeyondEdge": "Un corpo supera il bordo sul lato",
+  "cutNotValid": "Il layout non supera la verifica: correggilo prima di tagliare",
+  "cutDisclaimer": "I tagli cadono a metà tra due file di fori. È una stima dalla geometria salvata, non una certificazione: misura prima basetta, componenti e spessore della lama.",
+  "cutShow": "Mostra contorno",
+  "cutOutline": "Taglio proposto",
+  "cutApply": "Ridimensiona la basetta…",
+  "cutConfirmAction": "Conferma ridimensionamento",
+  "cutConfirm": "Si tolgono solo righe e colonne vuote. Componenti, collegamenti, tagli delle piste e reti restano, ma i fori sono rinominati da A1 e il montaggio riparte da capo. Annulla ripristina la basetta.",
+  "cutApplied": "Basetta ridimensionata • Annulla la ripristina",
+  "cutOccupiedRows": "Righe occupate",
+  "cutCompatible": "Formati compatibili (punti)",
+  "cutNoPreset": "Nessuno dei formati predefiniti",
+  "cutBreadboardNote": "Una breadboard non si taglia mai: scegli un formato compatibile. Il layout non è stato modificato.",
+  "cutLayer": "piano di taglio",
+  "accessMenu": "Accesso esterno",
+  "accessTitle": "Accesso esterno per client AI e MCP",
+  "accessOn": "Accesso esterno attivo",
+  "accessOff": "Accesso esterno disattivato",
+  "accessOffDetail": "Solo questa finestra può usare il progetto",
+  "accessPermission": "Cosa può fare il client",
+  "accessRead": "Leggere e simulare",
+  "accessEdit": "Anche modificare il progetto",
+  "accessReadDetail": "Il client può leggere il circuito, eseguire analisi e chiedere verifica, distinta ed esportazioni. Non può modificare nulla.",
+  "accessEditDetail": "Il client può anche modificare, sostituire o aprire progetti. Ogni modifica è una revisione che puoi annullare.",
+  "accessSetup": "Collegare un client",
+  "accessSetupDetail": "Aggiungi una di queste voci alla configurazione del client, poi riavvialo. Qui non serve né compare alcuna password.",
+  "accessCopy": "Copia",
+  "accessCopied": "Copiato",
+  "accessActivity": "Richieste esterne: {count}",
+  "accessLimits": "L’accesso funziona solo su questo Mac, riceve una nuova credenziale a ogni attivazione e termina quando lo disattivi o esci. Disattivarlo ferma anche le analisi avviate dal client. Non è una barriera contro altri programmi eseguiti dal tuo stesso utente, che possono leggere i tuoi file.",
+  "helpRecoverTitle": "Annullare, recuperare, importare ed esportare",
+  "helpRecoverBody": "Annulla e Ripeti scorrono le modifiche, comprese quelle di un client esterno. File → Recupera elenca le revisioni precedenti, mostra in che cosa ciascuna differisce dal circuito attuale e ne ripristina una come nuova, quindi non si perde nulla.\nFile → Esporta ZIP scrive un progetto trasportabile; Esporta ZIP + risultati aggiunge netlist e tabelle con somme di controllo. File → Importa ZIP o Importa JSON sostituisce la bozza.\nFile → Cartella di esportazione… indica dove salvare i file.",
+  "helpFindTitle": "Dove trovare i comandi",
+  "helpFindBody": "La barra in alto contiene i comandi del progetto. La riga sotto passa tra Home, Schema, Simulazione, le tre basette, Montaggio, Accesso esterno e Laboratorio segnali. L’elenco a sinistra contiene i componenti; il pannello a destra mostra il componente selezionato e le analisi.\nVista mostra o nasconde i pannelli e cambia la disposizione. Modalità → Base mostra meno comandi sullo stesso progetto; Esperto li mostra tutti. Sosta col puntatore su un componente o un pulsante per una spiegazione.",
+  "helpNodesTitle": "Collegare nodi e massa",
+  "helpNodesBody": "Scegli Collegamento (W) e fai clic su due terminali, oppure trascina dall’uno all’altro: diventano lo stesso nodo, cioè la stessa tensione. Collegamento resta attivo per il successivo, e può anche partire da un filo già disegnato o finirci sopra. Con Seleziona, fai clic su un tratto di filo e premi Canc per togliere solo quello. Per la legge di Kirchhoff delle correnti, le correnti che entrano in un nodo si annullano.\nOgni circuito ha bisogno di GND, il nodo 0: è il riferimento da cui si misurano le tensioni, non la terra di protezione.\nLa topologia è quali terminali condividono un nodo; la posizione sul foglio non conta. File → Verifica trova massa mancante e nodi flottanti.\nIl controllo elenca insieme errori, avvisi e informazioni; Mostra seleziona il componente.",
+  "helpValuesTitle": "Valori, unità e parametri dei modelli",
+  "helpValuesBody": "Seleziona un componente e modifica il valore. Sono accettati 10k, 4.7k, 100n e 1u; m è milli e Meg è mega.\nDiodi, transistor e altri dispositivi hanno anche un modello, che ne decide il comportamento. Simulazione → Modelli elenca quelli inclusi: sono modelli didattici ridotti o generici, non dati verificati del produttore. Importa modello legge i file .lib, .mod, .cir, .spice e .sub, elenca i modelli adatti al componente e ignora ogni altra direttiva SPICE. Aggiungi datasheet annota nome e impronta del PDF accanto alla fonte; il file resta dov’è.\nLe voci Zener, LED, Schottky, germanio, PNP e comparatore usano parametri generici illustrativi. Con Famiglia di curve confronti più valori, o più modelli, dello stesso componente.",
+  "helpFrequencyTitle": "Risposta in frequenza",
+  "helpFrequencyBody": "Scegli il nodo di uscita, poi AC. Il guadagno è uscita divisa ingresso: in dB è 20·log10(guadagno), e −3 dB è circa 0,707. La fase è l’angolo tra i due.\nPer un filtro RC ideale il taglio è 1/(2πRC). AC considera il circuito lineare intorno al punto di lavoro, quindi non mostra mai distorsione. Simulazione → Intervallo AC cambia i limiti.",
+  "helpWavesTitle": "Forme d’onda, FFT e distorsione",
+  "helpWavesBody": "TRAN segue le tensioni nel tempo. Simulazione → Sorgente transitoria sceglie gradino, sinusoide, quadra o triangolare.\nIn Laboratorio segnali, FFT scompone il segnale periodico in armoniche. La THD è la radice della somma dei quadrati delle armoniche da 2 a 10 divisa per la fondamentale: può superare il 100 % quando le armoniche insieme superano la fondamentale, come in un fuzz. Aumenta i Cicli di assestamento finché il risultato non cambia più. IMD usa due toni.\nCi sono anche impulso, rampa ed elenco di punti. Le misure comprendono tempo di transizione 10–90 %, sovraelongazione e pendenza massima. In Laboratorio segnali scegli finestra, numero di armoniche, banda della THD+N e spettro di potenza. H(s) simbolica fornisce anche poli, zeri, impedenza di ingresso ed equazioni ai nodi per circuiti con R, L, C e una sorgente di tensione.",
+  "helpPowerTitle": "Potenza ed energia",
+  "helpPowerBody": "La potenza mostra media e picco di ogni componente: positiva se assorbita, negativa se erogata. In un circuito completo la somma è zero, entro l’errore numerico.\nL’energia è l’integrale della potenza nel tempo. Un condensatore immagazzina ½·C·V² e un induttore ½·L·I²; i resistori la trasformano in calore. I componenti reali richiedono anche un margine per la temperatura.",
+  "helpLiveTitle": "Analisi Live e confronto A/B",
+  "helpLiveBody": "Simulazione → Impostazioni Live sceglie le analisi da ripetere dopo ogni modifica. Una nuova modifica annulla l’esecuzione in corso, e i risultati di una revisione precedente non sono mai mostrati come attuali.\nFissa A conserva la curva attuale mentre cambi il circuito. Fissa traccia sovrappone un riferimento al grafico.",
+  "helpProbeTitle": "Smart Probe",
+  "helpProbeBody": "Seleziona un componente in Schema e premi Sonda nell’inspector: c’è un pulsante per ogni terminale. Il riquadro mostra tensione, guadagno o forma d’onda calcolati da ngspice per la revisione corrente; si può spostare, ridimensionare e passare tra frequenza e tempo. Aprine più di uno per confrontare i nodi.\nEtichette come “Possibile passa-basso” derivano solo dai collegamenti: sono indizi. Nessuna etichetta significa blocco non riconosciuto.",
+  "helpCutTitle": "Misurare e tagliare la basetta",
+  "helpCutBody": "Su millefori o basetta a piste, Dimensioni e taglio mostra i fori occupati, la distanza tra i centri dei fori estremi, la misura finita con il margine e quella grezza con il sovrametallo. Cambiare i numeri aggiorna solo l’anteprima.\nRidimensiona la basetta chiede conferma, toglie solo righe e colonne vuote e si può annullare. Esporta il piano in PDF e controlla sulla carta la barra da 10 mm. È una stima. Una breadboard non si taglia mai.",
+  "helpAssemblyTitle": "Montaggio guidato e vista 3D",
+  "helpAssemblyBody": "Quando il layout è valido, Montaggio elenca un passo alla volta: segna Fatto per proseguire. Lavora senza alimentazione e controlla la continuità dove richiesto.\nMostra 3D apre la basetta accanto alla pianta: trascina per ruotare, col tasto destro per spostare, scorri per lo zoom. Selezionare un componente in una vista lo seleziona nell’altra, e il passo corrente è evidenziato. I corpi usano le misure del catalogo quando note, altrimenti forme indicative col bordo ambra. Modalità mostra rame, cablaggio, una rete o la vista esplosa; le possibili interferenze sono elencate sopra la scena e valgono quanto le misure.",
+  "helpTruthTitle": "Simulazione, approssimazione e misura reale",
+  "helpTruthBody": "I valori simulati sono calcolati da ngspice a partire dai modelli: valgono quanto i modelli. I valori approssimati, come amplificatori ideali o dimensioni indicative, sono segnalati. I valori reali vengono solo da uno strumento sul circuito finito.\nTolleranze, temperatura, disturbi e cablaggio rendono diverso un circuito reale. Niente qui certifica la sicurezza elettrica.",
+  "@accessActivity": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "ui3dSizes": "Dimensioni dei corpi: {documented} documentate · {indicative} indicative · {unknown} sconosciute",
+  "ui3dInterference": "Possibile interferenza",
+  "ui3dModeCopper": "Rame",
+  "ui3dModeNet": "Evidenzia rete",
+  "ui3dModeExploded": "Vista esplosa",
+  "boardExpand3d": "Solo 3D",
+  "boardShrink3d": "2D e 3D",
+  "accessStatusRead": "Accesso esterno: lettura",
+  "accessStatusEdit": "Accesso esterno: modifica",
+  "@ui3dSizes": {
+    "placeholders": {
+      "documented": {
+        "type": "String"
+      },
+      "indicative": {
+        "type": "String"
+      },
+      "unknown": {
+        "type": "String"
+      }
+    }
+  },
+  "navHome": "Home",
+  "navSimulation": "Simulazione",
+  "navAssembly": "Montaggio",
+  "homeProject": "Progetto",
+  "homeContinue": "Continua con il progetto aperto",
+  "homeSaved": "Progetti salvati",
+  "homeNoProjects": "Nessun progetto salvato. Usa Salva per conservarne uno qui.",
+  "homeMoreProjects": "E altri {count}: usa Apri.",
+  "@homeMoreProjects": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "homeExamples": "Impara con un esempio",
+  "homeHelp": "Aiuto e impostazioni",
+  "newConfirm": "Iniziare un nuovo circuito?",
+  "newConfirmText": "Il circuito aperto viene sostituito da uno vuoto. Annulla lo ripristina; Salva lo conserva come progetto.",
+  "openChoose": "Apri un progetto salvato",
+  "recoverChoose": "Recupera una revisione precedente",
+  "recoverItem": "Revisione {number}",
+  "@recoverItem": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "recoverNone": "Nessuna revisione precedente salvata.",
+  "settingsMenu": "Impostazioni",
+  "simulationMenu": "Simulazione",
+  "askSaveName": "Salva una copia: nome del progetto",
+  "statusRerun": "Circuito modificato • ripeti l’analisi",
+  "statusRetry": "Il circuito è cambiato nel frattempo. Riprova.",
+  "statusNet": "Rete {net}",
+  "@statusNet": {
+    "placeholders": {
+      "net": {
+        "type": "String"
+      }
+    }
+  },
+  "plotZoomIn": "Ingrandisci",
+  "plotZoomOut": "Riduci",
+  "plotFit": "Mostra tutto (scala automatica)",
+  "plotClearCursors": "Togli i cursori",
+  "plotCursorHint": "Fai clic per posizionare i cursori A e B • scorri per lo zoom, ⇧ scorri per la scala verticale • trascina per spostarti",
+  "plotColour": "Colore di {name}",
+  "@plotColour": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "plotTrace": "Mostra o nascondi {name}",
+  "@plotTrace": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "statusExportAsk": "Le esportazioni chiedono dove salvare",
+  "statusNoEngine": "ngspice non disponibile",
+  "statusSamples": "ngspice • {count, plural, one{1 campione} other{{count} campioni}}",
+  "@statusSamples": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "statusExtracted": "Simulato dalla basetta ({board}) • {count, plural, one{1 campione} other{{count} campioni}}",
+  "@statusExtracted": {
+    "placeholders": {
+      "board": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "statusExported": "Esportato {name}",
+  "@statusExported": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "statusExportFolder": "Le esportazioni vanno in {path}",
+  "@statusExportFolder": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "statusTopology": "Topologia valida • {count} nodi",
+  "@statusTopology": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "statusLiveRunning": "Live • {mode} in corso",
+  "@statusLiveRunning": {
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      }
+    }
+  },
+  "statusLiveFailed": "Live • {mode} non riuscita",
+  "@statusLiveFailed": {
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      }
+    }
+  },
+  "statusLiveCached": "Live • {mode} • {count} campioni • dalla cache",
+  "@statusLiveCached": {
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      },
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "statusLiveDone": "Live • {mode} • {count} campioni • {ms} ms",
+  "@statusLiveDone": {
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      },
+      "count": {
+        "type": "String"
+      },
+      "ms": {
+        "type": "String"
+      }
+    }
+  },
+  "uiPause": "Pausa",
+  "uiPlayTransient": "Riproduci transitorio",
+  "assemblyNeedsBoard": "Genera prima un layout valido: i passi di montaggio vengono da lì.",
+  "askValue": "Valore SI · 10k, 100n, 1Meg · M significa milli",
+  "askPosition": "Frazione del cursore • 0 … 1",
+  "askModel": "Nome del modello o scheda SPICE .model",
+  "askProvenance": "Fonte / licenza del modello",
+  "askNet": "Nome della rete • 0 per la massa",
+  "askNote": "Annotazione o equazione",
+  "askModelSource": "Fonte, licenza e versione di questo modello",
+  "fieldValue": "Valore",
+  "fieldPosition": "Cursore",
+  "fieldModel": "Modello",
+  "fieldProvenance": "Fonte",
+  "fieldTurnsRatio": "Rapporto spire",
+  "fieldCoupling": "Accoppiamento",
+  "fieldPrimary": "Resistenza primario",
+  "fieldSecondary": "Resistenza secondario",
+  "fieldHeater": "Resistenza filamento",
+  "ratingsTitle": "tolleranza e limiti nominali",
+  "ratingsHelp": "Lascia vuoto un limite che non conosci: la verifica lo segnalerà come ignoto. Usa i valori del datasheet del tuo componente.",
+  "ratingsTolerance": "Tolleranza",
+  "ratingsPower": "Potenza massima",
+  "ratingsVoltage": "Tensione massima",
+  "ratingsCurrent": "Corrente massima",
+  "ratingsInvalid": "Scrivi un numero positivo, per esempio 250m o 0,25",
+  "checkNotRun": "Premi Verifica per controllare la basetta.",
+  "checkProblems": "Problemi da correggere",
+  "checkNominal": "Valori nominali, calcolati da ngspice a riposo",
+  "checkSpan": "Tensione massima tra due nodi: {value}",
+  "@checkSpan": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "checkVoltage": "fino a {value} ai suoi capi",
+  "@checkVoltage": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "checkCurrent": "picco {value}",
+  "@checkCurrent": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "checkPower": "dissipa {value}",
+  "@checkPower": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "checkScope": "Non comprende transitori, temperatura, declassamento e i tuoi componenti reali.",
+  "checkBench": "Da controllare al banco",
+  "checkIndicative": "{parts}: dimensioni e polarità indicative, confrontale con il componente reale.",
+  "@checkIndicative": {
+    "placeholders": {
+      "parts": {
+        "type": "String"
+      }
+    }
+  },
+  "packageDocumented": "Documentato da un datasheet",
+  "packageUnverified": "Non verificato: non si può montare",
+  "packageTemplate": "Forma indicativa: confrontala con il componente reale",
+  "packagesHidden": "{count, plural, one{1 contenitore nascosto: non adatto a questo circuito. Serve {needs}} other{{count} contenitori nascosti: non adatti a questo circuito. Servono {needs}}}",
+  "@packagesHidden": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "needs": {
+        "type": "String"
+      }
+    }
+  },
+  "packagesHiddenTransformer": "{count, plural, one{1 contenitore nascosto: non adatto per rapporto spire o corrente continua nel primario} other{{count} contenitori nascosti: non adatti per rapporto spire o corrente continua nel primario}}",
+  "@packagesHiddenTransformer": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "packagesHiddenValue": "{count, plural, one{1 contenitore nascosto: non esiste per questo valore} other{{count} contenitori nascosti: non esistono per questo valore}}",
+  "@packagesHiddenValue": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "packageTemperature": "Temperatura: da {low} a {high} °C",
+  "@packageTemperature": {
+    "placeholders": {
+      "low": {
+        "type": "String"
+      },
+      "high": {
+        "type": "String"
+      }
+    }
+  },
+  "packageBody": "Corpo: {size} mm",
+  "@packageBody": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "packageNoBody": "Dimensioni del corpo: sconosciute",
+  "packagePins": "Terminali",
+  "packagePolarity": "Polarità",
+  "packageOrientation": "Orientamento",
+  "packageLimits": "Limiti nominali",
+  "packageNoLimits": "Limiti nominali: sconosciuti",
+  "packageSource": "Fonte",
+  "boardContacts": "{count, plural, one{1 contatto} other{{count} contatti}}",
+  "@boardContacts": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "exampleRl": "Filtro RL",
+  "exampleRlc": "Risonanza RLC",
+  "examplePnp": "Stadio a transistor PNP",
+  "exampleTube": "Stadio a triodo (virtuale)",
+  "exampleJfet": "Stadio a JFET",
+  "exampleMosfet": "Stadio a MOSFET",
+  "exampleIdealOpamp": "Operazionale ideale",
+  "exampleFeedbackFuzz": "Fuzz con retroazione",
+  "exampleTubeScreamer": "Tube Screamer, percorso audio",
+  "exampleTubeScreamerPowered": "Tube Screamer, operazionale alimentato",
+  "exampleOhm": "Legge di Ohm",
+  "exampleDiode": "Curva del diodo",
+  "exampleHalfwave": "Raddrizzatore a semionda",
+  "exampleFullwave": "Raddrizzatore a ponte",
+  "exampleActiveLpf": "Passa-basso attivo",
+  "exampleActiveHpf": "Passa-alto attivo",
+  "exampleDifferential": "Amplificatore differenziale",
+  "exampleBuffer": "Buffer a guadagno unitario",
+  "exampleCommonCollector": "Inseguitore di emettitore",
+  "exampleCommonBase": "Base comune",
+  "exampleTreble": "Treble booster",
+  "examplePickup": "Pickup magnetico",
+  "exampleCathodeFollower": "Inseguitore catodico (virtuale)",
+  "exampleTubeClip": "Saturazione del triodo (virtuale)",
+  "exampleAsymmetric": "Clipping asimmetrico",
+  "exampleOverdrive": "Overdrive in retroazione",
+  "exampleInverting": "Amplificatore invertente",
+  "exampleSallenKey": "Passa-basso Sallen-Key",
+  "exampleTone": "Controllo di tono",
+  "exampleTwinT": "Notch a doppio T",
+  "exampleWien": "Rete di Wien",
+  "boardJumper": "Ponticello",
+  "askGang": "Gruppo di comandi accoppiati",
+  "askOptions": "{mode} · opzioni",
+  "@askOptions": {
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      }
+    }
+  },
+  "errModelSize": "Il file di modelli supera 1 MB.",
+  "errModelSource": "La fonte del modello è obbligatoria.",
+  "errLabStale": "Il circuito è cambiato mentre Laboratorio segnali era aperto. Riaprilo prima di salvare l’audio.",
+  "errLabNoWav": "Carica prima un WAV in Laboratorio segnali",
+  "anOp": "Punto di lavoro",
+  "anDc": "Sweep in continua",
+  "anNoise": "Rumore",
+  "anParameter": "Sweep di un parametro",
+  "anTemperature": "Sweep di temperatura",
+  "anImpedance": "Impedenza d’ingresso",
+  "anCurrent": "Corrente del generatore",
+  "anDelay": "Ritardo di gruppo",
+  "anSensitivity": "Sensibilità",
+  "labIntro": "Generatore {source} • sonda {probe} • revisione {revision}",
+  "@labIntro": {
+    "placeholders": {
+      "source": {
+        "type": "String"
+      },
+      "probe": {
+        "type": "String"
+      },
+      "revision": {
+        "type": "String"
+      }
+    }
+  },
+  "labUnavailable": "non disponibile",
+  "labSaved": "Salvato {name}",
+  "@labSaved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "labCancelled": "Annullato",
+  "labOpenPanel": "Apri prima il pannello",
+  "labClosed": "Chiuso",
+  "labStale": "Circuito modificato. Riapri questo pannello prima di simulare ancora.",
+  "labAudioDone": "{rate} Hz • {frames} campioni • picco {peak} dopo il filtro antialias • guadagno di ascolto {gain}",
+  "@labAudioDone": {
+    "placeholders": {
+      "rate": {
+        "type": "String"
+      },
+      "frames": {
+        "type": "String"
+      },
+      "peak": {
+        "type": "String"
+      },
+      "gain": {
+        "type": "String"
+      }
+    }
+  },
+  "labImdNote": "metodo CCIF, somma quadratica dei prodotti di 2° e 3° ordine",
+  "labDrift": "Deriva tra cicli {percent}% · non a regime: aumenta i cicli di assestamento.",
+  "@labDrift": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "labPeak": "V di picco",
+  "labSymbolic": "H(s) simbolica",
+  "labDry": "A · Originale",
+  "labWet": "B · Elaborato",
+  "labPlayingDry": "Riproduzione avviata: originale",
+  "labPlayingWet": "Riproduzione avviata: elaborato",
+  "labPlayingOld": "dalla revisione {revision}; il circuito ora è alla revisione {now}. Riapri il pannello per aggiornare.",
+  "@labPlayingOld": {
+    "placeholders": {
+      "revision": {
+        "type": "String"
+      },
+      "now": {
+        "type": "String"
+      }
+    }
+  },
+  "labPaused": "In pausa",
+  "labPlaying": "In riproduzione",
+  "labStopped": "Fermato",
+  "labRawWav": "WAV in volt",
+  "labWetWav": "WAV elaborato",
+  "labCircuitJson": "Circuito JSON",
+  "labSchematicPng": "Schema PNG",
+  "labSchematicSvg": "Schema SVG",
+  "labPlotPng": "Grafico PNG",
+  "labPlotSvg": "Grafico SVG",
+  "labDataCsv": "Dati CSV",
+  "labReportJson": "Rapporto JSON",
+  "labMix": "somma",
+  "labLeft": "sinistro",
+  "labRight": "destro",
+  "ui3dWireThrough": "ponticello {wire} su {part}",
+  "@ui3dWireThrough": {
+    "placeholders": {
+      "wire": {
+        "type": "String"
+      },
+      "part": {
+        "type": "String"
+      }
+    }
+  },
+  "optLog": "Logaritmica",
+  "optLinear": "Lineare",
+  "optStep": "Gradino",
+  "optSine": "Sinusoide",
+  "optSquare": "Onda quadra",
+  "optTriangle": "Onda triangolare",
+  "optPulse": "Impulso singolo",
+  "optRamp": "Rampa",
+  "optPoints": "Elenco di punti",
+  "optMetricOp": "Tensione continua",
+  "optMetricGain": "Guadagno a una frequenza",
+  "optMetricCutoff": "Frequenza di taglio superiore",
+  "optFamilyAc": "Risposta in frequenza",
+  "optFamilyDc": "Sweep in continua",
+  "optFamilyTran": "Analisi transitoria",
+  "optSource": "Sorgente di ingresso",
+  "optScale": "Scala delle frequenze",
+  "optStart": "Inizio",
+  "optStop": "Fine",
+  "optCount": "Numero di punti",
+  "optDecade": "Punti per decade",
+  "optWaveform": "Forma d’onda",
+  "optPointList": "Tempi e tensioni",
+  "optAmplitude": "Ampiezza",
+  "optOffset": "Componente continua",
+  "optFrequency": "Frequenza",
+  "optDelay": "Ritardo",
+  "optRise": "Durata del fronte",
+  "optWidth": "Durata dell’impulso",
+  "optDuration": "Durata",
+  "optMaxStep": "Passo temporale massimo",
+  "optPart": "Componente",
+  "optParts": "Componenti (nessuno: tutti)",
+  "optMetric": "Grandezza misurata",
+  "optFrom": "Valore minimo",
+  "optTo": "Valore massimo",
+  "optTolerance": "Tolleranza (0,05 = 5%)",
+  "optSeed": "Seme casuale",
+  "optDelta": "Variazione relativa",
+  "optLow": "Limite inferiore",
+  "optHigh": "Limite superiore",
+  "optValues": "Valori o modelli",
+  "optFamilyAnalysis": "Analisi",
+  "optControl": "Correnti di base (A) o tensioni di gate (V)",
+  "optAutomatic": "Automatica",
+  "optDefault": "automatico",
+  "optInvalid": "Inserisci un valore valido",
+  "optNoPart": "Il circuito non contiene un componente adatto.",
+  "optNone": "Questa analisi non ha opzioni.",
+  "optSuffixHelp": "Puoi scrivere 10k, 2,5m, 1u, 1Meg. m vale milli, Meg vale mega.",
+  "optPointsHelp": "Coppie separate da punto e virgola, per esempio: 0 0; 1m 5; 2m 0",
+  "optValuesHelp": "Da 2 a 12, separati da virgole, per esempio 1k, 4.7k, 10k. Qui usa il punto decimale. Per diodi e transistor puoi elencare i nomi dei modelli.",
+  "anZout": "Impedenza di uscita",
+  "anFamily": "Famiglia di curve",
+  "anCurves": "Curve del dispositivo",
+  "ercTitle": "Controllo elettrico",
+  "ercError": "Errore",
+  "ercWarning": "Avviso",
+  "ercInfo": "Informazione",
+  "ercEmpty": "Il circuito non contiene componenti.",
+  "ercNoGround": "Nessun terminale è collegato a massa (nodo 0).",
+  "ercNoSource": "Manca una sorgente di tensione o di corrente.",
+  "ercPartShorted": "{parts}: tutti i terminali sono sul nodo {nets}.",
+  "@ercPartShorted": {
+    "placeholders": {
+      "parts": {
+        "type": "String"
+      },
+      "nets": {
+        "type": "String"
+      }
+    }
+  },
+  "ercGenericModel": "{parts} usa un modello generico, non un componente commerciale.",
+  "@ercGenericModel": {
+    "placeholders": {
+      "parts": {
+        "type": "String"
+      }
+    }
+  },
+  "ercIdealLoop": "{parts} chiude un anello di sorgenti di tensione ideali o induttori ({nets}). Aggiungi una piccola resistenza in serie.",
+  "@ercIdealLoop": {
+    "placeholders": {
+      "parts": {
+        "type": "String"
+      },
+      "nets": {
+        "type": "String"
+      }
+    }
+  },
+  "ercLooseTerminal": "{parts}: il nodo {nets} non ha altri collegamenti.",
+  "@ercLooseTerminal": {
+    "placeholders": {
+      "parts": {
+        "type": "String"
+      },
+      "nets": {
+        "type": "String"
+      }
+    }
+  },
+  "ercNoDcPath": "Nessun percorso in continua verso massa da: {nets} ({parts}).",
+  "@ercNoDcPath": {
+    "placeholders": {
+      "nets": {
+        "type": "String"
+      },
+      "parts": {
+        "type": "String"
+      }
+    }
+  },
+  "ercNearlyShorted": "{parts}: resistenza molto bassa ai capi di una sorgente, circa {amps}.",
+  "@ercNearlyShorted": {
+    "placeholders": {
+      "parts": {
+        "type": "String"
+      },
+      "amps": {
+        "type": "String"
+      }
+    }
+  },
+  "ercShow": "Mostra {part}",
+  "@ercShow": {
+    "placeholders": {
+      "part": {
+        "type": "String"
+      }
+    }
+  },
+  "ercScope": "Il controllo riguarda solo lo schema. Non dice nulla sulla sicurezza di un montaggio reale.",
+  "ercClean": "Controllo elettrico: nessuna segnalazione",
+  "opRegion": "Regione: {region}",
+  "@opRegion": {
+    "placeholders": {
+      "region": {
+        "type": "String"
+      }
+    }
+  },
+  "regionActive": "attiva",
+  "regionSaturation": "saturazione",
+  "regionCutoff": "interdizione",
+  "regionReverse": "inversa",
+  "plotLoadLine": "Retta di carico e punto di lavoro",
+  "genericParameters": "Parametri generici illustrativi",
+  "variantZener": "Diodo Zener 5,1 V",
+  "variantLed": "LED rosso",
+  "variantSchottky": "Diodo Schottky",
+  "variantGermanium": "Diodo al germanio",
+  "variantGePnp": "PNP al germanio",
+  "variantPnp": "PNP generico",
+  "variantComparator": "Comparatore (doppio operazionale, anello aperto)",
+  "variantGuide": "Modello generico illustrativo. Non descrive un componente commerciale.",
+  "labWindow": "Finestra",
+  "labHarmonics": "Armoniche",
+  "labBand": "Banda THD+N",
+  "labPower": "Spettro di potenza",
+  "labPoles": "Poli",
+  "labZeros": "Zeri",
+  "labInputZ": "Impedenza di ingresso",
+  "labNodal": "Equazioni ai nodi",
+  "labNoRoots": "nessuno",
+  "helpPlotTitle": "Leggere e ingrandire un grafico",
+  "helpPlotBody": "I pulsanti sopra il grafico ingrandiscono, riducono e adattano. La rotella ingrandisce nel punto del puntatore, Maiusc con la rotella agisce in verticale; se il grafico è ingrandito, trascinalo per spostarlo.\nFai clic sul grafico per il cursore A e ancora per B: la riga mostra i valori, la differenza e, per i tempi, la frequenza corrispondente 1/Δt. X e Y passano da lineare a logaritmico dove ha senso. Fai clic sul nome di una traccia per nasconderla, sul punto per cambiarne il colore.\nNulla di questo cambia i dati: i cursori leggono i campioni calcolati da ngspice.",
+  "labDescription": "Pilota il circuito con un segnale di prova o un file WAV, poi misura, ascolta ed esporta.",
+  "labTypeGroup": "Tipo di analisi",
+  "labFftHelp": "Spettro e armoniche di una sinusoide",
+  "labImdHelp": "Prodotti generati da due toni",
+  "labSymbolicHelp": "Funzione di trasferimento, poli e zeri",
+  "labSymbolicNote": "Questa analisi lavora sulle formule e non richiede un segnale. Il circuito deve avere un solo generatore di tensione collegato a massa e soltanto resistori, induttori e condensatori, fino a 5 nodi e 8 componenti.",
+  "labSourceGroup": "Configurazione della sorgente",
+  "labSignalGroup": "Parametri del segnale",
+  "labProcessingGroup": "Parametri di elaborazione",
+  "labAdvancedGroup": "Impostazioni avanzate",
+  "labAdvancedHelp": "Offset continuo, armoniche, banda del rumore e scala dello spettro",
+  "labTone1": "Primo tono",
+  "labCycles": "cicli",
+  "labSamples": "campioni",
+  "labFullBand": "intera",
+  "labScale": "Scala dello spettro",
+  "labScaleAmplitude": "Ampiezza",
+  "labScalePower": "Potenza",
+  "labRun": "Esegui analisi",
+  "labRunning": "Simulazione in corso…",
+  "labDone": "Analisi completata",
+  "labResult": "Risultato",
+  "labInteger": "Inserisci un numero intero",
+  "labRange": "Valori ammessi: da {low} a {high}",
+  "@labRange": {
+    "placeholders": {
+      "low": {
+        "type": "String"
+      },
+      "high": {
+        "type": "String"
+      }
+    }
+  },
+  "labToneOrder": "Il secondo tono deve essere più alto del primo",
+  "labTipSource": "Il generatore di tensione sostituito dal segnale di prova. Gli altri mantengono il loro valore.",
+  "labTipAmplitude": "Valore di picco del segnale, non efficace. Una sinusoide da 1 V di picco vale 0,707 V efficaci. Per un file WAV è la tensione di un campione a fondo scala.",
+  "labTipOffset": "Tensione costante sommata al segnale. Sposta il punto di lavoro di un circuito accoppiato in continua.",
+  "labTipTones": "Numeri interi. Il rapporto tra il secondo tono e il massimo comune divisore dei due non può superare 64: 1000 e 1100 Hz vanno bene.",
+  "labTipSettling": "Periodi simulati e scartati prima della misura, perché i condensatori vadano a regime. Se il risultato segnala una deriva, aumentali.",
+  "labTipWindow": "Pesatura applicata ai campioni prima della FFT. Hann va bene quasi sempre; flat top legge meglio le ampiezze; rettangolare richiede un segnale a regime.",
+  "labTipHarmonics": "Quanti multipli della fondamentale entrano nella THD, contando la fondamentale stessa.",
+  "labTipBand": "Limite superiore per la THD+N. Va da 2 a 256 volte la frequenza della sinusoide. Lascialo vuoto per usare tutta la banda.",
+  "labTipScale": "Ampiezza mostra i volt di picco. Potenza mostra i volt efficaci al quadrato. La THD non cambia.",
+  "labFileGroup": "Tratto del file",
+  "labChannel": "Canale",
+  "labTipRemoveDc": "Riguarda solo l’ascolto. Il WAV in volt conserva la componente continua.",
+  "labListenGroup": "Ascolta e confronta",
+  "labNoAudio": "Carica un file WAV mono o stereo, da 8 a 192 kHz. Il circuito viene simulato con quel segnale, poi qui puoi confrontare il suono originale e quello elaborato.",
+  "labSaveAudio": "Salva l’audio",
+  "labRawWavHelp": "Tensioni simulate, virgola mobile a 64 bit",
+  "labWetWavHelp": "Lo stesso suono che senti con B, 24 bit",
+  "labExportCircuit": "Circuito",
+  "labExportResult": "Risultato mostrato nel grafico",
+  "labNoResult": "Esegui una simulazione per esportarne grafico e dati.",
+  "labCircuitJsonHelp": "Tutto il progetto, si può riaprire",
+  "labImageHelp": "Immagine per documenti",
+  "labVectorHelp": "Disegno vettoriale, nitido a ogni dimensione",
+  "labCsvHelp": "Numeri del grafico, una riga per punto",
+  "labNetlistHelp": "Il file dato a ngspice",
+  "labReportHelp": "Circuito e risultato insieme",
+  "optGroupSignal": "Segnale",
+  "optGroupRange": "Calcolo",
+  "optGroupMeasure": "Misura",
+  "optHelp": "I valori sono salvati con il progetto e valgono dalla prossima esecuzione.",
+  "ercHelp": "Problemi trovati nello schema, a partire dai più gravi.",
+  "accessHelp": "Permetti a un client AI su questo Mac di leggere o modificare il progetto aperto.",
+  "accessConnection": "Connessione",
+  "accessLimitsTitle": "Limiti",
+  "cutHelp": "Stima dalla disposizione di questa revisione. Nulla cambia finché non confermi.",
+  "cutParameters": "Margini",
+  "cutSizes": "Misure",
+  "cutWarnings": "Da controllare",
+  "cutWorking": "Calcolo della proposta…",
+  "helpIntro": "Come usare l’app, dal primo circuito alla basetta. Leggere non modifica il progetto.",
+  "boardOptionsTitle": "Opzioni della basetta",
+  "boardOptionsHelp": "Applicate la prossima volta che scegli Nuova o Genera. La basetta attuale non cambia.",
+  "boardOptSize": "Contatti",
+  "boardOptCopies": "Basette affiancate",
+  "boardOptSplit": "Linee di alimentazione interrotte a metà",
+  "boardOptSplitHelp": "Su molte breadboard lunghe le linee non sono continue.",
+  "boardOptRows": "Righe di fori",
+  "boardOptCols": "Colonne di fori",
+  "boardOptPitch": "Passo dei fori",
+  "boardOptDirection": "Direzione delle piste",
+  "boardOptHorizontal": "Orizzontale",
+  "boardOptVertical": "Verticale",
+  "liveModes": "Analisi da aggiornare",
+  "liveDelay": "Attesa dopo una modifica",
+  "liveDelayHelp": "Tempo senza modifiche prima che parta la simulazione.",
+  "catalogHelp": "Parametri usati dalla simulazione e loro provenienza.",
+  "pinoutHelp": "Dati di montaggio registrati per questo contenitore.",
+  "anPower": "Potenza",
+  "anEnergy": "Energia",
+  "anHeadroom": "Escursione disponibile",
+  "anAudio": "Audio WAV",
+  "optSpice": "Comando SPICE: {command}",
+  "@optSpice": {
+    "placeholders": {
+      "command": {
+        "type": "String"
+      }
+    }
+  },
+  "optAdvanced": "Opzioni avanzate",
+  "optAdvancedHelp": "I valori automatici vanno bene per la maggior parte dei circuiti.",
+  "labPreviewTitle": "Anteprima teorica",
+  "labPreviewHelp": "Calcolata dai parametri, non simulata.",
+  "labPreviewFile": "Dal file WAV e dal fondo scala, non simulata.",
+  "labPreviewInvalid": "Correggi i valori per vedere l’anteprima.",
+  "labPreviewNoWave": "Questa analisi non usa un segnale.",
+  "labPreviewNoFile": "Il segnale compare qui dopo aver caricato un file WAV.",
+  "labPreviewUnread": "L’anteprima di questo formato WAV non è disponibile. La simulazione non dipende da questa.",
+  "labQRange": "Minimo / massimo",
+  "labQPp": "Picco-picco",
+  "labQRms": "Efficace, senza continua",
+  "labQRmsTotal": "Efficace, con continua",
+  "labQPeriod": "Periodo",
+  "labQBeat": "Periodo di ripetizione",
+  "labQTime": "Tempo simulato",
+  "labQResolution": "Risoluzione FFT",
+  "labQRate": "Frequenza di campionamento",
+  "labQDuration": "Durata",
+  "labQDc": "Valore medio",
+  "labResultTitle": "Risultato della simulazione · revisione {revision}",
+  "@labResultTitle": {
+    "placeholders": {
+      "revision": {
+        "type": "String"
+      }
+    }
+  },
+  "labResultNone": "Ancora nessun risultato. Esegui l’analisi per simulare il circuito con ngspice.",
+  "labResultStale": "Calcolato con altri parametri",
+  "labHarmonicRow": "Armonica {n}",
+  "@labHarmonicRow": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "labFundamental": "Fondamentale, picco",
+  "liveModesHelp": "L’audio richiede un WAV già caricato nel Laboratorio segnali.",
+  "catalogParameters": "Parametri SPICE",
+  "helpChapters": "Argomenti",
+  "labPeakAfter": "Picco d’uscita, dopo il filtro",
+  "labSymbolicMethod": "Calcolata dalle equazioni del circuito e confrontata con un’analisi AC di ngspice.",
+  "labAdvancedImdHelp": "Offset continuo",
+  "sideProbe": "Nodo misurato",
+  "sideAnalysis": "Altra analisi",
+  "optWarmup": "Cicli di assestamento",
+  "optWindowShort": "Finestra",
+  "optHarmonicCount": "Armoniche",
+  "optBandShort": "Banda del rumore",
+  "optSecondTone": "Secondo tono",
+  "accessNoRequests": "Nessun client si è collegato dall’ultima attivazione.",
+  "hazardTitle": "PERICOLO: tensioni potenzialmente letali",
+  "hazardReasonTube": "Il circuito contiene valvole",
+  "hazardReasonMains": "È collegato alla rete elettrica",
+  "hazardReasonVoltage": "Le tensioni superano 24 V",
+  "hazardLive": "Non toccare e non lavorare sul circuito alimentato. Le misure sotto tensione spettano a persone qualificate, con strumenti e puntali adatti, usando una sola mano.",
+  "hazardCapacitors": "I condensatori restano carichi anche da spento: scaricali con una resistenza e verifica con il tester prima di toccare.",
+  "hazardSupply": "Con la rete: isolamento certificato, fusibile e telaio metallico collegato a terra.",
+  "hazardBoards": "Niente breadboard: questi circuiti si saldano su schede adatte alla loro tensione e corrente (torrette o circuito stampato con distanze adeguate). Millefori e basette a piste comuni non lo sono.",
+  "hazardParts": "Controlla sul datasheet piedinatura, tensioni e potenze di valvole, condensatori e resistenze.",
+  "hazardLimits": "La simulazione e il controllo dei collegamenti non dimostrano che il montaggio sia sicuro.",
+  "ui3dOffBoard": "fuori basetta",
+  "labSnrNone": "Nessun residuo misurabile",
+  "fieldParallel": "Dispositivi in parallelo",
+  "powerHeading": "Potenza ed energia · Rev {revision}",
+  "@powerHeading": {
+    "placeholders": {
+      "revision": {
+        "type": "String"
+      }
+    }
+  },
+  "powerMean": "Potenza media",
+  "powerPeak": "Potenza di picco",
+  "powerEnergy": "Energia",
+  "powerPeakV": "Tensione di picco",
+  "powerPeakA": "Corrente di picco",
+  "powerRmsA": "Corrente efficace",
+  "powerPeakPin": "Corrente di picco, {pin}",
+  "@powerPeakPin": {
+    "placeholders": {
+      "pin": {
+        "type": "String"
+      }
+    }
+  },
+  "powerStored": "Energia immagazzinata alla fine",
+  "powerStoredDelta": "Variazione di energia immagazzinata",
+  "powerDissipated": "Energia dissipata",
+  "probeFull": "Sono già aperte sei sonde. Chiudine una.",
+  "drawFailed": "Non è stato possibile disegnare questa parte della finestra. Il progetto non è cambiato. Seleziona altro o riapri l'app.",
+  "probeFeedbackPair": "Possibile coppia di transistor retroazionata ({parts})",
+  "@probeFeedbackPair": {
+    "placeholders": {
+      "parts": {
+        "type": "String"
+      }
+    }
+  },
+  "probeSuggestTime": "Suggerimento basato solo sui collegamenti. La vista in frequenza vale per piccoli segnali e non mostra il clipping: usa la vista nel tempo.",
+  "probeSuggestFrequency": "Suggerimento basato solo sui collegamenti. La curva è la risposta calcolata da ngspice per questo circuito.",
+  "packageSearch": "Cerca per nome, produttore o limite",
+  "packageCatalogHelp": "I componenti reali citano la scheda tecnica; i modelli generici hanno misure indicative.",
+  "packageCount": "{count} di {total}",
+  "@packageCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "packageNone": "Nessun contenitore corrisponde alla ricerca.",
+  "packageUse": "Usa",
+  "packageDetails": "Dettagli",
+  "packageChooseFor": "Contenitore per {id}",
+  "@packageChooseFor": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "packageInUse": "In uso",
+  "guideY": "Altoparlante\nModellato con la sua impedenza elettrica: resistenza e induttanza della bobina, più la risonanza meccanica. I valori descrivono l’altoparlante in aria libera, senza cassa. In quello reale la resistenza aumenta con il calore.",
+  "guideG": "Microfono\nIl valore è la pressione sonora in pascal: 1 Pa corrisponde a 94 dB SPL. In AC il guadagno è in V/Pa e nel transitorio 1 V di ampiezza equivale a 1 Pa. I microfoni dinamici e a condensatore usano la numerazione XLR: 1 schermo, 2 caldo, 3 freddo. Il condensatore richiede phantom a 48 V, la capsula electret una resistenza di alimentazione.",
+  "guideN": "Strumento di misura\nCollega voltmetro e VU meter in parallelo, l’amperometro in serie. Il valore è la resistenza interna, che carica il circuito come in uno strumento reale. 0 VU corrisponde a +4 dBu, 1,228 V RMS in sinusoide. Il movimento dell’ago non è modellato.",
+  "groupPassive": "Passivi",
+  "groupSources": "Sorgenti",
+  "groupAmplifiers": "Operazionali e blocchi",
+  "groupConnections": "Connettori e interruttori",
+  "groupMeters": "Strumenti",
+  "variantRectifier": "Diodo raddrizzatore",
+  "variantVaricap": "Diodo varicap",
+  "variantSubwoofer": "Subwoofer 12″",
+  "variantHeadphone": "Cuffia 32 Ω",
+  "variantCondenser": "Microfono a condensatore",
+  "variantElectret": "Capsula electret",
+  "variantJackStereo": "Jack stereo 6,35 mm",
+  "variantJackMini": "Jack stereo 3,5 mm",
+  "variantXlr": "Connettore XLR",
+  "typeTs": "Jack 6,35 mm mono (TS)",
+  "typeTrs": "Jack 6,35 mm stereo o bilanciato (TRS)",
+  "typeMiniTs": "Jack 3,5 mm mono (TS)",
+  "typeMiniTrs": "Jack 3,5 mm stereo (TRS)",
+  "typeMiniTrrs": "Jack 3,5 mm cuffia con microfono (TRRS)",
+  "typeXlr": "XLR a 3 poli, bilanciato",
+  "typeVoltmeter": "Voltmetro",
+  "typeAmmeter": "Amperometro",
+  "typeVu": "VU meter",
+  "meterMean": "Lettura media",
+  "meterRms": "Lettura RMS",
+  "catalogSpeakers": "Altoparlanti",
+  "catalogMicrophones": "Microfoni",
+  "exampleSpeakerImpedance": "Impedenza di un altoparlante",
+  "exampleCrossover": "Crossover a due vie",
+  "exampleDynamicMic": "Microfono dinamico, preamp bilanciato",
+  "examplePhantomMic": "Microfono a condensatore, phantom 48 V",
+  "exampleElectretMic": "Capsula electret",
+  "exampleLedMeter": "LED con voltmetro e amperometro",
+  "exampleMainsPreamp": "Preamplificatore a rete o batteria",
+  "exampleTubeAmp": "Amplificatore a due valvole",
+  "exampleGermaniumFuzz": "Fuzz al germanio, stile Fuzz Face",
+  "exampleBigMuff": "Fuzz con sustain, stile Big Muff",
+  "exampleRat": "Distorsore, stile Rat",
+  "exampleBaxandall": "Controllo di toni Baxandall",
+  "exampleTriodeLoadLine": "Retta di carico del triodo",
+  "exampleSingleEnded": "Stadio finale a valvola single-ended",
+  "ercBalancedTied": "{parts}: caldo e freddo sono sullo stesso nodo {nets}, quindi il segnale bilanciato si annulla.",
+  "@ercBalancedTied": {
+    "placeholders": {
+      "parts": {
+        "type": "String"
+      },
+      "nets": {
+        "type": "String"
+      }
+    }
+  },
+  "ercBalancedGrounded": "{parts}: un filo di segnale è collegato allo schermo. Il collegamento è sbilanciato e perde la reiezione dei disturbi. Va bene solo se voluto, mai con uscite senza trasformatore o con phantom.",
+  "@ercBalancedGrounded": {
+    "placeholders": {
+      "parts": {
+        "type": "String"
+      }
+    }
+  },
+  "ercShieldOpen": "{parts}: il pin 1 (schermo) è su {nets}, non a massa.",
+  "@ercShieldOpen": {
+    "placeholders": {
+      "parts": {
+        "type": "String"
+      },
+      "nets": {
+        "type": "String"
+      }
+    }
+  },
+  "ercNoPhantom": "{parts}: manca l’alimentazione phantom a 48 V sui pin 2 e 3. Usa due resistenze uguali da 6,81 kΩ verso 48 V.",
+  "@ercNoPhantom": {
+    "placeholders": {
+      "parts": {
+        "type": "String"
+      }
+    }
+  },
+  "ercPhantomUnequal": "{parts}: le due resistenze phantom differiscono di oltre l’1 %, e la reiezione dei disturbi peggiora.",
+  "@ercPhantomUnequal": {
+    "placeholders": {
+      "parts": {
+        "type": "String"
+      }
+    }
+  },
+  "ercNoBias": "{parts}: la capsula electret non ha una resistenza di alimentazione su {nets}.",
+  "@ercNoBias": {
+    "placeholders": {
+      "parts": {
+        "type": "String"
+      },
+      "nets": {
+        "type": "String"
+      }
+    }
+  },
+  "ercLedUnlimited": "{parts}: LED collegato direttamente a un generatore di tensione. Aggiungi una resistenza in serie.",
+  "@ercLedUnlimited": {
+    "placeholders": {
+      "parts": {
+        "type": "String"
+      }
+    }
+  },
+  "tutStart": "Tutorial",
+  "tutStartHome": "Tutorial guidato",
+  "tutExit": "Chiudi il tutorial",
+  "tutNext": "Avanti",
+  "tutSkip": "Salta",
+  "tutBack": "Indietro",
+  "tutFinish": "Fine",
+  "tutDone": "✓ Fatto",
+  "tutWaiting": "Tocca a te…",
+  "tutAlready": "✓ Già fatto",
+  "tutChapterBuild": "1 · Costruire il circuito",
+  "tutChapterAnalyze": "2 · Analizzarlo",
+  "tutChapterBoard": "3 · Basetta, 3D e montaggio",
+  "tutChapterMore": "4 · Esempi, audio, sonde e salvataggio",
+  "tutChapterHum": "5 · Ronzio, rete e batteria",
+  "tutMainsExampleTitle": "Un circuito alimentato dalla rete",
+  "tutMainsExampleText": "Per studiare il ronzio serve un circuito con l’alimentazione. In «Esempi» scegli «Preamplificatore a rete o batteria» oppure «Amplificatore a due valvole». In entrambi, a destra V2 rappresenta l’avvolgimento del trasformatore, quattro diodi raddrizzano e i condensatori livellano; a sinistra c’è l’amplificatore.",
+  "tutOpenHumTitle": "Apri la finestra del ronzio",
+  "tutOpenHumText": "Apri il menu «Simulazione» e scegli «Ronzio e masse…». Lì parte una seconda guida che spiega ogni impostazione. Quando hai finito chiudi quella finestra: il tutorial riprende da qui.",
+  "tutRealTitle": "Condizioni reali",
+  "tutRealText": "Attiva «Condizioni reali», accanto al titolo Analisi. Da ora TRAN usa anche la rete, i fili e i difetti che hai impostato nella finestra del ronzio.",
+  "tutRealTranTitle": "Ideale e reale insieme",
+  "tutRealTranText": "Premi TRAN. Se si apre la finestra del ronzio, manca ancora un risultato: attiva V2, calcola e chiudila.",
+  "tutRealPlotTitle": "Leggere la differenza",
+  "tutRealPlotText": "In verde il circuito ideale, in arancione quello reale. La distanza tra le due curve viene dai difetti che hai attivato. Spegnine qualcuno nella finestra del ronzio e premi di nuovo TRAN per vedere quali contano. Disattiva «Condizioni reali» per tornare all’analisi normale.",
+  "tutProgress": "Passo {step} di {total}",
+  "tutWelcomeTitle": "Tutorial guidato",
+  "tutWelcomeText": "Costruiamo insieme un filtro, lo analizziamo e lo portiamo sulla basetta. Fai tu le azioni sulla finestra vera: quando le fai, il tutorial va avanti da solo. Puoi sempre saltare un passo, spostare questa scheda trascinando il titolo o chiuderla.\n\nPremi Avanti per partire dall’inizio, oppure scegli un capitolo: se sul foglio non c’è il circuito adatto, carico un esempio (Annulla lo toglie).",
+  "tutNewTitle": "Foglio vuoto",
+  "tutNewText": "Apri il menu File e scegli Nuovo. Se l’app chiede conferma, conferma: con Annulla puoi sempre riavere il circuito di prima.",
+  "tutPickSourceTitle": "1. Il generatore",
+  "tutPickSourceText": "A sinistra c’è la libreria dei componenti. Ogni circuito ha bisogno di qualcosa che lo alimenti: clicca «Generatore di tensione».",
+  "tutPlaceSourceTitle": "Mettilo sul foglio",
+  "tutPlaceSourceText": "Clicca nel punto illuminato, a sinistra del foglio. Il simbolo segue il mouse e ogni clic ne inserisce un altro: qui ne basta uno.",
+  "tutPickResistorTitle": "2. La resistenza",
+  "tutPickResistorText": "Adesso scegli «Resistore» in Passivi, oppure premi la lettera R. Nelle altre finestrelle trovi diodi, transistor, valvole, altoparlanti e microfoni: si inseriscono tutti allo stesso modo.",
+  "tutPlaceResistorTitle": "Mettila sul foglio",
+  "tutPlaceResistorText": "Clicca nel punto illuminato, in alto al centro. La resistenza va bene orizzontale.",
+  "tutPickCapacitorTitle": "3. Il condensatore",
+  "tutPickCapacitorText": "Scegli «Condensatore». Resistenza e condensatore insieme formano un filtro passa-basso: lascia passare i suoni gravi e attenua gli acuti.",
+  "tutPlaceCapacitorTitle": "Mettilo sul foglio",
+  "tutPlaceCapacitorText": "Clicca nel punto illuminato, a destra e più in basso della resistenza.",
+  "tutWireInputTitle": "4. Primo filo",
+  "tutWireInputText": "Clicca «Collegamento». Poi clicca il pallino in alto del generatore (il +) e dopo il pallino sinistro della resistenza: la luce ti indica quale. I due punti diventano lo stesso nodo.",
+  "tutWireOutputTitle": "Secondo filo",
+  "tutWireOutputText": "Con «Collegamento» ancora attivo, clicca il pallino destro della resistenza e poi il pallino in alto del condensatore. Questo punto sarà l’uscita del filtro.",
+  "tutGroundSourceTitle": "5. La massa",
+  "tutGroundSourceText": "Ogni circuito ha un riferimento a 0 volt, la massa. Clicca «GND» nella libreria e poi il pallino in basso del generatore.",
+  "tutGroundCapacitorTitle": "Massa anche qui",
+  "tutGroundCapacitorText": "Con «GND» attivo clicca il pallino in basso del condensatore. Il circuito è completo.",
+  "tutValueTitle": "6. Cambia un valore",
+  "tutValueText": "Clicca «Seleziona» in alto a sinistra, poi la resistenza. A destra compaiono le sue proprietà: trascina il cursore illuminato, oppure premi «Valore», appena sopra, e scrivi 10000. Va bene anche un doppio clic sul componente.",
+  "tutOutputTitle": "7. Dove misurare",
+  "tutOutputText": "Con «Seleziona» attivo, clicca il punto tra resistenza e condensatore. In alto a destra, «Nodo misurato» deve indicare quel nodo: puoi anche sceglierlo dall’elenco.",
+  "tutOpTitle": "8. Punto di lavoro",
+  "tutOpText": "Premi OP. Calcola le tensioni a riposo, in continua: qui l’uscita vale quanto il generatore, perché il condensatore non lascia passare corrente continua.",
+  "tutAcTitle": "9. Risposta in frequenza",
+  "tutAcText": "Premi AC. Il programma prova il circuito a tutte le frequenze.",
+  "tutReadPlotTitle": "Leggere il grafico",
+  "tutReadPlotText": "La curva verde è il guadagno in decibel, quella arancione la fase. A sinistra i bassi, a destra gli acuti: la curva verde scende verso destra, quindi è un passa-basso. Il punto in cui perde 3 dB è la frequenza di taglio. Un clic sul grafico mette un cursore per leggere i valori, la rotella ingrandisce.",
+  "tutPinTitle": "10. Confrontare due versioni",
+  "tutPinText": "Premi «Fissa traccia» in basso: la curva attuale resta in grigio come riferimento.",
+  "tutCompareValueTitle": "Cambia la resistenza",
+  "tutCompareValueText": "Seleziona di nuovo la resistenza e cambia il suo valore, per esempio con il cursore.",
+  "tutCompareAcTitle": "Rifai l’analisi",
+  "tutCompareAcText": "Premi AC un’altra volta: vedi insieme la curva nuova e quella di prima.",
+  "tutTranTitle": "11. Il segnale nel tempo",
+  "tutTranText": "Premi TRAN: mostra le tensioni istante per istante, come un oscilloscopio. Qui vedi il condensatore che si carica quando il generatore si accende. Sotto «Altra analisi» trovi anche rumore, temperatura, Monte Carlo, impedenza e altre: scegli e premi Esegui.",
+  "tutUndoTitle": "12. Annullare",
+  "tutUndoText": "Premi Annulla: torna il valore di prima. Ripeti fa il contrario. Puoi sperimentare senza paura di rompere nulla.",
+  "tutBreadboardTitle": "13. Dallo schema alla basetta",
+  "tutBreadboardText": "Clicca «Breadboard»: è la basetta senza saldature. Accanto ci sono «Millefori» e «Basetta a piste», per i montaggi saldati.",
+  "tutGenerateTitle": "14. Disporre i componenti",
+  "tutGenerateText": "Premi «Genera layout Breadboard»: il programma mette i componenti nei fori e aggiunge i ponticelli. Puoi poi trascinarli a mano: se rompi un collegamento, compare un avviso.",
+  "tutShow3dTitle": "15. Vederlo in 3D",
+  "tutShow3dText": "Premi «Mostra 3D». Trascina per ruotare, usa + e − per avvicinarti; con «Modalità» vedi i raggi X, i soli fili o la vista esplosa. Poi premi Avanti.",
+  "tutAssemblyTitle": "16. Montaggio passo passo",
+  "tutAssemblyText": "Clicca «Montaggio»: il programma elenca cosa fare, un passo alla volta. Premi «Fatto» e «Avanti» man mano che monti davvero.",
+  "tutExamplesTitle": "Esempi pronti",
+  "tutExamplesText": "Nel menu «Esempi» ci sono circuiti già fatti: filtri, amplificatori, pedali per chitarra, valvole, altoparlanti e microfoni. Sono il modo migliore per imparare: aprine uno e premi AC.",
+  "tutLabTitle": "Laboratorio segnali",
+  "tutLabText": "Apri «Laboratorio segnali»: spettro e distorsione (FFT e THD), ascolto di un file WAV passato nel circuito ed esportazione. La finestra spiega ogni campo; chiudila per tornare al tutorial.",
+  "tutProbesTitle": "Sonde volanti",
+  "tutProbesText": "Sullo «Schema» seleziona un componente e premi uno dei pulsanti «Sonda»: si apre un piccolo riquadro sullo schema che misura quel punto e si aggiorna quando cambi il circuito.",
+  "tutSaveTitle": "Salvare",
+  "tutSaveText": "«Salva» conserva una copia con un nome. La bozza corrente è salvata da sola, anche se chiudi l’app. Dal menu File esporti schema, progetto e archivio ZIP.",
+  "tutSettingsTitle": "Lingua, tema e modalità",
+  "tutSettingsText": "Qui scegli la lingua e il tema. «Modalità» passa a Principiante, che spiega ogni componente e offre le analisi a parole, o a Esperto.",
+  "tutEndTitle": "Ora tocca a te",
+  "tutEndText": "Hai visto tutto il percorso: schema, analisi, basetta, montaggio. Puoi rifare il tutorial quando vuoi con il pulsante «Tutorial» in alto. Per i dettagli c’è la «Guida iniziale» nella Home.",
+  "tutTurnSourceTitle": "Ruotalo",
+  "tutTurnSourceText": "Premi Esc, o clicca «Seleziona», per posare lo strumento. Il generatore è orizzontale: mettilo in piedi con ⌘R, con la barra spaziatrice o con il pulsante «Ruota» a destra (se non è selezionato, cliccalo prima). Il + deve stare in alto.",
+  "tutTurnCapacitorTitle": "Ruota anche questo",
+  "tutTurnCapacitorText": "Premi Esc, poi con il condensatore selezionato premi ⌘R (o «Ruota»), così va dall’uscita verso il basso.",
+  "@tutProgress": {
+    "placeholders": {
+      "step": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "turretboard": "Scheda a torrette",
+  "navTurrets": "Torrette",
+  "boardTurretOptionsHelp": "I campi vuoti li sceglie il programma. File, distanze e misure valgono la prossima volta che scegli Nuova o Genera. La distanza minima controlla anche la scheda attuale.",
+  "boardOptTurretPitch": "Distanza tra le torrette di una fila",
+  "boardOptTurretSize": "Diametro delle torrette",
+  "boardOptTurretRows": "File di torrette",
+  "boardOptTurretCols": "Torrette per fila",
+  "boardOptTurretGap": "Distanza tra le file, in passi",
+  "boardOptClearance": "Distanza minima tra reti diverse",
+  "boardOptClearanceHelp": "Misurata tra i bordi delle torrette. Prendila dalla norma applicabile: il programma non suggerisce un valore.",
+  "boardOptAutomatic": "Automatico",
+  "boardOptNotChecked": "Non controllata",
+  "boardDrillLayer": "dima di foratura",
+  "stepTurrets": "Taglia una lastra isolante di {width} × {height} mm e fissa {count} torrette con la dima di foratura. Lavora con l’alimentazione scollegata. La connettività non è una certificazione di sicurezza.",
+  "@stepTurrets": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      },
+      "width": {
+        "type": "String"
+      },
+      "height": {
+        "type": "String"
+      }
+    }
+  },
+  "stepUnder": "Passa un filo isolato sotto la scheda da {a} a {z}. Salda le estremità. Controlla la continuità.",
+  "@stepUnder": {
+    "placeholders": {
+      "a": {
+        "type": "String"
+      },
+      "z": {
+        "type": "String"
+      }
+    }
+  },
+  "stepChassis": "Fissa la scheda su distanziali isolanti e collega il telaio metallico alla terra di protezione. Controlla che nulla sotto la scheda tocchi il telaio.",
+  "ui3dTurretNotice": "Vista 3D • posizioni sul telaio e percorsi dei fili indicativi",
+  "groupDiodes": "Diodi",
+  "groupTransistors": "Transistor",
+  "groupTubes": "Valvole",
+  "groupSpeakers": "Altoparlanti e cuffie",
+  "groupMicrophones": "Microfoni",
+  "sheetSelectAll": "Seleziona tutto (⌘A)",
+  "sheetZoomIn": "Ingrandisci (⌘+)",
+  "sheetZoomOut": "Rimpicciolisci (⌘−)",
+  "sheetFit": "Adatta il circuito (⌘0)",
+  "hintSelect": "Seleziona: trascina nel vuoto per selezionare un’area, trascina un componente per spostarlo",
+  "hintWire": "Collegamento: clicca due terminali, poi altri due. Esc per finire",
+  "hintGround": "GND: clicca ogni terminale da mettere a massa. Esc per finire",
+  "hintPlace": "{part}: ogni clic ne inserisce uno. Spazio ruota, Esc per finire",
+  "@hintPlace": {
+    "placeholders": {
+      "part": {
+        "type": "String"
+      }
+    }
+  },
+  "wirePicked": "Collegamento, rete {net}",
+  "@wirePicked": {
+    "placeholders": {
+      "net": {
+        "type": "String"
+      }
+    }
+  },
+  "wirePickedGround": "Collegamento a massa",
+  "wirePickedHelp": "Elimina toglie solo questo tratto. Il resto della rete resta collegato.",
+  "labLevelMatch": "Pari volume",
+  "labTipLevelMatch": "Abbassa il più forte dei due, così si confrontano allo stesso livello RMS. I file esportati non cambiano.",
+  "netlistTitle": "Importa netlist SPICE",
+  "netlistHelp": "I componenti sostituiscono il foglio attuale; con Annulla torna quello di prima. Le direttive nel testo non vengono mai eseguite.",
+  "netlistField": "Netlist (la prima riga è il titolo)",
+  "netlistImport": "Importa",
+  "netlistImported": "Componenti importati: {count}",
+  "@netlistImported": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "netlistRenamed": "Rinominati: {list}",
+  "@netlistRenamed": {
+    "placeholders": {
+      "list": {
+        "type": "String"
+      }
+    }
+  },
+  "netlistCheck": "Tralasciato o da controllare",
+  "menuImportNetlist": "Importa netlist SPICE…",
+  "menuAutoLayout": "Disponi lo schema",
+  "menuSheet": "Impostazioni foglio…",
+  "sheetTitle": "Impostazioni del foglio",
+  "sheetGrid": "Passo della griglia",
+  "sheetWire": "Spessore dei fili",
+  "sheetThin": "Sottile",
+  "sheetMedium": "Medio",
+  "sheetThick": "Spesso",
+  "sheetText": "Dimensione di note e annotazioni",
+  "sheetNormal": "Normale",
+  "sheetLarge": "Grande",
+  "sheetHuge": "Molto grande",
+  "toolSupply": "Alimentazione (VCC)",
+  "toolTestPoint": "Punto di prova",
+  "toolText": "Testo",
+  "hintSupply": "Fai clic su un terminale o su un filo per chiamare la sua rete vcc.",
+  "hintTestPoint": "Fai clic su un terminale per aggiungere o togliere un punto di prova.",
+  "hintText": "Fai clic su un punto vuoto per scrivere, o su un’annotazione per cambiarla.",
+  "errSupplyGround": "La massa non può essere un’alimentazione.",
+  "annotationTitle": "Annotazione",
+  "annotationHelp": "Lascia il testo vuoto per togliere l’annotazione.",
+  "annotationField": "Testo",
+  "annotationOk": "Applica",
+  "agentNoPlot": "Nessun risultato da mostrare: esegui prima un’analisi.",
+  "hintHighlight": "Evidenziato su richiesta di un assistente. Esc toglie l’evidenziazione.",
+  "saveAsAction": "Salva con nome…",
+  "saveOver": "Sostituire il progetto salvato {name}?",
+  "@saveOver": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "saveOverText": "Esiste già un progetto con questo nome. La copia salvata viene sostituita dal circuito sul foglio. Non si può annullare.",
+  "saveOverConfirm": "Sostituisci",
+  "revisionHelp": "Che cosa cambia tornando a questa dal circuito attuale.",
+  "revisionRestore": "Recupera",
+  "revisionSame": "Nessuna differenza dal circuito attuale.",
+  "revisionAdded": "Torna: {parts}",
+  "@revisionAdded": {
+    "placeholders": {
+      "parts": {
+        "type": "String"
+      }
+    }
+  },
+  "revisionRemoved": "Viene tolto: {parts}",
+  "@revisionRemoved": {
+    "placeholders": {
+      "parts": {
+        "type": "String"
+      }
+    }
+  },
+  "revisionMoved": "Spostati sul foglio: {parts}",
+  "@revisionMoved": {
+    "placeholders": {
+      "parts": {
+        "type": "String"
+      }
+    }
+  },
+  "revisionValue": "{part}: {before} → {after}",
+  "@revisionValue": {
+    "placeholders": {
+      "part": {
+        "type": "String"
+      },
+      "before": {
+        "type": "String"
+      },
+      "after": {
+        "type": "String"
+      }
+    }
+  },
+  "revisionWires": "{part}: cambiano i collegamenti",
+  "@revisionWires": {
+    "placeholders": {
+      "part": {
+        "type": "String"
+      }
+    }
+  },
+  "revisionOther": "{part}: cambiano altre impostazioni",
+  "@revisionOther": {
+    "placeholders": {
+      "part": {
+        "type": "String"
+      }
+    }
+  },
+  "revisionNotes": "Cambiano le note",
+  "revisionBoards": "Cambiano le basette",
+  "revisionAudio": "Cambia il WAV salvato",
+  "revisionSettings": "Cambiano le impostazioni di analisi",
+  "addDatasheet": "Aggiungi datasheet",
+  "modelFileNone": "In questo file non c’è un modello per questo tipo di componente.",
+  "modelFileChoose": "Scegli un modello",
+  "modelFileChooseSome": "Scegli un modello ({count} di questo tipo non sono utilizzabili)",
+  "@modelFileChooseSome": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "labOversampling": "Sovracampionamento",
+  "labTipOversampling": "Punti calcolati per ogni campione del WAV. Più punti riducono l’aliasing della distorsione e richiedono più tempo. Con 4× fino a 48.000 campioni, con 8× fino a 24.000.",
+  "labOutputRate": "Frequenza d’uscita",
+  "labSameRate": "Come il WAV",
+  "labSourceOhms": "Resistenza della sorgente",
+  "labTipSourceOhms": "Resistenza in serie fra il segnale e il circuito. 0 è una sorgente ideale; un pickup per chitarra ha diversi kΩ più la sua induttanza, da disegnare nello schema.",
+  "labTimeEquation": "Equazione differenziale",
+  "consoleTitle": "Console di simulazione",
+  "consoleRun": "Revisione {revision} · {mode} · sonda {probe}",
+  "@consoleRun": {"placeholders": {"revision": {"type": "String"}, "mode": {"type": "String"}, "probe": {"type": "String"}}},
+  "consoleLog": "Registro di ngspice",
+  "consoleNetlist": "Netlist inviata a ngspice",
+  "consoleFailed": "Esecuzione fallita, revisione {revision}",
+  "@consoleFailed": {"placeholders": {"revision": {"type": "String"}}},
+  "consoleEmpty": "Nessuna simulazione eseguita. Avvia un’analisi e riapri la console.",
+  "consoleTail": "Ultime {shown} righe di {total}; Copia le prende tutte.",
+  "@consoleTail": {"placeholders": {"shown": {"type": "String"}, "total": {"type": "String"}}},
+  "levelIdeal": "Livello 1 · modello ideale o illustrativo",
+  "levelDocumented": "Livello 2 · fonte documentata",
+  "levelDeclared": "Livello 2 · fonte dichiarata da te, non verificata",
+  "levelNone": "Nessun modello qui è di livello 3: servirebbe il confronto con misure del componente vero."
+}

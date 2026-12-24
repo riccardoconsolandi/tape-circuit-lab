@@ -1,0 +1,2963 @@
+{
+ "phrases": [
+  " (cont.)",
+  ", pin {pin},",
+  "1",
+  "1 +",
+  "1 Anode",
+  "1 Emitter",
+  "1 Plate1",
+  "1 Plus",
+  "1 PrimaryDot",
+  "10 mm bar, pitch {pitch} mm",
+  "10 mm bar, pitch {pitch} mm, rows {gap} mm apart",
+  "1N4005",
+  "2",
+  "2 -",
+  "2 Base",
+  "2 Cathode",
+  "2 Grid1",
+  "2 Minus",
+  "2 PrimaryEnd",
+  "2N3904",
+  "2n3904",
+  "3 Cathode1",
+  "3 Collector",
+  "3 SecondaryDot",
+  "4 SecondaryEnd",
+  "Assembly",
+  "B43504",
+  "Between outermost hole centres: {size}",
+  "Board cut: {board}",
+  "Break copper between A3 and B3. Verify isolation before linking.",
+  "Break copper between B1 and C1. Verify isolation before linking.",
+  "Break copper between B3 and C3. Verify isolation before linking.",
+  "Break copper between B7 and C7. Verify isolation before linking.",
+  "Break copper between C1 and D1. Verify isolation before linking.",
+  "Break copper between D1 and E1. Verify isolation before linking.",
+  "Break copper between D5 and E5. Verify isolation before linking.",
+  "Break copper between F1 and G1. Verify isolation before linking.",
+  "Break copper between F2 and G2. Verify isolation before linking.",
+  "Break copper between F3 and G3. Verify isolation before linking.",
+  "Check before installation. C1: template dimensions and polarity require bench verification",
+  "Check before installation. D1: template dimensions and polarity require bench verification",
+  "Check before installation. F1: template dimensions and polarity require bench verification",
+  "Check before installation. F1: verify both winding AC and transient voltages, insulation and real isolation independently",
+  "Check before installation. Hazard: F1 winding-ratio voltage estimate exceeds 24 V",
+  "Check before installation. Hazard: nominal node voltage span 200 V exceeds 24 V",
+  "Check before installation. Hazard: on a turret board, check insulation, clearances, wire ratings and the chassis earth against the applicable standard. This layout is not a safety certification",
+  "Check before installation. Hazard: the source magnitudes add up to 200 V, above 24 V",
+  "Check before installation. Hazard: tube circuit. Anode supplies are usually high enough to kill",
+  "Check before installation. N1: template dimensions and polarity require bench verification",
+  "Check before installation. N2: template dimensions and polarity require bench verification",
+  "Check before installation. R1: template dimensions and polarity require bench verification",
+  "Check before installation. R2: template dimensions and polarity require bench verification",
+  "Check before installation. R3: template dimensions and polarity require bench verification",
+  "Check before installation. R4: template dimensions and polarity require bench verification",
+  "Check before installation. T1: socket pinout and dimensions unverified, check the datasheet",
+  "Check before installation. T2: socket pinout and dimensions unverified, check the datasheet",
+  "Check before installation. Turret spacing not checked: enter the minimum distance in the board options, taken from the applicable standard",
+  "Check before installation. V1: template dimensions and polarity require bench verification",
+  "Check before installation. V2: template dimensions and polarity require bench verification",
+  "Check before installation. Verify the actual specimen, transient stress, insulation and thermal derating before assembly",
+  "Check for unintended bridges between distinct nets represented by A3, E3, A2, B2. Allow for paths through components. Verify independently before power.",
+  "Check for unintended bridges between distinct nets represented by B1, B3, G3, G1, A3, D5. Allow for paths through components. Verify independently before power.",
+  "Check for unintended bridges between distinct nets represented by C1, C2, E2, E1, K1, H1, N2, N1, P1, G1, L1, A1. Allow for paths through components. Verify independently before power.",
+  "Check: {note} {items}",
+  "Cut an insulating plate of 170 x 60 mm and fit 31 turrets using the drilling template. Work with power disconnected. Connectivity is not safety certification.",
+  "Cut {start} to {end}",
+  "ECC83S",
+  "EPCOS",
+  "Estimate from stored geometry, not a certification. Measure board, parts and kerf before cutting.",
+  "FR-A",
+  "Finished board: {columns} x {rows} holes, {size}",
+  "Fix the board on insulating standoffs and connect the metal chassis to protective earth. Check that nothing under the board touches the chassis.",
+  "Hazard warnings",
+  "Hazard: F1 winding-ratio voltage estimate exceeds 24 V",
+  "Hazard: nominal node voltage span 200 V exceeds 24 V",
+  "Hazard: on a turret board, check insulation, clearances, wire ratings and the chassis earth against the applicable standard. This layout is not a safety certification",
+  "Hazard: the source magnitudes add up to 200 V, above 24 V",
+  "Hazard: tube circuit. Anode supplies are usually high enough to kill",
+  "Hole centre to finished edge: {sides}",
+  "IC A",
+  "IF A",
+  "Indicative dimensions, measure the part",
+  "Insert C1 1 uF · Radial ceramic · 90°. Follow the holes listed. 1 (a) to B1, 2 (b) to B3. Check each terminal.",
+  "Insert C1 22 uF · Panasonic FR electrolytic 50 V, 5x11 mm · 90°. Follow the holes listed. 1 + (a) to C1, 2 - (b) to C2. a positive, b negative. Verify bias. Check each terminal.",
+  "Insert C2 22 nF · WIMA MKS 4 film 400 V, 4x9x10 mm · 270°. Follow the holes listed. 1 (a) to E2, 2 (b) to E1. Check each terminal.",
+  "Insert C3 47 uF · Panasonic FR electrolytic 25 V, 5x11 mm · 90°. Follow the holes listed. 1 + (a) to K1, 2 - (b) to K2. a positive, b negative. Verify bias. Check each terminal.",
+  "Insert C4 10 uF · WIMA MKS 4 film 400 V, 19x32x41.5 mm · 90°. Follow the holes listed. 1 (a) to H1, 2 (b) to H2. Check each terminal.",
+  "Insert D1 · Axial diode envelope · 0°. Follow the holes listed. 1 Anode (A) to A3, 2 Cathode (K) to E3. Band at b. Check each terminal.",
+  "Insert D1 · onsemi 1N4005 DO-41 · 90°. Follow the holes listed. 1 Anode (A) to N1, 2 Cathode (K) to N2. Color band at b. Check each terminal.",
+  "Insert D2 · onsemi 1N4005 DO-41 · 90°. Follow the holes listed. 1 Anode (A) to P1, 2 Cathode (K) to P2. Color band at b. Check each terminal.",
+  "Insert D3 · onsemi 1N4005 DO-41 · 270°. Follow the holes listed. 1 Anode (A) to O2, 2 Cathode (K) to O1. Color band at b. Check each terminal.",
+  "Insert D4 · onsemi 1N4005 DO-41 · 270°. Follow the holes listed. 1 Anode (A) to Q2, 2 Cathode (K) to Q1. Color band at b. Check each terminal.",
+  "Insert Q1 · onsemi 2N3904 formed leads · 90°. Marked face toward viewer, leads down, 1 at left. 1 Emitter (E) to G1, 2 Base (B) to G2, 3 Collector (C) to G3. Check each terminal.",
+  "Insert R1 1 Mohm · Vishay MBA 0204 metal film 0.4 W · 90°. Follow the holes listed. 1 (a) to A1, 2 (b) to A2. Check each terminal.",
+  "Insert R1 150 ohm · Axial resistor envelope · 0°. Follow the holes listed. 1 (a) to C1, 2 (b) to G1. Check each terminal.",
+  "Insert R1 47 kohm · Axial resistor envelope · 90°. Follow the holes listed. 1 (a) to A3, 2 (b) to A7. Check each terminal.",
+  "Insert R2 10 kohm · Axial resistor envelope · 90°. Follow the holes listed. 1 (a) to D1, 2 (b) to D5. Check each terminal.",
+  "Insert R2 100 kohm · Vishay MBB 0207 metal film 0.6 W · 90°. Follow the holes listed. 1 (a) to F1, 2 (b) to F2. Check each terminal.",
+  "Insert R3 1.5 kohm · Vishay MBA 0204 metal film 0.4 W · 90°. Follow the holes listed. 1 (a) to B1, 2 (b) to B2. Check each terminal.",
+  "Insert R3 4.7 kohm · Axial resistor envelope · 90°. Follow the holes listed. 1 (a) to E1, 2 (b) to E5. Check each terminal.",
+  "Insert R4 1 kohm · Axial resistor envelope · 90°. Follow the holes listed. 1 (a) to C3, 2 (b) to C7. Check each terminal.",
+  "Insert R4 470 kohm · Vishay MBA 0204 metal film 0.4 W · 90°. Follow the holes listed. 1 (a) to D1, 2 (b) to D2. Check each terminal.",
+  "Insert R5 1 kohm · Vishay MBA 0204 metal film 0.4 W · 90°. Follow the holes listed. 1 (a) to J1, 2 (b) to J2. Check each terminal.",
+  "Insert R6 10 kohm · Vishay MBB 0207 metal film 0.6 W · 90°. Follow the holes listed. 1 (a) to M1, 2 (b) to M2. Check each terminal.",
+  "Insert R7 600 ohm · Vishay MBA 0204 metal film 0.4 W · 90°. Follow the holes listed. 1 (a) to L1, 2 (b) to L2. Check each terminal.",
+  "JJ Electronic",
+  "Jumper passes over a body",
+  "Jumper {start} to {end}",
+  "MBA 0204",
+  "MBB 0207",
+  "MKS 4",
+  "Marks are turret centres. Take the hole diameter from the turret datasheet.",
+  "Mounted off the board",
+  "Occupied envelope with bodies: {size}",
+  "Occupied holes: {columns} columns x {rows} rows",
+  "PD W at TA25",
+  "Panasonic",
+  "Parts list",
+  "Path of external wires not defined",
+  "Perfboard",
+  "Plate {width} x {height} mm. Mounting holes are not included.",
+  "Prepare the perfboard with power disconnected. Check pitch 2.54 mm, contact groups, lead fit, polarity and ratings. Connectivity is not safety certification.",
+  "Prepare the stripboard with power disconnected. Check pitch 2.54 mm, contact groups, lead fit, polarity and ratings. Connectivity is not safety certification.",
+  "Printed at 1:1. Verify the 10 mm bar with a ruler.",
+  "Requested margin does not fit on side",
+  "Rough cut before filing: {size} (allowance {allowance} mm per cut side)",
+  "Run insulated jumper from A1 to A2. Solder endpoints. Check continuity.",
+  "Run insulated jumper from A2 to B5. Solder endpoints. Check continuity.",
+  "Run insulated jumper from A3 to C1. Solder endpoints. Check continuity.",
+  "Run insulated jumper from A3 to C2. Solder endpoints. Check continuity.",
+  "Run insulated jumper from B1 to D2. Solder endpoints. Check continuity.",
+  "Run insulated jumper from B2 to C1. Solder endpoints. Check continuity.",
+  "Run insulated jumper from B3 to D1. Solder endpoints. Check continuity.",
+  "Run insulated jumper from B7 to B3. Solder endpoints. Check continuity.",
+  "Run insulated jumper from C1 to E1. Solder endpoints. Check continuity.",
+  "Run insulated jumper from C2 to G1. Solder endpoints. Check continuity.",
+  "Run insulated jumper from D1 to G2. Solder endpoints. Check continuity.",
+  "Run insulated jumper from D2 to E3. Solder endpoints. Check continuity.",
+  "Run insulated jumper from D5 to D7. Solder endpoints. Check continuity.",
+  "Run insulated jumper from F3 to G1. Solder endpoints. Check continuity.",
+  "Run insulated jumper from H5 to H3. Solder endpoints. Check continuity.",
+  "Run insulated wire under the board from A2 to B2. Solder endpoints. Check continuity.",
+  "Run insulated wire under the board from B1 to C1. Solder endpoints. Check continuity.",
+  "Run insulated wire under the board from B2 to C2. Solder endpoints. Check continuity.",
+  "Run insulated wire under the board from C2 to D2. Solder endpoints. Check continuity.",
+  "Run insulated wire under the board from D1 to E1. Solder endpoints. Check continuity.",
+  "Run insulated wire under the board from D2 to H2. Solder endpoints. Check continuity.",
+  "Run insulated wire under the board from E2 to F2. Solder endpoints. Check continuity.",
+  "Run insulated wire under the board from F1 to H1. Solder endpoints. Check continuity.",
+  "Run insulated wire under the board from H1 to M1. Solder endpoints. Check continuity.",
+  "Run insulated wire under the board from H2 to J2. Solder endpoints. Check continuity.",
+  "Run insulated wire under the board from J1 to K1. Solder endpoints. Check continuity.",
+  "Run insulated wire under the board from J2 to K2. Solder endpoints. Check continuity.",
+  "Run insulated wire under the board from K2 to L2. Solder endpoints. Check continuity.",
+  "Run insulated wire under the board from L2 to O2. Solder endpoints. Check continuity.",
+  "Run insulated wire under the board from M2 to N2. Solder endpoints. Check continuity.",
+  "Run insulated wire under the board from N1 to O1. Solder endpoints. Check continuity.",
+  "Run insulated wire under the board from N2 to P2. Solder endpoints. Check continuity.",
+  "Run insulated wire under the board from O2 to Q2. Solder endpoints. Check continuity.",
+  "Run insulated wire under the board from P1 to Q1. Solder endpoints. Check continuity.",
+  "Sides to cut: {sides}",
+  "Solder C1 at B1, B3. Inspect for bridges.",
+  "Solder C1 at C1, C2. Inspect for bridges.",
+  "Solder C2 at E2, E1. Inspect for bridges.",
+  "Solder C3 at K1, K2. Inspect for bridges.",
+  "Solder C4 at H1, H2. Inspect for bridges.",
+  "Solder C5 at N2, O2. Inspect for bridges.",
+  "Solder D1 at A3, E3. Inspect for bridges.",
+  "Solder D1 at N1, N2. Inspect for bridges.",
+  "Solder D2 at P1, P2. Inspect for bridges.",
+  "Solder D3 at O2, O1. Inspect for bridges.",
+  "Solder D4 at Q2, Q1. Inspect for bridges.",
+  "Solder F1 at M2, G1, L1, K2. Inspect for bridges.",
+  "Solder N1 at A2, B2. Inspect for bridges.",
+  "Solder N2 at C2, D2. Inspect for bridges.",
+  "Solder Q1 at G1, G2, G3. Inspect for bridges.",
+  "Solder R1 at A1, A2. Inspect for bridges.",
+  "Solder R1 at A3, A7. Inspect for bridges.",
+  "Solder R1 at C1, G1. Inspect for bridges.",
+  "Solder R2 at D1, D5. Inspect for bridges.",
+  "Solder R2 at F1, F2. Inspect for bridges.",
+  "Solder R3 at B1, B2. Inspect for bridges.",
+  "Solder R3 at E1, E5. Inspect for bridges.",
+  "Solder R4 at C3, C7. Inspect for bridges.",
+  "Solder R4 at D1, D2. Inspect for bridges.",
+  "Solder R5 at J1, J2. Inspect for bridges.",
+  "Solder R6 at M1, M2. Inspect for bridges.",
+  "Solder R7 at L1, L2. Inspect for bridges.",
+  "Solder T1 at E2, A1, C1. Inspect for bridges.",
+  "Solder T2 at G1, E1, J1. Inspect for bridges.",
+  "Solder V1 at A1, A2. Inspect for bridges.",
+  "Solder V1 at A1, B1. Inspect for bridges.",
+  "Solder V2 at C1, C2. Inspect for bridges.",
+  "Solder V2 at N1, P1. Inspect for bridges.",
+  "Stripboard",
+  "Turret board",
+  "Turrets",
+  "VCEO V",
+  "VIEWED FROM THE COPPER SIDE (MIRRORED)",
+  "VR V",
+  "Vishay",
+  "WIMA",
+  "Wire external C5 47 uF · EPCOS B43504 snap-in 400 V, 22x25 mm · 0°. Follow the holes listed. 1 + (a) to N2, 2 - (b) to O2. a positive, b negative. Verify bias. Check each terminal.",
+  "Wire external F1 10 H · Coupled windings external fixture · 0°. Dots identify phase; wire-end allocation only. Verify winding identity, polarity, insulation, isolation and actual ratings before assembly. 1 PrimaryDot (a) to M2, 2 PrimaryEnd (b) to G1, 3 SecondaryDot (c) to L1, 4 SecondaryEnd (d) to K2. Check each terminal.",
+  "Wire external N1 100 mohm · Panel meter wires · 0°. Labelled wire-end allocation for a part outside the board. 1 Plus (+) to A2, 2 Minus (−) to B2. Check each terminal.",
+  "Wire external N2 10 Mohm · Panel meter wires · 0°. Labelled wire-end allocation for a part outside the board. 1 Plus (+) to C2, 2 Minus (−) to D2. Check each terminal.",
+  "Wire external T1 · JJ ECC83S Noval section 1 · 0°. See Noval base diagram in datasheet. 1 Plate1 (P) to E2, 2 Grid1 (G) to A1, 3 Cathode1 (K) to C1. Check each terminal.",
+  "Wire external T2 · JJ ECC83S Noval section 1 · 0°. See Noval base diagram in datasheet. 1 Plate1 (P) to G1, 2 Grid1 (G) to E1, 3 Cathode1 (K) to J1. Check each terminal.",
+  "Wire external V1 0 V · DC feed · 0°. Follow the holes listed. 1 + (a) to A1, 2 - (b) to A2. Terminal a is the positive one for a positive voltage. Check each terminal.",
+  "Wire external V1 10 mV · DC feed · 90°. Follow the holes listed. 1 + (a) to A1, 2 - (b) to A2. Terminal a is the positive one for a positive voltage. Check each terminal.",
+  "Wire external V1 5 V · DC feed · 0°. Follow the holes listed. 1 + (a) to A1, 2 - (b) to B1. Terminal a is the positive one for a positive voltage. Check each terminal.",
+  "Wire external V2 200 V · DC feed · 0°. Follow the holes listed. 1 + (a) to N1, 2 - (b) to P1. Terminal a is the positive one for a positive voltage. Check each terminal.",
+  "Wire external V2 9 V · DC feed · 90°. Follow the holes listed. 1 + (a) to C1, 2 - (b) to C2. Terminal a is the positive one for a positive voltage. Check each terminal.",
+  "Wire {start} to {end}, {length} mm in a straight line",
+  "Wires under the board, seen from above.",
+  "Wiring",
+  "With power disconnected check continuity across A1, A1, A1.",
+  "With power disconnected check continuity across A2, A1.",
+  "With power disconnected check continuity across A3, C2, G1.",
+  "With power disconnected check continuity across A3, E1, C1.",
+  "With power disconnected check continuity across B1, A1.",
+  "With power disconnected check continuity across B2, C1.",
+  "With power disconnected check continuity across B3, G2, A7, D1.",
+  "With power disconnected check continuity across C1, B1.",
+  "With power disconnected check continuity across C2, K2, H2, O2, Q2, A2, B2, D2, J2, L2.",
+  "With power disconnected check continuity across D5, C7, A2, C2.",
+  "With power disconnected check continuity across E1, D1.",
+  "With power disconnected check continuity across E2, F2.",
+  "With power disconnected check continuity across E3, D2, B1.",
+  "With power disconnected check continuity across G1, C3.",
+  "With power disconnected check continuity across G1, G1.",
+  "With power disconnected check continuity across G3, E5.",
+  "With power disconnected check continuity across H1, F1, M1.",
+  "With power disconnected check continuity across K1, J1.",
+  "With power disconnected check continuity across L1, L1.",
+  "With power disconnected check continuity across N1, O1.",
+  "With power disconnected check continuity across N2, P2, M2.",
+  "With power disconnected check continuity across P1, Q1.",
+  "ammeter",
+  "axial",
+  "body",
+  "bottom",
+  "catalogue status",
+  "ceramic",
+  "choose for the plate thickness and voltage",
+  "coupling",
+  "datasheet",
+  "diode",
+  "documented",
+  "ecc83s",
+  "epcos-b43504-400v-22x25",
+  "heater V A",
+  "https://sy-dep-epc-lpc.web.cern.ch/components/datasheets/epc-lpc%20(converters)/B43504%20(EPCOS).pdf",
+  "https://sy-dep-epc-lpc.web.cern.ch/components/datasheets/epc-lpc%20(converters)/FR-A-Electrolytic-Capacitor-(PANASONIC).pdf",
+  "https://sy-dep-epc-lpc.web.cern.ch/components/datasheets/epc-lpc%20(converters)/MKS4%20-%20Film%20capacitor%20-%20WIMA.pdf",
+  "https://www.jj-electronic.com/images/stories/product/preamplifying_tubes/pdf/ecc83s.pdf",
+  "https://www.onsemi.com/download/data-sheet/pdf/1n4001-d.pdf",
+  "https://www.onsemi.com/pdf/datasheet/2n3904-d.pdf",
+  "https://www.vishay.com/docs/28766/mbxsma.pdf",
+  "led-red",
+  "left",
+  "manufacturer",
+  "meter-wires",
+  "mm diameter",
+  "model",
+  "onsemi",
+  "onsemi-1n4005",
+  "panasonic-fr-25v-5x11",
+  "panasonic-fr-50v-5x11",
+  "part",
+  "perfboard",
+  "plate V",
+  "plate W",
+  "power",
+  "power W",
+  "primary (ohm)",
+  "rating {name} {value}",
+  "right",
+  "secondary (ohm)",
+  "single device",
+  "stripboard",
+  "template",
+  "tolerance {value} %",
+  "top",
+  "transformer-4wire",
+  "turns ratio",
+  "unverified",
+  "variant",
+  "vishay-mba0204",
+  "vishay-mbb0207",
+  "voltage V",
+  "voltmeter",
+  "wima-mks4-400v-19x32x41.5",
+  "wima-mks4-400v-4x9x10",
+  "{refs} (quantity {quantity}): {value}",
+  "{start}{pin} to {end} (net {net})"
+ ],
+ "steps": [
+  {
+   "index": 0,
+   "text": "Cut an insulating plate of 170 x 60 mm and fit 31 turrets using the drilling template. Work with power disconnected. Connectivity is not safety certification.",
+   "id": "",
+   "holes": [
+    "A1",
+    "B1",
+    "C1",
+    "D1",
+    "E1",
+    "F1",
+    "G1",
+    "H1",
+    "J1",
+    "K1",
+    "L1",
+    "M1",
+    "N1",
+    "O1",
+    "P1",
+    "Q1",
+    "A2",
+    "B2",
+    "C2",
+    "D2",
+    "E2",
+    "F2",
+    "H2",
+    "J2",
+    "K2",
+    "L2",
+    "M2",
+    "N2",
+    "O2",
+    "P2",
+    "Q2"
+   ],
+   "kind": "turrets",
+   "count": 31,
+   "width": 170.0,
+   "height": 60.0
+  },
+  {
+   "index": 1,
+   "text": "Check before installation. Hazard: tube circuit. Anode supplies are usually high enough to kill",
+   "id": "",
+   "holes": [],
+   "kind": "warning",
+   "detail": "Hazard: tube circuit. Anode supplies are usually high enough to kill"
+  },
+  {
+   "index": 2,
+   "text": "Check before installation. Hazard: the source magnitudes add up to 200 V, above 24 V",
+   "id": "",
+   "holes": [],
+   "kind": "warning",
+   "detail": "Hazard: the source magnitudes add up to 200 V, above 24 V"
+  },
+  {
+   "index": 3,
+   "text": "Check before installation. Hazard: F1 winding-ratio voltage estimate exceeds 24 V",
+   "id": "",
+   "holes": [],
+   "kind": "warning",
+   "detail": "Hazard: F1 winding-ratio voltage estimate exceeds 24 V"
+  },
+  {
+   "index": 4,
+   "text": "Check before installation. Hazard: nominal node voltage span 200 V exceeds 24 V",
+   "id": "",
+   "holes": [],
+   "kind": "warning",
+   "detail": "Hazard: nominal node voltage span 200 V exceeds 24 V"
+  },
+  {
+   "index": 5,
+   "text": "Check before installation. Hazard: on a turret board, check insulation, clearances, wire ratings and the chassis earth against the applicable standard. This layout is not a safety certification",
+   "id": "",
+   "holes": [],
+   "kind": "warning",
+   "detail": "Hazard: on a turret board, check insulation, clearances, wire ratings and the chassis earth against the applicable standard. This layout is not a safety certification"
+  },
+  {
+   "index": 1,
+   "text": "Check before installation. V1: template dimensions and polarity require bench verification",
+   "id": "",
+   "holes": [],
+   "kind": "warning",
+   "detail": "V1: template dimensions and polarity require bench verification"
+  },
+  {
+   "index": 7,
+   "text": "Check before installation. T1: socket pinout and dimensions unverified, check the datasheet",
+   "id": "",
+   "holes": [],
+   "kind": "warning",
+   "detail": "T1: socket pinout and dimensions unverified, check the datasheet"
+  },
+  {
+   "index": 8,
+   "text": "Check before installation. T2: socket pinout and dimensions unverified, check the datasheet",
+   "id": "",
+   "holes": [],
+   "kind": "warning",
+   "detail": "T2: socket pinout and dimensions unverified, check the datasheet"
+  },
+  {
+   "index": 9,
+   "text": "Check before installation. F1: verify both winding AC and transient voltages, insulation and real isolation independently",
+   "id": "",
+   "holes": [],
+   "kind": "warning",
+   "detail": "F1: verify both winding AC and transient voltages, insulation and real isolation independently"
+  },
+  {
+   "index": 10,
+   "text": "Check before installation. F1: template dimensions and polarity require bench verification",
+   "id": "",
+   "holes": [],
+   "kind": "warning",
+   "detail": "F1: template dimensions and polarity require bench verification"
+  },
+  {
+   "index": 3,
+   "text": "Check before installation. V2: template dimensions and polarity require bench verification",
+   "id": "",
+   "holes": [],
+   "kind": "warning",
+   "detail": "V2: template dimensions and polarity require bench verification"
+  },
+  {
+   "index": 12,
+   "text": "Check before installation. Turret spacing not checked: enter the minimum distance in the board options, taken from the applicable standard",
+   "id": "",
+   "holes": [],
+   "kind": "warning",
+   "detail": "Turret spacing not checked: enter the minimum distance in the board options, taken from the applicable standard"
+  },
+  {
+   "index": 6,
+   "text": "Check before installation. Verify the actual specimen, transient stress, insulation and thermal derating before assembly",
+   "id": "",
+   "holes": [],
+   "kind": "warning",
+   "detail": "Verify the actual specimen, transient stress, insulation and thermal derating before assembly"
+  },
+  {
+   "index": 14,
+   "text": "Insert R1 1 Mohm · Vishay MBA 0204 metal film 0.4 W · 90°. Follow the holes listed. 1 (a) to A1, 2 (b) to A2. Check each terminal.",
+   "id": "R1",
+   "holes": [
+    "A1",
+    "A2"
+   ],
+   "kind": "insert",
+   "package": "vishay-mba0204",
+   "value": 1000000.0,
+   "pins": {
+    "a": "A1",
+    "b": "A2"
+   },
+   "rotation": 90,
+   "polarity": "",
+   "name": "Vishay MBA 0204 metal film 0.4 W",
+   "units": "ohm",
+   "external": false,
+   "orientation": "Follow the holes listed",
+   "terminals": [
+    {
+     "number": 1,
+     "label": "1",
+     "terminal": "a",
+     "symbol": "a",
+     "hole": "A1"
+    },
+    {
+     "number": 2,
+     "label": "2",
+     "terminal": "b",
+     "symbol": "b",
+     "hole": "A2"
+    }
+   ]
+  },
+  {
+   "index": 15,
+   "text": "Solder R1 at A1, A2. Inspect for bridges.",
+   "id": "R1",
+   "holes": [
+    "A1",
+    "A2"
+   ],
+   "kind": "solder"
+  },
+  {
+   "index": 16,
+   "text": "Insert R2 100 kohm · Vishay MBB 0207 metal film 0.6 W · 90°. Follow the holes listed. 1 (a) to F1, 2 (b) to F2. Check each terminal.",
+   "id": "R2",
+   "holes": [
+    "F1",
+    "F2"
+   ],
+   "kind": "insert",
+   "package": "vishay-mbb0207",
+   "value": 100000.0,
+   "pins": {
+    "a": "F1",
+    "b": "F2"
+   },
+   "rotation": 90,
+   "polarity": "",
+   "name": "Vishay MBB 0207 metal film 0.6 W",
+   "units": "ohm",
+   "external": false,
+   "orientation": "Follow the holes listed",
+   "terminals": [
+    {
+     "number": 1,
+     "label": "1",
+     "terminal": "a",
+     "symbol": "a",
+     "hole": "F1"
+    },
+    {
+     "number": 2,
+     "label": "2",
+     "terminal": "b",
+     "symbol": "b",
+     "hole": "F2"
+    }
+   ]
+  },
+  {
+   "index": 17,
+   "text": "Solder R2 at F1, F2. Inspect for bridges.",
+   "id": "R2",
+   "holes": [
+    "F1",
+    "F2"
+   ],
+   "kind": "solder"
+  },
+  {
+   "index": 18,
+   "text": "Insert R3 1.5 kohm · Vishay MBA 0204 metal film 0.4 W · 90°. Follow the holes listed. 1 (a) to B1, 2 (b) to B2. Check each terminal.",
+   "id": "R3",
+   "holes": [
+    "B1",
+    "B2"
+   ],
+   "kind": "insert",
+   "package": "vishay-mba0204",
+   "value": 1500.0,
+   "pins": {
+    "a": "B1",
+    "b": "B2"
+   },
+   "rotation": 90,
+   "polarity": "",
+   "name": "Vishay MBA 0204 metal film 0.4 W",
+   "units": "ohm",
+   "external": false,
+   "orientation": "Follow the holes listed",
+   "terminals": [
+    {
+     "number": 1,
+     "label": "1",
+     "terminal": "a",
+     "symbol": "a",
+     "hole": "B1"
+    },
+    {
+     "number": 2,
+     "label": "2",
+     "terminal": "b",
+     "symbol": "b",
+     "hole": "B2"
+    }
+   ]
+  },
+  {
+   "index": 19,
+   "text": "Solder R3 at B1, B2. Inspect for bridges.",
+   "id": "R3",
+   "holes": [
+    "B1",
+    "B2"
+   ],
+   "kind": "solder"
+  },
+  {
+   "index": 20,
+   "text": "Insert C1 22 uF · Panasonic FR electrolytic 50 V, 5x11 mm · 90°. Follow the holes listed. 1 + (a) to C1, 2 - (b) to C2. a positive, b negative. Verify bias. Check each terminal.",
+   "id": "C1",
+   "holes": [
+    "C1",
+    "C2"
+   ],
+   "kind": "insert",
+   "package": "panasonic-fr-50v-5x11",
+   "value": 2.2e-05,
+   "pins": {
+    "a": "C1",
+    "b": "C2"
+   },
+   "rotation": 90,
+   "polarity": "a positive, b negative. Verify bias.",
+   "name": "Panasonic FR electrolytic 50 V, 5x11 mm",
+   "units": "F",
+   "external": false,
+   "orientation": "Follow the holes listed",
+   "terminals": [
+    {
+     "number": 1,
+     "label": "+",
+     "terminal": "a",
+     "symbol": "a",
+     "hole": "C1"
+    },
+    {
+     "number": 2,
+     "label": "-",
+     "terminal": "b",
+     "symbol": "b",
+     "hole": "C2"
+    }
+   ]
+  },
+  {
+   "index": 21,
+   "text": "Solder C1 at C1, C2. Inspect for bridges.",
+   "id": "C1",
+   "holes": [
+    "C1",
+    "C2"
+   ],
+   "kind": "solder"
+  },
+  {
+   "index": 22,
+   "text": "Insert C2 22 nF · WIMA MKS 4 film 400 V, 4x9x10 mm · 270°. Follow the holes listed. 1 (a) to E2, 2 (b) to E1. Check each terminal.",
+   "id": "C2",
+   "holes": [
+    "E2",
+    "E1"
+   ],
+   "kind": "insert",
+   "package": "wima-mks4-400v-4x9x10",
+   "value": 2.2e-08,
+   "pins": {
+    "a": "E2",
+    "b": "E1"
+   },
+   "rotation": 270,
+   "polarity": "",
+   "name": "WIMA MKS 4 film 400 V, 4x9x10 mm",
+   "units": "F",
+   "external": false,
+   "orientation": "Follow the holes listed",
+   "terminals": [
+    {
+     "number": 1,
+     "label": "1",
+     "terminal": "a",
+     "symbol": "a",
+     "hole": "E2"
+    },
+    {
+     "number": 2,
+     "label": "2",
+     "terminal": "b",
+     "symbol": "b",
+     "hole": "E1"
+    }
+   ]
+  },
+  {
+   "index": 23,
+   "text": "Solder C2 at E2, E1. Inspect for bridges.",
+   "id": "C2",
+   "holes": [
+    "E2",
+    "E1"
+   ],
+   "kind": "solder"
+  },
+  {
+   "index": 24,
+   "text": "Insert R4 470 kohm · Vishay MBA 0204 metal film 0.4 W · 90°. Follow the holes listed. 1 (a) to D1, 2 (b) to D2. Check each terminal.",
+   "id": "R4",
+   "holes": [
+    "D1",
+    "D2"
+   ],
+   "kind": "insert",
+   "package": "vishay-mba0204",
+   "value": 470000.0,
+   "pins": {
+    "a": "D1",
+    "b": "D2"
+   },
+   "rotation": 90,
+   "polarity": "",
+   "name": "Vishay MBA 0204 metal film 0.4 W",
+   "units": "ohm",
+   "external": false,
+   "orientation": "Follow the holes listed",
+   "terminals": [
+    {
+     "number": 1,
+     "label": "1",
+     "terminal": "a",
+     "symbol": "a",
+     "hole": "D1"
+    },
+    {
+     "number": 2,
+     "label": "2",
+     "terminal": "b",
+     "symbol": "b",
+     "hole": "D2"
+    }
+   ]
+  },
+  {
+   "index": 25,
+   "text": "Solder R4 at D1, D2. Inspect for bridges.",
+   "id": "R4",
+   "holes": [
+    "D1",
+    "D2"
+   ],
+   "kind": "solder"
+  },
+  {
+   "index": 26,
+   "text": "Insert R5 1 kohm · Vishay MBA 0204 metal film 0.4 W · 90°. Follow the holes listed. 1 (a) to J1, 2 (b) to J2. Check each terminal.",
+   "id": "R5",
+   "holes": [
+    "J1",
+    "J2"
+   ],
+   "kind": "insert",
+   "package": "vishay-mba0204",
+   "value": 1000.0,
+   "pins": {
+    "a": "J1",
+    "b": "J2"
+   },
+   "rotation": 90,
+   "polarity": "",
+   "name": "Vishay MBA 0204 metal film 0.4 W",
+   "units": "ohm",
+   "external": false,
+   "orientation": "Follow the holes listed",
+   "terminals": [
+    {
+     "number": 1,
+     "label": "1",
+     "terminal": "a",
+     "symbol": "a",
+     "hole": "J1"
+    },
+    {
+     "number": 2,
+     "label": "2",
+     "terminal": "b",
+     "symbol": "b",
+     "hole": "J2"
+    }
+   ]
+  },
+  {
+   "index": 27,
+   "text": "Solder R5 at J1, J2. Inspect for bridges.",
+   "id": "R5",
+   "holes": [
+    "J1",
+    "J2"
+   ],
+   "kind": "solder"
+  },
+  {
+   "index": 28,
+   "text": "Insert C3 47 uF · Panasonic FR electrolytic 25 V, 5x11 mm · 90°. Follow the holes listed. 1 + (a) to K1, 2 - (b) to K2. a positive, b negative. Verify bias. Check each terminal.",
+   "id": "C3",
+   "holes": [
+    "K1",
+    "K2"
+   ],
+   "kind": "insert",
+   "package": "panasonic-fr-25v-5x11",
+   "value": 4.7e-05,
+   "pins": {
+    "a": "K1",
+    "b": "K2"
+   },
+   "rotation": 90,
+   "polarity": "a positive, b negative. Verify bias.",
+   "name": "Panasonic FR electrolytic 25 V, 5x11 mm",
+   "units": "F",
+   "external": false,
+   "orientation": "Follow the holes listed",
+   "terminals": [
+    {
+     "number": 1,
+     "label": "+",
+     "terminal": "a",
+     "symbol": "a",
+     "hole": "K1"
+    },
+    {
+     "number": 2,
+     "label": "-",
+     "terminal": "b",
+     "symbol": "b",
+     "hole": "K2"
+    }
+   ]
+  },
+  {
+   "index": 29,
+   "text": "Solder C3 at K1, K2. Inspect for bridges.",
+   "id": "C3",
+   "holes": [
+    "K1",
+    "K2"
+   ],
+   "kind": "solder"
+  },
+  {
+   "index": 30,
+   "text": "Insert R7 600 ohm · Vishay MBA 0204 metal film 0.4 W · 90°. Follow the holes listed. 1 (a) to L1, 2 (b) to L2. Check each terminal.",
+   "id": "R7",
+   "holes": [
+    "L1",
+    "L2"
+   ],
+   "kind": "insert",
+   "package": "vishay-mba0204",
+   "value": 600.0,
+   "pins": {
+    "a": "L1",
+    "b": "L2"
+   },
+   "rotation": 90,
+   "polarity": "",
+   "name": "Vishay MBA 0204 metal film 0.4 W",
+   "units": "ohm",
+   "external": false,
+   "orientation": "Follow the holes listed",
+   "terminals": [
+    {
+     "number": 1,
+     "label": "1",
+     "terminal": "a",
+     "symbol": "a",
+     "hole": "L1"
+    },
+    {
+     "number": 2,
+     "label": "2",
+     "terminal": "b",
+     "symbol": "b",
+     "hole": "L2"
+    }
+   ]
+  },
+  {
+   "index": 31,
+   "text": "Solder R7 at L1, L2. Inspect for bridges.",
+   "id": "R7",
+   "holes": [
+    "L1",
+    "L2"
+   ],
+   "kind": "solder"
+  },
+  {
+   "index": 32,
+   "text": "Insert C4 10 uF · WIMA MKS 4 film 400 V, 19x32x41.5 mm · 90°. Follow the holes listed. 1 (a) to H1, 2 (b) to H2. Check each terminal.",
+   "id": "C4",
+   "holes": [
+    "H1",
+    "H2"
+   ],
+   "kind": "insert",
+   "package": "wima-mks4-400v-19x32x41.5",
+   "value": 1e-05,
+   "pins": {
+    "a": "H1",
+    "b": "H2"
+   },
+   "rotation": 90,
+   "polarity": "",
+   "name": "WIMA MKS 4 film 400 V, 19x32x41.5 mm",
+   "units": "F",
+   "external": false,
+   "orientation": "Follow the holes listed",
+   "terminals": [
+    {
+     "number": 1,
+     "label": "1",
+     "terminal": "a",
+     "symbol": "a",
+     "hole": "H1"
+    },
+    {
+     "number": 2,
+     "label": "2",
+     "terminal": "b",
+     "symbol": "b",
+     "hole": "H2"
+    }
+   ]
+  },
+  {
+   "index": 33,
+   "text": "Solder C4 at H1, H2. Inspect for bridges.",
+   "id": "C4",
+   "holes": [
+    "H1",
+    "H2"
+   ],
+   "kind": "solder"
+  },
+  {
+   "index": 34,
+   "text": "Insert R6 10 kohm · Vishay MBB 0207 metal film 0.6 W · 90°. Follow the holes listed. 1 (a) to M1, 2 (b) to M2. Check each terminal.",
+   "id": "R6",
+   "holes": [
+    "M1",
+    "M2"
+   ],
+   "kind": "insert",
+   "package": "vishay-mbb0207",
+   "value": 10000.0,
+   "pins": {
+    "a": "M1",
+    "b": "M2"
+   },
+   "rotation": 90,
+   "polarity": "",
+   "name": "Vishay MBB 0207 metal film 0.6 W",
+   "units": "ohm",
+   "external": false,
+   "orientation": "Follow the holes listed",
+   "terminals": [
+    {
+     "number": 1,
+     "label": "1",
+     "terminal": "a",
+     "symbol": "a",
+     "hole": "M1"
+    },
+    {
+     "number": 2,
+     "label": "2",
+     "terminal": "b",
+     "symbol": "b",
+     "hole": "M2"
+    }
+   ]
+  },
+  {
+   "index": 35,
+   "text": "Solder R6 at M1, M2. Inspect for bridges.",
+   "id": "R6",
+   "holes": [
+    "M1",
+    "M2"
+   ],
+   "kind": "solder"
+  },
+  {
+   "index": 36,
+   "text": "Insert D1 · onsemi 1N4005 DO-41 · 90°. Follow the holes listed. 1 Anode (A) to N1, 2 Cathode (K) to N2. Color band at b. Check each terminal.",
+   "id": "D1",
+   "holes": [
+    "N1",
+    "N2"
+   ],
+   "kind": "insert",
+   "package": "onsemi-1n4005",
+   "value": 1.0,
+   "pins": {
+    "a": "N1",
+    "b": "N2"
+   },
+   "rotation": 90,
+   "polarity": "Color band at b",
+   "name": "onsemi 1N4005 DO-41",
+   "units": "x",
+   "external": false,
+   "orientation": "Follow the holes listed",
+   "terminals": [
+    {
+     "number": 1,
+     "label": "Anode",
+     "terminal": "a",
+     "symbol": "A",
+     "hole": "N1"
+    },
+    {
+     "number": 2,
+     "label": "Cathode",
+     "terminal": "b",
+     "symbol": "K",
+     "hole": "N2"
+    }
+   ]
+  },
+  {
+   "index": 37,
+   "text": "Solder D1 at N1, N2. Inspect for bridges.",
+   "id": "D1",
+   "holes": [
+    "N1",
+    "N2"
+   ],
+   "kind": "solder"
+  },
+  {
+   "index": 38,
+   "text": "Insert D2 · onsemi 1N4005 DO-41 · 90°. Follow the holes listed. 1 Anode (A) to P1, 2 Cathode (K) to P2. Color band at b. Check each terminal.",
+   "id": "D2",
+   "holes": [
+    "P1",
+    "P2"
+   ],
+   "kind": "insert",
+   "package": "onsemi-1n4005",
+   "value": 1.0,
+   "pins": {
+    "a": "P1",
+    "b": "P2"
+   },
+   "rotation": 90,
+   "polarity": "Color band at b",
+   "name": "onsemi 1N4005 DO-41",
+   "units": "x",
+   "external": false,
+   "orientation": "Follow the holes listed",
+   "terminals": [
+    {
+     "number": 1,
+     "label": "Anode",
+     "terminal": "a",
+     "symbol": "A",
+     "hole": "P1"
+    },
+    {
+     "number": 2,
+     "label": "Cathode",
+     "terminal": "b",
+     "symbol": "K",
+     "hole": "P2"
+    }
+   ]
+  },
+  {
+   "index": 39,
+   "text": "Solder D2 at P1, P2. Inspect for bridges.",
+   "id": "D2",
+   "holes": [
+    "P1",
+    "P2"
+   ],
+   "kind": "solder"
+  },
+  {
+   "index": 40,
+   "text": "Insert D3 · onsemi 1N4005 DO-41 · 270°. Follow the holes listed. 1 Anode (A) to O2, 2 Cathode (K) to O1. Color band at b. Check each terminal.",
+   "id": "D3",
+   "holes": [
+    "O2",
+    "O1"
+   ],
+   "kind": "insert",
+   "package": "onsemi-1n4005",
+   "value": 1.0,
+   "pins": {
+    "a": "O2",
+    "b": "O1"
+   },
+   "rotation": 270,
+   "polarity": "Color band at b",
+   "name": "onsemi 1N4005 DO-41",
+   "units": "x",
+   "external": false,
+   "orientation": "Follow the holes listed",
+   "terminals": [
+    {
+     "number": 1,
+     "label": "Anode",
+     "terminal": "a",
+     "symbol": "A",
+     "hole": "O2"
+    },
+    {
+     "number": 2,
+     "label": "Cathode",
+     "terminal": "b",
+     "symbol": "K",
+     "hole": "O1"
+    }
+   ]
+  },
+  {
+   "index": 41,
+   "text": "Solder D3 at O2, O1. Inspect for bridges.",
+   "id": "D3",
+   "holes": [
+    "O2",
+    "O1"
+   ],
+   "kind": "solder"
+  },
+  {
+   "index": 42,
+   "text": "Insert D4 · onsemi 1N4005 DO-41 · 270°. Follow the holes listed. 1 Anode (A) to Q2, 2 Cathode (K) to Q1. Color band at b. Check each terminal.",
+   "id": "D4",
+   "holes": [
+    "Q2",
+    "Q1"
+   ],
+   "kind": "insert",
+   "package": "onsemi-1n4005",
+   "value": 1.0,
+   "pins": {
+    "a": "Q2",
+    "b": "Q1"
+   },
+   "rotation": 270,
+   "polarity": "Color band at b",
+   "name": "onsemi 1N4005 DO-41",
+   "units": "x",
+   "external": false,
+   "orientation": "Follow the holes listed",
+   "terminals": [
+    {
+     "number": 1,
+     "label": "Anode",
+     "terminal": "a",
+     "symbol": "A",
+     "hole": "Q2"
+    },
+    {
+     "number": 2,
+     "label": "Cathode",
+     "terminal": "b",
+     "symbol": "K",
+     "hole": "Q1"
+    }
+   ]
+  },
+  {
+   "index": 43,
+   "text": "Solder D4 at Q2, Q1. Inspect for bridges.",
+   "id": "D4",
+   "holes": [
+    "Q2",
+    "Q1"
+   ],
+   "kind": "solder"
+  },
+  {
+   "index": 44,
+   "text": "Run insulated wire under the board from A2 to B2. Solder endpoints. Check continuity.",
+   "id": "",
+   "holes": [
+    "A2",
+    "B2"
+   ],
+   "kind": "under"
+  },
+  {
+   "index": 45,
+   "text": "Run insulated wire under the board from B2 to C2. Solder endpoints. Check continuity.",
+   "id": "",
+   "holes": [
+    "B2",
+    "C2"
+   ],
+   "kind": "under"
+  },
+  {
+   "index": 46,
+   "text": "Run insulated wire under the board from C2 to D2. Solder endpoints. Check continuity.",
+   "id": "",
+   "holes": [
+    "C2",
+    "D2"
+   ],
+   "kind": "under"
+  },
+  {
+   "index": 47,
+   "text": "Run insulated wire under the board from D2 to H2. Solder endpoints. Check continuity.",
+   "id": "",
+   "holes": [
+    "D2",
+    "H2"
+   ],
+   "kind": "under"
+  },
+  {
+   "index": 48,
+   "text": "Run insulated wire under the board from H2 to J2. Solder endpoints. Check continuity.",
+   "id": "",
+   "holes": [
+    "H2",
+    "J2"
+   ],
+   "kind": "under"
+  },
+  {
+   "index": 49,
+   "text": "Run insulated wire under the board from J2 to K2. Solder endpoints. Check continuity.",
+   "id": "",
+   "holes": [
+    "J2",
+    "K2"
+   ],
+   "kind": "under"
+  },
+  {
+   "index": 50,
+   "text": "Run insulated wire under the board from K2 to L2. Solder endpoints. Check continuity.",
+   "id": "",
+   "holes": [
+    "K2",
+    "L2"
+   ],
+   "kind": "under"
+  },
+  {
+   "index": 51,
+   "text": "Run insulated wire under the board from L2 to O2. Solder endpoints. Check continuity.",
+   "id": "",
+   "holes": [
+    "L2",
+    "O2"
+   ],
+   "kind": "under"
+  },
+  {
+   "index": 52,
+   "text": "Run insulated wire under the board from O2 to Q2. Solder endpoints. Check continuity.",
+   "id": "",
+   "holes": [
+    "O2",
+    "Q2"
+   ],
+   "kind": "under"
+  },
+  {
+   "index": 53,
+   "text": "Run insulated wire under the board from P1 to Q1. Solder endpoints. Check continuity.",
+   "id": "",
+   "holes": [
+    "P1",
+    "Q1"
+   ],
+   "kind": "under"
+  },
+  {
+   "index": 54,
+   "text": "Run insulated wire under the board from N1 to O1. Solder endpoints. Check continuity.",
+   "id": "",
+   "holes": [
+    "N1",
+    "O1"
+   ],
+   "kind": "under"
+  },
+  {
+   "index": 55,
+   "text": "Run insulated wire under the board from D1 to E1. Solder endpoints. Check continuity.",
+   "id": "",
+   "holes": [
+    "D1",
+    "E1"
+   ],
+   "kind": "under"
+  },
+  {
+   "index": 56,
+   "text": "Run insulated wire under the board from M2 to N2. Solder endpoints. Check continuity.",
+   "id": "",
+   "holes": [
+    "M2",
+    "N2"
+   ],
+   "kind": "under"
+  },
+  {
+   "index": 57,
+   "text": "Run insulated wire under the board from N2 to P2. Solder endpoints. Check continuity.",
+   "id": "",
+   "holes": [
+    "N2",
+    "P2"
+   ],
+   "kind": "under"
+  },
+  {
+   "index": 58,
+   "text": "Run insulated wire under the board from F1 to H1. Solder endpoints. Check continuity.",
+   "id": "",
+   "holes": [
+    "F1",
+    "H1"
+   ],
+   "kind": "under"
+  },
+  {
+   "index": 59,
+   "text": "Run insulated wire under the board from H1 to M1. Solder endpoints. Check continuity.",
+   "id": "",
+   "holes": [
+    "H1",
+    "M1"
+   ],
+   "kind": "under"
+  },
+  {
+   "index": 60,
+   "text": "Run insulated wire under the board from B1 to C1. Solder endpoints. Check continuity.",
+   "id": "",
+   "holes": [
+    "B1",
+    "C1"
+   ],
+   "kind": "under"
+  },
+  {
+   "index": 61,
+   "text": "Run insulated wire under the board from J1 to K1. Solder endpoints. Check continuity.",
+   "id": "",
+   "holes": [
+    "J1",
+    "K1"
+   ],
+   "kind": "under"
+  },
+  {
+   "index": 62,
+   "text": "Run insulated wire under the board from E2 to F2. Solder endpoints. Check continuity.",
+   "id": "",
+   "holes": [
+    "E2",
+    "F2"
+   ],
+   "kind": "under"
+  },
+  {
+   "index": 63,
+   "text": "Fix the board on insulating standoffs and connect the metal chassis to protective earth. Check that nothing under the board touches the chassis.",
+   "id": "",
+   "holes": [],
+   "kind": "chassis"
+  },
+  {
+   "index": 64,
+   "text": "Wire external V1 0 V · DC feed · 0°. Follow the holes listed. 1 + (a) to A1, 2 - (b) to A2. Terminal a is the positive one for a positive voltage. Check each terminal.",
+   "id": "V1",
+   "holes": [
+    "A1",
+    "A2"
+   ],
+   "kind": "insert",
+   "package": "power",
+   "value": 0.0,
+   "pins": {
+    "a": "A1",
+    "b": "A2"
+   },
+   "rotation": 0,
+   "polarity": "Terminal a is the positive one for a positive voltage",
+   "name": "DC feed",
+   "units": "V",
+   "external": true,
+   "orientation": "Follow the holes listed",
+   "terminals": [
+    {
+     "number": 1,
+     "label": "+",
+     "terminal": "a",
+     "symbol": "a",
+     "hole": "A1"
+    },
+    {
+     "number": 2,
+     "label": "-",
+     "terminal": "b",
+     "symbol": "b",
+     "hole": "A2"
+    }
+   ]
+  },
+  {
+   "index": 32,
+   "text": "Solder V1 at A1, A2. Inspect for bridges.",
+   "id": "V1",
+   "holes": [
+    "A1",
+    "A2"
+   ],
+   "kind": "solder"
+  },
+  {
+   "index": 66,
+   "text": "Wire external T1 · JJ ECC83S Noval section 1 · 0°. See Noval base diagram in datasheet. 1 Plate1 (P) to E2, 2 Grid1 (G) to A1, 3 Cathode1 (K) to C1. Check each terminal.",
+   "id": "T1",
+   "holes": [
+    "E2",
+    "A1",
+    "C1"
+   ],
+   "kind": "insert",
+   "package": "ecc83s",
+   "value": 1.0,
+   "pins": {
+    "a": "E2",
+    "b": "A1",
+    "c": "C1"
+   },
+   "rotation": 0,
+   "polarity": "",
+   "name": "JJ ECC83S Noval section 1",
+   "units": "x",
+   "external": true,
+   "orientation": "See Noval base diagram in datasheet",
+   "terminals": [
+    {
+     "number": 1,
+     "label": "Plate1",
+     "terminal": "a",
+     "symbol": "P",
+     "hole": "E2"
+    },
+    {
+     "number": 2,
+     "label": "Grid1",
+     "terminal": "b",
+     "symbol": "G",
+     "hole": "A1"
+    },
+    {
+     "number": 3,
+     "label": "Cathode1",
+     "terminal": "c",
+     "symbol": "K",
+     "hole": "C1"
+    }
+   ]
+  },
+  {
+   "index": 67,
+   "text": "Solder T1 at E2, A1, C1. Inspect for bridges.",
+   "id": "T1",
+   "holes": [
+    "E2",
+    "A1",
+    "C1"
+   ],
+   "kind": "solder"
+  },
+  {
+   "index": 68,
+   "text": "Wire external T2 · JJ ECC83S Noval section 1 · 0°. See Noval base diagram in datasheet. 1 Plate1 (P) to G1, 2 Grid1 (G) to E1, 3 Cathode1 (K) to J1. Check each terminal.",
+   "id": "T2",
+   "holes": [
+    "G1",
+    "E1",
+    "J1"
+   ],
+   "kind": "insert",
+   "package": "ecc83s",
+   "value": 1.0,
+   "pins": {
+    "a": "G1",
+    "b": "E1",
+    "c": "J1"
+   },
+   "rotation": 0,
+   "polarity": "",
+   "name": "JJ ECC83S Noval section 1",
+   "units": "x",
+   "external": true,
+   "orientation": "See Noval base diagram in datasheet",
+   "terminals": [
+    {
+     "number": 1,
+     "label": "Plate1",
+     "terminal": "a",
+     "symbol": "P",
+     "hole": "G1"
+    },
+    {
+     "number": 2,
+     "label": "Grid1",
+     "terminal": "b",
+     "symbol": "G",
+     "hole": "E1"
+    },
+    {
+     "number": 3,
+     "label": "Cathode1",
+     "terminal": "c",
+     "symbol": "K",
+     "hole": "J1"
+    }
+   ]
+  },
+  {
+   "index": 69,
+   "text": "Solder T2 at G1, E1, J1. Inspect for bridges.",
+   "id": "T2",
+   "holes": [
+    "G1",
+    "E1",
+    "J1"
+   ],
+   "kind": "solder"
+  },
+  {
+   "index": 70,
+   "text": "Wire external F1 10 H · Coupled windings external fixture · 0°. Dots identify phase; wire-end allocation only. Verify winding identity, polarity, insulation, isolation and actual ratings before assembly. 1 PrimaryDot (a) to M2, 2 PrimaryEnd (b) to G1, 3 SecondaryDot (c) to L1, 4 SecondaryEnd (d) to K2. Check each terminal.",
+   "id": "F1",
+   "holes": [
+    "M2",
+    "G1",
+    "L1",
+    "K2"
+   ],
+   "kind": "insert",
+   "package": "transformer-4wire",
+   "value": 10.0,
+   "pins": {
+    "a": "M2",
+    "b": "G1",
+    "c": "L1",
+    "d": "K2"
+   },
+   "rotation": 0,
+   "polarity": "",
+   "name": "Coupled windings external fixture",
+   "units": "H",
+   "external": true,
+   "orientation": "Dots identify phase; wire-end allocation only. Verify winding identity, polarity, insulation, isolation and actual ratings before assembly.",
+   "terminals": [
+    {
+     "number": 1,
+     "label": "PrimaryDot",
+     "terminal": "a",
+     "symbol": "a",
+     "hole": "M2"
+    },
+    {
+     "number": 2,
+     "label": "PrimaryEnd",
+     "terminal": "b",
+     "symbol": "b",
+     "hole": "G1"
+    },
+    {
+     "number": 3,
+     "label": "SecondaryDot",
+     "terminal": "c",
+     "symbol": "c",
+     "hole": "L1"
+    },
+    {
+     "number": 4,
+     "label": "SecondaryEnd",
+     "terminal": "d",
+     "symbol": "d",
+     "hole": "K2"
+    }
+   ]
+  },
+  {
+   "index": 71,
+   "text": "Solder F1 at M2, G1, L1, K2. Inspect for bridges.",
+   "id": "F1",
+   "holes": [
+    "M2",
+    "G1",
+    "L1",
+    "K2"
+   ],
+   "kind": "solder"
+  },
+  {
+   "index": 72,
+   "text": "Wire external C5 47 uF · EPCOS B43504 snap-in 400 V, 22x25 mm · 0°. Follow the holes listed. 1 + (a) to N2, 2 - (b) to O2. a positive, b negative. Verify bias. Check each terminal.",
+   "id": "C5",
+   "holes": [
+    "N2",
+    "O2"
+   ],
+   "kind": "insert",
+   "package": "epcos-b43504-400v-22x25",
+   "value": 4.7e-05,
+   "pins": {
+    "a": "N2",
+    "b": "O2"
+   },
+   "rotation": 0,
+   "polarity": "a positive, b negative. Verify bias.",
+   "name": "EPCOS B43504 snap-in 400 V, 22x25 mm",
+   "units": "F",
+   "external": true,
+   "orientation": "Follow the holes listed",
+   "terminals": [
+    {
+     "number": 1,
+     "label": "+",
+     "terminal": "a",
+     "symbol": "a",
+     "hole": "N2"
+    },
+    {
+     "number": 2,
+     "label": "-",
+     "terminal": "b",
+     "symbol": "b",
+     "hole": "O2"
+    }
+   ]
+  },
+  {
+   "index": 73,
+   "text": "Solder C5 at N2, O2. Inspect for bridges.",
+   "id": "C5",
+   "holes": [
+    "N2",
+    "O2"
+   ],
+   "kind": "solder"
+  },
+  {
+   "index": 74,
+   "text": "Wire external V2 200 V · DC feed · 0°. Follow the holes listed. 1 + (a) to N1, 2 - (b) to P1. Terminal a is the positive one for a positive voltage. Check each terminal.",
+   "id": "V2",
+   "holes": [
+    "N1",
+    "P1"
+   ],
+   "kind": "insert",
+   "package": "power",
+   "value": 200.0,
+   "pins": {
+    "a": "N1",
+    "b": "P1"
+   },
+   "rotation": 0,
+   "polarity": "Terminal a is the positive one for a positive voltage",
+   "name": "DC feed",
+   "units": "V",
+   "external": true,
+   "orientation": "Follow the holes listed",
+   "terminals": [
+    {
+     "number": 1,
+     "label": "+",
+     "terminal": "a",
+     "symbol": "a",
+     "hole": "N1"
+    },
+    {
+     "number": 2,
+     "label": "-",
+     "terminal": "b",
+     "symbol": "b",
+     "hole": "P1"
+    }
+   ]
+  },
+  {
+   "index": 75,
+   "text": "Solder V2 at N1, P1. Inspect for bridges.",
+   "id": "V2",
+   "holes": [
+    "N1",
+    "P1"
+   ],
+   "kind": "solder"
+  },
+  {
+   "index": 76,
+   "text": "With power disconnected check continuity across C1, B1.",
+   "id": "",
+   "holes": [
+    "C1",
+    "B1"
+   ],
+   "kind": "continuity"
+  },
+  {
+   "index": 77,
+   "text": "With power disconnected check continuity across C2, K2, H2, O2, Q2, A2, B2, D2, J2, L2.",
+   "id": "",
+   "holes": [
+    "C2",
+    "K2",
+    "H2",
+    "O2",
+    "Q2",
+    "A2",
+    "B2",
+    "D2",
+    "J2",
+    "L2"
+   ],
+   "kind": "continuity"
+  },
+  {
+   "index": 78,
+   "text": "With power disconnected check continuity across E2, F2.",
+   "id": "",
+   "holes": [
+    "E2",
+    "F2"
+   ],
+   "kind": "continuity"
+  },
+  {
+   "index": 79,
+   "text": "With power disconnected check continuity across E1, D1.",
+   "id": "",
+   "holes": [
+    "E1",
+    "D1"
+   ],
+   "kind": "continuity"
+  },
+  {
+   "index": 80,
+   "text": "With power disconnected check continuity across K1, J1.",
+   "id": "",
+   "holes": [
+    "K1",
+    "J1"
+   ],
+   "kind": "continuity"
+  },
+  {
+   "index": 81,
+   "text": "With power disconnected check continuity across H1, F1, M1.",
+   "id": "",
+   "holes": [
+    "H1",
+    "F1",
+    "M1"
+   ],
+   "kind": "continuity"
+  },
+  {
+   "index": 82,
+   "text": "With power disconnected check continuity across N2, P2, M2.",
+   "id": "",
+   "holes": [
+    "N2",
+    "P2",
+    "M2"
+   ],
+   "kind": "continuity"
+  },
+  {
+   "index": 83,
+   "text": "With power disconnected check continuity across N1, O1.",
+   "id": "",
+   "holes": [
+    "N1",
+    "O1"
+   ],
+   "kind": "continuity"
+  },
+  {
+   "index": 84,
+   "text": "With power disconnected check continuity across P1, Q1.",
+   "id": "",
+   "holes": [
+    "P1",
+    "Q1"
+   ],
+   "kind": "continuity"
+  },
+  {
+   "index": 85,
+   "text": "With power disconnected check continuity across G1, G1.",
+   "id": "",
+   "holes": [
+    "G1",
+    "G1"
+   ],
+   "kind": "continuity"
+  },
+  {
+   "index": 86,
+   "text": "With power disconnected check continuity across L1, L1.",
+   "id": "",
+   "holes": [
+    "L1",
+    "L1"
+   ],
+   "kind": "continuity"
+  },
+  {
+   "index": 87,
+   "text": "With power disconnected check continuity across A1, A1, A1.",
+   "id": "",
+   "holes": [
+    "A1",
+    "A1",
+    "A1"
+   ],
+   "kind": "continuity"
+  },
+  {
+   "index": 88,
+   "text": "Check for unintended bridges between distinct nets represented by C1, C2, E2, E1, K1, H1, N2, N1, P1, G1, L1, A1. Allow for paths through components. Verify independently before power.",
+   "id": "",
+   "holes": [
+    "C1",
+    "C2",
+    "E2",
+    "E1",
+    "K1",
+    "H1",
+    "N2",
+    "N1",
+    "P1",
+    "G1",
+    "L1",
+    "A1"
+   ],
+   "kind": "bridges"
+  },
+  {
+   "index": 0,
+   "text": "Prepare the stripboard with power disconnected. Check pitch 2.54 mm, contact groups, lead fit, polarity and ratings. Connectivity is not safety certification.",
+   "id": "",
+   "holes": [],
+   "kind": "prepare",
+   "board": "stripboard",
+   "pitch": 2.54
+  },
+  {
+   "index": 2,
+   "text": "Check before installation. C1: template dimensions and polarity require bench verification",
+   "id": "",
+   "holes": [],
+   "kind": "warning",
+   "detail": "C1: template dimensions and polarity require bench verification"
+  },
+  {
+   "index": 3,
+   "text": "Check before installation. R1: template dimensions and polarity require bench verification",
+   "id": "",
+   "holes": [],
+   "kind": "warning",
+   "detail": "R1: template dimensions and polarity require bench verification"
+  },
+  {
+   "index": 5,
+   "text": "Check before installation. R2: template dimensions and polarity require bench verification",
+   "id": "",
+   "holes": [],
+   "kind": "warning",
+   "detail": "R2: template dimensions and polarity require bench verification"
+  },
+  {
+   "index": 6,
+   "text": "Check before installation. R3: template dimensions and polarity require bench verification",
+   "id": "",
+   "holes": [],
+   "kind": "warning",
+   "detail": "R3: template dimensions and polarity require bench verification"
+  },
+  {
+   "index": 7,
+   "text": "Check before installation. R4: template dimensions and polarity require bench verification",
+   "id": "",
+   "holes": [],
+   "kind": "warning",
+   "detail": "R4: template dimensions and polarity require bench verification"
+  },
+  {
+   "index": 9,
+   "text": "Break copper between B1 and C1. Verify isolation before linking.",
+   "id": "",
+   "holes": [
+    "B1",
+    "C1"
+   ],
+   "kind": "cut"
+  },
+  {
+   "index": 10,
+   "text": "Break copper between C1 and D1. Verify isolation before linking.",
+   "id": "",
+   "holes": [
+    "C1",
+    "D1"
+   ],
+   "kind": "cut"
+  },
+  {
+   "index": 11,
+   "text": "Break copper between D1 and E1. Verify isolation before linking.",
+   "id": "",
+   "holes": [
+    "D1",
+    "E1"
+   ],
+   "kind": "cut"
+  },
+  {
+   "index": 12,
+   "text": "Break copper between F1 and G1. Verify isolation before linking.",
+   "id": "",
+   "holes": [
+    "F1",
+    "G1"
+   ],
+   "kind": "cut"
+  },
+  {
+   "index": 13,
+   "text": "Break copper between F2 and G2. Verify isolation before linking.",
+   "id": "",
+   "holes": [
+    "F2",
+    "G2"
+   ],
+   "kind": "cut"
+  },
+  {
+   "index": 14,
+   "text": "Break copper between A3 and B3. Verify isolation before linking.",
+   "id": "",
+   "holes": [
+    "A3",
+    "B3"
+   ],
+   "kind": "cut"
+  },
+  {
+   "index": 15,
+   "text": "Break copper between B3 and C3. Verify isolation before linking.",
+   "id": "",
+   "holes": [
+    "B3",
+    "C3"
+   ],
+   "kind": "cut"
+  },
+  {
+   "index": 16,
+   "text": "Break copper between F3 and G3. Verify isolation before linking.",
+   "id": "",
+   "holes": [
+    "F3",
+    "G3"
+   ],
+   "kind": "cut"
+  },
+  {
+   "index": 17,
+   "text": "Break copper between D5 and E5. Verify isolation before linking.",
+   "id": "",
+   "holes": [
+    "D5",
+    "E5"
+   ],
+   "kind": "cut"
+  },
+  {
+   "index": 18,
+   "text": "Break copper between B7 and C7. Verify isolation before linking.",
+   "id": "",
+   "holes": [
+    "B7",
+    "C7"
+   ],
+   "kind": "cut"
+  },
+  {
+   "index": 19,
+   "text": "Insert C1 1 uF · Radial ceramic · 90°. Follow the holes listed. 1 (a) to B1, 2 (b) to B3. Check each terminal.",
+   "id": "C1",
+   "holes": [
+    "B1",
+    "B3"
+   ],
+   "kind": "insert",
+   "package": "ceramic",
+   "value": 1e-06,
+   "pins": {
+    "a": "B1",
+    "b": "B3"
+   },
+   "rotation": 90,
+   "polarity": "",
+   "name": "Radial ceramic",
+   "units": "F",
+   "external": false,
+   "orientation": "Follow the holes listed",
+   "terminals": [
+    {
+     "number": 1,
+     "label": "1",
+     "terminal": "a",
+     "symbol": "a",
+     "hole": "B1"
+    },
+    {
+     "number": 2,
+     "label": "2",
+     "terminal": "b",
+     "symbol": "b",
+     "hole": "B3"
+    }
+   ]
+  },
+  {
+   "index": 20,
+   "text": "Solder C1 at B1, B3. Inspect for bridges.",
+   "id": "C1",
+   "holes": [
+    "B1",
+    "B3"
+   ],
+   "kind": "solder"
+  },
+  {
+   "index": 21,
+   "text": "Insert R1 47 kohm · Axial resistor envelope · 90°. Follow the holes listed. 1 (a) to A3, 2 (b) to A7. Check each terminal.",
+   "id": "R1",
+   "holes": [
+    "A3",
+    "A7"
+   ],
+   "kind": "insert",
+   "package": "axial",
+   "value": 47000.0,
+   "pins": {
+    "a": "A3",
+    "b": "A7"
+   },
+   "rotation": 90,
+   "polarity": "",
+   "name": "Axial resistor envelope",
+   "units": "ohm",
+   "external": false,
+   "orientation": "Follow the holes listed",
+   "terminals": [
+    {
+     "number": 1,
+     "label": "1",
+     "terminal": "a",
+     "symbol": "a",
+     "hole": "A3"
+    },
+    {
+     "number": 2,
+     "label": "2",
+     "terminal": "b",
+     "symbol": "b",
+     "hole": "A7"
+    }
+   ]
+  },
+  {
+   "index": 22,
+   "text": "Solder R1 at A3, A7. Inspect for bridges.",
+   "id": "R1",
+   "holes": [
+    "A3",
+    "A7"
+   ],
+   "kind": "solder"
+  },
+  {
+   "index": 23,
+   "text": "Insert R2 10 kohm · Axial resistor envelope · 90°. Follow the holes listed. 1 (a) to D1, 2 (b) to D5. Check each terminal.",
+   "id": "R2",
+   "holes": [
+    "D1",
+    "D5"
+   ],
+   "kind": "insert",
+   "package": "axial",
+   "value": 10000.0,
+   "pins": {
+    "a": "D1",
+    "b": "D5"
+   },
+   "rotation": 90,
+   "polarity": "",
+   "name": "Axial resistor envelope",
+   "units": "ohm",
+   "external": false,
+   "orientation": "Follow the holes listed",
+   "terminals": [
+    {
+     "number": 1,
+     "label": "1",
+     "terminal": "a",
+     "symbol": "a",
+     "hole": "D1"
+    },
+    {
+     "number": 2,
+     "label": "2",
+     "terminal": "b",
+     "symbol": "b",
+     "hole": "D5"
+    }
+   ]
+  },
+  {
+   "index": 24,
+   "text": "Solder R2 at D1, D5. Inspect for bridges.",
+   "id": "R2",
+   "holes": [
+    "D1",
+    "D5"
+   ],
+   "kind": "solder"
+  },
+  {
+   "index": 25,
+   "text": "Insert R3 4.7 kohm · Axial resistor envelope · 90°. Follow the holes listed. 1 (a) to E1, 2 (b) to E5. Check each terminal.",
+   "id": "R3",
+   "holes": [
+    "E1",
+    "E5"
+   ],
+   "kind": "insert",
+   "package": "axial",
+   "value": 4700.0,
+   "pins": {
+    "a": "E1",
+    "b": "E5"
+   },
+   "rotation": 90,
+   "polarity": "",
+   "name": "Axial resistor envelope",
+   "units": "ohm",
+   "external": false,
+   "orientation": "Follow the holes listed",
+   "terminals": [
+    {
+     "number": 1,
+     "label": "1",
+     "terminal": "a",
+     "symbol": "a",
+     "hole": "E1"
+    },
+    {
+     "number": 2,
+     "label": "2",
+     "terminal": "b",
+     "symbol": "b",
+     "hole": "E5"
+    }
+   ]
+  },
+  {
+   "index": 26,
+   "text": "Solder R3 at E1, E5. Inspect for bridges.",
+   "id": "R3",
+   "holes": [
+    "E1",
+    "E5"
+   ],
+   "kind": "solder"
+  },
+  {
+   "index": 27,
+   "text": "Insert Q1 · onsemi 2N3904 formed leads · 90°. Marked face toward viewer, leads down, 1 at left. 1 Emitter (E) to G1, 2 Base (B) to G2, 3 Collector (C) to G3. Check each terminal.",
+   "id": "Q1",
+   "holes": [
+    "G1",
+    "G2",
+    "G3"
+   ],
+   "kind": "insert",
+   "package": "2n3904",
+   "value": 1.0,
+   "pins": {
+    "c": "G1",
+    "b": "G2",
+    "a": "G3"
+   },
+   "rotation": 90,
+   "polarity": "",
+   "name": "onsemi 2N3904 formed leads",
+   "units": "x",
+   "external": false,
+   "orientation": "Marked face toward viewer, leads down, 1 at left",
+   "terminals": [
+    {
+     "number": 1,
+     "label": "Emitter",
+     "terminal": "c",
+     "symbol": "E",
+     "hole": "G1"
+    },
+    {
+     "number": 2,
+     "label": "Base",
+     "terminal": "b",
+     "symbol": "B",
+     "hole": "G2"
+    },
+    {
+     "number": 3,
+     "label": "Collector",
+     "terminal": "a",
+     "symbol": "C",
+     "hole": "G3"
+    }
+   ]
+  },
+  {
+   "index": 28,
+   "text": "Solder Q1 at G1, G2, G3. Inspect for bridges.",
+   "id": "Q1",
+   "holes": [
+    "G1",
+    "G2",
+    "G3"
+   ],
+   "kind": "solder"
+  },
+  {
+   "index": 29,
+   "text": "Insert R4 1 kohm · Axial resistor envelope · 90°. Follow the holes listed. 1 (a) to C3, 2 (b) to C7. Check each terminal.",
+   "id": "R4",
+   "holes": [
+    "C3",
+    "C7"
+   ],
+   "kind": "insert",
+   "package": "axial",
+   "value": 1000.0,
+   "pins": {
+    "a": "C3",
+    "b": "C7"
+   },
+   "rotation": 90,
+   "polarity": "",
+   "name": "Axial resistor envelope",
+   "units": "ohm",
+   "external": false,
+   "orientation": "Follow the holes listed",
+   "terminals": [
+    {
+     "number": 1,
+     "label": "1",
+     "terminal": "a",
+     "symbol": "a",
+     "hole": "C3"
+    },
+    {
+     "number": 2,
+     "label": "2",
+     "terminal": "b",
+     "symbol": "b",
+     "hole": "C7"
+    }
+   ]
+  },
+  {
+   "index": 30,
+   "text": "Solder R4 at C3, C7. Inspect for bridges.",
+   "id": "R4",
+   "holes": [
+    "C3",
+    "C7"
+   ],
+   "kind": "solder"
+  },
+  {
+   "index": 31,
+   "text": "Wire external V1 10 mV · DC feed · 90°. Follow the holes listed. 1 + (a) to A1, 2 - (b) to A2. Terminal a is the positive one for a positive voltage. Check each terminal.",
+   "id": "V1",
+   "holes": [
+    "A1",
+    "A2"
+   ],
+   "kind": "insert",
+   "package": "power",
+   "value": 0.01,
+   "pins": {
+    "a": "A1",
+    "b": "A2"
+   },
+   "rotation": 90,
+   "polarity": "Terminal a is the positive one for a positive voltage",
+   "name": "DC feed",
+   "units": "V",
+   "external": true,
+   "orientation": "Follow the holes listed",
+   "terminals": [
+    {
+     "number": 1,
+     "label": "+",
+     "terminal": "a",
+     "symbol": "a",
+     "hole": "A1"
+    },
+    {
+     "number": 2,
+     "label": "-",
+     "terminal": "b",
+     "symbol": "b",
+     "hole": "A2"
+    }
+   ]
+  },
+  {
+   "index": 33,
+   "text": "Wire external V2 9 V · DC feed · 90°. Follow the holes listed. 1 + (a) to C1, 2 - (b) to C2. Terminal a is the positive one for a positive voltage. Check each terminal.",
+   "id": "V2",
+   "holes": [
+    "C1",
+    "C2"
+   ],
+   "kind": "insert",
+   "package": "power",
+   "value": 9.0,
+   "pins": {
+    "a": "C1",
+    "b": "C2"
+   },
+   "rotation": 90,
+   "polarity": "Terminal a is the positive one for a positive voltage",
+   "name": "DC feed",
+   "units": "V",
+   "external": true,
+   "orientation": "Follow the holes listed",
+   "terminals": [
+    {
+     "number": 1,
+     "label": "+",
+     "terminal": "a",
+     "symbol": "a",
+     "hole": "C1"
+    },
+    {
+     "number": 2,
+     "label": "-",
+     "terminal": "b",
+     "symbol": "b",
+     "hole": "C2"
+    }
+   ]
+  },
+  {
+   "index": 34,
+   "text": "Solder V2 at C1, C2. Inspect for bridges.",
+   "id": "V2",
+   "holes": [
+    "C1",
+    "C2"
+   ],
+   "kind": "solder"
+  },
+  {
+   "index": 35,
+   "text": "Run insulated jumper from A2 to B5. Solder endpoints. Check continuity.",
+   "id": "",
+   "holes": [
+    "A2",
+    "B5"
+   ],
+   "kind": "join",
+   "via": "jumper",
+   "soldered": true
+  },
+  {
+   "index": 36,
+   "text": "Run insulated jumper from D5 to D7. Solder endpoints. Check continuity.",
+   "id": "",
+   "holes": [
+    "D5",
+    "D7"
+   ],
+   "kind": "join",
+   "via": "jumper",
+   "soldered": true
+  },
+  {
+   "index": 37,
+   "text": "Run insulated jumper from B7 to B3. Solder endpoints. Check continuity.",
+   "id": "",
+   "holes": [
+    "B7",
+    "B3"
+   ],
+   "kind": "join",
+   "via": "jumper",
+   "soldered": true
+  },
+  {
+   "index": 38,
+   "text": "Run insulated jumper from B3 to D1. Solder endpoints. Check continuity.",
+   "id": "",
+   "holes": [
+    "B3",
+    "D1"
+   ],
+   "kind": "join",
+   "via": "jumper",
+   "soldered": true
+  },
+  {
+   "index": 39,
+   "text": "Run insulated jumper from D1 to G2. Solder endpoints. Check continuity.",
+   "id": "",
+   "holes": [
+    "D1",
+    "G2"
+   ],
+   "kind": "join",
+   "via": "jumper",
+   "soldered": true
+  },
+  {
+   "index": 40,
+   "text": "Run insulated jumper from F3 to G1. Solder endpoints. Check continuity.",
+   "id": "",
+   "holes": [
+    "F3",
+    "G1"
+   ],
+   "kind": "join",
+   "via": "jumper",
+   "soldered": true
+  },
+  {
+   "index": 41,
+   "text": "Run insulated jumper from H5 to H3. Solder endpoints. Check continuity.",
+   "id": "",
+   "holes": [
+    "H5",
+    "H3"
+   ],
+   "kind": "join",
+   "via": "jumper",
+   "soldered": true
+  },
+  {
+   "index": 42,
+   "text": "Run insulated jumper from A3 to C1. Solder endpoints. Check continuity.",
+   "id": "",
+   "holes": [
+    "A3",
+    "C1"
+   ],
+   "kind": "join",
+   "via": "jumper",
+   "soldered": true
+  },
+  {
+   "index": 43,
+   "text": "Run insulated jumper from C1 to E1. Solder endpoints. Check continuity.",
+   "id": "",
+   "holes": [
+    "C1",
+    "E1"
+   ],
+   "kind": "join",
+   "via": "jumper",
+   "soldered": true
+  },
+  {
+   "index": 44,
+   "text": "With power disconnected check continuity across B1, A1.",
+   "id": "",
+   "holes": [
+    "B1",
+    "A1"
+   ],
+   "kind": "continuity"
+  },
+  {
+   "index": 45,
+   "text": "With power disconnected check continuity across B3, G2, A7, D1.",
+   "id": "",
+   "holes": [
+    "B3",
+    "G2",
+    "A7",
+    "D1"
+   ],
+   "kind": "continuity"
+  },
+  {
+   "index": 46,
+   "text": "With power disconnected check continuity across G3, E5.",
+   "id": "",
+   "holes": [
+    "G3",
+    "E5"
+   ],
+   "kind": "continuity"
+  },
+  {
+   "index": 47,
+   "text": "With power disconnected check continuity across G1, C3.",
+   "id": "",
+   "holes": [
+    "G1",
+    "C3"
+   ],
+   "kind": "continuity"
+  },
+  {
+   "index": 48,
+   "text": "With power disconnected check continuity across A3, E1, C1.",
+   "id": "",
+   "holes": [
+    "A3",
+    "E1",
+    "C1"
+   ],
+   "kind": "continuity"
+  },
+  {
+   "index": 49,
+   "text": "With power disconnected check continuity across D5, C7, A2, C2.",
+   "id": "",
+   "holes": [
+    "D5",
+    "C7",
+    "A2",
+    "C2"
+   ],
+   "kind": "continuity"
+  },
+  {
+   "index": 50,
+   "text": "Check for unintended bridges between distinct nets represented by B1, B3, G3, G1, A3, D5. Allow for paths through components. Verify independently before power.",
+   "id": "",
+   "holes": [
+    "B1",
+    "B3",
+    "G3",
+    "G1",
+    "A3",
+    "D5"
+   ],
+   "kind": "bridges"
+  },
+  {
+   "index": 0,
+   "text": "Prepare the perfboard with power disconnected. Check pitch 2.54 mm, contact groups, lead fit, polarity and ratings. Connectivity is not safety certification.",
+   "id": "",
+   "holes": [],
+   "kind": "prepare",
+   "board": "perfboard",
+   "pitch": 2.54
+  },
+  {
+   "index": 2,
+   "text": "Check before installation. N1: template dimensions and polarity require bench verification",
+   "id": "",
+   "holes": [],
+   "kind": "warning",
+   "detail": "N1: template dimensions and polarity require bench verification"
+  },
+  {
+   "index": 4,
+   "text": "Check before installation. D1: template dimensions and polarity require bench verification",
+   "id": "",
+   "holes": [],
+   "kind": "warning",
+   "detail": "D1: template dimensions and polarity require bench verification"
+  },
+  {
+   "index": 5,
+   "text": "Check before installation. N2: template dimensions and polarity require bench verification",
+   "id": "",
+   "holes": [],
+   "kind": "warning",
+   "detail": "N2: template dimensions and polarity require bench verification"
+  },
+  {
+   "index": 7,
+   "text": "Insert R1 150 ohm · Axial resistor envelope · 0°. Follow the holes listed. 1 (a) to C1, 2 (b) to G1. Check each terminal.",
+   "id": "R1",
+   "holes": [
+    "C1",
+    "G1"
+   ],
+   "kind": "insert",
+   "package": "axial",
+   "value": 150.0,
+   "pins": {
+    "a": "C1",
+    "b": "G1"
+   },
+   "rotation": 0,
+   "polarity": "",
+   "name": "Axial resistor envelope",
+   "units": "ohm",
+   "external": false,
+   "orientation": "Follow the holes listed",
+   "terminals": [
+    {
+     "number": 1,
+     "label": "1",
+     "terminal": "a",
+     "symbol": "a",
+     "hole": "C1"
+    },
+    {
+     "number": 2,
+     "label": "2",
+     "terminal": "b",
+     "symbol": "b",
+     "hole": "G1"
+    }
+   ]
+  },
+  {
+   "index": 8,
+   "text": "Solder R1 at C1, G1. Inspect for bridges.",
+   "id": "R1",
+   "holes": [
+    "C1",
+    "G1"
+   ],
+   "kind": "solder"
+  },
+  {
+   "index": 9,
+   "text": "Insert D1 · Axial diode envelope · 0°. Follow the holes listed. 1 Anode (A) to A3, 2 Cathode (K) to E3. Band at b. Check each terminal.",
+   "id": "D1",
+   "holes": [
+    "A3",
+    "E3"
+   ],
+   "kind": "insert",
+   "package": "diode",
+   "value": 1.0,
+   "pins": {
+    "a": "A3",
+    "b": "E3"
+   },
+   "rotation": 0,
+   "polarity": "Band at b",
+   "name": "Axial diode envelope",
+   "units": "x",
+   "external": false,
+   "orientation": "Follow the holes listed",
+   "terminals": [
+    {
+     "number": 1,
+     "label": "Anode",
+     "terminal": "a",
+     "symbol": "A",
+     "hole": "A3"
+    },
+    {
+     "number": 2,
+     "label": "Cathode",
+     "terminal": "b",
+     "symbol": "K",
+     "hole": "E3"
+    }
+   ]
+  },
+  {
+   "index": 10,
+   "text": "Solder D1 at A3, E3. Inspect for bridges.",
+   "id": "D1",
+   "holes": [
+    "A3",
+    "E3"
+   ],
+   "kind": "solder"
+  },
+  {
+   "index": 11,
+   "text": "Wire external V1 5 V · DC feed · 0°. Follow the holes listed. 1 + (a) to A1, 2 - (b) to B1. Terminal a is the positive one for a positive voltage. Check each terminal.",
+   "id": "V1",
+   "holes": [
+    "A1",
+    "B1"
+   ],
+   "kind": "insert",
+   "package": "power",
+   "value": 5.0,
+   "pins": {
+    "a": "A1",
+    "b": "B1"
+   },
+   "rotation": 0,
+   "polarity": "Terminal a is the positive one for a positive voltage",
+   "name": "DC feed",
+   "units": "V",
+   "external": true,
+   "orientation": "Follow the holes listed",
+   "terminals": [
+    {
+     "number": 1,
+     "label": "+",
+     "terminal": "a",
+     "symbol": "a",
+     "hole": "A1"
+    },
+    {
+     "number": 2,
+     "label": "-",
+     "terminal": "b",
+     "symbol": "b",
+     "hole": "B1"
+    }
+   ]
+  },
+  {
+   "index": 12,
+   "text": "Solder V1 at A1, B1. Inspect for bridges.",
+   "id": "V1",
+   "holes": [
+    "A1",
+    "B1"
+   ],
+   "kind": "solder"
+  },
+  {
+   "index": 13,
+   "text": "Wire external N1 100 mohm · Panel meter wires · 0°. Labelled wire-end allocation for a part outside the board. 1 Plus (+) to A2, 2 Minus (−) to B2. Check each terminal.",
+   "id": "N1",
+   "holes": [
+    "A2",
+    "B2"
+   ],
+   "kind": "insert",
+   "package": "meter-wires",
+   "value": 0.1,
+   "pins": {
+    "a": "A2",
+    "b": "B2"
+   },
+   "rotation": 0,
+   "polarity": "",
+   "name": "Panel meter wires",
+   "units": "ohm",
+   "external": true,
+   "orientation": "Labelled wire-end allocation for a part outside the board.",
+   "terminals": [
+    {
+     "number": 1,
+     "label": "Plus",
+     "terminal": "a",
+     "symbol": "+",
+     "hole": "A2"
+    },
+    {
+     "number": 2,
+     "label": "Minus",
+     "terminal": "b",
+     "symbol": "−",
+     "hole": "B2"
+    }
+   ]
+  },
+  {
+   "index": 14,
+   "text": "Solder N1 at A2, B2. Inspect for bridges.",
+   "id": "N1",
+   "holes": [
+    "A2",
+    "B2"
+   ],
+   "kind": "solder"
+  },
+  {
+   "index": 15,
+   "text": "Wire external N2 10 Mohm · Panel meter wires · 0°. Labelled wire-end allocation for a part outside the board. 1 Plus (+) to C2, 2 Minus (−) to D2. Check each terminal.",
+   "id": "N2",
+   "holes": [
+    "C2",
+    "D2"
+   ],
+   "kind": "insert",
+   "package": "meter-wires",
+   "value": 10000000.0,
+   "pins": {
+    "a": "C2",
+    "b": "D2"
+   },
+   "rotation": 0,
+   "polarity": "",
+   "name": "Panel meter wires",
+   "units": "ohm",
+   "external": true,
+   "orientation": "Labelled wire-end allocation for a part outside the board.",
+   "terminals": [
+    {
+     "number": 1,
+     "label": "Plus",
+     "terminal": "a",
+     "symbol": "+",
+     "hole": "C2"
+    },
+    {
+     "number": 2,
+     "label": "Minus",
+     "terminal": "b",
+     "symbol": "−",
+     "hole": "D2"
+    }
+   ]
+  },
+  {
+   "index": 16,
+   "text": "Solder N2 at C2, D2. Inspect for bridges.",
+   "id": "N2",
+   "holes": [
+    "C2",
+    "D2"
+   ],
+   "kind": "solder"
+  },
+  {
+   "index": 17,
+   "text": "Run insulated jumper from B1 to D2. Solder endpoints. Check continuity.",
+   "id": "",
+   "holes": [
+    "B1",
+    "D2"
+   ],
+   "kind": "join",
+   "via": "jumper",
+   "soldered": true
+  },
+  {
+   "index": 18,
+   "text": "Run insulated jumper from D2 to E3. Solder endpoints. Check continuity.",
+   "id": "",
+   "holes": [
+    "D2",
+    "E3"
+   ],
+   "kind": "join",
+   "via": "jumper",
+   "soldered": true
+  },
+  {
+   "index": 19,
+   "text": "Run insulated jumper from A3 to C2. Solder endpoints. Check continuity.",
+   "id": "",
+   "holes": [
+    "A3",
+    "C2"
+   ],
+   "kind": "join",
+   "via": "jumper",
+   "soldered": true
+  },
+  {
+   "index": 20,
+   "text": "Run insulated jumper from C2 to G1. Solder endpoints. Check continuity.",
+   "id": "",
+   "holes": [
+    "C2",
+    "G1"
+   ],
+   "kind": "join",
+   "via": "jumper",
+   "soldered": true
+  },
+  {
+   "index": 21,
+   "text": "Run insulated jumper from B2 to C1. Solder endpoints. Check continuity.",
+   "id": "",
+   "holes": [
+    "B2",
+    "C1"
+   ],
+   "kind": "join",
+   "via": "jumper",
+   "soldered": true
+  },
+  {
+   "index": 22,
+   "text": "Run insulated jumper from A1 to A2. Solder endpoints. Check continuity.",
+   "id": "",
+   "holes": [
+    "A1",
+    "A2"
+   ],
+   "kind": "join",
+   "via": "jumper",
+   "soldered": true
+  },
+  {
+   "index": 23,
+   "text": "With power disconnected check continuity across A3, C2, G1.",
+   "id": "",
+   "holes": [
+    "A3",
+    "C2",
+    "G1"
+   ],
+   "kind": "continuity"
+  },
+  {
+   "index": 24,
+   "text": "With power disconnected check continuity across E3, D2, B1.",
+   "id": "",
+   "holes": [
+    "E3",
+    "D2",
+    "B1"
+   ],
+   "kind": "continuity"
+  },
+  {
+   "index": 25,
+   "text": "With power disconnected check continuity across A2, A1.",
+   "id": "",
+   "holes": [
+    "A2",
+    "A1"
+   ],
+   "kind": "continuity"
+  },
+  {
+   "index": 26,
+   "text": "With power disconnected check continuity across B2, C1.",
+   "id": "",
+   "holes": [
+    "B2",
+    "C1"
+   ],
+   "kind": "continuity"
+  },
+  {
+   "index": 27,
+   "text": "Check for unintended bridges between distinct nets represented by A3, E3, A2, B2. Allow for paths through components. Verify independently before power.",
+   "id": "",
+   "holes": [
+    "A3",
+    "E3",
+    "A2",
+    "B2"
+   ],
+   "kind": "bridges"
+  }
+ ]
+}

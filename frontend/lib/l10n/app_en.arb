@@ -1,0 +1,2075 @@
+{
+  "@@locale": "en",
+  "schematic": "Schematic",
+  "breadboard": "Breadboard",
+  "perfboard": "Perfboard",
+  "stripboard": "Stripboard",
+  "signalLab": "Signal Lab",
+  "language": "Language",
+  "systemDefault": "System default",
+  "italian": "Italiano",
+  "english": "English",
+  "select": "Select",
+  "wire": "Wire",
+  "ground": "Ground",
+  "resistor": "Resistor",
+  "capacitor": "Capacitor",
+  "inductor": "Inductor",
+  "voltageSource": "Voltage source",
+  "currentSource": "Current source",
+  "diode": "Diode",
+  "transistor": "Transistor",
+  "potentiometer": "Potentiometer",
+  "operationalAmplifier": "Operational amplifier",
+  "switchComponent": "Switch",
+  "connector": "Connector",
+  "transformer": "Transformer",
+  "guideR": "Resistor\nLimits current and converts electrical energy into heat.\nFor an ideal linear resistor: V = R·I; absorbed power P = V·I.",
+  "guideC": "Capacitor\nStores energy in an electric field and can couple or filter signals.\nFor constant capacitance: i = C·dv/dt; stored energy E = ½C·V².",
+  "guideL": "Inductor\nStores energy in a magnetic field and opposes changes in current.\nFor constant inductance: v = L·di/dt; stored energy E = ½L·I².",
+  "guideV": "Voltage source\nSets a specified voltage between its terminals. An ideal source has no current limit; real supplies do.",
+  "guideI": "Current source\nSets a specified current through its terminals. An ideal source has unlimited voltage compliance; real sources do not.",
+  "guideD": "Diode\nA semiconductor junction that conducts asymmetrically and can rectify or clip signals. Its current depends nonlinearly on voltage, temperature and model.",
+  "guideQ": "BJT\nA bipolar transistor can amplify or switch. Collector current depends on base-emitter voltage and operating region; gain is not a universal constant.",
+  "guideJ": "JFET\nA junction field-effect transistor controls channel current with gate-source voltage. Its behavior depends on bias and the selected model.",
+  "guideM": "MOSFET\nA field-effect transistor controls channel current via gate voltage. Threshold is not the voltage for full conduction; device models and ratings matter.",
+  "guideP": "Potentiometer\nAn adjustable resistive divider. Under load, the output depends on both resistance and the connected circuit.",
+  "guideU": "Operational amplifier\nAmplifies differential input voltage, often with feedback. Ideal models omit limitations such as supply rails, bandwidth and output current.",
+  "guideA": "Dual powered op amp\nAn amplifier with explicit power connections. Its behavior and limits depend on the chosen model and supply.",
+  "guideS": "Switch\nChanges connectivity between terminals. Idealized models may omit contact resistance, bounce and voltage/current ratings.",
+  "guideK": "Connector\nDefines external electrical terminals. Check the physical pinout and ratings before assembly.",
+  "guideF": "Transformer\nCoupled windings transfer energy through magnetic flux. Induced voltage follows Faraday’s law; models can omit saturation and losses.",
+  "guideT": "Triode\nA vacuum tube uses grid voltage to control plate current. Model behavior depends on bias; real tube circuits can contain dangerous voltages.",
+  "guideH": "Multisection tube\nA virtual multi-terminal tube model. Check its model assumptions and pin mapping; real circuits can contain dangerous voltages.",
+  "guideX": "Subcircuit\nA reusable circuit block. Its behavior, terminals and limitations depend on the selected model.",
+  "paletteHint": "Hover over an element to learn its purpose and principles.",
+  "newAction": "New",
+  "saveAction": "Save",
+  "openAction": "Open",
+  "modelsAction": "Models",
+  "undoAction": "Undo",
+  "redoAction": "Redo",
+  "presentAction": "Present",
+  "exitAction": "Exit",
+  "annotateAction": "Annotate",
+  "examplesMenu": "Examples",
+  "helpTitle": "Getting started",
+  "helpSearch": "Search the guide",
+  "helpNoResults": "No matching topics",
+  "helpStartTitle": "Create, open and save a project",
+  "helpStartBody": "File → New clears the drawing and Examples loads a ready circuit: both replace the current draft, and Undo brings it back. Home lists saved projects and first examples.\nSave stores a named snapshot (letters, digits, - and _). File → Open lists them. Saving under a used name asks before replacing the copy; Save as… starts from an empty name.\nThe current draft is kept automatically, also after quitting.",
+  "helpEditTitle": "Place, select, move and rotate parts",
+  "helpEditBody": "In Schematic open a folder on the left and choose a part, or press its letter: R resistor, C capacitor, L inductor, V and I sources, D diode, Q transistor, and so on; each letter is shown in the list. The symbol follows the pointer and every click places one. Space or ⌘R rotates it. Esc or the right button puts it down.\nWith Select, click a part to inspect it and drag it to move it. Drag on empty space to select an area, ⌘A selects everything: then drag one part to move them all. Space or ⌘R rotates the selection, Delete removes it. Shift+click adds or removes a part.\nThe wheel or a pinch zooms at the pointer, two fingers or a right-button drag move the sheet. ⌘0 fits the circuit; the same commands are at the bottom right.\nMoving the drawing never changes the electrical connections.",
+  "helpSimulationTitle": "Operating point",
+  "helpSimulationBody": "OP computes the steady DC voltages and currents, with capacitors open and inductors shorted. Start here with transistors: if the bias is wrong, every other analysis will be too.\nOhm’s law V = R·I and power P = V·I link the numbers.\nResults appear on the schematic next to the nets, with the region of each transistor: active, saturation or cutoff. In the analysis panel, Device curves draws the output characteristics of one part, with the load line set by the rest of the circuit. The load line neglects the base current.",
+  "helpAudioTitle": "Import, simulate and compare audio",
+  "helpAudioBody": "Open Signal lab → Audio. Choose the driving source and the peak voltage that full scale represents, then Load and simulate a WAV. Up to 48,000 samples are processed offline, not in real time.\nYou can set the source resistance, the oversampling (more points, less aliasing, longer wait) and the rate of the resulting WAV.\nPlay original and processed to compare them: A/B uses one common gain, so the level difference is real. After changing the circuit use Resimulate WAV: the old result is no longer current. Playback volume is not the simulated voltage; start low.",
+  "helpPhysicalTitle": "Build a breadboard, perfboard, stripboard or turret board",
+  "helpPhysicalBody": "Choose the board, then Generate, or New and place parts by hand with Place. Drag to move; Rotate, Lock and Package are in the bar. On a stripboard, Add cut interrupts a track between two holes.\nFor tube and high-voltage circuits use the turret board: parts go between turrets, tubes and transformers on the chassis. Options holds the minimum distance between nets, which you take from the applicable standard.\nValidate compares the copper with the schematic and finds shorts and missing links. As wired OP simulates what the board really connects.\nAlways check pinout, polarity and ratings on the real part. The program does not certify the safety of mains or high-voltage circuits.",
+  "helpAiTitle": "Connect an AI or MCP client",
+  "helpAiBody": "External access is off until you turn it on with External access in the area row. Choose Read and simulate, or allow changes too, then copy the entry for Codex or Claude into the client configuration.\nThe client works on the project open here: its changes appear in this window and Undo reverts them. If you both edit, the older request is refused. Turning access off revokes it at once. Save before letting a client edit, and check its results.",
+  "exampleMore": "More examples…",
+  "exampleRc": "RC low-pass filter",
+  "exampleDivider": "Voltage divider",
+  "exampleHighpass": "RC high-pass filter",
+  "exampleBjt": "Transistor amplifier",
+  "exampleClip": "Diode clipper",
+  "exampleFuzz": "Fuzz stage",
+  "exampleOpamp": "Non-inverting op-amp",
+  "examplePot": "Potentiometer",
+  "boardMenu": "Board",
+  "viewMenu": "View",
+  "setupMenu": "Setup",
+  "analysisHeading": "Analysis",
+  "optionsAction": "Options",
+  "runAction": "Run",
+  "inspectorHint": "Select a component to edit it. Drag it to move it, or drag on empty space to select an area. Click a pin to probe, a wire to select it.",
+  "guideSelect": "Select and inspect a component. Drag it to change its position without changing its electrical connections.",
+  "guideWire": "Connect two terminals to the same electrical node. Kirchhoff’s current law states that the algebraic sum of currents at a node is zero.",
+  "guideGround": "Reference node for circuit voltages. Choosing a reference does not by itself provide protective earth or make a circuit safe.",
+  "guideOp": "Operating point: solves the DC voltages and currents for the selected models and bias conditions.",
+  "guideAc": "AC analysis: computes the small-signal frequency response about the DC operating point. It is not a large-signal distortion analysis.",
+  "guideTran": "Transient analysis: follows voltages and currents over time using the circuit models and the specified stimulus.",
+  "labTitle": "Signal lab & export",
+  "labAnalysis": "Analysis",
+  "labAudio": "Audio",
+  "labExport": "Export",
+  "labFrequency": "Sine frequency",
+  "labAmplitude": "Peak / full scale",
+  "labTone2": "Second tone",
+  "labOffset": "DC offset",
+  "labSettling": "Settling cycles",
+  "labWav": "Offline processing, up to 48,000 samples. A and B are played with the same gain.",
+  "labStartFrame": "Start frame",
+  "labLength": "Length",
+  "labRemoveDc": "Remove wet DC",
+  "labLoad": "Load & simulate",
+  "labResimulate": "Resimulate WAV",
+  "labClose": "Close",
+  "labCancelJob": "Cancel job",
+  "labDrive": "Drive source",
+  "labLoop": "Loop",
+  "labVolume": "Volume",
+  "labStop": "Stop",
+  "labPause": "Pause",
+  "labResume": "Resume",
+  "validateAction": "Validate",
+  "importZip": "Import ZIP",
+  "exportZip": "Export ZIP",
+  "exportZipResults": "Export ZIP + results",
+  "exportFolder": "Export folder…",
+  "askSave": "Ask where to save",
+  "importJson": "Import JSON",
+  "copyJson": "Copy JSON",
+  "recoverAction": "Recover",
+  "clearWav": "Clear stored WAV",
+  "splitToggle": "Split view on or off",
+  "dedicatedWindow": "Open dedicated window",
+  "liveSettings": "Live settings",
+  "resetZoom": "Reset zoom",
+  "fitWindow": "Fit to window",
+  "toggleLibrary": "Toggle library",
+  "toggleInspector": "Toggle inspector",
+  "acRange": "AC range",
+  "transientSource": "Transient source",
+  "rotateAction": "Rotate",
+  "duplicateAction": "Duplicate",
+  "deleteAction": "Delete",
+  "importModel": "Import model",
+  "packagePinout": "Package & pinout",
+  "toleranceRatings": "Tolerance & ratings",
+  "modelCatalog": "Model catalog",
+  "reducedDcTeachingSets": "Reduced DC teaching sets · NPN",
+  "modelCatalogDisclaimer": "No verified vendor decks or experimental validation. Other built-in devices use ideal or generic models.",
+  "unavailableModels": "Unavailable models",
+  "changeTubeTerminalMap": "Change tube terminal map",
+  "tubeTerminalMapWarning": "The new tube has a different terminal map. It will be disconnected for rewiring. Undo restores the previous type and wiring.",
+  "changeType": "Change type",
+  "probeAction": "Probe {terminal}",
+  "@probeAction": {
+    "placeholders": {
+      "terminal": {
+        "type": "String"
+      }
+    }
+  },
+  "probeMeasuring": "Measuring…",
+  "probeFailed": "Measurement failed",
+  "probeNoData": "No measurement",
+  "probeNoInput": "Gain unavailable: input not observed",
+  "probeNoSignal": "No signal at this node: the gain is zero",
+  "probeTimeView": "Time view",
+  "probeFrequencyView": "Frequency view",
+  "probeGround": "Ground cannot be measured",
+  "probeNoSource": "No stimulus source to use as input",
+  "probeSourceUnavailable": "The configured stimulus source is unavailable",
+  "probeDifferentialUnsupported": "Differential source input is not supported yet",
+  "probeSourceGround": "Source positive node is ground",
+  "probeRcLowPass": "Candidate RC low-pass ({parts})",
+  "@probeRcLowPass": {
+    "placeholders": {
+      "parts": {
+        "type": "String"
+      }
+    }
+  },
+  "boardSelectHint": "Select a part or inspect a hole.",
+  "boardChanged": "Circuit changed • select a part or inspect a hole.",
+  "boardWorking": "Working…",
+  "boardUpdated": "Updated • run Validate to check this revision",
+  "boardUnpowered": "Unpowered continuity checks only • no safety certification",
+  "boardChooseFirst": "Choose a part first",
+  "boardSaveCancelled": "Save cancelled",
+  "boardNoIssues": "No reported issues. Check actual package and ratings before use.",
+  "boardCancel": "Cancel",
+  "boardClose": "Close",
+  "boardApply": "Apply",
+  "boardOptionsPrompt": "Board options • applied on New or Generate",
+  "boardExport": "Export",
+  "boardNew": "New",
+  "boardUseOptions": "Use options",
+  "boardReplaceTitle": "Replace layout?",
+  "boardReplaceBody": "Current placements and wiring will be cleared.",
+  "boardOptions": "Options",
+  "boardPackages": "Packages",
+  "boardShow3d": "Show 3D",
+  "boardHide3d": "Hide 3D",
+  "boardValidate": "Validate",
+  "boardInspect": "Inspect",
+  "boardPan": "Pan",
+  "boardPlace": "Place",
+  "boardAddJumper": "Add jumper",
+  "boardRemoveJumper": "Remove jumper",
+  "boardAddSolder": "Add solder",
+  "boardRemoveSolder": "Remove solder",
+  "boardAddCut": "Add cut",
+  "boardAreaTitle": "Occupied area",
+  "boardAreaOverlay": "Indicative outline · not a cut plan",
+  "boardAreaHide": "Hide outline",
+  "boardAreaEmpty": "There are no placed terminals, wires, solder links or cuts to measure.",
+  "boardAreaHoles": "Occupied extent (columns × rows)",
+  "boardAreaCentres": "Distance between outer hole centres",
+  "boardAreaEnvelope": "Indicative envelope including component bodies",
+  "boardAreaMargin": "Illustrative edge margin",
+  "boardAreaUnknown": "External or unknown dimensions",
+  "boardAreaExceeds": "The estimated envelope extends beyond the current board.",
+  "boardAreaDisclaimer": "Estimate only: verify actual component dimensions, wire routes, copper continuity, edge margins and material tolerances before cutting. The layout has not been changed or certified.",
+  "boardRemoveCut": "Remove cut",
+  "boardTop": "Top",
+  "boardBottom": "Bottom",
+  "boardCopper": "Copper",
+  "boardPart": "Part",
+  "boardPackage": "Package",
+  "boardRotate": "Rotate",
+  "boardLock": "Lock",
+  "boardUnlock": "Unlock",
+  "boardSpan": "Span",
+  "boardUnplace": "Unplace",
+  "boardPinout": "Pinout",
+  "boardOptimize": "Optimize",
+  "boardAssembly": "Assembly",
+  "boardEndGuide": "End guide",
+  "boardAsWired": "As wired OP",
+  "boardCircuitEdit": "Circuit edit",
+  "boardAdoptTitle": "Adopt physical connections?",
+  "boardAdoptBody": "Replace schematic connectivity with this layout. Layout edits alone never change the schematic.",
+  "boardResetView": "Reset view",
+  "boardBack": "Back",
+  "boardDone": "Done",
+  "boardReopen": "Reopen",
+  "boardNext": "Next",
+  "boardExpand": "Expand board",
+  "boardEmpty": "Create a board or generate a layout.\nCheck package, polarity and ratings before assembly.",
+  "boardInfo": "Info",
+  "boardPhysicalValidation": "Physical validation",
+  "boardAsWiredTitle": "As wired • operating point",
+  "boardUnchecked": "Unchecked",
+  "boardNeedsAttention": "Layout needs attention",
+  "boardConnectivityValid": "Connectivity valid",
+  "boardConnectivityUnchecked": "Connectivity unchecked",
+  "boardRatings": "Ratings",
+  "boardAssemblyVerified": "Assembly verified",
+  "boardAssemblyUnverified": "Assembly unverified",
+  "boardRunValidate": "Run Validate to check the layout.",
+  "boardComponents": "components",
+  "boardSolderLayer": "solder",
+  "boardCopperLayer": "copper",
+  "boardCutsLayer": "cuts",
+  "boardJumpersLayer": "jumpers",
+  "boardBomLayer": "BOM",
+  "boardProjectLayer": "project",
+  "boardAssemblyLayer": "assembly",
+  "boardWiringLayer": "wiring",
+  "boardGenerate": "Generate {board} Layout",
+  "@boardGenerate": {
+    "placeholders": {
+      "board": {
+        "type": "String"
+      }
+    }
+  },
+  "boardTool": "Tool • {tool}",
+  "@boardTool": {
+    "placeholders": {
+      "tool": {
+        "type": "String"
+      }
+    }
+  },
+  "boardFromHole": "From {hole} • select the second hole",
+  "@boardFromHole": {
+    "placeholders": {
+      "hole": {
+        "type": "String"
+      }
+    }
+  },
+  "boardClickHole": "Click a hole for {part}",
+  "@boardClickHole": {
+    "placeholders": {
+      "part": {
+        "type": "String"
+      }
+    }
+  },
+  "boardPackageChosen": "{part}: {package}. Click a hole or generate the layout.",
+  "@boardPackageChosen": {
+    "placeholders": {
+      "part": {
+        "type": "String"
+      },
+      "package": {
+        "type": "String"
+      }
+    }
+  },
+  "boardSaved": "Saved {name}",
+  "@boardSaved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "boardPending": "Pending board • {settings}",
+  "@boardPending": {
+    "placeholders": {
+      "settings": {
+        "type": "String"
+      }
+    }
+  },
+  "boardProgress": "{done}/{total} done • Step {step}/{total}  {text}",
+  "@boardProgress": {
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      },
+      "step": {
+        "type": "String"
+      },
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "boardRatingScreened": "screened",
+  "boardRatingNotRated": "not-rated",
+  "boardRatingNotRun": "not-run",
+  "probeRcHighPass": "Possible RC high-pass ({parts})",
+  "@probeRcHighPass": {
+    "placeholders": {
+      "parts": {
+        "type": "String"
+      }
+    }
+  },
+  "probeDivider": "Possible voltage divider ({parts})",
+  "@probeDivider": {
+    "placeholders": {
+      "parts": {
+        "type": "String"
+      }
+    }
+  },
+  "probeClipper": "Possible diode clipping network ({parts})",
+  "@probeClipper": {
+    "placeholders": {
+      "parts": {
+        "type": "String"
+      }
+    }
+  },
+  "probeInverting": "Possible inverting amplifier ({parts})",
+  "@probeInverting": {
+    "placeholders": {
+      "parts": {
+        "type": "String"
+      }
+    }
+  },
+  "probeNonInverting": "Possible non-inverting amplifier ({parts})",
+  "@probeNonInverting": {
+    "placeholders": {
+      "parts": {
+        "type": "String"
+      }
+    }
+  },
+  "probeBuffer": "Possible buffer ({parts})",
+  "@probeBuffer": {
+    "placeholders": {
+      "parts": {
+        "type": "String"
+      }
+    }
+  },
+  "probeCommonEmitter": "Possible common-emitter stage ({parts})",
+  "@probeCommonEmitter": {
+    "placeholders": {
+      "parts": {
+        "type": "String"
+      }
+    }
+  },
+  "probeFollower": "Possible emitter follower ({parts})",
+  "@probeFollower": {
+    "placeholders": {
+      "parts": {
+        "type": "String"
+      }
+    }
+  },
+  "theme": "Theme",
+  "themeLight": "Light",
+  "themeDark": "Dark",
+  "uiMode": "Mode",
+  "uiBeginner": "Beginner",
+  "uiExpert": "Expert",
+  "beginnerPick": "Select a component to learn what it does and what it is connected to.",
+  "beginnerValue": "Value: {value}",
+  "@beginnerValue": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "beginnerConnection": "Terminal {terminal} → node {node}, with {others}",
+  "@beginnerConnection": {
+    "placeholders": {
+      "terminal": {
+        "type": "String"
+      },
+      "node": {
+        "type": "String"
+      },
+      "others": {
+        "type": "String"
+      }
+    }
+  },
+  "beginnerAlone": "Terminal {terminal} → node {node}, nothing else connected",
+  "@beginnerAlone": {
+    "placeholders": {
+      "terminal": {
+        "type": "String"
+      },
+      "node": {
+        "type": "String"
+      }
+    }
+  },
+  "beginnerVoltages": "Voltages",
+  "beginnerVoltagesHint": "Resting voltage of each node (DC operating point).",
+  "beginnerCurrents": "Currents and consumption",
+  "beginnerCurrentsHint": "Currents and power at the DC operating point.",
+  "beginnerResponse": "Frequency response",
+  "beginnerResponseHint": "How much of each frequency passes, and its phase (AC).",
+  "beginnerTime": "Signal over time",
+  "beginnerTimeHint": "The waveform at the chosen node (transient).",
+  "beginnerSound": "Sound and distortion",
+  "beginnerSoundHint": "Spectrum, THD and listening in the signal lab.",
+  "beginnerAssembly": "To build it, open Breadboard, Perfboard or Stripboard and follow the assembly steps. Check ratings first.",
+  "uiCancel": "Cancel",
+  "uiApply": "Apply",
+  "uiClose": "Close",
+  "uiStop": "Stop",
+  "uiHide": "Hide",
+  "uiClear": "Clear",
+  "uiFlipH": "Flip H",
+  "uiFlipV": "Flip V",
+  "uiGang": "Gang",
+  "uiPreferred": "Preferred",
+  "uiType": "Type",
+  "uiTubeType": "Tube type (virtual)",
+  "uiLabExport": "Lab / Export",
+  "realConditions": "Real conditions",
+  "realConditionsHelp": "TRAN also shows hum, mains and wiring imperfections, set in Hum and grounding.",
+  "realIdeal": "ideal",
+  "realReal": "real",
+  "humMarksClose": "Hide hum marks",
+  "uiHum": "Hum and grounding…",
+  "uiCopyNetlist": "Copy netlist",
+  "uiCopyRows": "Copy rows",
+  "uiCopyLog": "Copy log",
+  "uiFreezeA": "Freeze A",
+  "uiClearRef": "Clear ref",
+  "uiPinTrace": "Pin trace",
+  "uiEnlargeResults": "Enlarge",
+  "uiRestoreResults": "Restore",
+  "uiReady": "Ready",
+  "uiWorking": "Working…",
+  "uiSaved": "Saved",
+  "uiConnecting": "Connecting…",
+  "uiApplyTo": "Apply to {id}",
+  "@uiApplyTo": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "uiPartsSelected": "{count} parts selected",
+  "@uiPartsSelected": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "uiSwitch": "Switch {state}",
+  "@uiSwitch": {
+    "placeholders": {
+      "state": {
+        "type": "String"
+      }
+    }
+  },
+  "uiLiveTitle": "Live Simulation",
+  "uiLiveHint": "Fast analyses first. Sliders commit on release. Audio reuses the source attached to the circuit.",
+  "uiDebounce": "Debounce  {ms} ms",
+  "@uiDebounce": {
+    "placeholders": {
+      "ms": {
+        "type": "String"
+      }
+    }
+  },
+  "uiOpTitle": "Operating point • current enters terminal",
+  "uiAbsorbed": "Absorbed power",
+  "ui3dNotice": "3D view • positions beside the board and wire routes are indicative",
+  "ui3dReset": "Reset camera",
+  "ui3dFocus": "Focus selection",
+  "ui3dChoose": "Choose a board view",
+  "ui3dView": "View",
+  "ui3dProjection": "Projection",
+  "ui3dOrthographic": "Orthographic",
+  "ui3dPerspective": "Perspective",
+  "ui3dIsometric": "Isometric",
+  "ui3dTop": "Top",
+  "ui3dBottom": "Bottom",
+  "ui3dFront": "Front",
+  "ui3dBack": "Back",
+  "ui3dLeft": "Left",
+  "ui3dRight": "Right",
+  "ui3dJumper": "Jumper: {from} → {to}",
+  "@ui3dJumper": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "layoutDesign": "Layout: circuit design",
+  "layoutAnalysis": "Layout: scientific analysis",
+  "layoutAudio": "Layout: audio processing",
+  "layoutAssembly": "Layout: physical assembly",
+  "layoutPresentation": "Layout: presentation",
+  "layoutReset": "Reset layout",
+  "ui3dMode": "Mode",
+  "ui3dModeTip": "Choose how component bodies are drawn",
+  "ui3dModeNormal": "Normal",
+  "ui3dModeXray": "X-ray",
+  "ui3dModeWiring": "Wiring",
+  "ui3dModeFocus": "Component focus",
+  "stepPrepare": "Prepare the {board} with power disconnected. Check pitch {pitch} mm, contact groups, lead fit, polarity and ratings. Connectivity is not safety certification.",
+  "@stepPrepare": {
+    "placeholders": {
+      "board": {
+        "type": "String"
+      },
+      "pitch": {
+        "type": "String"
+      }
+    }
+  },
+  "stepWarning": "Check before installation. {detail}",
+  "@stepWarning": {
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "stepCut": "Break copper between {a} and {z}. Verify isolation before linking.",
+  "@stepCut": {
+    "placeholders": {
+      "a": {
+        "type": "String"
+      },
+      "z": {
+        "type": "String"
+      }
+    }
+  },
+  "stepActionInsert": "Insert",
+  "stepActionWire": "Wire external",
+  "stepTerminal": "{number} {label} ({terminal}) to {hole}",
+  "@stepTerminal": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      },
+      "label": {
+        "type": "String"
+      },
+      "terminal": {
+        "type": "String"
+      },
+      "hole": {
+        "type": "String"
+      }
+    }
+  },
+  "stepInsert": "{action} {id} {value} {units} · {name} · {rotation}°. {orientation}. {terminals}. {polarity} Check each terminal.",
+  "@stepInsert": {
+    "placeholders": {
+      "action": {
+        "type": "String"
+      },
+      "id": {
+        "type": "String"
+      },
+      "value": {
+        "type": "String"
+      },
+      "units": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      },
+      "rotation": {
+        "type": "String"
+      },
+      "orientation": {
+        "type": "String"
+      },
+      "terminals": {
+        "type": "String"
+      },
+      "polarity": {
+        "type": "String"
+      }
+    }
+  },
+  "stepSolder": "Solder {id} at {holes}. Inspect for bridges.",
+  "@stepSolder": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      },
+      "holes": {
+        "type": "String"
+      }
+    }
+  },
+  "stepJoinSolder": "Join by solder",
+  "stepJoinJumper": "Run insulated jumper",
+  "stepSolderEndpoints": "Solder endpoints. ",
+  "stepJoin": "{action} from {a} to {z}. {endpoints}Check continuity.",
+  "@stepJoin": {
+    "placeholders": {
+      "action": {
+        "type": "String"
+      },
+      "a": {
+        "type": "String"
+      },
+      "z": {
+        "type": "String"
+      },
+      "endpoints": {
+        "type": "String"
+      }
+    }
+  },
+  "stepContinuity": "With power disconnected check continuity across {holes}.",
+  "@stepContinuity": {
+    "placeholders": {
+      "holes": {
+        "type": "String"
+      }
+    }
+  },
+  "stepBridges": "Check for unintended bridges between distinct nets represented by {holes}. Allow for paths through components. Verify independently before power.",
+  "@stepBridges": {
+    "placeholders": {
+      "holes": {
+        "type": "String"
+      }
+    }
+  },
+  "ui3dModePinout": "Pinout",
+  "workflowGuide": "Workflow guide",
+  "workflowDesign": "Design",
+  "workflowSimulate": "Simulate",
+  "workflowListen": "Listen",
+  "workflowPrototype": "Prototype",
+  "workflowValidate": "Validate",
+  "workflowBuild": "Build",
+  "workflowShow": "Show workflow guide",
+  "workflowHide": "Hide workflow guide",
+  "cutTitle": "Board size and cut",
+  "cutMargin": "Margin around holes and bodies",
+  "cutTolerance": "Extra material per cut side",
+  "cutInvalidNumber": "Enter a margin from 0 to 50 mm and an allowance from 0 to 10 mm.",
+  "cutFinished": "Finished board",
+  "cutHoles": "holes",
+  "cutRough": "Rough cut, before filing",
+  "cutEdgeDistance": "Outermost hole centre to edge",
+  "cutSides": "Sides to cut",
+  "cutNone": "None, the board already has this size",
+  "cutLeft": "left",
+  "cutRight": "right",
+  "cutTop": "top",
+  "cutBottom": "bottom",
+  "cutMissingDimensions": "Unknown body dimensions, not included",
+  "cutExternalParts": "Parts mounted off the board, not included",
+  "cutWirePaths": "Path of external wires not defined",
+  "cutIndicative": "Indicative dimensions, measure the real part",
+  "cutOverlap": "Overlapping bodies",
+  "cutJumperCrosses": "Jumper passes over a body",
+  "cutMarginLimited": "The requested margin does not fit on",
+  "cutBeyondEdge": "A body extends beyond the edge on",
+  "cutNotValid": "The layout does not pass validation: fix it before cutting",
+  "cutDisclaimer": "Cuts fall midway between two rows of holes. This is an estimate from the stored geometry, not a certification: measure the board, the parts and the kerf of your tool first.",
+  "cutShow": "Show outline",
+  "cutOutline": "Proposed cut",
+  "cutApply": "Resize the board…",
+  "cutConfirmAction": "Confirm resize",
+  "cutConfirm": "Only empty rows and columns are removed. Parts, links, track cuts and nets are kept, but holes are renamed from A1 and assembly progress restarts. Undo restores the board.",
+  "cutApplied": "Board resized • Undo restores it",
+  "cutOccupiedRows": "Occupied rows",
+  "cutCompatible": "Compatible sizes (points)",
+  "cutNoPreset": "None of the presets",
+  "cutBreadboardNote": "A breadboard is never cut: choose a compatible size. The layout has not been changed.",
+  "cutLayer": "cut plan",
+  "accessMenu": "External access",
+  "accessTitle": "External access for AI and MCP clients",
+  "accessOn": "External access is on",
+  "accessOff": "External access is off",
+  "accessOffDetail": "Only this window can use the project",
+  "accessPermission": "What the client may do",
+  "accessRead": "Read and simulate",
+  "accessEdit": "Also modify the project",
+  "accessReadDetail": "The client can read the circuit, run analyses and request validation, parts lists and exports. It cannot change anything.",
+  "accessEditDetail": "The client can also change, replace or open projects. Every change is a revision that you can undo.",
+  "accessSetup": "Connect a client",
+  "accessSetupDetail": "Add one of these entries to the client configuration, then restart the client. No password is needed or shown here.",
+  "accessCopy": "Copy",
+  "accessCopied": "Copied",
+  "accessActivity": "External requests: {count}",
+  "accessLimits": "Access works only on this Mac, gets a new credential each time you turn it on, and ends when you turn it off or quit. Turning it off also stops the analyses started by the client. It is not a barrier against other programs running under your own user account, which can read your files.",
+  "helpRecoverTitle": "Undo, recover, import and export",
+  "helpRecoverBody": "Undo and Redo move through the changes, including those made by an external client. File → Recover lists earlier revisions, shows how each differs from the current circuit and restores one as a new one, so nothing is lost.\nFile → Export ZIP writes a portable project; Export ZIP + results adds netlists and tables with checksums. File → Import ZIP or Import JSON replaces the draft.\nFile → Export folder… sets where files are saved.",
+  "helpFindTitle": "Where to find commands",
+  "helpFindBody": "The top bar holds project commands. The row below switches between Home, Schematic, Simulation, the three boards, Assembly, External access and Signal lab. The left list holds the parts; the right panel shows the selected part and the analyses.\nView shows or hides panels and changes the arrangement. Mode → Beginner shows fewer controls on the same project; Expert shows all of them. Rest the pointer on a part or a button for an explanation.",
+  "helpNodesTitle": "Connect nodes and ground",
+  "helpNodesBody": "Choose Wire (W) and click two terminals, or drag from one to the other: they become the same node, that is the same voltage. Wire stays active for the next connection, and it can also start or end on an existing wire. With Select, click one stretch of wire and press Delete to remove only that one. By Kirchhoff’s current law, the currents entering a node add up to zero.\nEvery circuit needs GND, node 0: it is the reference from which voltages are measured, not a protective earth.\nTopology is which terminals share a node; the position on the sheet does not matter. File → Validate finds missing ground and floating nodes.\nThe check lists errors, warnings and information together, and Show selects the part.",
+  "helpValuesTitle": "Values, units and model parameters",
+  "helpValuesBody": "Select a part and edit its value. 10k, 4.7k, 100n and 1u are accepted; m is milli and Meg is mega.\nDiodes, transistors and other devices also have a model, which decides how they behave. Simulation → Models lists the built-in ones: they are reduced or generic teaching models, not verified manufacturer data. Import model reads .lib, .mod, .cir, .spice and .sub files, lists the models that fit the part and ignores every other SPICE directive. Add datasheet notes the name and hash of the PDF next to the source; the file stays where it is.\nThe Zener, LED, Schottky, germanium, PNP and comparator entries use illustrative generic parameters. In Curve family you can compare several values, or several models, of one part.",
+  "helpFrequencyTitle": "Frequency response",
+  "helpFrequencyBody": "Choose the output node, then AC. Gain is output divided by input: in dB it is 20·log10(gain), and −3 dB is about 0.707. Phase is the angle between them.\nFor an ideal RC filter the cutoff is 1/(2πRC). AC treats the circuit as linear around the operating point, so it never shows distortion. Simulation → AC range changes the limits.",
+  "helpWavesTitle": "Waveforms, FFT and distortion",
+  "helpWavesBody": "TRAN follows the voltages in time. Simulation → Transient source chooses step, sine, square or triangle.\nIn Signal lab, FFT splits the periodic signal into harmonics. THD is the root sum of squares of harmonics 2 to 10 divided by the fundamental: it can exceed 100 % when the harmonics together are larger than the fundamental, as in a fuzz. Raise Settling cycles until the result stops changing. IMD uses two tones.\nPulse, ramp and point list are also available. The measurements include 10–90 % transition time, overshoot and maximum slope. In Signal lab you can choose window, number of harmonics, THD+N band and power spectrum. Symbolic H(s) also gives poles, zeros, input impedance and nodal equations for circuits of R, L, C and one voltage source.",
+  "helpPowerTitle": "Power and energy",
+  "helpPowerBody": "Power gives the average and peak for each part: positive is absorbed, negative is delivered. In a complete circuit the total is zero within numerical error.\nEnergy is the integral of power over time. A capacitor stores ½·C·V² and an inductor ½·L·I²; resistors turn it into heat. Real parts also need margin for temperature.",
+  "helpLiveTitle": "Live analysis and A/B comparison",
+  "helpLiveBody": "Simulation → Live settings selects analyses that rerun after each change. A new change cancels the run in progress, and results of an older revision are never shown as current.\nFreeze A keeps the present curve while you change the circuit. Pin trace overlays a reference on the plot.",
+  "helpProbeTitle": "Smart Probe",
+  "helpProbeBody": "Select a component in Schematic and press Probe in the inspector, one button per terminal. The panel shows voltage, gain or waveform computed by ngspice for the current revision, and it can be moved, resized or switched between frequency and time. Open several to compare nodes.\n“Possible low-pass” and similar labels come from the connections only: they are hints. No label means the block was not recognised.",
+  "helpCutTitle": "Measure and cut the board",
+  "helpCutBody": "On a perfboard or stripboard, Size and cut shows occupied holes, the distance between the outermost hole centres, the finished size with margin and the rough size with allowance. Changing the numbers only updates the preview.\nResize the board asks for confirmation, removes only empty rows and columns and can be undone. Export the plan as PDF and check the 10 mm bar on paper. It is an estimate. A breadboard is never cut.",
+  "helpAssemblyTitle": "Assembly mode and 3D view",
+  "helpAssemblyBody": "When the layout is valid, Assembly lists one step at a time: mark it Done to continue. Work with power disconnected and check continuity where asked.\nShow 3D opens the board next to the plan: drag to turn, right-drag to pan, scroll to zoom. Selecting a part in one view selects it in the other, and the current step is highlighted. Bodies are drawn from catalogue sizes when known, otherwise with indicative shapes outlined in amber. Mode shows copper, wiring, one net or an exploded view; possible interference is listed above the scene and is only as reliable as the sizes.",
+  "helpTruthTitle": "Simulation, approximation and real measurement",
+  "helpTruthBody": "Simulated values are computed by ngspice from the models: they are only as good as the models. Approximate values, such as ideal amplifiers or indicative dimensions, are marked as such. Real values come only from an instrument on the finished circuit.\nTolerances, temperature, noise pickup and wiring make a real circuit differ. Nothing here certifies electrical safety.",
+  "@accessActivity": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "ui3dSizes": "Body sizes: {documented} documented · {indicative} indicative · {unknown} unknown",
+  "ui3dInterference": "Possible interference",
+  "ui3dModeCopper": "Copper",
+  "ui3dModeNet": "Net highlight",
+  "ui3dModeExploded": "Exploded",
+  "boardExpand3d": "3D only",
+  "boardShrink3d": "2D and 3D",
+  "accessStatusRead": "External access: read",
+  "accessStatusEdit": "External access: edit",
+  "@ui3dSizes": {
+    "placeholders": {
+      "documented": {
+        "type": "String"
+      },
+      "indicative": {
+        "type": "String"
+      },
+      "unknown": {
+        "type": "String"
+      }
+    }
+  },
+  "navHome": "Home",
+  "navSimulation": "Simulation",
+  "navAssembly": "Assembly",
+  "homeProject": "Project",
+  "homeContinue": "Continue with the open project",
+  "homeSaved": "Saved projects",
+  "homeNoProjects": "No saved project yet. Use Save to keep one here.",
+  "homeMoreProjects": "And {count} more: use Open.",
+  "@homeMoreProjects": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "homeExamples": "Learn with an example",
+  "homeHelp": "Help and settings",
+  "newConfirm": "Start a new circuit?",
+  "newConfirmText": "The open circuit is replaced by an empty one. Undo brings it back; Save keeps it as a project.",
+  "openChoose": "Open a saved project",
+  "recoverChoose": "Recover a previous revision",
+  "recoverItem": "Revision {number}",
+  "@recoverItem": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "recoverNone": "No earlier revision is stored.",
+  "settingsMenu": "Settings",
+  "simulationMenu": "Simulation",
+  "askSaveName": "Save a snapshot: project name",
+  "statusRerun": "Circuit changed • run the analysis again",
+  "statusRetry": "The circuit changed meanwhile. Try again.",
+  "statusNet": "Net {net}",
+  "@statusNet": {
+    "placeholders": {
+      "net": {
+        "type": "String"
+      }
+    }
+  },
+  "plotZoomIn": "Zoom in",
+  "plotZoomOut": "Zoom out",
+  "plotFit": "Fit all data (autoscale)",
+  "plotClearCursors": "Remove cursors",
+  "plotCursorHint": "Click to place cursors A and B • scroll to zoom, ⇧ scroll for the vertical scale • drag to pan",
+  "plotColour": "Colour of {name}",
+  "@plotColour": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "plotTrace": "Show or hide {name}",
+  "@plotTrace": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "statusExportAsk": "Exports ask where to save",
+  "statusNoEngine": "ngspice unavailable",
+  "statusSamples": "ngspice • {count, plural, one{1 sample} other{{count} samples}}",
+  "@statusSamples": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "statusExtracted": "Simulated from the {board} • {count, plural, one{1 sample} other{{count} samples}}",
+  "@statusExtracted": {
+    "placeholders": {
+      "board": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "statusExported": "Exported {name}",
+  "@statusExported": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "statusExportFolder": "Exports go to {path}",
+  "@statusExportFolder": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "statusTopology": "Topology valid • {count} nodes",
+  "@statusTopology": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "statusLiveRunning": "Live • {mode} running",
+  "@statusLiveRunning": {
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      }
+    }
+  },
+  "statusLiveFailed": "Live • {mode} failed",
+  "@statusLiveFailed": {
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      }
+    }
+  },
+  "statusLiveCached": "Live • {mode} • {count} samples • cached",
+  "@statusLiveCached": {
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      },
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "statusLiveDone": "Live • {mode} • {count} samples • {ms} ms",
+  "@statusLiveDone": {
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      },
+      "count": {
+        "type": "String"
+      },
+      "ms": {
+        "type": "String"
+      }
+    }
+  },
+  "uiPause": "Pause",
+  "uiPlayTransient": "Play transient",
+  "assemblyNeedsBoard": "Generate a valid layout first: assembly steps come from it.",
+  "askValue": "SI value · 10k, 100n, 1Meg · M means milli",
+  "askPosition": "Wiper fraction • 0 … 1",
+  "askModel": "Model name or SPICE .model card",
+  "askProvenance": "Model source / license",
+  "askNet": "Net label • 0 for ground",
+  "askNote": "Annotation or equation",
+  "askModelSource": "Source, license and version of this model",
+  "fieldValue": "Value",
+  "fieldPosition": "Wiper",
+  "fieldModel": "Model",
+  "fieldProvenance": "Source",
+  "fieldTurnsRatio": "Turns ratio",
+  "fieldCoupling": "Coupling",
+  "fieldPrimary": "Primary resistance",
+  "fieldSecondary": "Secondary resistance",
+  "fieldHeater": "Heater resistance",
+  "ratingsTitle": "tolerance and nominal limits",
+  "ratingsHelp": "Leave a limit empty when you do not know it: the check will report it as unknown. Values from the datasheet of your own part.",
+  "ratingsTolerance": "Tolerance",
+  "ratingsPower": "Maximum power",
+  "ratingsVoltage": "Maximum voltage",
+  "ratingsCurrent": "Maximum current",
+  "ratingsInvalid": "Enter a positive number, for example 250m or 0.25",
+  "checkNotRun": "Run Validate to check the layout.",
+  "checkProblems": "Problems to fix",
+  "checkNominal": "Nominal values, computed by ngspice at rest",
+  "checkSpan": "Largest voltage between two nodes: {value}",
+  "@checkSpan": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "checkVoltage": "up to {value} across it",
+  "@checkVoltage": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "checkCurrent": "peak {value}",
+  "@checkCurrent": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "checkPower": "dissipates {value}",
+  "@checkPower": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "checkScope": "Not included: transients, temperature, derating and your own parts.",
+  "checkBench": "To check on the bench",
+  "checkIndicative": "{parts}: indicative dimensions and polarity, compare them with the real part.",
+  "@checkIndicative": {
+    "placeholders": {
+      "parts": {
+        "type": "String"
+      }
+    }
+  },
+  "packageDocumented": "Documented by a data sheet",
+  "packageUnverified": "Not verified: cannot be mounted",
+  "packageTemplate": "Indicative shape: compare it with the real part",
+  "packagesHidden": "{count, plural, one{1 package hidden: not rated for this circuit. Needed {needs}} other{{count} packages hidden: not rated for this circuit. Needed {needs}}}",
+  "@packagesHidden": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "needs": {
+        "type": "String"
+      }
+    }
+  },
+  "packagesHiddenTransformer": "{count, plural, one{1 package hidden: turns ratio or direct current in the primary does not suit it} other{{count} packages hidden: turns ratio or direct current in the primary does not suit them}}",
+  "@packagesHiddenTransformer": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "packagesHiddenValue": "{count, plural, one{1 package hidden: not offered for this value} other{{count} packages hidden: not offered for this value}}",
+  "@packagesHiddenValue": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "packageTemperature": "Temperature: {low} to {high} °C",
+  "@packageTemperature": {
+    "placeholders": {
+      "low": {
+        "type": "String"
+      },
+      "high": {
+        "type": "String"
+      }
+    }
+  },
+  "packageBody": "Body: {size} mm",
+  "@packageBody": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "packageNoBody": "Body size: unknown",
+  "packagePins": "Terminals",
+  "packagePolarity": "Polarity",
+  "packageOrientation": "Orientation",
+  "packageLimits": "Nominal limits",
+  "packageNoLimits": "Nominal limits: unknown",
+  "packageSource": "Source",
+  "boardContacts": "{count, plural, one{1 contact} other{{count} contacts}}",
+  "@boardContacts": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "exampleRl": "RL filter",
+  "exampleRlc": "RLC resonance",
+  "examplePnp": "PNP transistor stage",
+  "exampleTube": "Triode stage (virtual)",
+  "exampleJfet": "JFET stage",
+  "exampleMosfet": "MOSFET stage",
+  "exampleIdealOpamp": "Ideal op amp",
+  "exampleFeedbackFuzz": "Feedback fuzz",
+  "exampleTubeScreamer": "Tube Screamer, audio path",
+  "exampleTubeScreamerPowered": "Tube Screamer, powered op amp",
+  "exampleOhm": "Ohm’s law",
+  "exampleDiode": "Diode curve",
+  "exampleHalfwave": "Half-wave rectifier",
+  "exampleFullwave": "Bridge rectifier",
+  "exampleActiveLpf": "Active low-pass",
+  "exampleActiveHpf": "Active high-pass",
+  "exampleDifferential": "Difference amplifier",
+  "exampleBuffer": "Unity-gain buffer",
+  "exampleCommonCollector": "Emitter follower",
+  "exampleCommonBase": "Common base",
+  "exampleTreble": "Treble booster",
+  "examplePickup": "Magnetic pickup",
+  "exampleCathodeFollower": "Cathode follower (virtual)",
+  "exampleTubeClip": "Triode clipping (virtual)",
+  "exampleAsymmetric": "Asymmetric clipping",
+  "exampleOverdrive": "Feedback overdrive",
+  "exampleInverting": "Inverting amplifier",
+  "exampleSallenKey": "Sallen-Key low-pass",
+  "exampleTone": "Tone control",
+  "exampleTwinT": "Twin-T notch",
+  "exampleWien": "Wien network",
+  "boardJumper": "Jumper",
+  "askGang": "Paired control group",
+  "askOptions": "{mode} · options",
+  "@askOptions": {
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      }
+    }
+  },
+  "errModelSize": "The model file is larger than 1 MB.",
+  "errModelSource": "Model source is required.",
+  "errLabStale": "Circuit changed while Signal Lab was open. Reopen before storing audio.",
+  "errLabNoWav": "Load a WAV in Signal Lab first",
+  "anOp": "Operating point",
+  "anDc": "DC sweep",
+  "anNoise": "Noise",
+  "anParameter": "Parameter sweep",
+  "anTemperature": "Temperature sweep",
+  "anImpedance": "Input impedance",
+  "anCurrent": "Source current",
+  "anDelay": "Group delay",
+  "anSensitivity": "Sensitivity",
+  "labIntro": "Voltage source {source} • probe {probe} • revision {revision}",
+  "@labIntro": {
+    "placeholders": {
+      "source": {
+        "type": "String"
+      },
+      "probe": {
+        "type": "String"
+      },
+      "revision": {
+        "type": "String"
+      }
+    }
+  },
+  "labUnavailable": "unavailable",
+  "labSaved": "Saved {name}",
+  "@labSaved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "labCancelled": "Cancelled",
+  "labOpenPanel": "Open the panel first",
+  "labClosed": "Closed",
+  "labStale": "Circuit changed. Reopen this panel before simulating again.",
+  "labAudioDone": "{rate} Hz • {frames} samples • peak {peak} after the anti-alias filter • monitor gain {gain}",
+  "@labAudioDone": {
+    "placeholders": {
+      "rate": {
+        "type": "String"
+      },
+      "frames": {
+        "type": "String"
+      },
+      "peak": {
+        "type": "String"
+      },
+      "gain": {
+        "type": "String"
+      }
+    }
+  },
+  "labImdNote": "CCIF style, RSS of 2nd and 3rd order products",
+  "labDrift": "Cycle drift {percent}% · not settled: increase settling cycles.",
+  "@labDrift": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "labPeak": "V peak",
+  "labSymbolic": "Symbolic H(s)",
+  "labDry": "A · Original",
+  "labWet": "B · Processed",
+  "labPlayingDry": "Playback started: original",
+  "labPlayingWet": "Playback started: processed",
+  "labPlayingOld": "from revision {revision}; the circuit is now at revision {now}. Reopen this panel to update.",
+  "@labPlayingOld": {
+    "placeholders": {
+      "revision": {
+        "type": "String"
+      },
+      "now": {
+        "type": "String"
+      }
+    }
+  },
+  "labPaused": "Paused",
+  "labPlaying": "Playing",
+  "labStopped": "Stopped",
+  "labRawWav": "Raw volts WAV",
+  "labWetWav": "Processed WAV",
+  "labCircuitJson": "Circuit JSON",
+  "labSchematicPng": "Schematic PNG",
+  "labSchematicSvg": "Schematic SVG",
+  "labPlotPng": "Plot PNG",
+  "labPlotSvg": "Plot SVG",
+  "labDataCsv": "Data CSV",
+  "labReportJson": "Report JSON",
+  "labMix": "mix",
+  "labLeft": "left",
+  "labRight": "right",
+  "ui3dWireThrough": "jumper {wire} over {part}",
+  "@ui3dWireThrough": {
+    "placeholders": {
+      "wire": {
+        "type": "String"
+      },
+      "part": {
+        "type": "String"
+      }
+    }
+  },
+  "optLog": "Logarithmic",
+  "optLinear": "Linear",
+  "optStep": "Step",
+  "optSine": "Sine",
+  "optSquare": "Square",
+  "optTriangle": "Triangle",
+  "optPulse": "Single pulse",
+  "optRamp": "Ramp",
+  "optPoints": "Point list",
+  "optMetricOp": "DC voltage",
+  "optMetricGain": "Gain at one frequency",
+  "optMetricCutoff": "Falling cutoff frequency",
+  "optFamilyAc": "Frequency response",
+  "optFamilyDc": "DC sweep",
+  "optFamilyTran": "Transient analysis",
+  "optSource": "Drive source",
+  "optScale": "Frequency scale",
+  "optStart": "Start",
+  "optStop": "End",
+  "optCount": "Number of points",
+  "optDecade": "Points per decade",
+  "optWaveform": "Waveform",
+  "optPointList": "Times and voltages",
+  "optAmplitude": "Amplitude",
+  "optOffset": "DC offset",
+  "optFrequency": "Frequency",
+  "optDelay": "Delay",
+  "optRise": "Edge duration",
+  "optWidth": "Pulse width",
+  "optDuration": "Duration",
+  "optMaxStep": "Maximum time step",
+  "optPart": "Component",
+  "optParts": "Components (none: all)",
+  "optMetric": "Measured quantity",
+  "optFrom": "Lowest value",
+  "optTo": "Highest value",
+  "optTolerance": "Tolerance (0.05 = 5%)",
+  "optSeed": "Random seed",
+  "optDelta": "Relative variation",
+  "optLow": "Lower limit",
+  "optHigh": "Upper limit",
+  "optValues": "Values or models",
+  "optFamilyAnalysis": "Analysis",
+  "optControl": "Base currents (A) or gate voltages (V)",
+  "optAutomatic": "Automatic",
+  "optDefault": "automatic",
+  "optInvalid": "Enter a valid value",
+  "optNoPart": "The circuit has no suitable component.",
+  "optNone": "This analysis has no options.",
+  "optSuffixHelp": "You can write 10k, 2.5m, 1u, 1Meg. m is milli, Meg is mega.",
+  "optPointsHelp": "Pairs separated by a semicolon, for example: 0 0; 1m 5; 2m 0",
+  "optValuesHelp": "2 to 12, separated by commas, for example 1k, 4.7k, 10k. Use a decimal point here. For diodes and transistors you can list model names.",
+  "anZout": "Output impedance",
+  "anFamily": "Curve family",
+  "anCurves": "Device curves",
+  "ercTitle": "Electrical check",
+  "ercError": "Error",
+  "ercWarning": "Warning",
+  "ercInfo": "Information",
+  "ercEmpty": "The circuit has no components.",
+  "ercNoGround": "No terminal is connected to ground (net 0).",
+  "ercNoSource": "There is no voltage or current source.",
+  "ercPartShorted": "{parts}: all terminals are on net {nets}.",
+  "@ercPartShorted": {
+    "placeholders": {
+      "parts": {
+        "type": "String"
+      },
+      "nets": {
+        "type": "String"
+      }
+    }
+  },
+  "ercGenericModel": "{parts} uses a generic model, not a commercial part.",
+  "@ercGenericModel": {
+    "placeholders": {
+      "parts": {
+        "type": "String"
+      }
+    }
+  },
+  "ercIdealLoop": "{parts} closes a loop of ideal voltage sources or inductors ({nets}). Add a small series resistance.",
+  "@ercIdealLoop": {
+    "placeholders": {
+      "parts": {
+        "type": "String"
+      },
+      "nets": {
+        "type": "String"
+      }
+    }
+  },
+  "ercLooseTerminal": "{parts}: net {nets} has no other connection.",
+  "@ercLooseTerminal": {
+    "placeholders": {
+      "parts": {
+        "type": "String"
+      },
+      "nets": {
+        "type": "String"
+      }
+    }
+  },
+  "ercNoDcPath": "No DC path to ground from: {nets} ({parts}).",
+  "@ercNoDcPath": {
+    "placeholders": {
+      "nets": {
+        "type": "String"
+      },
+      "parts": {
+        "type": "String"
+      }
+    }
+  },
+  "ercNearlyShorted": "{parts}: very low resistance across a source, about {amps}.",
+  "@ercNearlyShorted": {
+    "placeholders": {
+      "parts": {
+        "type": "String"
+      },
+      "amps": {
+        "type": "String"
+      }
+    }
+  },
+  "ercShow": "Show {part}",
+  "@ercShow": {
+    "placeholders": {
+      "part": {
+        "type": "String"
+      }
+    }
+  },
+  "ercScope": "This check covers the schematic only. It says nothing about the safety of a real build.",
+  "ercClean": "Electrical check: nothing to report",
+  "opRegion": "Region: {region}",
+  "@opRegion": {
+    "placeholders": {
+      "region": {
+        "type": "String"
+      }
+    }
+  },
+  "regionActive": "active",
+  "regionSaturation": "saturation",
+  "regionCutoff": "cutoff",
+  "regionReverse": "reverse",
+  "plotLoadLine": "Load line and operating point",
+  "genericParameters": "Illustrative generic parameters",
+  "variantZener": "Zener diode 5.1 V",
+  "variantLed": "Red LED",
+  "variantSchottky": "Schottky diode",
+  "variantGermanium": "Germanium diode",
+  "variantGePnp": "Germanium PNP",
+  "variantPnp": "Generic PNP",
+  "variantComparator": "Comparator (dual op amp, open loop)",
+  "variantGuide": "Generic illustrative model. It does not describe a commercial part.",
+  "labWindow": "Window",
+  "labHarmonics": "Harmonics",
+  "labBand": "THD+N band",
+  "labPower": "Power spectrum",
+  "labPoles": "Poles",
+  "labZeros": "Zeros",
+  "labInputZ": "Input impedance",
+  "labNodal": "Nodal equations",
+  "labNoRoots": "none",
+  "helpPlotTitle": "Read and zoom a plot",
+  "helpPlotBody": "The buttons above the plot zoom in, zoom out and fit. The wheel zooms at the pointer, Shift with the wheel zooms vertically, and dragging moves the view when zoomed.\nClick the plot to place cursor A, click again for B: the row shows the values, their difference and, for times, the corresponding frequency 1/Δt. X and Y switch between linear and logarithmic where it makes sense. Click a trace name to hide it, the dot to change its colour.\nNone of this changes the data: cursors read the samples computed by ngspice.",
+  "labDescription": "Drive the circuit with a test signal or a WAV file, then measure, listen and export.",
+  "labTypeGroup": "Analysis type",
+  "labFftHelp": "Spectrum and harmonics of a sine",
+  "labImdHelp": "Products created by two tones",
+  "labSymbolicHelp": "Transfer function, poles and zeros",
+  "labSymbolicNote": "This analysis works on formulas and needs no signal. The circuit must have a single voltage source connected to ground and only resistors, inductors and capacitors, up to 5 nodes and 8 parts.",
+  "labSourceGroup": "Source",
+  "labSignalGroup": "Signal",
+  "labProcessingGroup": "Processing",
+  "labAdvancedGroup": "Advanced settings",
+  "labAdvancedHelp": "DC offset, harmonics, noise band and spectrum scale",
+  "labTone1": "First tone",
+  "labCycles": "cycles",
+  "labSamples": "samples",
+  "labFullBand": "whole band",
+  "labScale": "Spectrum scale",
+  "labScaleAmplitude": "Amplitude",
+  "labScalePower": "Power",
+  "labRun": "Run analysis",
+  "labRunning": "Simulation in progress…",
+  "labDone": "Analysis completed",
+  "labResult": "Result",
+  "labInteger": "Enter a whole number",
+  "labRange": "Allowed range: {low} to {high}",
+  "@labRange": {
+    "placeholders": {
+      "low": {
+        "type": "String"
+      },
+      "high": {
+        "type": "String"
+      }
+    }
+  },
+  "labToneOrder": "The second tone must be higher than the first",
+  "labTipSource": "The voltage source replaced by the test signal. The other sources keep their value.",
+  "labTipAmplitude": "Peak value of the signal, not RMS. A 1 V peak sine is 0.707 V RMS. For a WAV file it is the voltage of a full-scale sample.",
+  "labTipOffset": "Constant voltage added to the signal. It moves the operating point of a circuit coupled in DC.",
+  "labTipTones": "Whole numbers. The ratio between the second tone and the greatest common divisor of the two cannot exceed 64: 1000 and 1100 Hz are fine.",
+  "labTipSettling": "Periods simulated and discarded before measuring, so the capacitors reach steady state. If the result reports a drift, increase them.",
+  "labTipWindow": "Weighting applied to the samples before the FFT. Hann suits most measurements; flat top reads amplitudes more precisely; rectangular needs a signal at steady state.",
+  "labTipHarmonics": "How many multiples of the fundamental are included in the THD, counting the fundamental itself.",
+  "labTipBand": "Upper limit for THD+N. It goes from 2 to 256 times the sine frequency. Leave it empty for the whole band.",
+  "labTipScale": "Amplitude shows peak volts. Power shows RMS volts squared. THD does not change.",
+  "labFileGroup": "Section of the file",
+  "labChannel": "Channel",
+  "labTipRemoveDc": "Only affects listening. The WAV in volts keeps the DC component.",
+  "labListenGroup": "Listen and compare",
+  "labNoAudio": "Load a WAV file, mono or stereo, 8 to 192 kHz. The circuit is simulated with that signal, then you can compare the original and the processed sound here.",
+  "labSaveAudio": "Save the audio",
+  "labRawWavHelp": "Simulated voltages, 64-bit floating point",
+  "labWetWavHelp": "Same sound you hear with B, 24 bit",
+  "labExportCircuit": "Circuit",
+  "labExportResult": "Result shown in the plot",
+  "labNoResult": "Run a simulation to export its plot and data.",
+  "labCircuitJsonHelp": "The whole project, can be opened again",
+  "labImageHelp": "Image for documents",
+  "labVectorHelp": "Vector drawing, stays sharp at any size",
+  "labCsvHelp": "Numbers of the plot, one row per point",
+  "labNetlistHelp": "The input file given to ngspice",
+  "labReportHelp": "Circuit and result together",
+  "optGroupSignal": "Signal",
+  "optGroupRange": "Calculation",
+  "optGroupMeasure": "Measurement",
+  "optHelp": "The values are saved with the project and used from the next run.",
+  "ercHelp": "Problems found in the schematic, from the most serious.",
+  "accessHelp": "Let an AI client on this Mac read or edit the open project.",
+  "accessConnection": "Connection",
+  "accessLimitsTitle": "Limits",
+  "cutHelp": "Estimate from the layout of this revision. Nothing changes until you confirm.",
+  "cutParameters": "Margins",
+  "cutSizes": "Sizes",
+  "cutWarnings": "To check",
+  "cutWorking": "Computing the proposal…",
+  "helpIntro": "How to use the app, from the first circuit to the board. Reading does not change the project.",
+  "boardOptionsTitle": "Board options",
+  "boardOptionsHelp": "Applied the next time you choose New or Generate. The current board does not change.",
+  "boardOptSize": "Contacts",
+  "boardOptCopies": "Boards side by side",
+  "boardOptSplit": "Power rails split in half",
+  "boardOptSplitHelp": "On many long breadboards the rails are not continuous.",
+  "boardOptRows": "Rows of holes",
+  "boardOptCols": "Columns of holes",
+  "boardOptPitch": "Hole pitch",
+  "boardOptDirection": "Strip direction",
+  "boardOptHorizontal": "Horizontal",
+  "boardOptVertical": "Vertical",
+  "liveModes": "Analyses to update",
+  "liveDelay": "Wait after a change",
+  "liveDelayHelp": "Time without changes before the simulation starts.",
+  "catalogHelp": "Parameters used by the simulation and where they come from.",
+  "pinoutHelp": "Mounting data recorded for this package.",
+  "anPower": "Power",
+  "anEnergy": "Energy",
+  "anHeadroom": "Headroom",
+  "anAudio": "WAV audio",
+  "optSpice": "SPICE command: {command}",
+  "@optSpice": {
+    "placeholders": {
+      "command": {
+        "type": "String"
+      }
+    }
+  },
+  "optAdvanced": "Advanced options",
+  "optAdvancedHelp": "Automatic values suit most circuits.",
+  "labPreviewTitle": "Theoretical preview",
+  "labPreviewHelp": "Computed from the settings, not simulated.",
+  "labPreviewFile": "From the WAV file and the full scale, not simulated.",
+  "labPreviewInvalid": "Correct the values to see the preview.",
+  "labPreviewNoWave": "This analysis uses no signal.",
+  "labPreviewNoFile": "The signal appears here after you load a WAV file.",
+  "labPreviewUnread": "The preview of this WAV format is not available. The simulation does not depend on it.",
+  "labQRange": "Minimum / maximum",
+  "labQPp": "Peak to peak",
+  "labQRms": "RMS, without DC",
+  "labQRmsTotal": "RMS, with DC",
+  "labQPeriod": "Period",
+  "labQBeat": "Repetition period",
+  "labQTime": "Simulated time",
+  "labQResolution": "FFT resolution",
+  "labQRate": "Sample rate",
+  "labQDuration": "Duration",
+  "labQDc": "Mean value",
+  "labResultTitle": "Simulation result · revision {revision}",
+  "@labResultTitle": {
+    "placeholders": {
+      "revision": {
+        "type": "String"
+      }
+    }
+  },
+  "labResultNone": "No result yet. Run the analysis to simulate the circuit with ngspice.",
+  "labResultStale": "Computed with other settings",
+  "labHarmonicRow": "Harmonic {n}",
+  "@labHarmonicRow": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "labFundamental": "Fundamental, peak",
+  "liveModesHelp": "Audio needs a WAV already loaded in the Signal Lab.",
+  "catalogParameters": "SPICE parameters",
+  "helpChapters": "Topics",
+  "labPeakAfter": "Output peak, after the filter",
+  "labSymbolicMethod": "Computed from the circuit equations and compared with an ngspice AC analysis.",
+  "labAdvancedImdHelp": "DC offset",
+  "sideProbe": "Measured node",
+  "sideAnalysis": "Other analysis",
+  "optWarmup": "Settling cycles",
+  "optWindowShort": "Window",
+  "optHarmonicCount": "Harmonics",
+  "optBandShort": "Noise band",
+  "optSecondTone": "Second tone",
+  "accessNoRequests": "No client has connected since access was last turned on.",
+  "hazardTitle": "DANGER: potentially lethal voltages",
+  "hazardReasonTube": "The circuit contains vacuum tubes",
+  "hazardReasonMains": "It is connected to the mains",
+  "hazardReasonVoltage": "Voltages exceed 24 V",
+  "hazardLive": "Never touch or work on the powered circuit. Live measurements are for qualified people, with suitable instruments and probes, using one hand.",
+  "hazardCapacitors": "Capacitors stay charged after power off: discharge them through a resistor and check with a meter before touching.",
+  "hazardSupply": "With mains: certified isolation, a fuse and a metal chassis bonded to protective earth.",
+  "hazardBoards": "No breadboard: solder these circuits on boards rated for their voltage and current (turret board, or a PCB with adequate clearances). Common perfboard and stripboard are not.",
+  "hazardParts": "Check pinout, voltage and power ratings of tubes, capacitors and resistors against their datasheets.",
+  "hazardLimits": "Neither the simulation nor the connectivity check shows that a real build is safe.",
+  "ui3dOffBoard": "off the board",
+  "labSnrNone": "No measurable residual",
+  "fieldParallel": "Devices in parallel",
+  "powerHeading": "Power and energy · Rev {revision}",
+  "@powerHeading": {
+    "placeholders": {
+      "revision": {
+        "type": "String"
+      }
+    }
+  },
+  "powerMean": "Average power",
+  "powerPeak": "Peak power",
+  "powerEnergy": "Energy",
+  "powerPeakV": "Peak voltage",
+  "powerPeakA": "Peak current",
+  "powerRmsA": "RMS current",
+  "powerPeakPin": "Peak current, {pin}",
+  "@powerPeakPin": {
+    "placeholders": {
+      "pin": {
+        "type": "String"
+      }
+    }
+  },
+  "powerStored": "Stored energy at the end",
+  "powerStoredDelta": "Change in stored energy",
+  "powerDissipated": "Dissipated energy",
+  "probeFull": "Six probes are already open. Close one first.",
+  "drawFailed": "This part of the window could not be drawn. The project is not affected. Select something else or reopen the app.",
+  "probeFeedbackPair": "Possible two-transistor feedback pair ({parts})",
+  "@probeFeedbackPair": {
+    "placeholders": {
+      "parts": {
+        "type": "String"
+      }
+    }
+  },
+  "probeSuggestTime": "Suggested from the connections only. The frequency view assumes small signals and cannot show clipping: use the time view.",
+  "probeSuggestFrequency": "Suggested from the connections only. The curve is the response computed by ngspice for this circuit.",
+  "packageSearch": "Search by name, maker or rating",
+  "packageCatalogHelp": "Real parts state their datasheet; templates have indicative sizes.",
+  "packageCount": "{count} of {total}",
+  "@packageCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "packageNone": "No package matches this search.",
+  "packageUse": "Use",
+  "packageDetails": "Details",
+  "packageChooseFor": "Package for {id}",
+  "@packageChooseFor": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "packageInUse": "In use",
+  "guideY": "Loudspeaker\nModelled by its measured electrical impedance: coil resistance and inductance, plus the mechanical resonance. Values describe the driver in free air, without enclosure. The resistance rises with heat in a real driver.",
+  "guideG": "Microphone\nThe value is the sound pressure in pascal: 1 Pa is 94 dB SPL. In AC the gain is in V/Pa, and in the transient settings 1 V of amplitude stands for 1 Pa. Dynamic and condenser microphones use XLR numbering: 1 shield, 2 hot, 3 cold. A condenser needs 48 V phantom power, an electret capsule needs a bias resistor.",
+  "guideN": "Meter\nConnect a voltmeter or VU meter in parallel and an ammeter in series. The value is the internal resistance, which loads the circuit as in a real instrument. 0 VU is +4 dBu, 1.228 V RMS on a sine wave. Needle movement is not modelled.",
+  "groupPassive": "Passive",
+  "groupSources": "Sources",
+  "groupAmplifiers": "Op amps and blocks",
+  "groupConnections": "Connectors and switches",
+  "groupMeters": "Meters",
+  "variantRectifier": "Rectifier diode",
+  "variantVaricap": "Varicap diode",
+  "variantSubwoofer": "Subwoofer 12″",
+  "variantHeadphone": "Headphone 32 Ω",
+  "variantCondenser": "Condenser microphone",
+  "variantElectret": "Electret capsule",
+  "variantJackStereo": "Stereo jack 6.35 mm",
+  "variantJackMini": "Stereo jack 3.5 mm",
+  "variantXlr": "XLR connector",
+  "typeTs": "6.35 mm jack, mono (TS)",
+  "typeTrs": "6.35 mm jack, stereo or balanced (TRS)",
+  "typeMiniTs": "3.5 mm jack, mono (TS)",
+  "typeMiniTrs": "3.5 mm jack, stereo (TRS)",
+  "typeMiniTrrs": "3.5 mm headset jack (TRRS)",
+  "typeXlr": "XLR 3-pin, balanced",
+  "typeVoltmeter": "Voltmeter",
+  "typeAmmeter": "Ammeter",
+  "typeVu": "VU meter",
+  "meterMean": "Mean reading",
+  "meterRms": "RMS reading",
+  "catalogSpeakers": "Loudspeakers",
+  "catalogMicrophones": "Microphones",
+  "exampleSpeakerImpedance": "Loudspeaker impedance",
+  "exampleCrossover": "Two-way crossover",
+  "exampleDynamicMic": "Dynamic microphone, balanced preamp",
+  "examplePhantomMic": "Condenser microphone, 48 V phantom",
+  "exampleElectretMic": "Electret capsule",
+  "exampleLedMeter": "LED with voltmeter and ammeter",
+  "exampleMainsPreamp": "Preamplifier on mains or battery",
+  "exampleTubeAmp": "Two-tube amplifier",
+  "exampleGermaniumFuzz": "Germanium fuzz, Fuzz Face style",
+  "exampleBigMuff": "Sustaining fuzz, Big Muff style",
+  "exampleRat": "Distortion, Rat style",
+  "exampleBaxandall": "Baxandall tone control",
+  "exampleTriodeLoadLine": "Triode load line",
+  "exampleSingleEnded": "Single-ended tube output stage",
+  "ercBalancedTied": "{parts}: hot and cold are on the same net {nets}, so the balanced signal cancels.",
+  "@ercBalancedTied": {
+    "placeholders": {
+      "parts": {
+        "type": "String"
+      },
+      "nets": {
+        "type": "String"
+      }
+    }
+  },
+  "ercBalancedGrounded": "{parts}: one signal wire is tied to the shield. The connection is unbalanced and loses its noise rejection. This is correct only if intended, and never with a transformerless output or with phantom power.",
+  "@ercBalancedGrounded": {
+    "placeholders": {
+      "parts": {
+        "type": "String"
+      }
+    }
+  },
+  "ercShieldOpen": "{parts}: pin 1 (shield) is on {nets}, not on ground.",
+  "@ercShieldOpen": {
+    "placeholders": {
+      "parts": {
+        "type": "String"
+      },
+      "nets": {
+        "type": "String"
+      }
+    }
+  },
+  "ercNoPhantom": "{parts}: no 48 V phantom power found on pins 2 and 3. Use two equal 6.81 kΩ resistors from a 48 V supply.",
+  "@ercNoPhantom": {
+    "placeholders": {
+      "parts": {
+        "type": "String"
+      }
+    }
+  },
+  "ercPhantomUnequal": "{parts}: the two phantom resistors differ by more than 1 %, which reduces noise rejection.",
+  "@ercPhantomUnequal": {
+    "placeholders": {
+      "parts": {
+        "type": "String"
+      }
+    }
+  },
+  "ercNoBias": "{parts}: the electret capsule has no bias resistor on {nets}.",
+  "@ercNoBias": {
+    "placeholders": {
+      "parts": {
+        "type": "String"
+      },
+      "nets": {
+        "type": "String"
+      }
+    }
+  },
+  "ercLedUnlimited": "{parts}: LED connected directly to a voltage source. Add a series resistor.",
+  "@ercLedUnlimited": {
+    "placeholders": {
+      "parts": {
+        "type": "String"
+      }
+    }
+  },
+  "tutStart": "Tutorial",
+  "tutStartHome": "Guided tutorial",
+  "tutExit": "Close the tutorial",
+  "tutNext": "Next",
+  "tutSkip": "Skip",
+  "tutBack": "Back",
+  "tutFinish": "Finish",
+  "tutDone": "✓ Done",
+  "tutWaiting": "Your turn…",
+  "tutAlready": "✓ Already done",
+  "tutChapterBuild": "1 · Build the circuit",
+  "tutChapterAnalyze": "2 · Analyse it",
+  "tutChapterBoard": "3 · Board, 3D and assembly",
+  "tutChapterMore": "4 · Examples, audio, probes and saving",
+  "tutChapterHum": "5 · Hum, mains and battery",
+  "tutMainsExampleTitle": "A circuit fed by the mains",
+  "tutMainsExampleText": "To study hum we need a circuit with a supply. In “Examples” choose “Preamplifier on mains or battery”, or “Two-tube amplifier”. In both, on the right V2 stands for the transformer winding, four diodes rectify and the capacitors smooth; on the left is the amplifier.",
+  "tutOpenHumTitle": "Open the hum window",
+  "tutOpenHumText": "Open the “Simulation” menu and choose “Hum and grounding…”. A second guide starts there and explains every setting. Close that window when you are done: the tutorial goes on from here.",
+  "tutRealTitle": "Real conditions",
+  "tutRealText": "Turn on “Real conditions”, beside the Analysis heading. From now on TRAN also uses the mains, the wires and the imperfections you set in the hum window.",
+  "tutRealTranTitle": "Ideal and real together",
+  "tutRealTranText": "Press TRAN. If the hum window opens, it still needs a result: turn on V2, compute and close it.",
+  "tutRealPlotTitle": "Read the difference",
+  "tutRealPlotText": "Green is the ideal circuit, orange the real one. What separates them is due to the imperfections you turned on. Turn some off in the hum window and press TRAN again to see which ones matter. Switch “Real conditions” off to go back to the usual analysis.",
+  "tutProgress": "Step {step} of {total}",
+  "@tutProgress": {
+    "placeholders": {
+      "step": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "tutWelcomeTitle": "Guided tutorial",
+  "tutWelcomeText": "Together we build a filter, analyse it and take it to a board. You do the actions on the real window: the tutorial moves on by itself when you do them. You can always skip a step, move this card by dragging its title, or close it.\n\nPress Next to start from the beginning, or pick a chapter: if the sheet lacks the right circuit, an example is loaded (Undo removes it).",
+  "tutNewTitle": "A blank sheet",
+  "tutNewText": "Open the File menu and choose New. If the app asks you to confirm, do so: Undo brings the previous circuit back.",
+  "tutPickSourceTitle": "1. The source",
+  "tutPickSourceText": "The component library is on the left. Every circuit needs something to drive it: click “Voltage source”.",
+  "tutPlaceSourceTitle": "Put it on the sheet",
+  "tutPlaceSourceText": "Click the lit spot, on the left of the sheet. The symbol follows the pointer and every click places another one: here one is enough.",
+  "tutPickResistorTitle": "2. The resistor",
+  "tutPickResistorText": "Now choose “Resistor” under Passive, or press the letter R. The other folders hold diodes, transistors, tubes, speakers and microphones: they are all placed the same way.",
+  "tutPlaceResistorTitle": "Put it on the sheet",
+  "tutPlaceResistorText": "Click the lit spot, towards the top middle. The resistor is fine lying flat.",
+  "tutPickCapacitorTitle": "3. The capacitor",
+  "tutPickCapacitorText": "Choose “Capacitor”. A resistor and a capacitor make a low-pass filter: low notes pass, high notes are turned down.",
+  "tutPlaceCapacitorTitle": "Put it on the sheet",
+  "tutPlaceCapacitorText": "Click the lit spot, right of the resistor and lower.",
+  "tutWireInputTitle": "4. First wire",
+  "tutWireInputText": "Click “Wire”. Then click the top dot of the source (the +) and after it the left dot of the resistor: the light shows which. The two points become one node.",
+  "tutWireOutputTitle": "Second wire",
+  "tutWireOutputText": "With “Wire” still active, click the right dot of the resistor and then the top dot of the capacitor. This point is the output of the filter.",
+  "tutGroundSourceTitle": "5. Ground",
+  "tutGroundSourceText": "Every circuit has a 0 volt reference, ground. Click “GND” in the library and then the bottom dot of the source.",
+  "tutGroundCapacitorTitle": "Ground here too",
+  "tutGroundCapacitorText": "With “GND” active click the bottom dot of the capacitor. The circuit is complete.",
+  "tutValueTitle": "6. Change a value",
+  "tutValueText": "Click “Select” at the top left, then the resistor. Its properties appear on the right: drag the lit slider, or press “Value” just above it and type 10000. A double click on the part works too.",
+  "tutOutputTitle": "7. Where to measure",
+  "tutOutputText": "With “Select” active, click the point between resistor and capacitor. “Measured node” at the top right must show that node: you can also pick it from the list.",
+  "tutOpTitle": "8. Operating point",
+  "tutOpText": "Press OP. It computes the resting DC voltages: here the output equals the source, because no DC flows through the capacitor.",
+  "tutAcTitle": "9. Frequency response",
+  "tutAcText": "Press AC. The program tries the circuit at every frequency.",
+  "tutReadPlotTitle": "Reading the plot",
+  "tutReadPlotText": "The green curve is the gain in decibels, the orange one the phase. Low notes on the left, high on the right: the green curve falls to the right, so this is a low-pass. Where it has lost 3 dB is the cutoff frequency. Click the plot to set a cursor and read values, scroll to zoom.",
+  "tutPinTitle": "10. Compare two versions",
+  "tutPinText": "Press “Pin trace” at the bottom: the current curve stays dimmed as a reference.",
+  "tutCompareValueTitle": "Change the resistor",
+  "tutCompareValueText": "Select the resistor again and change its value, for instance with the slider.",
+  "tutCompareAcTitle": "Run it again",
+  "tutCompareAcText": "Press AC once more: the new curve is drawn over the earlier one.",
+  "tutTranTitle": "11. The signal in time",
+  "tutTranText": "Press TRAN: it shows the voltages instant by instant, like an oscilloscope. Here you see the capacitor charge as the source switches on. Under “Other analysis” are noise, temperature, Monte Carlo, impedance and more: pick one and press Run.",
+  "tutUndoTitle": "12. Undo",
+  "tutUndoText": "Press Undo: the earlier value returns. Redo does the opposite. Experiment freely, nothing can be broken.",
+  "tutBreadboardTitle": "13. From schematic to board",
+  "tutBreadboardText": "Click “Breadboard”: the solderless board. Next to it are “Perfboard” and “Stripboard” for soldered builds.",
+  "tutGenerateTitle": "14. Lay out the parts",
+  "tutGenerateText": "Press “Generate Breadboard Layout”: the program puts the parts in holes and adds jumpers. You can then drag them by hand: a broken link raises a warning.",
+  "tutShow3dTitle": "15. See it in 3D",
+  "tutShow3dText": "Press “Show 3D”. Drag to orbit, use + and − to zoom; “Mode” gives X-ray, wiring only or exploded views. Then press Next.",
+  "tutAssemblyTitle": "16. Step by step assembly",
+  "tutAssemblyText": "Click “Assembly”: the program lists what to do one step at a time. Press “Done” and “Next” as you build for real.",
+  "tutExamplesTitle": "Ready-made examples",
+  "tutExamplesText": "The “Examples” menu holds finished circuits: filters, amplifiers, guitar pedals, tubes, speakers and microphones. The best way to learn: open one and press AC.",
+  "tutLabTitle": "Signal Lab",
+  "tutLabText": "Open the “Signal Lab”: spectrum and distortion (FFT and THD), listening to a WAV file run through the circuit, and export. The window explains each field; close it to return to the tutorial.",
+  "tutProbesTitle": "Floating probes",
+  "tutProbesText": "On the “Schematic” select a part and press one of the “Probe” buttons: a small panel opens on the schematic, measures that point and follows your changes.",
+  "tutSaveTitle": "Saving",
+  "tutSaveText": "“Save” keeps a named copy. The current draft is saved by itself, even if you quit. The File menu exports the project and a ZIP archive.",
+  "tutSettingsTitle": "Language, theme and mode",
+  "tutSettingsText": "Choose the language and theme here. “Mode” switches to Beginner, which explains each part and offers the analyses in words, or to Expert.",
+  "tutEndTitle": "Your turn",
+  "tutEndText": "You have seen the whole path: schematic, analysis, board, assembly. Run the tutorial again any time with the “Tutorial” button at the top. “Getting started” on Home has the details.",
+  "tutTurnSourceTitle": "Turn it",
+  "tutTurnSourceText": "Press Esc, or click “Select”, to put the tool down. The source lies flat: stand it up with ⌘R, the space bar or the “Rotate” button on the right (if it is not selected, click it first). The + must be on top.",
+  "tutTurnCapacitorTitle": "Turn this one too",
+  "tutTurnCapacitorText": "Press Esc, then with the capacitor selected press ⌘R (or “Rotate”), so that it runs from the output downwards.",
+  "turretboard": "Turret board",
+  "navTurrets": "Turrets",
+  "boardTurretOptionsHelp": "Fields left empty are chosen by the program. Rows, spacing and size apply the next time you choose New or Generate. The minimum distance also checks the current board.",
+  "boardOptTurretPitch": "Distance between turrets in a row",
+  "boardOptTurretSize": "Turret diameter",
+  "boardOptTurretRows": "Rows of turrets",
+  "boardOptTurretCols": "Turrets in each row",
+  "boardOptTurretGap": "Distance between rows, in turret steps",
+  "boardOptClearance": "Minimum distance between different nets",
+  "boardOptClearanceHelp": "Measured between turret edges. Take it from the applicable standard: the program does not suggest a value.",
+  "boardOptAutomatic": "Automatic",
+  "boardOptNotChecked": "Not checked",
+  "boardDrillLayer": "drilling template",
+  "stepTurrets": "Cut an insulating plate of {width} × {height} mm and fit {count} turrets using the drilling template. Work with power disconnected. Connectivity is not safety certification.",
+  "@stepTurrets": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      },
+      "width": {
+        "type": "String"
+      },
+      "height": {
+        "type": "String"
+      }
+    }
+  },
+  "stepUnder": "Run insulated wire under the board from {a} to {z}. Solder endpoints. Check continuity.",
+  "@stepUnder": {
+    "placeholders": {
+      "a": {
+        "type": "String"
+      },
+      "z": {
+        "type": "String"
+      }
+    }
+  },
+  "stepChassis": "Fix the board on insulating standoffs and connect the metal chassis to protective earth. Check that nothing under the board touches the chassis.",
+  "ui3dTurretNotice": "3D view • positions on the chassis and wire routes are indicative",
+  "groupDiodes": "Diodes",
+  "groupTransistors": "Transistors",
+  "groupTubes": "Tubes",
+  "groupSpeakers": "Speakers and headphones",
+  "groupMicrophones": "Microphones",
+  "sheetSelectAll": "Select all (⌘A)",
+  "sheetZoomIn": "Zoom in (⌘+)",
+  "sheetZoomOut": "Zoom out (⌘−)",
+  "sheetFit": "Fit the circuit (⌘0)",
+  "hintSelect": "Select: drag on empty space to select an area, drag a part to move it",
+  "hintWire": "Wire: click two terminals, then two more. Esc to finish",
+  "hintGround": "GND: click each terminal to ground. Esc to finish",
+  "hintPlace": "{part}: each click places one. Space rotates, Esc to finish",
+  "@hintPlace": {
+    "placeholders": {
+      "part": {
+        "type": "String"
+      }
+    }
+  },
+  "wirePicked": "Wire on net {net}",
+  "@wirePicked": {
+    "placeholders": {
+      "net": {
+        "type": "String"
+      }
+    }
+  },
+  "wirePickedGround": "Ground connection",
+  "wirePickedHelp": "Delete removes only this stretch. The rest of the net stays connected.",
+  "labLevelMatch": "Same loudness",
+  "labTipLevelMatch": "Turns the louder of the two down, so that they compare at the same RMS level. The exported files do not change.",
+  "netlistTitle": "Import SPICE netlist",
+  "netlistHelp": "The components replace the current sheet; Undo brings it back. Directives in the text are never run.",
+  "netlistField": "Netlist (the first line is its title)",
+  "netlistImport": "Import",
+  "netlistImported": "Components imported: {count}",
+  "@netlistImported": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "netlistRenamed": "Renamed: {list}",
+  "@netlistRenamed": {
+    "placeholders": {
+      "list": {
+        "type": "String"
+      }
+    }
+  },
+  "netlistCheck": "Left out or to check",
+  "menuImportNetlist": "Import SPICE netlist…",
+  "menuAutoLayout": "Arrange schematic",
+  "menuSheet": "Sheet settings…",
+  "sheetTitle": "Sheet settings",
+  "sheetGrid": "Grid step",
+  "sheetWire": "Wire width",
+  "sheetThin": "Thin",
+  "sheetMedium": "Medium",
+  "sheetThick": "Thick",
+  "sheetText": "Size of notes and annotations",
+  "sheetNormal": "Normal",
+  "sheetLarge": "Large",
+  "sheetHuge": "Very large",
+  "toolSupply": "Supply rail (VCC)",
+  "toolTestPoint": "Test point",
+  "toolText": "Text",
+  "hintSupply": "Click a terminal or a wire to name its net vcc.",
+  "hintTestPoint": "Click a terminal to add or remove a test point.",
+  "hintText": "Click an empty spot to write, or an annotation to change it.",
+  "errSupplyGround": "A ground net cannot be a supply rail.",
+  "annotationTitle": "Annotation",
+  "annotationHelp": "Leave it empty to remove the annotation.",
+  "annotationField": "Text",
+  "annotationOk": "Apply",
+  "agentNoPlot": "No result to show yet: run an analysis first.",
+  "hintHighlight": "Shown at the request of an assistant. Esc clears the highlight.",
+  "saveAsAction": "Save as…",
+  "saveOver": "Replace the saved project {name}?",
+  "@saveOver": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "saveOverText": "A project with this name exists. Its saved copy is replaced by the circuit on the sheet. This cannot be undone.",
+  "saveOverConfirm": "Replace",
+  "revisionHelp": "What changes if you go back to it from the current circuit.",
+  "revisionRestore": "Restore",
+  "revisionSame": "No difference from the current circuit.",
+  "revisionAdded": "Comes back: {parts}",
+  "@revisionAdded": {
+    "placeholders": {
+      "parts": {
+        "type": "String"
+      }
+    }
+  },
+  "revisionRemoved": "Goes away: {parts}",
+  "@revisionRemoved": {
+    "placeholders": {
+      "parts": {
+        "type": "String"
+      }
+    }
+  },
+  "revisionMoved": "Moved on the sheet: {parts}",
+  "@revisionMoved": {
+    "placeholders": {
+      "parts": {
+        "type": "String"
+      }
+    }
+  },
+  "revisionValue": "{part}: {before} → {after}",
+  "@revisionValue": {
+    "placeholders": {
+      "part": {
+        "type": "String"
+      },
+      "before": {
+        "type": "String"
+      },
+      "after": {
+        "type": "String"
+      }
+    }
+  },
+  "revisionWires": "{part}: connections changed",
+  "@revisionWires": {
+    "placeholders": {
+      "part": {
+        "type": "String"
+      }
+    }
+  },
+  "revisionOther": "{part}: other settings changed",
+  "@revisionOther": {
+    "placeholders": {
+      "part": {
+        "type": "String"
+      }
+    }
+  },
+  "revisionNotes": "Notes changed",
+  "revisionBoards": "Boards changed",
+  "revisionAudio": "Stored WAV changed",
+  "revisionSettings": "Analysis settings changed",
+  "addDatasheet": "Add datasheet",
+  "modelFileNone": "This file has no model for this kind of part.",
+  "modelFileChoose": "Choose a model",
+  "modelFileChooseSome": "Choose a model ({count} of this kind cannot be used)",
+  "@modelFileChooseSome": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "labOversampling": "Oversampling",
+  "labTipOversampling": "Points computed for each WAV sample. More points reduce aliasing from distortion and take longer. 4× allows 48,000 samples, 8× allows 24,000.",
+  "labOutputRate": "Output sample rate",
+  "labSameRate": "Same as the WAV",
+  "labSourceOhms": "Source resistance",
+  "labTipSourceOhms": "Series resistance between the signal and the circuit. 0 is an ideal source; a guitar pickup is several kΩ plus its inductance, drawn on the schematic.",
+  "labTimeEquation": "Differential equation",
+  "consoleTitle": "Simulation console",
+  "consoleRun": "Revision {revision} · {mode} · probe {probe}",
+  "@consoleRun": {"placeholders": {"revision": {"type": "String"}, "mode": {"type": "String"}, "probe": {"type": "String"}}},
+  "consoleLog": "ngspice log",
+  "consoleNetlist": "Netlist sent to ngspice",
+  "consoleFailed": "Failed run, revision {revision}",
+  "@consoleFailed": {"placeholders": {"revision": {"type": "String"}}},
+  "consoleEmpty": "No simulation has run yet. Run an analysis, then open the console again.",
+  "consoleTail": "Last {shown} of {total} lines; Copy takes them all.",
+  "@consoleTail": {"placeholders": {"shown": {"type": "String"}, "total": {"type": "String"}}},
+  "levelIdeal": "Level 1 · ideal or illustrative model",
+  "levelDocumented": "Level 2 · documented source",
+  "levelDeclared": "Level 2 · source as you declared it, not checked",
+  "levelNone": "No model here is level 3: that needs a comparison with measurements of the real part."
+}

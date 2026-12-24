@@ -1,0 +1,380 @@
+import 'dart:math' as math;
+import 'dart:typed_data';
+import 'dart:ui';
+
+/// What a schematic part puts on the page, already rotated and placed.
+class WireObstacle {
+  const WireObstacle(this.body, this.leads);
+  final Rect body;
+  final List<(Offset, Offset)> leads;
+}
+
+/// Drawn wires. Purely visual: connectivity always comes from the net names.
+class WireRoutes {
+  const WireRoutes(this.wires, this.junctions);
+  final List<(String, List<Offset>)> wires;
+  final List<(String, Offset)> junctions;
+}
+
+/// Orthogonal wires that never touch another net's terminal, never run along
+/// another wire and never enter a symbol. Different nets may only cross at a
+/// right angle, without a dot. A terminal that cannot be reached keeps just its
+/// net name, which is enough to identify the connection. Ground (`0`) is drawn
+/// with its own symbol, never with wires.
+WireRoutes routeWires(
+  Map<String, List<Offset>> nets,
+  List<WireObstacle> obstacles,
+) {
+  final pins = nets.values.expand((v) => v).toList();
+  if (pins.isEmpty) return const WireRoutes([], []);
+  // Terminals define the lines; the others keep a readable distance from them.
+  List<double> lines(Iterable<double> fixed, Iterable<double> free) {
+    final all = fixed.toSet();
+    for (final v in free) {
+      if (!all.any((k) => (k - v).abs() < 10)) all.add(v);
+    }
+    return all.toList()..sort();
+  }
+
+  final grid = _Grid(
+    lines(pins.map((p) => p.dx), [
+      for (final p in pins) ...[p.dx - 20, p.dx + 20],
+      for (final o in obstacles) ...[o.body.left - 10, o.body.right + 10],
+    ]),
+    lines(pins.map((p) => p.dy), [
+      for (final p in pins) ...[p.dy - 20, p.dy + 20],
+      for (final o in obstacles) ...[o.body.top - 10, o.body.bottom + 10],
+    ]),
+  );
+  for (final o in obstacles) {
+    grid.block(o);
+  }
+  final names = nets.keys.toList();
+  for (final (net, name) in names.indexed) {
+    for (final pin in nets[name]!) {
+      grid.claimPin(grid.at(pin), net);
+    }
+  }
+  // Short nets first: they have the fewest alternatives.
+  double spread(List<Offset> pins) {
+    var area = Rect.fromPoints(pins.first, pins.first);
+    for (final p in pins) {
+      area = area.expandToInclude(Rect.fromPoints(p, p));
+    }
+    return area.width + area.height;
+  }
+
+  final order = [
+    for (final (net, name) in names.indexed)
+      if (name != '0' && nets[name]!.length > 1) (net, spread(nets[name]!)),
+  ]..sort((a, b) => a.$2 != b.$2 ? a.$2.compareTo(b.$2) : a.$1 - b.$1);
+  final wires = <(String, List<Offset>)>[], junctions = <(String, Offset)>[];
+  for (final (net, _) in order) {
+    final pins = {for (final p in nets[names[net]]!) grid.at(p)};
+    final waiting = {...pins};
+    var tree = <int>{waiting.first};
+    waiting.remove(waiting.first);
+    final degree = <int, int>{for (final p in pins) p: 1};
+    while (waiting.isNotEmpty) {
+      final path = grid.search(tree, waiting, net);
+      if (path == null) {
+        // Start again from a terminal that is still loose.
+        tree = {waiting.first};
+        waiting.remove(waiting.first);
+        continue;
+      }
+      grid.occupy(path, net);
+      for (var i = 0; i < path.length; i++) {
+        final inner = i > 0 && i < path.length - 1;
+        degree[path[i]] = (degree[path[i]] ?? 0) + (inner ? 2 : 1);
+      }
+      tree.addAll(path);
+      waiting.removeAll(path);
+      wires.add((names[net], grid.corners(path)));
+    }
+    for (final MapEntry(:key, :value) in degree.entries) {
+      if (value > 2) junctions.add((names[net], grid.offset(key)));
+    }
+  }
+  return WireRoutes(wires, junctions);
+}
+
+class _Grid {
+  _Grid(this.xs, this.ys)
+    : w = xs.length,
+      h = ys.length,
+      right = Int32List(xs.length * ys.length),
+      down = Int32List(xs.length * ys.length),
+      pins = Int32List(xs.length * ys.length)
+        ..fillRange(0, xs.length * ys.length, -1),
+      lead = Uint8List(xs.length * ys.length),
+      turned = Int32List(xs.length * ys.length)
+        ..fillRange(0, xs.length * ys.length, -1),
+      xIndex = {for (final (i, x) in xs.indexed) x: i},
+      yIndex = {for (final (i, y) in ys.indexed) y: i};
+  final List<double> xs, ys;
+  final int w, h;
+
+  /// Per edge towards the right or down: 0 free, -1 blocked, net + 1 in use.
+  final Int32List right, down;
+
+  /// Net owning the terminal at a node, or -1.
+  final Int32List pins;
+  final Uint8List lead;
+
+  /// Net with a corner, end or branch at a node, or -1.
+  final Int32List turned;
+  final Map<double, int> xIndex, yIndex;
+
+  int at(Offset p) => yIndex[p.dy]! * w + xIndex[p.dx]!;
+  Offset offset(int node) => Offset(xs[node % w], ys[node ~/ w]);
+
+  void claimPin(int node, int net) =>
+      pins[node] = pins[node] == -1 || pins[node] == net ? net : -2;
+
+  void block(WireObstacle o) {
+    final body = o.body;
+    for (var j = 0; j < h; j++) {
+      for (var i = 0; i < w; i++) {
+        final n = j * w + i, x = xs[i], y = ys[j];
+        final insideY = y > body.top && y < body.bottom;
+        final insideX = x > body.left && x < body.right;
+        if (i + 1 < w && insideY && xs[i + 1] > body.left && x < body.right) {
+          right[n] = -1;
+        }
+        if (j + 1 < h && insideX && ys[j + 1] > body.top && y < body.bottom) {
+          down[n] = -1;
+        }
+      }
+    }
+    for (final (a, b) in o.leads) {
+      final flat = a.dy == b.dy;
+      final low = flat ? math.min(a.dx, b.dx) : math.min(a.dy, b.dy);
+      final high = flat ? math.max(a.dx, b.dx) : math.max(a.dy, b.dy);
+      final line = flat ? yIndex[a.dy] : xIndex[a.dx];
+      if (line == null) continue;
+      final along = flat ? xs : ys;
+      for (var i = 0; i < along.length; i++) {
+        final n = flat ? line * w + i : i * w + line;
+        if (along[i] > low && along[i] < high) lead[n] = 1;
+        if (i + 1 < along.length && along[i] < high && along[i + 1] > low) {
+          (flat ? right : down)[n] = -1;
+        }
+      }
+    }
+  }
+
+  void occupy(List<int> path, int net) {
+    for (var i = 0; i < path.length; i++) {
+      final n = path[i];
+      if (i > 0) {
+        final low = math.min(n, path[i - 1]);
+        ((n - path[i - 1]).abs() == 1 ? right : down)[low] = net + 1;
+      }
+      final straight =
+          i > 0 && i < path.length - 1 && n - path[i - 1] == path[i + 1] - n;
+      if (!straight) turned[n] = net;
+    }
+  }
+
+  List<Offset> corners(List<int> path) => [
+    for (final (i, n) in path.indexed)
+      if (i == 0 || i == path.length - 1 || n - path[i - 1] != path[i + 1] - n)
+        offset(n),
+  ];
+
+  /// Whether another net has a wire through this node.
+  bool foreign(int n, int net) {
+    bool other(int e) => e > 0 && e != net + 1;
+    final x = n % w;
+    return other(right[n]) ||
+        other(down[n]) ||
+        (x > 0 && other(right[n - 1])) ||
+        (n >= w && other(down[n - w]));
+  }
+
+  /// Cheapest path from any [from] node to any [to] node: length, then bends,
+  /// then crossings. State is node × travel direction.
+  List<int>? search(Set<int> from, Set<int> to, int net) {
+    final cost = Float64List(w * h * 2)
+      ..fillRange(0, w * h * 2, double.infinity);
+    final back = Int32List(w * h * 2)..fillRange(0, w * h * 2, -1);
+    final queue = _Heap();
+    for (final n in from) {
+      for (var d = 0; d < 2; d++) {
+        cost[n * 2 + d] = 0;
+        queue.add(0, n * 2 + d);
+      }
+    }
+    while (queue.isNotEmpty) {
+      final (spent, state) = queue.removeFirst();
+      if (spent > cost[state]) continue;
+      final n = state ~/ 2, direction = state % 2;
+      if (to.contains(n)) {
+        final path = <int>[];
+        for (var s = state; s >= 0; s = back[s]) {
+          path.add(s ~/ 2);
+        }
+        return path.reversed.toList();
+      }
+      final start = from.contains(n);
+      final crossing = !start && (lead[n] == 1 || foreign(n, net));
+      for (final (step, d) in [(1, 0), (-1, 0), (w, 1), (-w, 1)]) {
+        // Only straight across another wire or a lead: a corner looks joined.
+        if (d != direction && crossing) continue;
+        final x = n % w, next = n + step;
+        if (next < 0 || next >= w * h) continue;
+        if (d == 0 && (x + step < 0 || x + step >= w)) continue;
+        final edge = (d == 0 ? right : down)[math.min(n, next)];
+        if (edge != 0 && edge != net + 1) continue;
+        if (pins[next] != -1 && pins[next] != net) continue;
+        if (turned[next] != -1 && turned[next] != net) continue;
+        final from = offset(n), target = offset(next);
+        final total =
+            spent +
+            (target - from).distance +
+            (d != direction && !start ? 30 : 0) +
+            (lead[next] == 1 ? 200 : 0) +
+            (foreign(next, net) ? 60 : 0);
+        if (total < cost[next * 2 + d]) {
+          cost[next * 2 + d] = total;
+          back[next * 2 + d] = state;
+          queue.add(total, next * 2 + d);
+        }
+      }
+    }
+    return null;
+  }
+}
+
+class _Heap {
+  final _items = <(double, int)>[];
+  bool get isNotEmpty => _items.isNotEmpty;
+
+  void add(double cost, int state) {
+    _items.add((cost, state));
+    var i = _items.length - 1;
+    while (i > 0) {
+      final up = (i - 1) ~/ 2;
+      if (_items[up].$1 <= _items[i].$1) break;
+      _swap(i, up);
+      i = up;
+    }
+  }
+
+  (double, int) removeFirst() {
+    final first = _items.first, last = _items.removeLast();
+    if (_items.isNotEmpty) {
+      _items[0] = last;
+      var i = 0;
+      while (true) {
+        var small = i;
+        for (final k in [2 * i + 1, 2 * i + 2]) {
+          if (k < _items.length && _items[k].$1 < _items[small].$1) small = k;
+        }
+        if (small == i) break;
+        _swap(i, small);
+        i = small;
+      }
+    }
+    return first;
+  }
+
+  void _swap(int a, int b) {
+    final t = _items[a];
+    _items[a] = _items[b];
+    _items[b] = t;
+  }
+}
+
+/// One stretch of drawn wire between two terminals or junctions.
+class WirePiece {
+  const WirePiece(this.net, this.points);
+  final String net;
+  final List<Offset> points;
+
+  (double, Offset) nearest(Offset at) {
+    var best = (double.infinity, points.first);
+    for (var i = 1; i < points.length; i++) {
+      final a = points[i - 1], d = points[i] - a;
+      final length = d.distanceSquared;
+      final t = length == 0
+          ? 0.0
+          : (((at.dx - a.dx) * d.dx + (at.dy - a.dy) * d.dy) / length).clamp(
+              0.0,
+              1.0,
+            );
+      final q = a + d * t, gap = (at - q).distance;
+      if (gap < best.$1) best = (gap, q);
+    }
+    return best;
+  }
+}
+
+/// Cuts the drawn wires at every terminal and junction, so that each piece can
+/// be picked and removed on its own.
+List<WirePiece> wirePieces(WireRoutes routes, Map<String, List<Offset>> pins) {
+  final pieces = <WirePiece>[];
+  for (final (net, path) in routes.wires) {
+    final nodes = {
+      ...?pins[net],
+      for (final (name, at) in routes.junctions)
+        if (name == net) at,
+    };
+    var current = [path.first];
+    for (var i = 1; i < path.length; i++) {
+      final a = path[i - 1], b = path[i], length = (b - a).distance;
+      final inner = [
+        for (final n in nodes)
+          if (n != a &&
+              n != b &&
+              ((n - a).distance + (b - n).distance - length).abs() < .01)
+            n,
+      ]..sort((p, q) => (p - a).distance.compareTo((q - a).distance));
+      for (final n in inner) {
+        pieces.add(WirePiece(net, [...current, n]));
+        current = [n];
+      }
+      current.add(b);
+      if (i < path.length - 1 && nodes.contains(b)) {
+        pieces.add(WirePiece(net, current));
+        current = [b];
+      }
+    }
+    if (current.length > 1) pieces.add(WirePiece(net, current));
+  }
+  return pieces;
+}
+
+/// Terminals that leave the net when [cut] is removed: the smaller side, or the
+/// far end when both are equal. Empty when the net stays joined another way.
+/// Terminals drawn without a wire are never moved.
+Set<Offset> detachedBy(
+  WirePiece cut,
+  List<WirePiece> pieces,
+  Map<String, List<Offset>> pins,
+) {
+  final own = pins[cut.net] ?? const <Offset>[];
+  Set<Offset> side(Offset from) {
+    final reached = {from}, open = [from];
+    while (open.isNotEmpty) {
+      final n = open.removeLast();
+      for (final p in pieces) {
+        if (identical(p, cut) || p.net != cut.net) continue;
+        for (final (a, b) in [
+          (p.points.first, p.points.last),
+          (p.points.last, p.points.first),
+        ]) {
+          if (a == n && reached.add(b)) open.add(b);
+        }
+      }
+    }
+    return reached;
+  }
+
+  final near = side(cut.points.first), far = side(cut.points.last);
+  if (near.contains(cut.points.last)) return const {};
+  int count(Set<Offset> s) => own.where(s.contains).length;
+  final less = count(near) < count(far) ? near : far;
+  return own.where(less.contains).toSet();
+}

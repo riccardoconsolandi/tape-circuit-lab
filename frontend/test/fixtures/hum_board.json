@@ -1,0 +1,248 @@
+{
+ "mode": "hum_board",
+ "probe": "out",
+ "kind": "turretboard",
+ "frequency": 50,
+ "made": true,
+ "supply_V": 0.002287593982550289,
+ "now": {
+  "hum_V": 0.005417423479988194,
+  "added_V": 0.00587185890279138,
+  "worst_V": 0.03733951173708164,
+  "causes": [
+   {
+    "cause": "capacitance",
+    "rms_V": 0.005802931026501223
+   },
+   {
+    "cause": "copper",
+    "rms_V": 0.0006189295156210336
+   },
+   {
+    "cause": "induction",
+    "rms_V": 3.511439916599455e-05
+   }
+  ],
+  "pairs": [
+   {
+    "net": "vin",
+    "beside": "d2",
+    "farads": 2.4110825934792697e-13,
+    "rms_V": 0.01814358165905367
+   },
+   {
+    "net": "vin",
+    "beside": "d1",
+    "farads": 2.0036098968682058e-13,
+    "rms_V": 0.015077318303031292
+   },
+   {
+    "net": "vin",
+    "beside": "ac2",
+    "farads": 2.8103544795014182e-14,
+    "rms_V": 0.002081400459349173
+   },
+   {
+    "net": "vin",
+    "beside": "ac1",
+    "farads": 1.6729394186057742e-14,
+    "rms_V": 0.0012390098472443033
+   },
+   {
+    "net": "vin",
+    "beside": "hv",
+    "farads": 9.618247540809226e-14,
+    "rms_V": 0.00010710630121803538
+   },
+   {
+    "net": "g2",
+    "beside": "d1",
+    "farads": 2.008134557411562e-15,
+    "rms_V": 9.04419774393716e-06
+   }
+  ],
+  "wire_mm": 436.0555127546399
+ },
+ "warnings": [],
+ "best": {
+  "hum_V": 0.002282910964506454,
+  "added_V": 0.00010439158081703098,
+  "worst_V": 0.0005897468844449366,
+  "causes": [
+   {
+    "cause": "capacitance",
+    "rms_V": 0.00010418764515932186
+   },
+   {
+    "cause": "copper",
+    "rms_V": 5.338568686736285e-06
+   },
+   {
+    "cause": "induction",
+    "rms_V": 1.2979380508525908e-06
+   }
+  ],
+  "pairs": [
+   {
+    "net": "vin",
+    "beside": "d2",
+    "farads": 2.022126420781157e-15,
+    "rms_V": 0.00015216656592186665
+   },
+   {
+    "net": "vin",
+    "beside": "d1",
+    "farads": 1.2237364334661285e-15,
+    "rms_V": 9.208710615387198e-05
+   },
+   {
+    "net": "g2",
+    "beside": "d2",
+    "farads": 1.945355065074204e-14,
+    "rms_V": 8.761452678903853e-05
+   },
+   {
+    "net": "p1",
+    "beside": "d2",
+    "farads": 4.889986208216509e-14,
+    "rms_V": 6.235492474217256e-05
+   },
+   {
+    "net": "vin",
+    "beside": "ac1",
+    "farads": 6.996707148719697e-16,
+    "rms_V": 5.181890604725567e-05
+   },
+   {
+    "net": "vin",
+    "beside": "ac2",
+    "farads": 5.955609171425147e-16,
+    "rms_V": 4.410834204554723e-05
+   }
+  ],
+  "wire_mm": 999.05311117067
+ },
+ "moved": [
+  {
+   "id": "R1",
+   "before": "A1",
+   "after": "C2",
+   "wires": false
+  },
+  {
+   "id": "R3",
+   "before": "B1",
+   "after": "G1",
+   "wires": false
+  },
+  {
+   "id": "C1",
+   "before": "C1",
+   "after": "E2",
+   "wires": false
+  },
+  {
+   "id": "R4",
+   "before": "D1",
+   "after": "U2",
+   "wires": false
+  },
+  {
+   "id": "C2",
+   "before": "E2",
+   "after": "S1",
+   "wires": false
+  },
+  {
+   "id": "R2",
+   "before": "F1",
+   "after": "T1",
+   "wires": false
+  },
+  {
+   "id": "C4",
+   "before": "G1",
+   "after": "D2",
+   "wires": false
+  },
+  {
+   "id": "R5",
+   "before": "H1",
+   "after": "M1",
+   "wires": false
+  },
+  {
+   "id": "C3",
+   "before": "I1",
+   "after": "J2",
+   "wires": false
+  },
+  {
+   "id": "R7",
+   "before": "J1",
+   "after": "Q2",
+   "wires": false
+  },
+  {
+   "id": "R6",
+   "before": "K2",
+   "after": "V2",
+   "wires": false
+  },
+  {
+   "id": "D1",
+   "before": "M1",
+   "after": "O1",
+   "wires": false
+  },
+  {
+   "id": "D2",
+   "before": "O1",
+   "after": "W1",
+   "wires": false
+  },
+  {
+   "id": "R90",
+   "before": "Q2",
+   "after": "B1",
+   "wires": false
+  },
+  {
+   "id": "V1",
+   "before": "Q2",
+   "after": "B1",
+   "wires": true
+  },
+  {
+   "id": "T1",
+   "before": "E2",
+   "after": "T2",
+   "wires": true
+  },
+  {
+   "id": "T2",
+   "before": "R1",
+   "after": "R1",
+   "wires": true
+  },
+  {
+   "id": "F1",
+   "before": "K2",
+   "after": "H2",
+   "wires": true
+  },
+  {
+   "id": "V2",
+   "before": "N2",
+   "after": "N2",
+   "wires": true
+  },
+  {
+   "id": "V3",
+   "before": "P2",
+   "after": "P2",
+   "wires": true
+  }
+ ],
+ "tried": 655
+}
