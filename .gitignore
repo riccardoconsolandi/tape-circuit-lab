@@ -1,0 +1,44 @@
+.venv/
+.flutter/
+.wheels/
+*.log
+__pycache__/
+.pytest_cache/
+*.sqlite*
+.dart_tool/
+build/
+.pub/
+.home/
+.session
+projects/
+.local-packages/
+/TAPE Circuit Lab.app/
+.session.stale-*
+.qa-data/
+
+.session.lock
+
+# Old logs, trials and superseded files, kept on this machine only
+/_archive/
+# Written again by scripts/verify_release.py on every run
+docs/evidence/release-*.txt
+docs/evidence/native-*/
+
+# Local machine and tool state
+.python-path
+.qwen4/
+.native-*/
+.qa-*/
+.DS_Store
+.external-access
+xcuserdata/
+.idea/
+*.iml
+# Working notes of one machine
+docs/HANDOVER.md
+docs/PROMPT_COMPONENTI.md
+# Manufacturer datasheets are kept locally, not redistributed
+docs/datasheets/*.pdf
+# Left by an interrupted test run
+/tmp*/
+/tape-test-*/
