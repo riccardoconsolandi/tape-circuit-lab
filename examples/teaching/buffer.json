@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "notes": "Unity feedback · Vout/Vin = A/(1 + A).",
+  "parts": [
+    {
+      "id": "V1",
+      "a": "vin",
+      "b": "0",
+      "c": null,
+      "reversed": false,
+      "model": "",
+      "provenance": "",
+      "position": 0.5,
+      "value": 1.0,
+      "x": 100,
+      "y": 340,
+      "vertical": true
+    },
+    {
+      "id": "U1",
+      "a": "vin",
+      "b": "out",
+      "c": "out",
+      "reversed": false,
+      "model": "",
+      "provenance": "",
+      "position": 0.5,
+      "value": 100000.0,
+      "x": 540,
+      "y": 260,
+      "vertical": false
+    },
+    {
+      "id": "R4",
+      "a": "out",
+      "b": "0",
+      "c": null,
+      "reversed": false,
+      "model": "",
+      "provenance": "",
+      "position": 0.5,
+      "value": 100000.0,
+      "x": 660,
+      "y": 320,
+      "vertical": true
+    }
+  ]
+}

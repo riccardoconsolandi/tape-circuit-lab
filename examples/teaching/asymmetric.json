@@ -1,0 +1,76 @@
+{
+  "version": 1,
+  "notes": "Asymmetric clipper · one forward diode and two reverse diodes.",
+  "parts": [
+    {
+      "id": "V1",
+      "a": "vin",
+      "b": "0",
+      "c": null,
+      "reversed": false,
+      "model": "",
+      "provenance": "",
+      "position": 0.5,
+      "value": 2.0,
+      "x": 100,
+      "y": 220,
+      "vertical": true
+    },
+    {
+      "id": "R1",
+      "a": "vin",
+      "b": "out",
+      "c": null,
+      "reversed": false,
+      "model": "",
+      "provenance": "",
+      "position": 0.5,
+      "value": 1000.0,
+      "x": 260,
+      "y": 120,
+      "vertical": false
+    },
+    {
+      "id": "D1",
+      "a": "out",
+      "b": "0",
+      "c": null,
+      "reversed": false,
+      "model": "",
+      "provenance": "",
+      "position": 0.5,
+      "value": 1.0,
+      "x": 420,
+      "y": 220,
+      "vertical": true
+    },
+    {
+      "id": "D2",
+      "a": "junction",
+      "b": "out",
+      "c": null,
+      "reversed": true,
+      "model": "",
+      "provenance": "",
+      "position": 0.5,
+      "value": 1.0,
+      "x": 600,
+      "y": 220,
+      "vertical": true
+    },
+    {
+      "id": "D3",
+      "a": "0",
+      "b": "junction",
+      "c": null,
+      "reversed": true,
+      "model": "",
+      "provenance": "",
+      "position": 0.5,
+      "value": 1.0,
+      "x": 600,
+      "y": 400,
+      "vertical": true
+    }
+  ]
+}

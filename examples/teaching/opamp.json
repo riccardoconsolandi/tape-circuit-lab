@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "notes": "",
+  "parts": [
+    {
+      "id": "V1",
+      "a": "vin",
+      "b": "0",
+      "c": null,
+      "reversed": false,
+      "model": "",
+      "provenance": "",
+      "position": 0.5,
+      "value": 1.0,
+      "x": 100,
+      "y": 300,
+      "vertical": true
+    },
+    {
+      "id": "R1",
+      "a": "vin",
+      "b": "fb",
+      "c": null,
+      "reversed": false,
+      "model": "",
+      "provenance": "",
+      "position": 0.5,
+      "value": 1000.0,
+      "x": 240,
+      "y": 240,
+      "vertical": false
+    },
+    {
+      "id": "R2",
+      "a": "fb",
+      "b": "out",
+      "c": null,
+      "reversed": false,
+      "model": "",
+      "provenance": "",
+      "position": 0.5,
+      "value": 10000.0,
+      "x": 440,
+      "y": 140,
+      "vertical": false
+    },
+    {
+      "id": "U1",
+      "a": "0",
+      "b": "fb",
+      "c": "out",
+      "reversed": false,
+      "model": "",
+      "provenance": "",
+      "position": 0.5,
+      "value": 100000.0,
+      "x": 440,
+      "y": 260,
+      "vertical": false
+    }
+  ]
+}

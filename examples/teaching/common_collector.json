@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "notes": "Emitter follower · Vout ≈ Vbase − Vbe.",
+  "parts": [
+    {
+      "id": "V1",
+      "a": "base",
+      "b": "0",
+      "c": null,
+      "reversed": false,
+      "model": "",
+      "provenance": "",
+      "position": 0.5,
+      "value": 2.0,
+      "x": 100,
+      "y": 300,
+      "vertical": true
+    },
+    {
+      "id": "V2",
+      "a": "rail",
+      "b": "0",
+      "c": null,
+      "reversed": false,
+      "model": "",
+      "provenance": "",
+      "position": 0.5,
+      "value": 9.0,
+      "x": 100,
+      "y": 100,
+      "vertical": true
+    },
+    {
+      "id": "Q1",
+      "a": "rail",
+      "b": "base",
+      "c": "out",
+      "reversed": false,
+      "model": "2n3904",
+      "provenance": "https://home.uncg.edu/~ehhellen/spice_stuff.html (reduced DC parameter set)",
+      "position": 0.5,
+      "value": 1.0,
+      "x": 500,
+      "y": 240,
+      "vertical": false
+    },
+    {
+      "id": "R2",
+      "a": "out",
+      "b": "0",
+      "c": null,
+      "reversed": false,
+      "model": "",
+      "provenance": "",
+      "position": 0.5,
+      "value": 1000.0,
+      "x": 500,
+      "y": 360,
+      "vertical": true
+    }
+  ]
+}

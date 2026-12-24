@@ -1,0 +1,90 @@
+{
+  "version": 1,
+  "notes": "Common base · V2 biases the base. Try a 10 mV sine at 1 kHz.",
+  "parts": [
+    {
+      "id": "V1",
+      "a": "vin",
+      "b": "0",
+      "c": null,
+      "reversed": false,
+      "model": "",
+      "provenance": "",
+      "position": 0.5,
+      "value": 0.0,
+      "x": 620,
+      "y": 480,
+      "vertical": true
+    },
+    {
+      "id": "V2",
+      "a": "base",
+      "b": "0",
+      "c": null,
+      "reversed": false,
+      "model": "",
+      "provenance": "",
+      "position": 0.5,
+      "value": 1.5,
+      "x": 400,
+      "y": 300,
+      "vertical": true
+    },
+    {
+      "id": "V3",
+      "a": "rail",
+      "b": "0",
+      "c": null,
+      "reversed": false,
+      "model": "",
+      "provenance": "",
+      "position": 0.5,
+      "value": 9.0,
+      "x": 320,
+      "y": 120,
+      "vertical": true
+    },
+    {
+      "id": "R1",
+      "a": "rail",
+      "b": "out",
+      "c": null,
+      "reversed": false,
+      "model": "",
+      "provenance": "",
+      "position": 0.5,
+      "value": 4700.0,
+      "x": 500,
+      "y": 120,
+      "vertical": true
+    },
+    {
+      "id": "Q1",
+      "a": "out",
+      "b": "base",
+      "c": "emit",
+      "reversed": false,
+      "model": "2n3904",
+      "provenance": "https://home.uncg.edu/~ehhellen/spice_stuff.html (reduced DC parameter set)",
+      "position": 0.5,
+      "value": 1.0,
+      "x": 500,
+      "y": 240,
+      "vertical": false
+    },
+    {
+      "id": "R2",
+      "a": "emit",
+      "b": "vin",
+      "c": null,
+      "reversed": false,
+      "model": "",
+      "provenance": "",
+      "position": 0.5,
+      "value": 1000.0,
+      "x": 500,
+      "y": 360,
+      "vertical": true
+    }
+  ]
+}

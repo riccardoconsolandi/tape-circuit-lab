@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "notes": "",
+  "parts": [
+    {
+      "id": "V1",
+      "a": "vin",
+      "b": "0",
+      "c": null,
+      "reversed": false,
+      "model": "",
+      "provenance": "",
+      "position": 0.5,
+      "value": 1.0,
+      "x": 160,
+      "y": 240,
+      "vertical": true
+    },
+    {
+      "id": "R1",
+      "a": "vin",
+      "b": "out",
+      "c": null,
+      "reversed": false,
+      "model": "",
+      "provenance": "",
+      "position": 0.5,
+      "value": 10000.0,
+      "x": 320,
+      "y": 160,
+      "vertical": false
+    },
+    {
+      "id": "C1",
+      "a": "out",
+      "b": "0",
+      "c": null,
+      "reversed": false,
+      "model": "",
+      "provenance": "",
+      "position": 0.5,
+      "value": 1e-7,
+      "x": 480,
+      "y": 240,
+      "vertical": true
+    }
+  ]
+}

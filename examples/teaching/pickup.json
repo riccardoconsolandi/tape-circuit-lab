@@ -1,0 +1,76 @@
+{
+  "version": 1,
+  "notes": "Illustrative magnetic pickup · series winding R and L with cable capacitance.",
+  "parts": [
+    {
+      "id": "V1",
+      "a": "vin",
+      "b": "0",
+      "c": null,
+      "reversed": false,
+      "model": "",
+      "provenance": "",
+      "position": 0.5,
+      "value": 0.1,
+      "x": 100,
+      "y": 240,
+      "vertical": true
+    },
+    {
+      "id": "R1",
+      "a": "vin",
+      "b": "coil",
+      "c": null,
+      "reversed": false,
+      "model": "",
+      "provenance": "",
+      "position": 0.5,
+      "value": 6000.0,
+      "x": 260,
+      "y": 120,
+      "vertical": false
+    },
+    {
+      "id": "L1",
+      "a": "coil",
+      "b": "out",
+      "c": null,
+      "reversed": false,
+      "model": "",
+      "provenance": "",
+      "position": 0.5,
+      "value": 2.5,
+      "x": 440,
+      "y": 120,
+      "vertical": false
+    },
+    {
+      "id": "C1",
+      "a": "out",
+      "b": "0",
+      "c": null,
+      "reversed": false,
+      "model": "",
+      "provenance": "",
+      "position": 0.5,
+      "value": 5e-10,
+      "x": 580,
+      "y": 240,
+      "vertical": true
+    },
+    {
+      "id": "R2",
+      "a": "out",
+      "b": "0",
+      "c": null,
+      "reversed": false,
+      "model": "",
+      "provenance": "",
+      "position": 0.5,
+      "value": 250000.0,
+      "x": 760,
+      "y": 240,
+      "vertical": true
+    }
+  ]
+}

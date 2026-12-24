@@ -1,0 +1,90 @@
+{
+  "version": 1,
+  "notes": "Bridge rectifier · floating AC input, grounded load. Try a 1 kHz sine transient.",
+  "parts": [
+    {
+      "id": "V1",
+      "a": "acp",
+      "b": "acn",
+      "c": null,
+      "reversed": false,
+      "model": "",
+      "provenance": "",
+      "position": 0.5,
+      "value": 5.0,
+      "x": 260,
+      "y": 260,
+      "vertical": false
+    },
+    {
+      "id": "D1",
+      "a": "acp",
+      "b": "out",
+      "c": null,
+      "reversed": true,
+      "model": "",
+      "provenance": "",
+      "position": 0.5,
+      "value": 1.0,
+      "x": 160,
+      "y": 140,
+      "vertical": true
+    },
+    {
+      "id": "D2",
+      "a": "acn",
+      "b": "out",
+      "c": null,
+      "reversed": true,
+      "model": "",
+      "provenance": "",
+      "position": 0.5,
+      "value": 1.0,
+      "x": 360,
+      "y": 140,
+      "vertical": true
+    },
+    {
+      "id": "D3",
+      "a": "0",
+      "b": "acp",
+      "c": null,
+      "reversed": true,
+      "model": "",
+      "provenance": "",
+      "position": 0.5,
+      "value": 1.0,
+      "x": 160,
+      "y": 380,
+      "vertical": true
+    },
+    {
+      "id": "D4",
+      "a": "0",
+      "b": "acn",
+      "c": null,
+      "reversed": true,
+      "model": "",
+      "provenance": "",
+      "position": 0.5,
+      "value": 1.0,
+      "x": 360,
+      "y": 380,
+      "vertical": true
+    },
+    {
+      "id": "R1",
+      "a": "out",
+      "b": "0",
+      "c": null,
+      "reversed": false,
+      "model": "",
+      "provenance": "",
+      "position": 0.5,
+      "value": 1000.0,
+      "x": 580,
+      "y": 260,
+      "vertical": true
+    }
+  ]
+}

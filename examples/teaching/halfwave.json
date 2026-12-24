@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "notes": "Half-wave rectifier · choose a sine transient at 1 kHz.",
+  "parts": [
+    {
+      "id": "V1",
+      "a": "vin",
+      "b": "0",
+      "c": null,
+      "reversed": false,
+      "model": "",
+      "provenance": "",
+      "position": 0.5,
+      "value": 5.0,
+      "x": 100,
+      "y": 220,
+      "vertical": true
+    },
+    {
+      "id": "D1",
+      "a": "vin",
+      "b": "out",
+      "c": null,
+      "reversed": false,
+      "model": "",
+      "provenance": "",
+      "position": 0.5,
+      "value": 1.0,
+      "x": 260,
+      "y": 120,
+      "vertical": false
+    },
+    {
+      "id": "R1",
+      "a": "out",
+      "b": "0",
+      "c": null,
+      "reversed": false,
+      "model": "",
+      "provenance": "",
+      "position": 0.5,
+      "value": 1000.0,
+      "x": 420,
+      "y": 220,
+      "vertical": true
+    }
+  ]
+}

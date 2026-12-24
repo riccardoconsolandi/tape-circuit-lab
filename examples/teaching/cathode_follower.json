@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "notes": "Generic cathode follower · plate at 250 V. Inspect the positive AC gain.",
+  "parts": [
+    {
+      "id": "V1",
+      "a": "grid",
+      "b": "0",
+      "c": null,
+      "reversed": false,
+      "model": "",
+      "provenance": "",
+      "position": 0.5,
+      "value": 0.0,
+      "x": 100,
+      "y": 300,
+      "vertical": true
+    },
+    {
+      "id": "V2",
+      "a": "rail",
+      "b": "0",
+      "c": null,
+      "reversed": false,
+      "model": "",
+      "provenance": "",
+      "position": 0.5,
+      "value": 250.0,
+      "x": 100,
+      "y": 100,
+      "vertical": true
+    },
+    {
+      "id": "T1",
+      "a": "rail",
+      "b": "grid",
+      "c": "out",
+      "reversed": false,
+      "model": "",
+      "provenance": "",
+      "position": 0.5,
+      "value": 1.0,
+      "x": 380,
+      "y": 240,
+      "vertical": false
+    },
+    {
+      "id": "R1",
+      "a": "out",
+      "b": "0",
+      "c": null,
+      "reversed": false,
+      "model": "",
+      "provenance": "",
+      "position": 0.5,
+      "value": 4700.0,
+      "x": 380,
+      "y": 360,
+      "vertical": true
+    }
+  ]
+}

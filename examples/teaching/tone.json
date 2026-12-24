@@ -1,0 +1,76 @@
+{
+  "version": 1,
+  "notes": "Passive tone network · vary P1 position for treble cut.",
+  "parts": [
+    {
+      "id": "V1",
+      "a": "vin",
+      "b": "0",
+      "c": null,
+      "reversed": false,
+      "model": "",
+      "provenance": "",
+      "position": 0.5,
+      "value": 0.1,
+      "x": 100,
+      "y": 240,
+      "vertical": true
+    },
+    {
+      "id": "R1",
+      "a": "vin",
+      "b": "out",
+      "c": null,
+      "reversed": false,
+      "model": "",
+      "provenance": "",
+      "position": 0.5,
+      "value": 10000.0,
+      "x": 260,
+      "y": 120,
+      "vertical": false
+    },
+    {
+      "id": "P1",
+      "a": "out",
+      "b": "wiper",
+      "c": "wiper",
+      "reversed": false,
+      "model": "",
+      "provenance": "",
+      "position": 0.5,
+      "value": 100000.0,
+      "x": 460,
+      "y": 120,
+      "vertical": false
+    },
+    {
+      "id": "C1",
+      "a": "wiper",
+      "b": "0",
+      "c": null,
+      "reversed": false,
+      "model": "",
+      "provenance": "",
+      "position": 0.5,
+      "value": 2.2e-8,
+      "x": 580,
+      "y": 240,
+      "vertical": true
+    },
+    {
+      "id": "R2",
+      "a": "out",
+      "b": "0",
+      "c": null,
+      "reversed": false,
+      "model": "",
+      "provenance": "",
+      "position": 0.5,
+      "value": 1000000.0,
+      "x": 380,
+      "y": 300,
+      "vertical": true
+    }
+  ]
+}

@@ -1,0 +1,90 @@
+{
+  "version": 1,
+  "notes": "Feedback overdrive · antiparallel diodes reduce gain at large amplitudes.",
+  "parts": [
+    {
+      "id": "V1",
+      "a": "vin",
+      "b": "0",
+      "c": null,
+      "reversed": false,
+      "model": "",
+      "provenance": "",
+      "position": 0.5,
+      "value": 0.5,
+      "x": 100,
+      "y": 420,
+      "vertical": true
+    },
+    {
+      "id": "R1",
+      "a": "vin",
+      "b": "fb",
+      "c": null,
+      "reversed": false,
+      "model": "",
+      "provenance": "",
+      "position": 0.5,
+      "value": 10000.0,
+      "x": 280,
+      "y": 360,
+      "vertical": false
+    },
+    {
+      "id": "R2",
+      "a": "fb",
+      "b": "out",
+      "c": null,
+      "reversed": false,
+      "model": "",
+      "provenance": "",
+      "position": 0.5,
+      "value": 100000.0,
+      "x": 500,
+      "y": 100,
+      "vertical": false
+    },
+    {
+      "id": "D1",
+      "a": "fb",
+      "b": "out",
+      "c": null,
+      "reversed": false,
+      "model": "",
+      "provenance": "",
+      "position": 0.5,
+      "value": 1.0,
+      "x": 500,
+      "y": 200,
+      "vertical": false
+    },
+    {
+      "id": "D2",
+      "a": "out",
+      "b": "fb",
+      "c": null,
+      "reversed": true,
+      "model": "",
+      "provenance": "",
+      "position": 0.5,
+      "value": 1.0,
+      "x": 500,
+      "y": 280,
+      "vertical": false
+    },
+    {
+      "id": "U1",
+      "a": "0",
+      "b": "fb",
+      "c": "out",
+      "reversed": false,
+      "model": "",
+      "provenance": "",
+      "position": 0.5,
+      "value": 100000.0,
+      "x": 500,
+      "y": 380,
+      "vertical": false
+    }
+  ]
+}
