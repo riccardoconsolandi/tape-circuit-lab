@@ -170,8 +170,10 @@ def deck(c: Circuit, mode: str, probe: str, options=None):
         elif 'probes' in options:
             vector = ' '.join(f'v({n})' for n in transient_probes(c, probe, options))
     elif mode == 'noise':
-        command = f'noise {vector} {stimulus(drive)[0]} {frequency_sweep(options)}\nsetplot noise1'
-        vector = 'onoise_spectrum'
+        command = f'noise {vector} {stimulus(drive)[0]} {frequency_sweep(options)} 1\nsetplot noise1'
+        # The last 1 asks for the share of each device at every frequency.
+        from .noise import noisy
+        vector = ' '.join(['onoise_spectrum', 'inoise_spectrum', *(v for vs in noisy(lines).values() for v in vs)])
     elif mode in ('dc','temperature'):
         thermal = mode == 'temperature'
         start, stop, delta, _ = sweep(options,*((-40,125,34) if thermal else (-2,2,401)))

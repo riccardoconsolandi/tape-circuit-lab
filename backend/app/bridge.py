@@ -66,7 +66,11 @@ async def circuit(operation: Operation, payload: dict) -> dict:
     the attached WAV by omitting options.wav. These operations require revision.
     Modes: op/ac/tran/dc/noise/parameter/temperature/monte/current/impedance/audio/
     fft/imd/symbolic/group_delay/sensitivity/zout/power/energy/headroom/ac_transfer
-    (options.input_node)/family (options part, values, analysis)/curves (options part)/hum
+    (options.input_node)/spectrum (signal, harmonics and device noise on one
+    axis; options amplitude (peak), frequency, and hum with the options of hum to add the mains lines; ac and
+    noise take the same hum option; figures in noise_report)/scope (one settled period of input
+    and output; options wave sine|square|triangle|note|two_tones, amplitude, frequency, frequency2)/scope_floor
+    (noise record and hum below it)/family (options part, values, analysis)/curves (options part)/hum
     (options: ground wiring, chassis, cables, mains; docs/API.md). For a circuit fed from the house add
     grid {region europe|usa, quality ideal|typical|poor}, transformers and pickups for stray fields, and
     without [effects] to leave some out)/hum_advice (same options as hum: tries each possible correction

@@ -268,6 +268,11 @@ def simulate(c, mode='ac', probe='out', options=None, cancel=None):
     width = {'ac':3,'group_delay':3,'impedance':3,'op':len(c.nodes())+1}.get(mode,2)
     if probes:
         width = 1+len(probes)
+    shares = {}
+    if mode == 'noise':
+        from .noise import noisy
+        shares = noisy(source.splitlines())
+        width = 3+sum(map(len, shares.values()))
     if any(len(r)!=width for r in rows):
         raise ValueError('Unexpected ngspice column count')
     if probes and len(rows)*len(probes) > 1000000:
@@ -293,7 +298,16 @@ def simulate(c, mode='ac', probe='out', options=None, cancel=None):
             name: waveform_features(columns[0], values, options.get('waveform','step'))
             for name, values in zip(probes or [probe], columns[1:], strict=True)}
     if mode == 'noise':
+        full, column = rows, 3
+        rows = [r[:2] for r in full]
         extras['integrated_noise'] = integrated_noise(rows)
+        extras['input_noise'] = [[r[0], r[2]] for r in full]
+        extras['transfer'] = [[r[0], r[1]/r[2] if r[2] > 0 else 0.] for r in full]
+        extras['contributions'] = {}
+        for part, vectors in shares.items():
+            extras['contributions'][part] = [
+                [r[0], math.sqrt(sum(v*v for v in r[column:column+len(vectors)]))] for r in full]
+            column += len(vectors)
     if mode in ('ac','group_delay','impedance','noise'):
         end = float(options.get('stop',1e6))
         start = float(options.get('start',1))

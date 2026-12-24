@@ -79,6 +79,12 @@ class Jobs:
             if mode in ('audio', 'fft', 'imd', 'symbolic'):
                 from .lab import analyze
                 runner = analyze
+            if mode in ('noise', 'spectrum') or mode == 'ac' and 'hum' in options:
+                from .noise import analyze as noise_report
+                runner = noise_report
+            if mode in ('scope', 'scope_floor'):
+                from .scope import analyze as watch
+                runner = watch
             if mode == 'hum':
                 from .hum import analyze as analyze_hum
 
