@@ -208,6 +208,7 @@ def main():
         run('jumper-live-integration', ['/usr/bin/env', 'TAPE_EDITOR_TEST_FILE=test/live_jumper_test.dart', 'scripts/test-editor.sh'], must='All tests passed')
         run('assembly-3d-live-integration', ['/usr/bin/env', 'TAPE_EDITOR_TEST_FILE=test/live_assembly_3d_test.dart', 'scripts/test-editor.sh'], must='All tests passed')
         run('presentation-live-integration', ['/usr/bin/env', 'TAPE_EDITOR_TEST_FILE=test/live_presentation_test.dart', 'scripts/test-editor.sh'], must='All tests passed')
+        run('scope-live-integration', ['/usr/bin/env', 'TAPE_EDITOR_TEST_FILE=test/live_scope_test.dart', 'scripts/test-editor.sh'], must='All tests passed')
     if full:
         run('native-build', ['scripts/build-local.sh'], timeout=3000)
     native_bundle()

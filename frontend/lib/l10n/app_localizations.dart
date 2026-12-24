@@ -1902,7 +1902,7 @@ abstract class AppLocalizations {
   /// No description provided for @realConditionsHelp.
   ///
   /// In en, this message translates to:
-  /// **'TRAN also shows hum, mains and wiring imperfections, set in Hum and grounding.'**
+  /// **'TRAN, AC, spectrum and noise also show hum, mains and wiring imperfections, set in Hum and grounding.'**
   String get realConditionsHelp;
 
   /// No description provided for @realIdeal.
@@ -5865,7 +5865,7 @@ abstract class AppLocalizations {
   /// No description provided for @tutChapterHum.
   ///
   /// In en, this message translates to:
-  /// **'5 · Hum, mains and battery'**
+  /// **'5 · Noise, hum, mains and battery'**
   String get tutChapterHum;
 
   /// No description provided for @tutMainsExampleTitle.
@@ -5901,7 +5901,7 @@ abstract class AppLocalizations {
   /// No description provided for @tutRealText.
   ///
   /// In en, this message translates to:
-  /// **'Turn on “Real conditions”, beside the Analysis heading. From now on TRAN also uses the mains, the wires and the imperfections you set in the hum window.'**
+  /// **'Turn on “Real conditions”, beside the Analysis heading. From now on the analyses also use the mains, the wires and the imperfections you set in the hum window.'**
   String get tutRealText;
 
   /// No description provided for @tutRealTranTitle.
@@ -7061,6 +7061,246 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Drawn from {formula}. It is not a simulation of your circuit.'**
   String infoGraphNote(String formula);
+
+  /// No description provided for @anSpectrum.
+  ///
+  /// In en, this message translates to:
+  /// **'Spectrum'**
+  String get anSpectrum;
+
+  /// No description provided for @tileSpectrum.
+  ///
+  /// In en, this message translates to:
+  /// **'Spectrum'**
+  String get tileSpectrum;
+
+  /// No description provided for @guideSpectrum.
+  ///
+  /// In en, this message translates to:
+  /// **'Spectrum: the signal with its harmonics, and below them the noise of the parts. With Real conditions on, also the hum of the mains and of the wiring.'**
+  String get guideSpectrum;
+
+  /// No description provided for @optSignalPeak.
+  ///
+  /// In en, this message translates to:
+  /// **'Signal amplitude (peak)'**
+  String get optSignalPeak;
+
+  /// No description provided for @optSignalFrequency.
+  ///
+  /// In en, this message translates to:
+  /// **'Signal frequency'**
+  String get optSignalFrequency;
+
+  /// No description provided for @lineSignal.
+  ///
+  /// In en, this message translates to:
+  /// **'Signal'**
+  String get lineSignal;
+
+  /// No description provided for @lineHarmonic.
+  ///
+  /// In en, this message translates to:
+  /// **'Harmonic'**
+  String get lineHarmonic;
+
+  /// No description provided for @lineHarmonics.
+  ///
+  /// In en, this message translates to:
+  /// **'Harmonics'**
+  String get lineHarmonics;
+
+  /// No description provided for @lineHum.
+  ///
+  /// In en, this message translates to:
+  /// **'Hum'**
+  String get lineHum;
+
+  /// No description provided for @noiseWho.
+  ///
+  /// In en, this message translates to:
+  /// **'Who makes the noise'**
+  String get noiseWho;
+
+  /// No description provided for @noiseSilent.
+  ///
+  /// In en, this message translates to:
+  /// **'No noise in the model of: {parts}. A real part adds some.'**
+  String noiseSilent(String parts);
+
+  /// No description provided for @noiseNoHum.
+  ///
+  /// In en, this message translates to:
+  /// **'Without hum: turn on Real conditions to add it.'**
+  String get noiseNoHum;
+
+  /// No description provided for @tutNoiseTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The signal and what lies below it'**
+  String get tutNoiseTitle;
+
+  /// No description provided for @tutNoiseText.
+  ///
+  /// In en, this message translates to:
+  /// **'Press FFT, the “Spectrum” tile. The white line is the signal, the blue ones its harmonics: they are born when the circuit bends the wave. The green curve at the bottom is the noise of the resistors and transistors, which is always there. The pink lines are the hum, at 50 or 60 Hz and its multiples.'**
+  String get tutNoiseText;
+
+  /// No description provided for @tutNoiseReadTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'How clean is it?'**
+  String get tutNoiseReadTitle;
+
+  /// No description provided for @tutNoiseReadText.
+  ///
+  /// In en, this message translates to:
+  /// **'In Results, “Signal to noise” tells how far the signal stands above the noise: 60 dB means a thousand times. “Signal to noise and hum” also counts the hum: if it is much lower, work on supply and wiring; if the two are close, work on the parts. “Who makes the noise” names them, the loudest first.'**
+  String get tutNoiseReadText;
+
+  /// No description provided for @tutNoiseAcTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The filter and its disturbances'**
+  String get tutNoiseAcTitle;
+
+  /// No description provided for @tutNoiseAcText.
+  ///
+  /// In en, this message translates to:
+  /// **'Press AC. The curve is the response of the circuit: hum adds to the signal and does not bend it. In pink, below, is how loud noise and hum are compared with the signal. Where they come close to the curve, you would hear them.'**
+  String get tutNoiseAcText;
+
+  /// No description provided for @beginnerSpectrumHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The signal, its harmonics and the noise below them.'**
+  String get beginnerSpectrumHint;
+
+  /// No description provided for @scopeOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Live oscilloscope'**
+  String get scopeOpen;
+
+  /// No description provided for @scopeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Oscilloscope'**
+  String get scopeTitle;
+
+  /// No description provided for @scopeGenerator.
+  ///
+  /// In en, this message translates to:
+  /// **'Generator'**
+  String get scopeGenerator;
+
+  /// No description provided for @scopeNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Musical note'**
+  String get scopeNote;
+
+  /// No description provided for @scopeTwoTones.
+  ///
+  /// In en, this message translates to:
+  /// **'Two sines'**
+  String get scopeTwoTones;
+
+  /// No description provided for @scopeReal.
+  ///
+  /// In en, this message translates to:
+  /// **'Noise and hum'**
+  String get scopeReal;
+
+  /// No description provided for @scopeOwnScale.
+  ///
+  /// In en, this message translates to:
+  /// **'Own scale for each trace'**
+  String get scopeOwnScale;
+
+  /// No description provided for @scopeLong.
+  ///
+  /// In en, this message translates to:
+  /// **'Show 50 ms'**
+  String get scopeLong;
+
+  /// No description provided for @scopeUpdating.
+  ///
+  /// In en, this message translates to:
+  /// **'updating…'**
+  String get scopeUpdating;
+
+  /// No description provided for @scopeIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Input'**
+  String get scopeIn;
+
+  /// No description provided for @scopeOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Output'**
+  String get scopeOut;
+
+  /// No description provided for @scopeInPeak.
+  ///
+  /// In en, this message translates to:
+  /// **'Input peak to peak'**
+  String get scopeInPeak;
+
+  /// No description provided for @scopeOutPeak.
+  ///
+  /// In en, this message translates to:
+  /// **'Output peak to peak'**
+  String get scopeOutPeak;
+
+  /// No description provided for @scopeGain.
+  ///
+  /// In en, this message translates to:
+  /// **'Gain'**
+  String get scopeGain;
+
+  /// No description provided for @scopeSnr.
+  ///
+  /// In en, this message translates to:
+  /// **'Signal to noise'**
+  String get scopeSnr;
+
+  /// No description provided for @scopeSnrHum.
+  ///
+  /// In en, this message translates to:
+  /// **'Signal to noise and hum'**
+  String get scopeSnrHum;
+
+  /// No description provided for @scopeSpectrum.
+  ///
+  /// In en, this message translates to:
+  /// **'Spectrum'**
+  String get scopeSpectrum;
+
+  /// No description provided for @scopeNoSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a voltage source or a microphone: it is the generator.'**
+  String get scopeNoSource;
+
+  /// No description provided for @scopeUnsettled.
+  ///
+  /// In en, this message translates to:
+  /// **'The wave has not fully settled: small differences between periods remain.'**
+  String get scopeUnsettled;
+
+  /// No description provided for @tutScopeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The live oscilloscope'**
+  String get tutScopeTitle;
+
+  /// No description provided for @tutScopeText.
+  ///
+  /// In en, this message translates to:
+  /// **'Press “Live oscilloscope”. Blue is the input, green the output at the measured node. Move Frequency and Amplitude, or pick a square, a note or two sines: ngspice solves again at every move and the picture follows. Change the measured node or the value of a part and watch it react.'**
+  String get tutScopeText;
 
   /// No description provided for @infoLimits.
   ///

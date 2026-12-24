@@ -98,6 +98,7 @@ class BeginnerPanel extends StatelessWidget {
       children: [
         for (final (icon, label, hint, mode) in [
           (Icons.bolt, l.beginnerVoltages, l.beginnerVoltagesHint, 'op'),
+          (Icons.equalizer, l.anSpectrum, l.beginnerSpectrumHint, 'spectrum'),
           (
             Icons.battery_charging_full,
             l.beginnerCurrents,

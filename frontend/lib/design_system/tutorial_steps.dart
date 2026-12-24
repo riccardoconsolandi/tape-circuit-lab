@@ -274,6 +274,14 @@ final tutorialSteps = <TutorialStep>[
     done: (now, start) => now.rev != start.rev,
   ),
   TutorialStep(
+    'scope',
+    2,
+    (l) => l.tutScopeTitle,
+    (l) => l.tutScopeText,
+    targets: const ['tut-scope', 'tut-inspector'],
+    done: (now, start) => now.flags.contains('scope'),
+  ),
+  TutorialStep(
     'breadboard',
     3,
     (l) => l.tutBreadboardTitle,
@@ -381,6 +389,31 @@ final tutorialSteps = <TutorialStep>[
     (l) => l.tutRealPlotTitle,
     (l) => l.tutRealPlotText,
     targets: const ['tut-plot'],
+  ),
+  TutorialStep(
+    'noise-spectrum',
+    5,
+    (l) => l.tutNoiseTitle,
+    (l) => l.tutNoiseText,
+    targets: const ['tut-run-spectrum', 'tut-inspector'],
+    done: (now, start) =>
+        now.resultMode == 'spectrum' && !identical(now.result, start.result),
+  ),
+  TutorialStep(
+    'noise-read',
+    5,
+    (l) => l.tutNoiseReadTitle,
+    (l) => l.tutNoiseReadText,
+    targets: const ['noise-sources', 'tut-inspector'],
+  ),
+  TutorialStep(
+    'noise-ac',
+    5,
+    (l) => l.tutNoiseAcTitle,
+    (l) => l.tutNoiseAcText,
+    targets: const ['tut-run-ac', 'tut-inspector'],
+    done: (now, start) =>
+        now.resultMode == 'ac' && !identical(now.result, start.result),
   ),
   TutorialStep('end', 5, (l) => l.tutEndTitle, (l) => l.tutEndText),
 ];

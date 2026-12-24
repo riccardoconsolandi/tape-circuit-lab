@@ -80,8 +80,8 @@ List<OptionField> analysisFields(
       initial: 'log',
       choices: const ['log', 'linear'],
     ),
-    number('start', (l) => l.optStart, 1, 'Hz'),
-    number('stop', (l) => l.optStop, 1e6, 'Hz'),
+    number('start', (l) => l.optStart, mode == 'spectrum' ? 10 : 1, 'Hz'),
+    number('stop', (l) => l.optStop, mode == 'spectrum' ? 1e5 : 1e6, 'Hz'),
     if (now['scale'] == 'linear')
       OptionField('points', FieldKind.integer, (l) => l.optCount, initial: 201)
     else
@@ -89,7 +89,7 @@ List<OptionField> analysisFields(
         'points_per_decade',
         FieldKind.integer,
         (l) => l.optDecade,
-        initial: 200,
+        initial: mode == 'spectrum' ? 100 : 200,
       ),
   ];
   List<OptionField> transient() {
@@ -158,11 +158,13 @@ List<OptionField> analysisFields(
     initial: 11,
   );
   return switch (mode) {
-    'ac' ||
-    'noise' ||
-    'impedance' ||
-    'group_delay' ||
-    'zout' => [...frequency, source],
+    'noise' || 'spectrum' => [
+      number('amplitude', (l) => l.optSignalPeak, null, 'V', true),
+      number('frequency', (l) => l.optSignalFrequency, 1000, 'Hz'),
+      ...frequency,
+      source,
+    ],
+    'ac' || 'impedance' || 'group_delay' || 'zout' => [...frequency, source],
     'tran' || 'current' || 'power' || 'energy' => [...transient(), source],
     'headroom' => [
       number('low', (l) => l.optLow, -1, 'V'),

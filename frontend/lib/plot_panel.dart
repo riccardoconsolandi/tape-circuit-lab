@@ -7,6 +7,7 @@ const _frequencyModes = {
   ..._pairModes,
   ..._spectrumModes,
   'noise',
+  'spectrum',
   'group_delay',
 };
 const plotColors = [
@@ -67,6 +68,25 @@ class PlotView {
     b: b == null ? this.b : b(),
   );
 }
+
+/// Lines drawn over a curve: frequency, size in the unit of the curve, kind.
+List<(double, double, String)> plotLines(Json data) {
+  final source = data['mode'] == 'ac'
+      ? data['disturbance']
+      : data['noise_report'];
+  return [
+    if (source case {'lines': final List lines})
+      for (final e in lines)
+        ((e[0] as num).toDouble(), (e[1] as num).toDouble(), '${e[2]}'),
+  ];
+}
+
+const lineColors = {
+  'signal': Color(0xffffffff),
+  'harmonic': Color(0xff8ab4ff),
+  // Not the amber of the phase, which can stand beside it.
+  'hum': Color(0xffff8fa3),
+};
 
 /// The analysis behind a result: a family is read like its member curves.
 String resultKind(Json data) =>
@@ -178,7 +198,10 @@ class PlotPanel extends StatefulWidget {
 }
 
 class _PlotPanelState extends State<PlotPanel> {
-  PlotView view = const PlotView();
+  late PlotView view = PlotView(logY: spread);
+
+  /// Noise covers many decades: only a logarithmic scale shows all of it.
+  bool get spread => widget.data['mode'] == 'noise';
   double? hover;
   bool placeB = false;
   double width = 0, pinch = 1;
@@ -193,7 +216,7 @@ class _PlotPanelState extends State<PlotPanel> {
     if (a['mode'] != b['mode'] ||
         jsonEncode(a['probes']) != jsonEncode(b['probes']) ||
         jsonEncode(a['series']) != jsonEncode(b['series'])) {
-      view = PlotView(colors: view.colors);
+      view = PlotView(colors: view.colors, logY: spread);
       placeB = false;
     } else if (!identical(a, b)) {
       // Same analysis again: keep the scales, drop a window outside the data.
@@ -293,6 +316,7 @@ class _PlotPanelState extends State<PlotPanel> {
       'power' => siValue(v, 'W', digits: 5),
       'energy' => siValue(v, 'J', digits: 5),
       'noise' => siValue(v, 'V/√Hz', digits: 5),
+      'spectrum' => '${v.toStringAsFixed(1)} dBV',
       'group_delay' => siValue(v, 's', digits: 5),
       'sensitivity' => v.toStringAsPrecision(5),
       _ => siValue(v, 'V', digits: 5),
@@ -305,6 +329,7 @@ class _PlotPanelState extends State<PlotPanel> {
     final mode = widget.data['mode'];
     return v != null &&
             (column == 1 && mode == 'ac' ||
+                mode == 'spectrum' ||
                 mode == 'family' && widget.data['analysis'] == 'ac')
         ? _decibel(v)
         : v;
@@ -320,6 +345,32 @@ class _PlotPanelState extends State<PlotPanel> {
           '${named ? '$label ' : ''}${ordinate(j, level(j, x))}',
     ];
     return '${siValue(x, abscissaUnit, digits: 5)}: ${values.join(', ')}';
+  }
+
+  /// The line under the pointer, or the value of the curve there.
+  String pointed(double x) {
+    (double, double, String)? nearest;
+    final at = axis.pixel(x);
+    for (final line in plotLines(widget.data)) {
+      if ((axis.pixel(line.$1) - at).abs() < 6 &&
+          (nearest == null || line.$2 > nearest.$2)) {
+        nearest = line;
+      }
+    }
+    if (nearest == null) return reading(x);
+    final (f, size, kind) = nearest;
+    final l = AppLocalizations.of(context);
+    final name = switch (kind) {
+      'signal' => l.lineSignal,
+      'hum' => l.lineHum,
+      _ => l.lineHarmonic,
+    };
+    final db = '${_decibel(size).toStringAsFixed(1)} dB';
+    return '$name · ${siValue(f, 'Hz', digits: 5)}: ${switch (widget.data['mode']) {
+      'ac' => db,
+      'spectrum' => '${db}V · ${siValue(size, 'V', digits: 4)} RMS',
+      _ => '${siValue(size, 'V', digits: 4)} RMS',
+    }}';
   }
 
   /// Values at the cursors and their differences.
@@ -459,6 +510,11 @@ class _PlotPanelState extends State<PlotPanel> {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     Plot.say = (text) => backendText(l.localeName, text);
+    Plot.lineNames = {
+      'signal': l.lineSignal,
+      'harmonic': l.lineHarmonics,
+      'hum': l.lineHum,
+    };
     Plot.modeName = (mode) => analysisName(AppLocalizations.of(context), mode);
     return LayoutBuilder(
       builder: (context, box) {
@@ -469,7 +525,7 @@ class _PlotPanelState extends State<PlotPanel> {
           key: widget.repaintKey,
           child: CustomPaint(
             size: Size.infinite,
-            painter: Plot(widget.data, widget.reference, hover, view, reading),
+            painter: Plot(widget.data, widget.reference, hover, view, pointed),
           ),
         );
         if (!interactive) return plot;

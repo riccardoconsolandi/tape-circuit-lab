@@ -36,7 +36,7 @@ String optionLine(AppLocalizations l, String key, Object value) {
   return '$label $text';
 }
 
-final _unit = RegExp(r'^(.*?),? (V rms|V RMS|V|A|W|J|Hz|%|s)$');
+final _unit = RegExp(r'^(.*?),? (V rms|V RMS|V|A|W|J|Hz|%|dB|s)$');
 
 /// A measured quantity as label and value, with the unit beside the number.
 (String, String) measuredFigure(String label, num value) {
@@ -48,6 +48,8 @@ final _unit = RegExp(r'^(.*?),? (V rms|V RMS|V|A|W|J|Hz|%|s)$');
     match?.group(1) ?? label,
     unit == '%'
         ? '${value.toStringAsPrecision(4)} %'
+        : unit == 'dB'
+        ? '${value.toStringAsFixed(1)} dB'
         : unit.isEmpty
         ? value.toStringAsPrecision(5)
         : siValue(value, unit, digits: 5),
@@ -61,6 +63,7 @@ String analysisName(AppLocalizations l, String mode) => switch (mode) {
   'tran' => l.optFamilyTran,
   'dc' => l.anDc,
   'noise' => l.anNoise,
+  'spectrum' => l.anSpectrum,
   'parameter' => l.anParameter,
   'temperature' => l.anTemperature,
   'impedance' => l.anImpedance,
@@ -240,6 +243,7 @@ String? uiGuide(AppLocalizations l, String key) => switch (key) {
   'OP' => l.guideOp,
   'AC' => l.guideAc,
   'TRAN' => l.guideTran,
+  'SPECTRUM' => l.guideSpectrum,
   _ => null,
 };
 

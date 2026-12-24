@@ -163,8 +163,21 @@ Map<String, num> metricsOf(Json? d) {
                     ? 'Average current from ${e.key} A'
                     : _figureNames[e.key] ?? '${e.key}':
                 e.value,
+    if (d['noise_report'] case final Map report)
+      for (final e in const {
+        'signal_V': 'Signal at the output V rms',
+        'noise_V': 'Noise in the audio band V rms',
+        'hum_V': 'Hum V rms',
+        'distortion_V': 'Harmonics V rms',
+        'snr_db': 'Signal to noise dB',
+        'snr_hum_db': 'Signal to noise and hum dB',
+        'sinad_db': 'Signal to everything else dB',
+        'thd_percent': 'THD %',
+        'input_noise_V': 'Noise referred to the input V rms',
+      }.entries)
+        if (report[e.key] case final num v) e.value: v,
     if (d['integrated_noise'] case {'rms_V': final num rms})
-      'Integrated noise V rms': rms,
+      if (d['mode'] == 'noise') 'Integrated noise V rms': rms,
     if (d['waveform_features'] case final Map all)
       if (all[d['probe']] case final Map w)
         for (final e in {

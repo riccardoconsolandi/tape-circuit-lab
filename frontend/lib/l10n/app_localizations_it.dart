@@ -1014,7 +1014,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get realConditionsHelp =>
-      'TRAN mostra anche ronzio, difetti della rete e dei collegamenti, impostati in Ronzio e masse.';
+      'TRAN, AC, spettro e rumore mostrano anche ronzio, rete e difetti dei collegamenti, impostati in Ronzio e masse.';
 
   @override
   String get realIdeal => 'ideale';
@@ -3276,7 +3276,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get tutChapterMore => '4 · Esempi, audio, sonde e salvataggio';
 
   @override
-  String get tutChapterHum => '5 · Ronzio, rete e batteria';
+  String get tutChapterHum => '5 · Rumore, ronzio, rete e batteria';
 
   @override
   String get tutMainsExampleTitle => 'Un circuito alimentato dalla rete';
@@ -3297,7 +3297,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get tutRealText =>
-      'Attiva «Condizioni reali», accanto al titolo Analisi. Da ora TRAN usa anche la rete, i fili e i difetti che hai impostato nella finestra del ronzio.';
+      'Attiva «Condizioni reali», accanto al titolo Analisi. Da ora le analisi usano anche la rete, i fili e i difetti che hai impostato nella finestra del ronzio.';
 
   @override
   String get tutRealTranTitle => 'Ideale e reale insieme';
@@ -3980,6 +3980,137 @@ class AppLocalizationsIt extends AppLocalizations {
   String infoGraphNote(String formula) {
     return 'Disegnato con $formula. Non è una simulazione del tuo circuito.';
   }
+
+  @override
+  String get anSpectrum => 'Spettro';
+
+  @override
+  String get tileSpectrum => 'Spettro';
+
+  @override
+  String get guideSpectrum =>
+      'Spettro: il segnale con le sue armoniche e, sotto, il rumore dei componenti. Con Condizioni reali attive, anche il ronzio della rete e dei collegamenti.';
+
+  @override
+  String get optSignalPeak => 'Ampiezza del segnale (picco)';
+
+  @override
+  String get optSignalFrequency => 'Frequenza del segnale';
+
+  @override
+  String get lineSignal => 'Segnale';
+
+  @override
+  String get lineHarmonic => 'Armonica';
+
+  @override
+  String get lineHarmonics => 'Armoniche';
+
+  @override
+  String get lineHum => 'Ronzio';
+
+  @override
+  String get noiseWho => 'Chi fa rumore';
+
+  @override
+  String noiseSilent(String parts) {
+    return 'Nel modello non fanno rumore: $parts. Un pezzo reale ne aggiunge.';
+  }
+
+  @override
+  String get noiseNoHum =>
+      'Senza ronzio: per aggiungerlo attiva Condizioni reali.';
+
+  @override
+  String get tutNoiseTitle => 'Il segnale e ciò che sta sotto';
+
+  @override
+  String get tutNoiseText =>
+      'Premi FFT, il riquadro «Spettro». La riga bianca è il segnale, quelle azzurre sono le armoniche: nascono quando il circuito deforma l’onda. La curva verde in basso è il rumore di resistori e transistor, che c’è sempre. Le righe rosa sono il ronzio, a 50 o 60 Hz e multipli.';
+
+  @override
+  String get tutNoiseReadTitle => 'Quanto è pulito?';
+
+  @override
+  String get tutNoiseReadText =>
+      'In Risultati, «Segnale su rumore» dice di quanto il segnale supera il rumore: 60 dB vuol dire mille volte. «Segnale su rumore e ronzio» conta anche il ronzio: se è molto più basso, lavora su alimentazione e fili; se i due numeri sono vicini, lavora sui componenti. «Chi fa rumore» li elenca, dal più rumoroso.';
+
+  @override
+  String get tutNoiseAcTitle => 'Il filtro e i suoi disturbi';
+
+  @override
+  String get tutNoiseAcText =>
+      'Premi AC. La curva è la risposta del circuito: il ronzio si somma al segnale e non la piega. In rosa, sotto, vedi quanto sono forti rumore e ronzio rispetto al segnale. Dove si avvicinano alla curva, li sentiresti.';
+
+  @override
+  String get beginnerSpectrumHint =>
+      'Il segnale, le sue armoniche e il rumore sotto.';
+
+  @override
+  String get scopeOpen => 'Oscilloscopio dal vivo';
+
+  @override
+  String get scopeTitle => 'Oscilloscopio';
+
+  @override
+  String get scopeGenerator => 'Generatore';
+
+  @override
+  String get scopeNote => 'Nota musicale';
+
+  @override
+  String get scopeTwoTones => 'Due sinusoidi';
+
+  @override
+  String get scopeReal => 'Rumore e ronzio';
+
+  @override
+  String get scopeOwnScale => 'Scala propria per ogni traccia';
+
+  @override
+  String get scopeLong => 'Mostra 50 ms';
+
+  @override
+  String get scopeUpdating => 'aggiorno…';
+
+  @override
+  String get scopeIn => 'Ingresso';
+
+  @override
+  String get scopeOut => 'Uscita';
+
+  @override
+  String get scopeInPeak => 'Ingresso picco-picco';
+
+  @override
+  String get scopeOutPeak => 'Uscita picco-picco';
+
+  @override
+  String get scopeGain => 'Guadagno';
+
+  @override
+  String get scopeSnr => 'Segnale su rumore';
+
+  @override
+  String get scopeSnrHum => 'Segnale su rumore e ronzio';
+
+  @override
+  String get scopeSpectrum => 'Spettro';
+
+  @override
+  String get scopeNoSource =>
+      'Aggiungi un generatore di tensione o un microfono: è il generatore.';
+
+  @override
+  String get scopeUnsettled =>
+      'L’onda non è del tutto stabile: fra un periodo e l’altro restano piccole differenze.';
+
+  @override
+  String get tutScopeTitle => 'L’oscilloscopio dal vivo';
+
+  @override
+  String get tutScopeText =>
+      'Premi «Oscilloscopio dal vivo». In azzurro c’è l’ingresso, in verde l’uscita nel nodo misurato. Muovi Frequenza e Ampiezza, oppure scegli un’onda quadra, una nota o due sinusoidi: ngspice ricalcola a ogni movimento e il disegno ti segue. Cambia il nodo misurato o il valore di un componente e guarda come reagisce.';
 
   @override
   String get infoLimits =>

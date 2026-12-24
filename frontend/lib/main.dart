@@ -49,6 +49,7 @@ import 'design_system/simulation_console.dart';
 import 'revision_dialog.dart';
 import 'sheet_dialogs.dart';
 import 'interactive_lab/probe_board.dart';
+import 'interactive_lab/scope_panel.dart';
 import 'interactive_lab/probe_layer.dart';
 import 'l10n/app_localizations.dart';
 import 'multipin_symbols.dart';
@@ -321,6 +322,7 @@ class _Desk extends ConsumerState<Desk> {
       setState(() {
         result = null;
         plotFull = false;
+        scopeOpen = false;
       });
     }
     // Hum needs a circuit fed by the mains, which the filter is not.
@@ -338,7 +340,9 @@ class _Desk extends ConsumerState<Desk> {
     humOpened: humOpened,
     flags: {
       if (realConditions) 'real',
-      if (result?['part'] == AppLocalizations.of(context).realConditions)
+      if (scopeOpen) 'scope',
+      if (result?['part'] == AppLocalizations.of(context).realConditions ||
+          result?['noise_report']?['hum_V'] != null)
         'real-result',
     },
     tool: tool,
@@ -672,6 +676,37 @@ class _Desk extends ConsumerState<Desk> {
 
   bool presenting = false;
 
+  /// The live oscilloscope stands where the results are drawn.
+  bool scopeOpen = false;
+  Widget scopePanel() => TapeTheme.instrument(
+    ScopePanel(
+      send: send,
+      revision: rev,
+      probe: probe,
+      parts: parts,
+      initial: {
+        ...?options['hum_window'],
+        ...?options['tran'],
+        ...?options['spectrum'],
+      },
+      real: realConditions,
+      hum: options['hum'] == null
+          ? null
+          : (Json.from(options['hum']!)
+              ..remove('signal')
+              ..remove('trace')),
+      onReal: (on) => setState(() => realConditions = on),
+      onClose: () => setState(() => scopeOpen = false),
+    ),
+  );
+
+  void openScope() => setState(() {
+    scopeOpen = true;
+    plotFull = false;
+    // The screen and its generator need more room than a curve.
+    plotHeight = math.max(plotHeight, 330);
+  });
+
   /// The results take the whole work area until restored.
   bool plotFull = false;
   bool get plotExpanded => plotFull && result != null && area != 'home';
@@ -896,6 +931,7 @@ class _Desk extends ConsumerState<Desk> {
           progress = 0;
           failedRun = null;
           result = d;
+          scopeOpen = false;
           status = 'ngspice  •  ${d['rows'].length} samples';
         } else if (op == 'save') {
           status = 'Saved';
@@ -1698,7 +1734,7 @@ class _Desk extends ConsumerState<Desk> {
       children: [
         Text(
           piece.net == '0' ? l.wirePickedGround : l.wirePicked(piece.net),
-          style: t.partTitle.copyWith(fontSize: 16, color: t.warning),
+          style: t.partTitle.copyWith(fontSize: 14, color: t.warning),
         ),
         const SizedBox(height: TapeSpace.xs),
         Text(l.wirePickedHelp, style: t.description),
@@ -1720,7 +1756,7 @@ class _Desk extends ConsumerState<Desk> {
       children: [
         Text(
           l.uiPartsSelected('${group.length}'),
-          style: t.partTitle.copyWith(fontSize: 16, color: t.warning),
+          style: t.partTitle.copyWith(fontSize: 14, color: t.warning),
         ),
         SideGroup(
           caption: l.sideEdit,
@@ -1918,9 +1954,69 @@ class _Desk extends ConsumerState<Desk> {
     );
   }
 
+  /// Signal, harmonics and noise; with real conditions also the hum, which on
+  /// the frequency response is drawn below the curve.
+  Future<void> analyzeDisturbed(String kind) async {
+    if (realConditions && options['hum'] == null) {
+      await openHum();
+      if (!mounted || options['hum'] == null) return;
+    }
+    // The signal of the last place that describes one; another source drops
+    // the size meant for the previous one.
+    var signal = <String, dynamic>{};
+    for (final layer in [
+      if (realConditions) options['hum_window'],
+      options['tran'],
+      options['spectrum'],
+      options[kind],
+    ].nonNulls) {
+      final source = layer['source'];
+      if (source is String && source != signal['source']) {
+        signal = {...signal, 'source': source}..remove('amplitude');
+      }
+      for (final k in const ['amplitude', 'frequency']) {
+        if (layer[k] case final num v when v > 0) signal[k] = v;
+      }
+    }
+    signal = {...?options[kind], ...signal};
+    // Without a size there is no signal to compare the disturbances with.
+    final source =
+        signal['source'] ??
+        parts
+            .where((p) => RegExp('^[VIG]').hasMatch('${p['id']}'))
+            .fold<Map?>(
+              null,
+              (a, p) =>
+                  a == null || '${p['id']}'[0] == 'G' && '${a['id']}'[0] != 'G'
+                  ? p
+                  : a,
+            )?['id'];
+    final size =
+        signal['amplitude'] ??
+        parts.where((p) => p['id'] == source).firstOrNull?['value'];
+    if (kind != 'noise' && source != null && (size is! num || size == 0)) {
+      return configure('spectrum');
+    }
+    await run('simulate', {
+      'mode': kind,
+      'probe': probe,
+      'options': {
+        ...signal,
+        if (realConditions)
+          'hum': Json.from(options['hum']!)
+            ..remove('signal')
+            ..remove('trace'),
+      },
+    });
+  }
+
   Future<void> analyze(String kind) async {
     if (probe.isEmpty) return;
     if (kind == 'tran' && realConditions) return analyzeReal();
+    if (kind == 'spectrum' ||
+        realConditions && const {'ac', 'noise'}.contains(kind)) {
+      return analyzeDisturbed(kind);
+    }
     final actualKind = kind == 'op_details' ? 'op' : kind;
     if (const {'family', 'curves'}.contains(kind) && options[kind] == null) {
       // These need a component before they can run.
@@ -3079,6 +3175,19 @@ class _Desk extends ConsumerState<Desk> {
                   value: realConditions,
                   onChanged: (on) => setState(() => realConditions = on),
                 ),
+                const SizedBox(height: TapeSpace.sm),
+                KeyedSubtree(
+                  key: const ValueKey('tut-scope'),
+                  child: SideButton(
+                    key: const ValueKey('open-scope'),
+                    label: l.scopeOpen,
+                    icon: Icons.monitor_heart_outlined,
+                    strong: true,
+                    onPressed: rev < 0 || probe.isEmpty || scopeOpen
+                        ? null
+                        : openScope,
+                  ),
+                ),
                 if (!beginner) ...[
                   SideGroup(
                     caption: l.sideMain,
@@ -3088,6 +3197,7 @@ class _Desk extends ConsumerState<Desk> {
                           ('op', l.tileOp),
                           ('ac', l.tileAc),
                           ('tran', l.tileTran),
+                          ('spectrum', l.tileSpectrum),
                         ].indexed) ...[
                           if (i > 0) const SizedBox(width: 6),
                           Expanded(
@@ -3095,7 +3205,7 @@ class _Desk extends ConsumerState<Desk> {
                             child: Tooltip(
                               message: uiGuide(l, m.toUpperCase())!,
                               child: AnalysisTile(
-                                name: m.toUpperCase(),
+                                name: m == 'spectrum' ? 'FFT' : m.toUpperCase(),
                                 description: what,
                                 onPressed: busy || rev < 0 || probe.isEmpty
                                     ? null
@@ -3696,6 +3806,7 @@ class _Desk extends ConsumerState<Desk> {
                 ),
               ),
           ],
+          if (d['noise_report'] case final Map report) noiseSources(report),
           const SizedBox(height: TapeSpace.sm),
           button(
             'Freeze A',
@@ -3711,6 +3822,68 @@ class _Desk extends ConsumerState<Desk> {
               style: TextStyle(color: TapeTheme.warningOf(context)),
             ),
         ],
+      ],
+    );
+  }
+
+  /// Which parts make the noise, the loudest first.
+  Widget noiseSources(Map report) {
+    final l = AppLocalizations.of(context);
+    final t = TapeTokens.of(context);
+    final shares = [
+      for (final p in (report['parts'] as List? ?? const []).take(5))
+        if ((p['percent'] as num) >= .1) p as Map,
+    ];
+    final silent = report['silent'] as List? ?? const [];
+    return Column(
+      key: const ValueKey('noise-sources'),
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const SizedBox(height: TapeSpace.md),
+        if (shares.isNotEmpty) Text(l.noiseWho, style: t.caption),
+        for (final p in shares)
+          Padding(
+            padding: const EdgeInsets.only(top: TapeSpace.xs),
+            child: MergeSemantics(
+              child: Row(
+                children: [
+                  SizedBox(
+                    width: 36,
+                    child: Text('${p['part']}', style: t.label),
+                  ),
+                  Expanded(
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: FractionallySizedBox(
+                        widthFactor: ((p['percent'] as num) / 100)
+                            .clamp(.01, 1)
+                            .toDouble(),
+                        child: Container(height: 6, color: t.accent),
+                      ),
+                    ),
+                  ),
+                  SizedBox(
+                    width: 48,
+                    child: Text(
+                      '${(p['percent'] as num).toStringAsFixed(1)} %',
+                      textAlign: TextAlign.end,
+                      style: t.label,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        if (silent.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(top: TapeSpace.sm),
+            child: Text(l.noiseSilent(silent.join(', ')), style: t.description),
+          ),
+        if (report['hum_V'] == null)
+          Padding(
+            padding: const EdgeInsets.only(top: TapeSpace.sm),
+            child: Text(l.noiseNoHum, style: t.description),
+          ),
       ],
     );
   }
@@ -4336,7 +4509,7 @@ class _Desk extends ConsumerState<Desk> {
                           ],
                         ),
                       // Home lists projects and examples; results wait in the workspaces.
-                      if (result != null &&
+                      if ((result != null || scopeOpen) &&
                           !plotExpanded &&
                           area != 'home') ...[
                         MouseRegion(
@@ -4365,7 +4538,10 @@ class _Desk extends ConsumerState<Desk> {
                                     : .4),
                           ),
                           width: double.infinity,
-                          child: Builder(builder: (_) => resultsPlot()),
+                          child: Builder(
+                            builder: (_) =>
+                                scopeOpen ? scopePanel() : resultsPlot(),
+                          ),
                         ),
                       ],
                       Container(

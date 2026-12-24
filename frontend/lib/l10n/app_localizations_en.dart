@@ -1008,7 +1008,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get realConditionsHelp =>
-      'TRAN also shows hum, mains and wiring imperfections, set in Hum and grounding.';
+      'TRAN, AC, spectrum and noise also show hum, mains and wiring imperfections, set in Hum and grounding.';
 
   @override
   String get realIdeal => 'ideal';
@@ -3262,7 +3262,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tutChapterMore => '4 · Examples, audio, probes and saving';
 
   @override
-  String get tutChapterHum => '5 · Hum, mains and battery';
+  String get tutChapterHum => '5 · Noise, hum, mains and battery';
 
   @override
   String get tutMainsExampleTitle => 'A circuit fed by the mains';
@@ -3283,7 +3283,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tutRealText =>
-      'Turn on “Real conditions”, beside the Analysis heading. From now on TRAN also uses the mains, the wires and the imperfections you set in the hum window.';
+      'Turn on “Real conditions”, beside the Analysis heading. From now on the analyses also use the mains, the wires and the imperfections you set in the hum window.';
 
   @override
   String get tutRealTranTitle => 'Ideal and real together';
@@ -3960,6 +3960,136 @@ class AppLocalizationsEn extends AppLocalizations {
   String infoGraphNote(String formula) {
     return 'Drawn from $formula. It is not a simulation of your circuit.';
   }
+
+  @override
+  String get anSpectrum => 'Spectrum';
+
+  @override
+  String get tileSpectrum => 'Spectrum';
+
+  @override
+  String get guideSpectrum =>
+      'Spectrum: the signal with its harmonics, and below them the noise of the parts. With Real conditions on, also the hum of the mains and of the wiring.';
+
+  @override
+  String get optSignalPeak => 'Signal amplitude (peak)';
+
+  @override
+  String get optSignalFrequency => 'Signal frequency';
+
+  @override
+  String get lineSignal => 'Signal';
+
+  @override
+  String get lineHarmonic => 'Harmonic';
+
+  @override
+  String get lineHarmonics => 'Harmonics';
+
+  @override
+  String get lineHum => 'Hum';
+
+  @override
+  String get noiseWho => 'Who makes the noise';
+
+  @override
+  String noiseSilent(String parts) {
+    return 'No noise in the model of: $parts. A real part adds some.';
+  }
+
+  @override
+  String get noiseNoHum => 'Without hum: turn on Real conditions to add it.';
+
+  @override
+  String get tutNoiseTitle => 'The signal and what lies below it';
+
+  @override
+  String get tutNoiseText =>
+      'Press FFT, the “Spectrum” tile. The white line is the signal, the blue ones its harmonics: they are born when the circuit bends the wave. The green curve at the bottom is the noise of the resistors and transistors, which is always there. The pink lines are the hum, at 50 or 60 Hz and its multiples.';
+
+  @override
+  String get tutNoiseReadTitle => 'How clean is it?';
+
+  @override
+  String get tutNoiseReadText =>
+      'In Results, “Signal to noise” tells how far the signal stands above the noise: 60 dB means a thousand times. “Signal to noise and hum” also counts the hum: if it is much lower, work on supply and wiring; if the two are close, work on the parts. “Who makes the noise” names them, the loudest first.';
+
+  @override
+  String get tutNoiseAcTitle => 'The filter and its disturbances';
+
+  @override
+  String get tutNoiseAcText =>
+      'Press AC. The curve is the response of the circuit: hum adds to the signal and does not bend it. In pink, below, is how loud noise and hum are compared with the signal. Where they come close to the curve, you would hear them.';
+
+  @override
+  String get beginnerSpectrumHint =>
+      'The signal, its harmonics and the noise below them.';
+
+  @override
+  String get scopeOpen => 'Live oscilloscope';
+
+  @override
+  String get scopeTitle => 'Oscilloscope';
+
+  @override
+  String get scopeGenerator => 'Generator';
+
+  @override
+  String get scopeNote => 'Musical note';
+
+  @override
+  String get scopeTwoTones => 'Two sines';
+
+  @override
+  String get scopeReal => 'Noise and hum';
+
+  @override
+  String get scopeOwnScale => 'Own scale for each trace';
+
+  @override
+  String get scopeLong => 'Show 50 ms';
+
+  @override
+  String get scopeUpdating => 'updating…';
+
+  @override
+  String get scopeIn => 'Input';
+
+  @override
+  String get scopeOut => 'Output';
+
+  @override
+  String get scopeInPeak => 'Input peak to peak';
+
+  @override
+  String get scopeOutPeak => 'Output peak to peak';
+
+  @override
+  String get scopeGain => 'Gain';
+
+  @override
+  String get scopeSnr => 'Signal to noise';
+
+  @override
+  String get scopeSnrHum => 'Signal to noise and hum';
+
+  @override
+  String get scopeSpectrum => 'Spectrum';
+
+  @override
+  String get scopeNoSource =>
+      'Add a voltage source or a microphone: it is the generator.';
+
+  @override
+  String get scopeUnsettled =>
+      'The wave has not fully settled: small differences between periods remain.';
+
+  @override
+  String get tutScopeTitle => 'The live oscilloscope';
+
+  @override
+  String get tutScopeText =>
+      'Press “Live oscilloscope”. Blue is the input, green the output at the measured node. Move Frequency and Amplitude, or pick a square, a note or two sines: ngspice solves again at every move and the picture follows. Change the measured node or the value of a part and watch it react.';
 
   @override
   String get infoLimits =>

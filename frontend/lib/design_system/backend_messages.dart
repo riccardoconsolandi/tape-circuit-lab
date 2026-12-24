@@ -869,6 +869,30 @@ const _fixed = <String, String>{
   'Empty schematic': 'Schema vuoto',
   'The local engine is not responding. Accepted changes are saved: quit and reopen TAPE Circuit Lab':
       'Il motore locale non risponde. Le modifiche accettate sono salvate: chiudi e riapri TAPE Circuit Lab.',
+  'Bias taken with each mains winding at its peak: the average supply is slightly lower':
+      'Punto di riposo calcolato con gli avvolgimenti di rete al picco: l’alimentazione media è un po’ più bassa',
+  'Choose sine, square, triangle, note or two tones':
+      'Scegli sinusoide, quadra, triangolare, nota o due sinusoidi',
+  'Use 10 Hz to 20 kHz': 'Usa una frequenza da 10 Hz a 20 kHz',
+  'Expected the hum settings': 'Impostazioni del ronzio non valide',
+  'Set the signal amplitude': 'Imposta l’ampiezza del segnale',
+  'Set the signal amplitude: the disturbances are compared with it':
+      'Imposta l’ampiezza del segnale: i disturbi si confrontano con quella',
+  'Use a signal amplitude from 0 to 1000':
+      'L’ampiezza del segnale va da 0 a 1000',
+  'Use a signal frequency from 1 Hz to 1 MHz':
+      'La frequenza del segnale va da 1 Hz a 1 MHz',
+  'The signal had not settled: harmonics are approximate':
+      'Il segnale non si era ancora stabilizzato: le armoniche sono approssimate',
+  'Hz → dBV, noise in 1 Hz bands': 'Hz → dBV, rumore in bande di 1 Hz',
+  'Signal at the output V rms': 'Segnale in uscita, V rms',
+  'Noise in the audio band V rms': 'Rumore nella banda audio, V rms',
+  'Hum V rms': 'Ronzio, V rms',
+  'Harmonics V rms': 'Armoniche, V rms',
+  'Signal to noise dB': 'Segnale su rumore, dB',
+  'Signal to noise and hum dB': 'Segnale su rumore e ronzio, dB',
+  'Signal to everything else dB': 'Segnale su tutto il resto, dB',
+  'Noise referred to the input V rms': 'Rumore riportato all’ingresso, V rms',
   'Integrated noise V rms': 'Rumore integrato, V rms',
   'Mean': 'Valore medio',
   'Peak to peak': 'Picco-picco',

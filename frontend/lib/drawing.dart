@@ -1099,6 +1099,7 @@ class Plot extends CustomPainter {
   /// Interface wording of the header, set by the panel that shows the plot.
   static String Function(String) say = (text) => text;
   static String Function(String) modeName = (mode) => mode.toUpperCase();
+  static Map<String, String> lineNames = const {};
 
   /// The header as it was worded for this painter: a new language repaints it.
   final String _wording = modeName('ac');
@@ -1146,6 +1147,7 @@ class Plot extends CustomPainter {
     const units = {
       'dc': 'V → V',
       'noise': 'Hz → V/√Hz',
+      'spectrum': 'Hz → dBV, noise in 1 Hz bands',
       'parameter': 'SI → V',
       'temperature': '°C → V',
       'monte': 'Trial → V',
@@ -1172,7 +1174,9 @@ class Plot extends CustomPainter {
     final traces = tracesOf(data, reference);
     final multi = _pairModes.contains(mode);
     final shared = !multi && rows.first.length > 2;
-    final decibels = resultKind(data) == 'ac';
+    final decibels = const {'ac', 'spectrum'}.contains(resultKind(data));
+    final lines = plotLines(data);
+    final List murmur = data['disturbance']?['rows'] ?? const [];
     final channels = plotChannels(data);
     if (s.width - 178 <= 0 || s.height < 100) return;
     final axis = PlotAxis(data, traces, view, s.width);
@@ -1236,6 +1240,23 @@ class Plot extends CustomPainter {
                 if (y(r).isFinite) y(r),
             ];
       if (vs.isEmpty) continue;
+      // Disturbances share the scale of the first curve.
+      final beside = j == 1 && plotted.first == 1;
+      double scaled(num v) => decibels
+          ? _decibel(v)
+          : logY
+          ? math.log(math.max(1e-18, v)) / math.ln10
+          : v.toDouble();
+      if (beside) {
+        for (final (f, v, _) in lines) {
+          final dx = axis.pixel(f);
+          if (dx >= 88 && dx <= 88 + width) vs.add(scaled(v));
+        }
+        for (final row in murmur) {
+          final dx = px(row);
+          if (dx >= 88 && dx <= 88 + width) vs.add(scaled(row[1]));
+        }
+      }
       var lo = vs.reduce(math.min), hi = vs.reduce(math.max);
       // A series that is constant to rounding would be magnified into a zig-zag:
       // keep the axis at least 1e-6 of the level wide, centred on the data.
@@ -1292,6 +1313,35 @@ class Plot extends CustomPainter {
             ..strokeWidth = 1.8,
         );
       }
+      if (beside && (lines.isNotEmpty || murmur.isNotEmpty)) {
+        double down(num v) =>
+            40 + (s.height - 68) * (hi - scaled(v)) / math.max(1e-18, hi - lo);
+        if (murmur.isNotEmpty) {
+          c.drawPath(
+            Path()..addPolygon([
+              for (final row in murmur) Offset(px(row), down(row[1])),
+            ], false),
+            pen
+              ..color = lineColors['hum']!.withAlpha(170)
+              ..strokeWidth = 1.2,
+          );
+        }
+        for (final (f, v, kind) in lines) {
+          final dx = axis.pixel(f), top = down(v);
+          c.drawLine(
+            Offset(dx, top),
+            Offset(dx, s.height - 28),
+            pen
+              ..color = lineColors[kind]!
+              ..strokeWidth = kind == 'signal' ? 2.4 : 1.6,
+          );
+          c.drawCircle(
+            Offset(dx, top),
+            2.4,
+            Paint()..color = lineColors[kind]!,
+          );
+        }
+      }
       if (j == plotted.first && mode == 'curves') {
         Offset at(List p) => Offset(
           px(p),
@@ -1323,6 +1373,15 @@ class Plot extends CustomPainter {
           ..strokeWidth = 1,
       );
       label(c, name, Offset(dx + 3, 40), pen.color);
+    }
+    if (lines.isNotEmpty && cursor == null) {
+      var dx = 88.0;
+      for (final kind in lineColors.keys) {
+        if (!lines.any((line) => line.$3 == kind)) continue;
+        final name = '●  ${lineNames[kind] ?? kind}';
+        label(c, name, Offset(dx, 21), lineColors[kind]!);
+        dx += 24 + name.length * 7;
+      }
     }
     String target(Json d) {
       if (mode == 'current' || mode == 'impedance') return say('drive port');
