@@ -170,7 +170,7 @@ The backend is the single source of truth: the editor and the MCP bridge use the
 
 ## 🚧 Project status
 
-**Pre-release.** The core works and has an automated test suite, but version 1.0 is not signed off: the checks to be done by hand on the final native build are still open. See [acceptance criteria](docs/ACCEPTANCE_CRITERIA.md) and [traceability](docs/TRACEABILITY.md).
+**Version 1.0.** The automated release gate and the native record agree on one build. What was not looked at by hand is listed in the [record](docs/evidence/native-acceptance-c1449186.md). See [acceptance criteria](docs/ACCEPTANCE_CRITERIA.md) and [traceability](docs/TRACEABILITY.md).
 
 Next on the list: more transformers, inductors and wirewound resistors in the component library ([wider plan](docs/COMPONENT_EXPANSION_PLAN.md)).
 

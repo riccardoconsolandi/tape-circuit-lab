@@ -16,11 +16,46 @@ Two examples are made for it. In both, V2 is the supply winding: **Preamplifier 
 4. Name V1 terminal a **vin**, and R1 terminal b **out**. Choose **GND** and click the bottom terminals of V1 and C1. Choose **Wire**, click the top terminal of V1 and then the left terminal of R1. Join the right terminal of R1 to the top terminal of C1. The first selected name survives a merge unless one net is ground.
 5. Choose **Select** and click the out terminal. **File → Validate** lists every electrical finding as error, warning or information; Show selects the part. A clean list does not describe the safety of a real build. **OP** gives both nodes at 1 V. **AC** plots gain and phase. **TRAN** gives the step response. The expected corner is 159.154943 Hz. Try 20k, which halves it.
 
+## The right column and the bottom bar
+
+The right column has three parts. **Analysis** holds the measured node, the three main analyses (OP at rest, AC over frequency, TRAN over time) and the other analyses with **Options** and **Run**. **Component** shows the selected part: its values and nodes in boxes that open with a click, then the buttons to edit, measure and check the real part. **Results** holds the figures of the last analysis. Drag its left edge to make it wider.
+
+**Information**, under the name of the part, opens a short lesson in plain words: what the component is, the formulas with a graph, the kinds of the same family and how it is used. It opens on the kind you placed, for example the Zener among the diodes. The graphs are drawn from the formula written beside them, not from your circuit.
+
+The bottom bar shows the revision of the project, the tool in use and what a click does, the last operation and the simulator. Rest the pointer on an item to read what it means.
+
 ## Reading a plot
 
 The buttons above a plot zoom in, zoom out and fit. The wheel zooms at the pointer and Shift with the wheel zooms vertically; drag to move a zoomed view. Click to place cursor A, click again for B: the row gives both values, their difference and, for times, 1/Δt. X and Y switch between linear and logarithmic where that makes sense. Click a trace name to hide it and the dot to change its colour. Cursors read the stored ngspice samples.
 
 Transient measurements include mean, RMS, peak to peak, largest slopes, 10–90 % transition time and overshoot (only once the output has settled) and the share of time spent within 1 % of each extreme, which rises when a signal is clipped. Noise adds the RMS value integrated over the simulated band.
+
+## Live oscilloscope
+
+**Live oscilloscope**, in the Analysis part of the right column, opens a screen where the results are drawn. On the left is the generator, on the right two pictures: input (blue) and output (green) over time, and their spectrum.
+
+1. Choose the **Measured node**: its voltage is the output.
+2. Choose the wave: sine, square, triangle, musical note or two sines. The musical note is a fixed set of six harmonics and its slider moves by semitones.
+3. Move **Frequency** and **Amplitude**. The picture follows. Change the value of a part or the measured node and it follows too.
+4. Turn on **Noise and hum**. Noise is always computed; hum needs the settings of **Simulation → Hum and grounding**. Both move, because they do not follow the generator. **Show 50 ms** makes the mains visible.
+
+The figures below the picture are peak-to-peak values, gain of the first line, THD for a sine and signal to noise.
+
+What it is: at each move ngspice solves the circuit until two consecutive periods agree within 1 % and the screen repeats that period. While it computes, the older picture is dimmed. It is not a sound-card instrument and it does not show how a circuit starts or settles: use TRAN for that. If the wave has not settled, a line says so. Two sines are moved to the nearest eighth of the first frequency, so that they repeat together. Noise and hum are computed at the rest point and added to the output: how they mix with a distorted signal is not shown. The noise trace is a random record with the density computed by ngspice.
+
+## Noise, hum and signal to noise
+
+**FFT / Spectrum** draws everything at the measured node in dB relative to 1 V RMS:
+
+- white, the signal; blue, its harmonics, which appear when the circuit distorts;
+- green, the noise of resistors and semiconductors. It is a density: each point is the noise in a band 1 Hz wide;
+- pink, the hum at 50 or 60 Hz and its multiples, when **Real conditions** is on. It includes what you described in **Hum and grounding**: supply ripple, ground wires, close wires, magnetic fields.
+
+**Results** gives signal to noise, signal to noise and hum, distortion, and which parts make the noise. Noise, hum and harmonics are added between 20 Hz and 20 kHz.
+
+With **Real conditions** on, AC shows the same disturbances in pink under the response. Hum adds to the signal and does not bend the response, so the curve stays the same: the distance between the two is what matters.
+
+Limits: ideal op amps, tubes and transformers make no noise in their models, and the result names them; a real part adds some. Low-frequency (1/f) noise appears only if the model of the part contains it. Noise and gain are computed at the rest point; when a winding feeds the circuit, the rest point is taken with the winding at its peak, slightly above the average supply. A voltage doubler stays below its real voltage.
 
 ## Generic components
 
@@ -89,7 +124,7 @@ In the analysis dropdown choose a mode, use **Options** to fill in its form and 
 | Mode | Measurement |
 |---|---|
 | DC | Voltage transfer vs first drive voltage. Try clip from −2 to 2 V in 401 steps |
-| Noise | Output voltage noise density in V/√Hz |
+| Noise | Output voltage noise density in V/√Hz, with the share of each part |
 | Current | Signed current into the positive terminal of the first voltage drive |
 | Impedance | Input impedance magnitude and phase across that drive |
 | Temperature | DC probe voltage vs degrees Celsius |

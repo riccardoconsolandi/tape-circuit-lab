@@ -199,7 +199,11 @@ All of these run in the existing engine through `simulate` or `start`.
 | Mode | Options | Result fields |
 |---|---|---|
 | tran, current | `waveform` also accepts `pulse` (delay, rise, width), `ramp` (delay, rise) and `points` (list of `[seconds, volts]`, 2–1000) | `waveform_features` per node: minimum, maximum, peak_to_peak, mean, rms, max_rise_per_s, max_fall_per_s, time_near_maximum_percent, time_near_minimum_percent; for step and ramp also settled, transition_10_90_s, overshoot_percent |
-| noise | unchanged | `integrated_noise`: rms_V, from_hz, to_hz |
+| noise | `hum` (options of the hum mode) adds the mains lines; `source`, `amplitude`, `frequency` describe the signal it is compared with | `integrated_noise`: rms_V, from_hz, to_hz; `noise_report` (below) |
+| spectrum | as `noise` | rows of [Hz, noise density in V/√Hz]; `noise_report` with harmonics |
+| ac | `hum` adds the disturbances; the response does not change | with `hum`: `disturbance` {rows, lines, amplitude}, relative to the signal, and `noise_report` |
+| scope | `wave` (sine, square, triangle, note, two_tones), `source`, `amplitude`, `frequency` 10–20000, `frequency2`, `hum` | one settled period: `input`, `output` (512 samples each), `period_s`, `settled`, `lines` [[Hz, input V rms, output V rms]] |
+| scope_floor | `source`, `hum` | `noise` (record at `rate` samples per second), `noise_V`, `hum` (one mains period), `hum_lines`, `silent` parts, `warnings` |
 | op with `details` | unchanged | `region` and `region_basis` for bipolar transistors |
 | family | `part`, `values` (2–12 numbers or model names), `analysis` (ac, dc, tran) and that analysis's own options | `series`, `varied`, `sampling`, rows of abscissa followed by one column per curve |
 | curves | `part` (D, Q, J, M or T), optional `control`, `start`, `stop` | `series`, `operating_point`, `region`, `load_line` with `load_line_method`, or `load_line_unavailable` |
@@ -209,6 +213,11 @@ All of these run in the existing engine through `simulate` or `start`.
 | real | the options of `hum`, and `trace` {source, amplitude, frequency, seconds up to 0.2} | the output in time: `series` ideal and real, rows of [seconds, ideal, real] |
 | hum_board | `kind` (breadboard, perfboard, stripboard, turretboard), `mains` {source: {rms, phase}}, `frequency` (50 or 60) or `grid`, `transformers` (origin at the first hole of the board), `search` (default false), `seconds` 1–60 (default 20), `seed`, `grow` (true lets a turret board get up to half as wide again) | `supply_V` (hum with ideal wiring), `now` and, after a search, `best`: `hum_V`, `added_V`, `worst_V`, `causes` (capacitance, copper, induction, field), `pairs` [{net, beside, farads, rms_V}], `wire_mm`; `moved` [{id, before, after, wires}] (`wires` true: a chassis part, only its wire ends change), `layout`, `transformers` (rms_V and the value along each axis), `tried`, `made` (the board did not exist and was generated), `warnings`. All voltages are RMS |
 | symbolic | unchanged | adds poles, zeros, nodal_equations, input_impedance |
+
+`noise_report`: `lines` [[Hz, V rms, signal/harmonic/hum]], `signal_V`, `noise_V`,
+`input_noise_V`, `hum_V`, `distortion_V`, `snr_db`, `snr_hum_db`, `sinad_db`,
+`thd_percent`, `parts` [{part, rms_V, percent}] and `silent`, the parts whose
+models make no noise. Totals cover `from_hz` to `to_hz`, inside 20 Hz–20 kHz.
 
 Built-in model names: `zener-5v1`, `led-red`, `schottky`, `germanium` for D;
 `germanium-pnp`, `germanium-npn` for Q. `library` returns them under `generic`

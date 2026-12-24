@@ -55,6 +55,20 @@ FFT uses 16 coherent cycles at 512 samples/cycle, mean removal and a periodic Ha
 
 WAV samples scale to volts, undergo 2× polyphase resampling and become a piecewise-linear source. Adaptive output is interpolated onto a uniform grid and filtered back to the original rate. The listening streams share gain and optional wet DC removal. The double-precision raw WAV matched the voltage rows exactly, including a 3 V DC fixture. Divider gains of 0.500468, 0.500406 and 0.500114 at 44.1, 48 and 96 kHz meet 0.5% relative tolerance for finite filters and boundary effects. The 20 kΩ RC round trip gave 0.079394 vs 0.079327 at 1 kHz. A 2% bound includes startup, finite capture and resampling. These tests do not establish an alias-free nonlinear bandwidth.
 
+## Noise report and live oscilloscope
+
+`test_noise_report.py`: a divider gives √(4kTRB) of its parallel resistance; the
+shares of the parts add to 100 % of the power; harmonics equal those of the FFT
+mode; with `hum` the AC response equals the one without, on the same rest point.
+
+`test_scope.py`: the RC filter at 20, 160 and 5000 Hz matches the closed form
+sample by sample within 0.4 % of the amplitude. A square wave has harmonics
+4/(nπ) and each leaves the filter with the gain of the formula within 1 %. Two
+tones give new lines in the diode clipper and none in the RC. The third
+harmonic of the clipper agrees with the FFT mode within 1 %. The noise record
+has the RMS value of the analysis within 1 %, and the hum record that of its
+lines.
+
 ## Release-candidate audit: fuzz spectrum
 
 The reproducible 136.0237715% measurement is for the single common-emitter
