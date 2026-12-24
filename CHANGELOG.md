@@ -1,0 +1,123 @@
+# 0.1.0 development
+
+Initial local linear circuit core, ngspice batch adapter, SQLite revision store, authenticated API, MCP bridge, WebSocket notifications, Flutter desktop editor and reference tests.
+
+## 1.0 release candidate consolidation (in progress)
+
+- The editor has supply rails, test points and free text annotations, a grid step of 10, 20 or 40, three wire widths and a size for notes. File imports a SPICE netlist and View arranges the schematic. Projects gain the optional fields `annotations` and `probes`.
+- An MCP client can highlight a part, a net or the signal path and ask for equations, plot or operating point; the editor draws it without changing the project.
+- Signal lab: level-matched A/B playback (**Same loudness**).
+- Schematic editor workflow: the chosen part stays in hand, its symbol follows the pointer and every click places another. Letters take a tool, Space or ⌘R rotates. R alone no longer rotates on the schematic: it takes a resistor.
+- Fixed: a WAV of one second (48,000 samples, the default length) stopped with a timeout or row limit error. It now completes in about 20 seconds.
+- Fixed: Escape closes a window even after one or more macOS save panels.
+- Fixed: the first WAV loaded in Signal lab is no longer reported as computed with other settings.
+- Fixed: a dedicated window opens beside the first one, carries the name of its workspace and also shows the turret board.
+- Fixed: the 2D boards and the exported component drawings name transistor, diode and polarized capacitor leads as the symbols do.
+- Fixed: the simulation console also shows a failed run started from Signal lab.
+- Parts added by a client without a position are drawn on free spots; a replacement keeps the place of the old part.
+- Fixed: rectifier diodes are chosen for the peak of the winding that feeds them, and Validate reports parts rated below what the circuit asks. Boards of high-voltage circuits made earlier should be validated again.
+- Fixed: with the high-voltage alert, plots and tools fit the smallest window. The alert scrolls there.
+- Every export of a dangerous circuit carries the hazard warnings first: reports, drawings, drill template, CSV (as lines starting with `#`) and JSON.
+- Reports and drawings are printed in the language of the interface. Field names in CSV and JSON stay English.
+- The turret board drawing marks the leads of diodes and polarized capacitors.
+- Fixed: an assembly step no longer gives a turned part the lead direction of the unturned one.
+- API and MCP: every operation named in the specification exists as a single call with a typed request.
+- Fixed: the wiring list names transistor and tube terminals as the drawing does and adds pin number, pin name and polarity (new CSV column `pin`).
+- Exported steps and parts lists print values with prefixes (1 Mohm, 22 uF). The minus sign is printed in the PDF report.
+- Schematic PNG and SVG are cut to the drawing; the SVG keeps wire width and note size. Plot ticks show enough digits for nearly equal values.
+- **Import model** reads whole model files and lists the models that fit the part; **Add datasheet** notes the name and hash of a PDF. API and MCP: `read_models`.
+- Signal Lab: oversampling, output sample rate and source resistance for a WAV.
+- Symbolic analysis also shows the differential equation in time.
+- `TAPE_NGSPICE` and `TAPE_NGSPICE_SECONDS` choose the simulator and its time limit.
+- Save proposes the name of the open project and asks before replacing its copy; **Save as…** starts from an empty name. API: `save` takes `overwrite`.
+- **Recover** shows what differs between a stored revision and the current circuit before restoring it. API and MCP: `compare_revisions`.
+- Closing the app from Simulation no longer reopens the schematic without the component library.
+- The palette is made of folders that open and close; every variant can be placed with a click (before, Zener, LED and the others only worked by dragging).
+- Wires are drawn one after another, also by dragging or from an existing wire. A single stretch of wire or a ground connection can be selected and deleted.
+- Dragging on empty space selects an area; the group is seen moving and can be rotated. The sheet moves with two fingers or the right button. Zoom controls are on the sheet.
+- The project is released under GPL-3.0-only; third-party terms are listed in `docs/THIRD_PARTY_LICENSES.md`.
+- New parts: loudspeakers (13 models, 1.1″ to 18″ and a headphone), microphones (dynamic, ribbon, condenser with 48 V phantom, electret capsule), voltmeter, ammeter and VU meter, 3.5 mm jacks (TS, TRS, TRRS), XLR and RCA. Named devices cite the manufacturer page their numbers come from; custom ones accept datasheet numbers.
+- `auto_layout` (API and MCP) tidies the schematic: signal left to right, supplies above, returns to ground below. Nets and values do not change; Undo restores the previous positions.
+- A SPICE netlist can be imported through the API and MCP (`import_netlist`): a documented subset, refused as a whole when it holds anything else.
+- Diodes gain 17 generic models: signal, rectifier, power Schottky, varicap, seven zener voltages, LED in orange, yellow, green, blue, white and infrared. All are illustrative.
+- The palette is grouped by purpose and the inspector chooses the type. Changing a connector keeps each net on its role (hot, cold, shield).
+- The electrical check reports unbalanced or open XLR wiring, missing or unequal phantom feeds, an electret without bias and a LED without resistor.
+- Jack symbols replace the labelled box. The three-terminal jack is drawn with its two left contacts further apart; nets are unchanged.
+- Fixed: the AC gain metric always failed with ngspice 47, which returns one row for a two-point linear sweep.
+- Exported board drawings show part names above the wires.
+- Beginner mode names transistor and other terminals as the drawing does.
+- Assembly instructions print a pin number once, end the polarity note with a full stop and no longer leave double spaces.
+- The PDF project report and the Markdown parts list give parts, steps and wires in words instead of internal field names.
+- Guided tutorial in Italian and English: it lights what to click and follows what is done, from an empty sheet to a mounted board.
+- Windows with less empty space: Hum and grounding has two columns, settings on the left and result, corrections and switches on the right; rows of one section stand close together. The model and package catalogs are as tall as their lists, the Signal Lab is lower, and four option fields fill two rows.
+- Guided tutorial, chapter 5: hum, mains and battery. The hum window has its own guide, step by step, also from its **Guide** button. Two new examples with a rectified supply: a transistor preamplifier and a two-tube amplifier.
+- Six new examples: loudspeaker impedance, two-way crossover, balanced preamplifier, phantom power, electret capsule, LED with meters.
+- The notes on the example schematics follow the interface language, on the sheet and in the SVG export. The project keeps the English text; notes written by the user are never changed.
+- Fixed: the border between a board and its 3D view could not be seen or dragged. It now resizes the 3D view, a double click restores it, and the size is remembered with the panel layout.
+- New hum analysis: mains supplies run together with the signal, ground wires have resistance, chassis and protective earth are separate from signal ground. It ranks supply ripple, shared ground wires and earth loops, and refuses a mains-powered metal chassis without earth.
+- Hum analysis, second stage: wires close together. Capacitance and induced voltage between a sensitive wire and heater or circuit wires, with twisted pairs, shields and the height above the chassis.
+- Hum analysis, part positions: computes the hum caused by the real places of parts, tracks and wires on the four boards, names the nets to keep apart and searches for quieter positions. Connected AI clients can run the search and apply it (`hum_board`, `apply_layout`).
+- Hum analysis, fourth stage: corrections tried one at a time and together, comparison before and after for each cause, and the worst places marked in the 3D view with the transformers.
+- Hum analysis, third stage: stray fields of transformers with position and rotation, European or American mains with an example household or disturbed quality, battery supply, and a switch for each imperfection. TRAN can draw the output under ideal and real conditions together.
+- New board type for tube and high-voltage circuits: the turret board. Parts go between turrets, tubes and transformers stand on the chassis, wires run underneath. The user enters the minimum distance between nets; exports include a drilling template and wire lengths. The 3D view shows chassis, standoffs, turrets and tubes.
+- Transient analysis now completes for a pentode loaded by an output transformer. The generic pentode gained a 10 pF plate capacitance; DC and audio-band results are unchanged.
+- Validation says when part ratings could not be compared because the circuit simulation did not finish.
+- The program name is drawn as a logo, TapeCircuitLab, in the top bar and on Home, and the window title uses it. File names and folders keep the previous spelling. The app icon uses the same mark.
+- Windows were redesigned on one design system: three widths (440, 640, 1000), flat sections, a side column where useful, advanced settings folded, readable analysis names with the SPICE command as secondary text, higher contrast in both themes.
+- The Signal Lab shows a theoretical preview of the source, computed from the settings and labelled as not simulated, apart from the ngspice result of the revision.
+- Board options, model catalog and package data are forms and localized cards instead of raw data.
+- Fixed: Rotate in the inspector turned the hidden schematic symbol while a board was open. Saving from the Signal Lab into a chosen export folder was reported as cancelled.
+- The main window follows the same design system: neutral menus and tabs, inspector results as aligned figures with units.
+- Signal Lab figures stay in view while audio plays or a file is saved, and are marked when the settings have changed since. Closing the panel no longer simulates the same WAV twice.
+- Messages of the engine, boards, archives and models are shown in the interface language; a test keeps it so.
+- As wired OP works whatever the nets are called and lists one voltage per row.
+- Fixed: selecting a part while live Power or Energy was active blanked the window. Power and energy of a part are listed with names and units, and a panel that fails to draw no longer hides the others.
+- The value under the pointer in plots has units; wiper, coupling and turns
+  ratio are plain numbers.
+- Board tools that need two holes keep saying so while the pointer moves.
+- Smart Probe also suggests capacitor-coupled transistor stages, loaded buffers
+  and the two-transistor feedback pair, and says which view suits the block.
+- The 3D view makes room for tall bodies.
+- An open plot follows a language change.
+- A deleted part no longer stays selected on the board.
+- The copper side in 3D shows one solder joint for each lead and wire end.
+- Smart Probe panels stay in reach when the canvas shrinks.
+- Analysis results, the plot title and the live status use analysis names and SI units in both languages instead of internal keys.
+- Sources and other parts beside the board are named in the 3D view.
+- A missing FFT residual is no longer shown as an SNR of 400 dB. Devices show model and count instead of a bare 1. Board export entries are readable.
+- Transistor, JFET, MOSFET, triode and op amp symbols follow the textbook orientation (control on the left, collector, drain or plate above, op amp inputs on the left). Zener, Schottky and LED have their own symbols. Pin names, nets, values and saved projects are unchanged; terminals of these parts are drawn in new places and wires follow. The teaching examples were realigned: positions only.
+- The schematic is fitted again when the results panel or the window changes its area, unless the user has moved the view.
+- The results panel can take the whole work area (Enlarge, Escape to restore). Voltage tags avoid part names, symbols and each other. The Signal Lab stays in place when changing section.
+- Tolerance and nominal limits are edited in a form with units and checks instead of JSON text. Inspector fields are localized and show engineering notation. New Smart Probe panels open side by side and carry the terminal name. Escape closes the Signal Lab.
+- Physical check, package cards and assembly warnings are readable and localized instead of raw JSON and English text.
+- Audio summary uses rounded values and says the peak follows the anti-alias filter. API clients get the name of a missing field.
+- The backend, and any external access it granted, now ends when its launcher is force quit instead of staying active in the background.
+- A reopened project is fitted with room for its labels, and a missing engine is reported in plain language.
+- Every example has a readable English and Italian name instead of its internal identifier.
+- Board problems are shown in the interface language and name transistor terminals C, B and E.
+- A circuit changed by another window or an external client is brought into view unless the view was moved by hand.
+- Opening a chapter of the in-app guide with a click no longer shows an empty grey box.
+- Pin names in the 3D view, the assembly steps and the package card follow the interface language. Assembly text prints the letter of the schematic symbol (emitter `E`, not the stored key `c`); step data gains `symbol`, `terminal` is unchanged.
+- Home no longer shares the window with the results panel; results stay available in the workspaces.
+- Project notes are wrapped above the circuit and included when the view is fitted. Plot axes use engineering prefixes and show rounding noise as zero.
+- Client settings for external access are identical on every Mac: `/bin/sh` with a line based on `$HOME`. The app writes that launcher when access is turned on; it holds no credential.
+- No script names a machine folder. Python 3.13 is found through `TAPE_PYTHON`, an untracked `.python-path` file or the usual locations. NumPy, SciPy, SymPy, mpmath and SoundFile are now part of the app; Python 3.13 and ngspice remain external requirements.
+- The release gate fails when a project file or the app contains a personal path, user name, key or token. Paths in the recorded evidence were replaced with placeholders; no result was changed.
+- View → Getting started opens a searchable Italian/English introduction to the existing workflows; complete tutorials and native verification remain open.
+- The example menu highlights eight localized beginner circuits; the remaining catalog remains accessible with its existing IDs.
+- Perfboard and stripboard offer a read-only occupied-area estimate with hole span, indicative component envelope and explicit limitations. Cut outline and resizing remain open.
+- The occupied-area estimate has a hideable, revision-sensitive indicative outline in the 2D board view; it is not a validated cutting plan.
+- The experimental 3D viewer offers orthographic and perspective projections; native visual and interaction validation remains pending.
+- Assembly steps highlight their component, target holes and applicable jumper in the 3D prototype. The next step requires manual confirmation; reopening a step requires reconfirmation. Native verification remains pending.
+- Nominal physical screening rejects missing or non-finite required measurements and unmodelled connector current/power limits instead of accepting a zero substitute.
+- Revision-aware live dashboard, frozen A/B comparisons, obsolete-job cancellation and geometry-independent cache with solve revision and timing.
+- Durable WAV attachment, revision-safe settings, source selection, portable audio ZIP and hash validation.
+- Independent spectral and power regressions, package nominal rating checks and routing-scale measurements.
+- Dedicated macOS windows and packaged local runtime under test.
+- Analysis options persist with project revisions, archives and recovery.
+- Saved options are applied consistently to API runs, generated netlists and exported results when no explicit override is supplied.
+- Automatic folder exports preserve existing files and report the chosen numbered filename.
+- AC output includes observed half-power crossings relative to the sampled sweep peak and the corresponding bandwidth when both limits are in range.
+- Optional instrumented operating point exposes terminal currents, absorbed power and BJT terminal voltages with its own reproducible ngspice deck.
+- BJT operating-point inspection includes ngspice gm, gpi and go with finite-difference regression checks.
+- Added direct workspace navigation, sectioned Signal Lab controls, a context-sensitive schematic palette and provisional 3D focus on the selected component. The full UX and 3D redesign remain in progress.
