@@ -174,7 +174,13 @@ void main() {
     await t.pumpAndSettle();
     await t.tap(find.text('Recover'));
     await t.pumpAndSettle();
-    expect(find.text('Revision 4'), findsNothing);
+    expect(
+      find.descendant(
+        of: find.byType(Dialog),
+        matching: find.text('Revision 4'),
+      ),
+      findsNothing,
+    );
     await t.tap(find.text('Revision 3'));
     await t.pumpAndSettle();
     // The differences come first; nothing is restored without the second click.

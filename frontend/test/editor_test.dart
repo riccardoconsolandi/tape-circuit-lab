@@ -69,7 +69,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Schema'), findsOneWidget);
     expect(find.text('Resistore'), findsWidgets);
-    expect(find.textContaining('REV 7'), findsOneWidget);
+    expect(find.text('Revisione 7'), findsOneWidget);
     // The inspector starts at the top even when its content is short.
     expect(tester.getTopLeft(find.text('Analisi')).dy, lessThan(230));
     await tester.tap(find.text('Vista ▾'));
@@ -86,7 +86,7 @@ void main() {
     expect(find.textContaining('È una stima'), findsOneWidget);
     await tester.tap(find.text('Chiudi'));
     await tester.pumpAndSettle();
-    expect(find.textContaining('REV 7'), findsOneWidget);
+    expect(find.text('Revisione 7'), findsOneWidget);
     final guide = find.byWidgetPredicate(
       (w) =>
           w is Tooltip &&

@@ -71,8 +71,8 @@ void main() {
     await choose('Beginner');
     expect(find.byType(BeginnerPanel), findsOneWidget);
     expect(find.text('Options'), findsNothing);
-    expect(find.text('REV 3', findRichText: true), findsNothing);
-    expect(find.textContaining('REV 3'), findsOneWidget);
+    expect(find.text('REV 3'), findsNothing);
+    expect(find.text('Revision 3'), findsOneWidget);
     await choose('Expert');
     expect(find.byType(BeginnerPanel), findsNothing);
     expect(find.text('Options'), findsOneWidget);

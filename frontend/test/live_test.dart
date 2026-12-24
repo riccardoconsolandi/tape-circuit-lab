@@ -42,7 +42,7 @@ void main() {
           if (find.textContaining(text).evaluate().isNotEmpty) return;
         }
         fail(
-          'Waiting for $text. ${t.widgetList<Text>(find.textContaining("REV")).map((e) => e.data)}',
+          'Waiting for $text. ${t.widgetList<Text>(find.textContaining("Revision")).map((e) => e.data)}',
         );
       }
 
@@ -77,7 +77,7 @@ void main() {
 
       int rev = 0;
       Future<void> changed() async {
-        await wait('REV ${++rev}    ');
+        await wait('Revision ${++rev}');
         await wait('Ready');
       }
 
@@ -91,7 +91,7 @@ void main() {
       expect(find.textContaining('Always check pinout'), findsOneWidget);
       await tap('Close');
       await t.pumpAndSettle();
-      expect(find.textContaining('REV 0'), findsOneWidget);
+      expect(find.textContaining('Revision 0'), findsOneWidget);
       Future<void> fileMenu(String item) async {
         await tap('File ▾');
         await t.pumpAndSettle();
@@ -123,15 +123,15 @@ void main() {
           await changed();
         }
         if (kind == 'V') {
-          await tapField('a   nv1a');
+          await tapField('nv1a');
           await apply('vin');
           await changed();
         }
         if (kind == 'R') {
-          await tapField('Value   1 kΩ');
+          await tapField('1 kΩ');
           await apply('10000');
           await changed();
-          await tapField('b   nr1b');
+          await tapField('nr1b');
           await apply('out');
           await changed();
         }
@@ -236,7 +236,7 @@ void main() {
       await changed();
       expect(find.textContaining('1201 samples'), findsNothing);
       await click(300, 180);
-      expect(find.text('Value   20 kΩ'), findsOneWidget);
+      expect(find.text('20 kΩ'), findsOneWidget);
       await measure(20000);
       await tap('Save');
       await apply('rc_live');
@@ -426,7 +426,7 @@ void main() {
           data: {'revision': state['revision'], 'name': 'bjt'},
         ),
       );
-      await wait('REV ${state["revision"] + 1}');
+      await wait('Revision ${state["revision"] + 1}');
       Future<double> collectorVolts() async {
         final now = (await t.runAsync(
           () => client.post('state', data: {}),
@@ -462,14 +462,14 @@ void main() {
       expect(find.text('$count parts selected'), findsOneWidget);
 
       await tap('Flip H');
-      await wait('REV ${state["revision"] + 2}');
+      await wait('Revision ${state["revision"] + 2}');
       expect(await collectorVolts(), closeTo(baseline, 1e-9));
       await tap('Flip V');
-      await wait('REV ${state["revision"] + 3}');
+      await wait('Revision ${state["revision"] + 3}');
       expect(await collectorVolts(), closeTo(baseline, 1e-9));
 
       await tap('Duplicate');
-      await wait('REV ${state["revision"] + 4}');
+      await wait('Revision ${state["revision"] + 4}');
       final doubled =
           ((await t.runAsync(
                     () => client.post('state', data: {}),
@@ -478,7 +478,7 @@ void main() {
               .length;
       expect(doubled, count * 2);
       await tap('Delete');
-      await wait('REV ${state["revision"] + 5}');
+      await wait('Revision ${state["revision"] + 5}');
       expect(await collectorVolts(), closeTo(baseline, 1e-9));
 
       // Results stay in the workspaces: Home does not share its window.
@@ -498,7 +498,7 @@ void main() {
           data: {'revision': state['revision'] + 5, 'kind': 'perfboard'},
         ),
       );
-      await wait('REV ${state["revision"] + 6}');
+      await wait('Revision ${state["revision"] + 6}');
       await tap('Perfboard');
       await t.pump(const Duration(milliseconds: 400));
       t.widget<PhysicalEditor>(find.byType(PhysicalEditor)).select('R1');
@@ -507,7 +507,7 @@ void main() {
       final rotate = find.text('Rotate').last;
       await t.ensureVisible(rotate);
       await t.tap(rotate);
-      await wait('REV ${state["revision"] + 7}');
+      await wait('Revision ${state["revision"] + 7}');
       final after = await circuitNow();
       num angle(Map c) =>
           c['layouts']['perfboard']['placements']['R1']['rotation'];
@@ -563,7 +563,7 @@ void main() {
       'name': 'rc',
     });
     int revision = state['revision'];
-    await wait(() => contains('REV $revision'), 'example loaded');
+    await wait(() => contains('Revision $revision'), 'example loaded');
     debugPrint('Live test: example');
     int pickerOpens = 0;
     final bytes = File('../examples/calibration.wav').readAsBytesSync();
@@ -592,7 +592,7 @@ void main() {
     debugPrint('Live test: closed lab');
     await t.pump(const Duration(milliseconds: 350));
     await wait(
-      () => contains('REV ${revision + 1}') && contains('ngspice •'),
+      () => contains('Revision ${revision + 1}') && contains('ngspice •'),
       'persistent WAV committed and rendered',
     );
     state = await post('state', {});
@@ -632,7 +632,7 @@ void main() {
       await t.pump(const Duration(milliseconds: 25));
     }
     await wait(
-      () => contains('REV $revision') && contains('Live • WAV audio •'),
+      () => contains('Revision $revision') && contains('Live • WAV audio •'),
       'latest revision audio',
     );
     expect(pickerOpens, 1);
@@ -671,7 +671,7 @@ void main() {
     revision = state['revision'];
     await wait(
       () =>
-          contains('REV $revision') &&
+          contains('Revision $revision') &&
           contains('Live • WAV audio •') &&
           contains('cached'),
       'geometry-only change reuses both analyses',
@@ -748,7 +748,10 @@ void main() {
       'modes': [],
       'debounce': 150,
     });
-    await wait(() => contains('REV ${state['revision']}'), 'live disabled');
+    await wait(
+      () => contains('Revision ${state['revision']}'),
+      'live disabled',
+    );
     await t.pump(const Duration(milliseconds: 500));
     await t.pumpWidget(const SizedBox());
     client.close(force: true);

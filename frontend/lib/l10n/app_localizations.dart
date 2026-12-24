@@ -1872,7 +1872,7 @@ abstract class AppLocalizations {
   /// No description provided for @uiPreferred.
   ///
   /// In en, this message translates to:
-  /// **'Preferred'**
+  /// **'Standard values'**
   String get uiPreferred;
 
   /// No description provided for @uiType.
@@ -6983,6 +6983,264 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No model here is level 3: that needs a comparison with measurements of the real part.'**
   String get levelNone;
+
+  /// No description provided for @infoButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Information'**
+  String get infoButton;
+
+  /// No description provided for @infoButtonHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Theory, formulas, types and use of this component'**
+  String get infoButtonHelp;
+
+  /// No description provided for @infoSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{part} · a short lesson in plain words'**
+  String infoSubtitle(String part);
+
+  /// No description provided for @infoTheory.
+  ///
+  /// In en, this message translates to:
+  /// **'Theory'**
+  String get infoTheory;
+
+  /// No description provided for @infoFormulas.
+  ///
+  /// In en, this message translates to:
+  /// **'Formulas'**
+  String get infoFormulas;
+
+  /// No description provided for @infoTypes.
+  ///
+  /// In en, this message translates to:
+  /// **'Types'**
+  String get infoTypes;
+
+  /// No description provided for @infoUse.
+  ///
+  /// In en, this message translates to:
+  /// **'Use'**
+  String get infoUse;
+
+  /// No description provided for @infoThisOne.
+  ///
+  /// In en, this message translates to:
+  /// **'The one in your circuit'**
+  String get infoThisOne;
+
+  /// No description provided for @infoFamily.
+  ///
+  /// In en, this message translates to:
+  /// **'The family: {name}'**
+  String infoFamily(String name);
+
+  /// No description provided for @infoPicture.
+  ///
+  /// In en, this message translates to:
+  /// **'A way to picture it'**
+  String get infoPicture;
+
+  /// No description provided for @infoUsedFor.
+  ///
+  /// In en, this message translates to:
+  /// **'What it is used for'**
+  String get infoUsedFor;
+
+  /// No description provided for @infoCare.
+  ///
+  /// In en, this message translates to:
+  /// **'What to watch'**
+  String get infoCare;
+
+  /// No description provided for @infoGraphNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Drawn from {formula}. It is not a simulation of your circuit.'**
+  String infoGraphNote(String formula);
+
+  /// No description provided for @infoLimits.
+  ///
+  /// In en, this message translates to:
+  /// **'A short introduction: for a real part the datasheet decides.'**
+  String get infoLimits;
+
+  /// No description provided for @tileOp.
+  ///
+  /// In en, this message translates to:
+  /// **'At rest'**
+  String get tileOp;
+
+  /// No description provided for @tileAc.
+  ///
+  /// In en, this message translates to:
+  /// **'Frequency'**
+  String get tileAc;
+
+  /// No description provided for @tileTran.
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get tileTran;
+
+  /// No description provided for @sideExplore.
+  ///
+  /// In en, this message translates to:
+  /// **'Explore'**
+  String get sideExplore;
+
+  /// No description provided for @sideMain.
+  ///
+  /// In en, this message translates to:
+  /// **'Main analyses'**
+  String get sideMain;
+
+  /// No description provided for @sideComponent.
+  ///
+  /// In en, this message translates to:
+  /// **'Component'**
+  String get sideComponent;
+
+  /// No description provided for @sideSelection.
+  ///
+  /// In en, this message translates to:
+  /// **'Selection'**
+  String get sideSelection;
+
+  /// No description provided for @sideWire.
+  ///
+  /// In en, this message translates to:
+  /// **'Wire'**
+  String get sideWire;
+
+  /// No description provided for @sideResults.
+  ///
+  /// In en, this message translates to:
+  /// **'Results'**
+  String get sideResults;
+
+  /// No description provided for @sideNoResult.
+  ///
+  /// In en, this message translates to:
+  /// **'No result for this revision yet. Run an analysis above.'**
+  String get sideNoResult;
+
+  /// No description provided for @sideEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get sideEdit;
+
+  /// No description provided for @sideProperties.
+  ///
+  /// In en, this message translates to:
+  /// **'Properties'**
+  String get sideProperties;
+
+  /// No description provided for @sideTerminals.
+  ///
+  /// In en, this message translates to:
+  /// **'Terminals and their nodes'**
+  String get sideTerminals;
+
+  /// No description provided for @sideMeasure.
+  ///
+  /// In en, this message translates to:
+  /// **'Measure on the schematic'**
+  String get sideMeasure;
+
+  /// No description provided for @sideModel.
+  ///
+  /// In en, this message translates to:
+  /// **'Model'**
+  String get sideModel;
+
+  /// No description provided for @sideRealPart.
+  ///
+  /// In en, this message translates to:
+  /// **'Real part'**
+  String get sideRealPart;
+
+  /// No description provided for @sideHoles.
+  ///
+  /// In en, this message translates to:
+  /// **'Holes on the board'**
+  String get sideHoles;
+
+  /// No description provided for @sideQuick.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick change, from a tenth to ten times'**
+  String get sideQuick;
+
+  /// No description provided for @sideKnob.
+  ///
+  /// In en, this message translates to:
+  /// **'Position of the knob'**
+  String get sideKnob;
+
+  /// No description provided for @sideOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Show the result of'**
+  String get sideOpen;
+
+  /// No description provided for @sideCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy the data'**
+  String get sideCopy;
+
+  /// No description provided for @barRevision.
+  ///
+  /// In en, this message translates to:
+  /// **'Revision {rev}'**
+  String barRevision(String rev);
+
+  /// No description provided for @barRevisionHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Every change to the project creates a new revision. Undo goes back to an earlier one.'**
+  String get barRevisionHelp;
+
+  /// No description provided for @barTool.
+  ///
+  /// In en, this message translates to:
+  /// **'Tool'**
+  String get barTool;
+
+  /// No description provided for @barToolHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'The tool in use and what a click does now'**
+  String get barToolHelp;
+
+  /// No description provided for @barStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get barStatus;
+
+  /// No description provided for @barStatusHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'The last operation of the program'**
+  String get barStatusHelp;
+
+  /// No description provided for @barEngine.
+  ///
+  /// In en, this message translates to:
+  /// **'Simulator'**
+  String get barEngine;
+
+  /// No description provided for @barEngineHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'The program that solves the circuit'**
+  String get barEngineHelp;
 }
 
 class _AppLocalizationsDelegate

@@ -12,6 +12,7 @@ import 'package:tape_circuit_lab/design_system/dialog.dart';
 import 'package:tape_circuit_lab/design_system/getting_started.dart';
 import 'package:tape_circuit_lab/design_system/home_page.dart';
 import 'package:tape_circuit_lab/design_system/live_settings.dart';
+import 'package:tape_circuit_lab/design_system/component_info.dart';
 import 'package:tape_circuit_lab/design_system/model_catalog.dart';
 import 'package:tape_circuit_lab/design_system/ratings_dialog.dart';
 import 'package:tape_circuit_lab/design_system/themes.dart';
@@ -125,6 +126,9 @@ final windows = <String, Widget Function()>{
   'board-options': () =>
       const BoardOptionsDialog(kind: 'stripboard', initial: {}),
   'guide': () => const GettingStarted(),
+  'info-zener': () =>
+      const ComponentInfoDialog(part: {'id': 'D1', 'model': 'zener-5v1'}),
+  'info-transistor': () => const ComponentInfoDialog(part: {'id': 'Q1'}),
   'live': () => const LiveSettingsDialog(
     enabled: {'ac', 'fft'},
     delay: 300,

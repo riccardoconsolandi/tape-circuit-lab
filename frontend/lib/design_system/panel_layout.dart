@@ -102,7 +102,7 @@ const defaultLayout = PanelLayout(
   library: true,
   inspector: true,
   split: false,
-  inspectorWidth: 248,
+  inspectorWidth: 296,
   plotHeight: 224,
 );
 
@@ -129,7 +129,7 @@ const layoutPresets = <String, PanelLayout>{
     library: false,
     inspector: true,
     split: true,
-    inspectorWidth: 248,
+    inspectorWidth: 296,
     plotHeight: 224,
   ),
 };

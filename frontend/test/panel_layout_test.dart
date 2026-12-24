@@ -16,7 +16,7 @@ void main() {
     expect(defaultLayout.library, isTrue);
     expect(defaultLayout.inspector, isTrue);
     expect(defaultLayout.split, isFalse);
-    expect(defaultLayout.inspectorWidth, 248);
+    expect(defaultLayout.inspectorWidth, 296);
     expect(defaultLayout.plotHeight, 224);
   });
 

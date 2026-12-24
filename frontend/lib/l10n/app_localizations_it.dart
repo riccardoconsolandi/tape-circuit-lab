@@ -3934,4 +3934,145 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get levelNone =>
       'Nessun modello qui è di livello 3: servirebbe il confronto con misure del componente vero.';
+
+  @override
+  String get infoButton => 'Informazioni';
+
+  @override
+  String get infoButtonHelp =>
+      'Teoria, formule, tipi e uso di questo componente';
+
+  @override
+  String infoSubtitle(String part) {
+    return '$part · breve lezione in parole semplici';
+  }
+
+  @override
+  String get infoTheory => 'Teoria';
+
+  @override
+  String get infoFormulas => 'Formule';
+
+  @override
+  String get infoTypes => 'Tipi';
+
+  @override
+  String get infoUse => 'Uso';
+
+  @override
+  String get infoThisOne => 'Quello nel tuo circuito';
+
+  @override
+  String infoFamily(String name) {
+    return 'La famiglia: $name';
+  }
+
+  @override
+  String get infoPicture => 'Per immaginarlo';
+
+  @override
+  String get infoUsedFor => 'A che cosa serve';
+
+  @override
+  String get infoCare => 'A che cosa fare attenzione';
+
+  @override
+  String infoGraphNote(String formula) {
+    return 'Disegnato con $formula. Non è una simulazione del tuo circuito.';
+  }
+
+  @override
+  String get infoLimits =>
+      'Una breve introduzione: per un pezzo reale vale il datasheet.';
+
+  @override
+  String get tileOp => 'A riposo';
+
+  @override
+  String get tileAc => 'Frequenza';
+
+  @override
+  String get tileTran => 'Tempo';
+
+  @override
+  String get sideExplore => 'Esplora';
+
+  @override
+  String get sideMain => 'Analisi principali';
+
+  @override
+  String get sideComponent => 'Componente';
+
+  @override
+  String get sideSelection => 'Selezione';
+
+  @override
+  String get sideWire => 'Filo';
+
+  @override
+  String get sideResults => 'Risultati';
+
+  @override
+  String get sideNoResult =>
+      'Ancora nessun risultato per questa revisione. Avvia un’analisi qui sopra.';
+
+  @override
+  String get sideEdit => 'Modifica';
+
+  @override
+  String get sideProperties => 'Proprietà';
+
+  @override
+  String get sideTerminals => 'Terminali e nodi collegati';
+
+  @override
+  String get sideMeasure => 'Misura sullo schema';
+
+  @override
+  String get sideModel => 'Modello';
+
+  @override
+  String get sideRealPart => 'Pezzo reale';
+
+  @override
+  String get sideHoles => 'Fori sulla basetta';
+
+  @override
+  String get sideQuick => 'Regolazione rapida, da un decimo a dieci volte';
+
+  @override
+  String get sideKnob => 'Posizione della manopola';
+
+  @override
+  String get sideOpen => 'Mostra il risultato di';
+
+  @override
+  String get sideCopy => 'Copia i dati';
+
+  @override
+  String barRevision(String rev) {
+    return 'Revisione $rev';
+  }
+
+  @override
+  String get barRevisionHelp =>
+      'Ogni modifica al progetto crea una nuova revisione. Annulla torna alla precedente.';
+
+  @override
+  String get barTool => 'Strumento';
+
+  @override
+  String get barToolHelp => 'Lo strumento attivo e che cosa fa ora un clic';
+
+  @override
+  String get barStatus => 'Stato';
+
+  @override
+  String get barStatusHelp => 'L’ultima operazione del programma';
+
+  @override
+  String get barEngine => 'Simulatore';
+
+  @override
+  String get barEngineHelp => 'Il programma che risolve il circuito';
 }

@@ -17,6 +17,9 @@ abstract final class TapeRadius {
 
 abstract final class TapeSize {
   static const control = 36.0;
+
+  /// Buttons of the side column and of the status bar.
+  static const compact = 30.0;
   static const icon = 16.0;
 
   /// Each field column needs at least this width.
@@ -139,6 +142,24 @@ class TapeTokens extends ThemeExtension<TapeTokens> {
     height: 1.4,
     fontWeight: FontWeight.w500,
     color: text,
+  );
+
+  /// Titles of the side column.
+  TextStyle get panelTitle =>
+      sectionTitle.copyWith(fontSize: 15, fontWeight: FontWeight.w600);
+
+  /// Name of the selected part.
+  TextStyle get partTitle =>
+      sectionTitle.copyWith(fontSize: 20, fontWeight: FontWeight.w600);
+
+  /// Small captions above a group of controls.
+  TextStyle get caption => TextStyle(
+    fontFamily: family,
+    letterSpacing: 0,
+    fontSize: 11,
+    height: 1.35,
+    fontWeight: FontWeight.w600,
+    color: faint,
   );
   TextStyle get label => TextStyle(
     fontFamily: family,

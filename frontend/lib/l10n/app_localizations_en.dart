@@ -992,7 +992,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get uiGang => 'Gang';
 
   @override
-  String get uiPreferred => 'Preferred';
+  String get uiPreferred => 'Standard values';
 
   @override
   String get uiType => 'Type';
@@ -3914,4 +3914,145 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get levelNone =>
       'No model here is level 3: that needs a comparison with measurements of the real part.';
+
+  @override
+  String get infoButton => 'Information';
+
+  @override
+  String get infoButtonHelp =>
+      'Theory, formulas, types and use of this component';
+
+  @override
+  String infoSubtitle(String part) {
+    return '$part · a short lesson in plain words';
+  }
+
+  @override
+  String get infoTheory => 'Theory';
+
+  @override
+  String get infoFormulas => 'Formulas';
+
+  @override
+  String get infoTypes => 'Types';
+
+  @override
+  String get infoUse => 'Use';
+
+  @override
+  String get infoThisOne => 'The one in your circuit';
+
+  @override
+  String infoFamily(String name) {
+    return 'The family: $name';
+  }
+
+  @override
+  String get infoPicture => 'A way to picture it';
+
+  @override
+  String get infoUsedFor => 'What it is used for';
+
+  @override
+  String get infoCare => 'What to watch';
+
+  @override
+  String infoGraphNote(String formula) {
+    return 'Drawn from $formula. It is not a simulation of your circuit.';
+  }
+
+  @override
+  String get infoLimits =>
+      'A short introduction: for a real part the datasheet decides.';
+
+  @override
+  String get tileOp => 'At rest';
+
+  @override
+  String get tileAc => 'Frequency';
+
+  @override
+  String get tileTran => 'Time';
+
+  @override
+  String get sideExplore => 'Explore';
+
+  @override
+  String get sideMain => 'Main analyses';
+
+  @override
+  String get sideComponent => 'Component';
+
+  @override
+  String get sideSelection => 'Selection';
+
+  @override
+  String get sideWire => 'Wire';
+
+  @override
+  String get sideResults => 'Results';
+
+  @override
+  String get sideNoResult =>
+      'No result for this revision yet. Run an analysis above.';
+
+  @override
+  String get sideEdit => 'Edit';
+
+  @override
+  String get sideProperties => 'Properties';
+
+  @override
+  String get sideTerminals => 'Terminals and their nodes';
+
+  @override
+  String get sideMeasure => 'Measure on the schematic';
+
+  @override
+  String get sideModel => 'Model';
+
+  @override
+  String get sideRealPart => 'Real part';
+
+  @override
+  String get sideHoles => 'Holes on the board';
+
+  @override
+  String get sideQuick => 'Quick change, from a tenth to ten times';
+
+  @override
+  String get sideKnob => 'Position of the knob';
+
+  @override
+  String get sideOpen => 'Show the result of';
+
+  @override
+  String get sideCopy => 'Copy the data';
+
+  @override
+  String barRevision(String rev) {
+    return 'Revision $rev';
+  }
+
+  @override
+  String get barRevisionHelp =>
+      'Every change to the project creates a new revision. Undo goes back to an earlier one.';
+
+  @override
+  String get barTool => 'Tool';
+
+  @override
+  String get barToolHelp => 'The tool in use and what a click does now';
+
+  @override
+  String get barStatus => 'Status';
+
+  @override
+  String get barStatusHelp => 'The last operation of the program';
+
+  @override
+  String get barEngine => 'Simulator';
+
+  @override
+  String get barEngineHelp => 'The program that solves the circuit';
 }

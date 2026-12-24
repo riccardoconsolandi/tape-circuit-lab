@@ -34,6 +34,8 @@ import 'design_system/tutorial.dart';
 import 'design_system/tutorial_steps.dart';
 import 'electrical_check.dart';
 import 'design_system/component_guides.dart';
+import 'design_system/component_info.dart';
+import 'design_system/side_panel.dart';
 import 'design_system/schematic_wires.dart';
 import 'design_system/sheet_view.dart';
 import 'design_system/si.dart';
@@ -685,7 +687,7 @@ class _Desk extends ConsumerState<Desk> {
   double progress = 0;
   Timer? playback;
   bool libraryVisible = true, inspectorVisible = true;
-  double inspectorWidth = 248, plotHeight = 224;
+  double inspectorWidth = 296, plotHeight = 224;
   double viewerShare = defaultLayout.viewerShare;
   String mode = 'dc';
   int? dragging;
@@ -1690,39 +1692,57 @@ class _Desk extends ConsumerState<Desk> {
 
   Widget wirePanel(WirePiece piece) {
     final l = AppLocalizations.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    final t = TapeTokens.of(context);
+    return SideSection(
+      title: l.sideWire,
       children: [
         Text(
           piece.net == '0' ? l.wirePickedGround : l.wirePicked(piece.net),
-          style: TextStyle(fontSize: 16, color: TapeTheme.warningOf(context)),
+          style: t.partTitle.copyWith(fontSize: 16, color: t.warning),
         ),
         const SizedBox(height: TapeSpace.xs),
-        Text(l.wirePickedHelp, style: TapeTokens.of(context).description),
-        button('Delete', cutWire),
+        Text(l.wirePickedHelp, style: t.description),
+        const SizedBox(height: TapeSpace.md),
+        SideActions(
+          children: [
+            button('Delete', cutWire, icon: Icons.delete_outline, danger: true),
+          ],
+        ),
       ],
     );
   }
 
-  Widget groupPanel() => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      Text(
-        AppLocalizations.of(context).uiPartsSelected('${group.length}'),
-        style: TextStyle(fontSize: 16, color: TapeTheme.warningOf(context)),
-      ),
-      Wrap(
-        children: [
-          button('Duplicate', duplicateGroup),
-          button('Rotate', rotateGroup),
-          button('Flip H', () => flipGroup(true)),
-          button('Flip V', () => flipGroup(false)),
-          button('Delete', remove),
-          button('Clear', () => setState(() => group = {})),
-        ],
-      ),
-    ],
-  );
+  Widget groupPanel() {
+    final l = AppLocalizations.of(context);
+    final t = TapeTokens.of(context);
+    return SideSection(
+      title: l.sideSelection,
+      children: [
+        Text(
+          l.uiPartsSelected('${group.length}'),
+          style: t.partTitle.copyWith(fontSize: 16, color: t.warning),
+        ),
+        SideGroup(
+          caption: l.sideEdit,
+          child: SideActions(
+            children: [
+              button('Duplicate', duplicateGroup, icon: Icons.copy_outlined),
+              button('Rotate', rotateGroup, icon: Icons.rotate_right),
+              button('Flip H', () => flipGroup(true)),
+              button('Flip V', () => flipGroup(false)),
+              button(
+                'Delete',
+                remove,
+                icon: Icons.delete_outline,
+                danger: true,
+              ),
+              button('Clear', () => setState(() => group = {})),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
 
   Future<void> tellPresentation() async {
     try {
@@ -1949,12 +1969,26 @@ class _Desk extends ConsumerState<Desk> {
     }
   }
 
-  Widget button(String s, VoidCallback? f) {
+  /// [flat] leaves the top bar with plain words, like its menus.
+  Widget button(
+    String s,
+    VoidCallback? f, {
+    IconData? icon,
+    bool strong = false,
+    bool danger = false,
+    bool flat = false,
+  }) {
     final l = AppLocalizations.of(context);
-    final button = TextButton(
-      onPressed: busy || rev < 0 ? null : f,
-      child: Text(uiLabel(l, s)),
-    );
+    final action = busy || rev < 0 ? null : f;
+    final button = flat
+        ? TextButton(onPressed: action, child: Text(uiLabel(l, s)))
+        : SideButton(
+            label: uiLabel(l, s),
+            onPressed: action,
+            icon: icon,
+            strong: strong,
+            danger: danger,
+          );
     final guide = uiGuide(l, s);
     return guide == null ? button : Tooltip(message: guide, child: button);
   }
@@ -2089,142 +2123,218 @@ class _Desk extends ConsumerState<Desk> {
   };
 
   Widget inspector(Json p) {
+    final l = AppLocalizations.of(context);
+    final t = TapeTokens.of(context);
     final kind = p['id'][0] as String;
     final names = terminalLabels(p);
-    final guide = componentGuide(AppLocalizations.of(context), kind);
-    final partsLabel = components[kind]?.$1.split(' • ') ?? <String>[];
-    final label = guide?.split('\n').first ?? partsLabel.firstOrNull ?? kind;
-    final unit = partsLabel.length > 1 ? ' • ${partsLabel.last}' : '';
+    final guide = componentGuide(l, kind);
+    final label =
+        guide?.split('\n').first ??
+        components[kind]?.$1.split(' •').first ??
+        kind;
+    Widget value(String k, String name) => SideValue(
+      key: ValueKey('field-$k'),
+      label: name,
+      value: fieldText(p, k),
+      onPressed: busy ? null : () => change(p, k),
+    );
+    final properties = [
+      if (!'KY'.contains(kind)) 'value',
+      if (kind == 'P') 'position',
+      if (kind == 'F') ...[
+        'turns_ratio',
+        'coupling',
+        'primary_ohms',
+        'secondary_ohms',
+      ],
+      if (kind == 'H') 'heater_ohms',
+      if ('DQJMX'.contains(kind)) ...['provenance', 'model'],
+      if ('YG'.contains(kind)) 'model',
+    ];
+    final live = [
+      for (final (i, k) in pins(p).indexed)
+        if (p[k] != '0') (names[i], k),
+    ];
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         ComponentGuide(
           message: guide ?? label,
-          child: Text(
-            '${p["id"]}  /  $label$unit',
-            style: TextStyle(fontSize: 16, color: TapeTheme.warningOf(context)),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.baseline,
+            textBaseline: TextBaseline.alphabetic,
+            children: [
+              Text('${p['id']}', style: t.partTitle.copyWith(color: t.warning)),
+              const SizedBox(width: TapeSpace.sm),
+              Expanded(child: Text(label, style: t.panelTitle)),
+            ],
           ),
         ),
         // Sources, connectors, meters and switches have no device model to grade.
         if (library != null && !'VIKNS'.contains(kind))
           Text(
             ModelCatalogDialog.level(
-              AppLocalizations.of(context),
+              l,
               library!,
               '${p['model'] ?? ''}',
               '${p['provenance'] ?? ''}',
             ),
             key: const ValueKey('model-level'),
-            style: TapeTokens.of(context).description,
+            style: t.description,
           ),
-        Wrap(
-          children: [
-            if ('DQJMX'.contains(kind))
-              button('Import model', () => importModel(p)),
-            if ('${p['model']}'.trimLeft().startsWith('.'))
-              button('Add datasheet', () => addDatasheet(p)),
-            for (final (i, t) in pins(p).indexed)
-              if (p[t] != '0')
-                KeyedSubtree(
-                  key: ValueKey('tut-sonda-$t'),
-                  child: button(
-                    AppLocalizations.of(context).probeAction(names[i]),
-                    () {
-                      if (probes.add(p['id'] as String, t) == null) {
-                        setState(
-                          () => status = AppLocalizations.of(context).probeFull,
-                        );
-                      }
-                    },
+        const SizedBox(height: TapeSpace.md),
+        Tooltip(
+          message: l.infoButtonHelp,
+          child: SideButton(
+            key: const ValueKey('component-info'),
+            label: l.infoButton,
+            icon: Icons.menu_book_outlined,
+            strong: true,
+            onPressed: () => showDialog<void>(
+              context: context,
+              builder: (_) => ComponentInfoDialog(part: Map.of(p)),
+            ),
+          ),
+        ),
+        SideGroup(
+          caption: l.sideProperties,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (final k in properties)
+                value(k, fieldName(l, k, '${p['id']}')),
+              if (_types(kind) case final types when types.isNotEmpty)
+                menu('Type', types, (model) {
+                  run('transaction', {
+                    'edits': [
+                      {
+                        'op': 'update',
+                        'id': p['id'],
+                        'fields': retype(
+                          p,
+                          model,
+                          nodes,
+                          entry: audioEntry(model),
+                        ),
+                      },
+                    ],
+                  });
+                }, boxed: true),
+              if (kind == 'H')
+                menu('Tube type (virtual)', ['dual-triode', 'pentode'], (
+                  model,
+                ) async {
+                  if (p['model'] == model) return;
+                  final l = AppLocalizations.of(context);
+                  final confirm = await tapeConfirm(
+                    context,
+                    title: l.changeTubeTerminalMap,
+                    text: l.tubeTerminalMapWarning,
+                    confirm: l.changeType,
+                  );
+                  if (!confirm || !mounted) return;
+                  final fields = <String, dynamic>{
+                    'model': model,
+                    'heater_ohms': null,
+                  };
+                  final count = model == 'pentode' ? 7 : 9;
+                  for (final (i, key) in terminalKeys.indexed) {
+                    var net = 'n${p['id'].toLowerCase()}new$key';
+                    while (nodes.contains(net)) {
+                      net = '${net}x';
+                    }
+                    fields[key] = i < count ? net : null;
+                  }
+                  if (model == 'pentode') fields['d'] = fields['e'];
+                  await run('transaction', {
+                    'edits': [
+                      {'op': 'update', 'id': p['id'], 'fields': fields},
+                    ],
+                  });
+                }, boxed: true),
+              if (kind == 'S')
+                button(
+                  l.uiSwitch((p['position'] ?? 0) >= .5 ? '1' : '0'),
+                  () => run('transaction', {
+                    'edits': [
+                      {
+                        'op': 'update',
+                        'id': p['id'],
+                        'fields': {
+                          'position': (p['position'] ?? 0) >= .5 ? 0 : 1,
+                        },
+                      },
+                    ],
+                  }),
+                ),
+              if ('DQJMX'.contains(kind))
+                Padding(
+                  padding: const EdgeInsets.only(top: 6),
+                  child: SideActions(
+                    children: [
+                      button(
+                        'Import model',
+                        () => importModel(p),
+                        icon: Icons.file_open_outlined,
+                      ),
+                      if ('${p['model']}'.trimLeft().startsWith('.'))
+                        button('Add datasheet', () => addDatasheet(p)),
+                    ],
                   ),
                 ),
-            KeyedSubtree(
-              key: const ValueKey('tut-rotate'),
-              child: button('Rotate', canRotate(p) ? rotate : null),
-            ),
-            button(
-              'Duplicate',
-              () => place(kind, center(p) + const Offset(80, 100), p),
-            ),
-            button('Delete', remove),
-          ],
-        ),
-        if (_types(kind) case final types when types.isNotEmpty)
-          menu('Type', types, (model) {
-            run('transaction', {
-              'edits': [
-                {
-                  'op': 'update',
-                  'id': p['id'],
-                  'fields': retype(p, model, nodes, entry: audioEntry(model)),
-                },
-              ],
-            });
-          }),
-        if (kind == 'H')
-          menu('Tube type (virtual)', ['dual-triode', 'pentode'], (
-            model,
-          ) async {
-            if (p['model'] == model) return;
-            final l = AppLocalizations.of(context);
-            final confirm = await tapeConfirm(
-              context,
-              title: l.changeTubeTerminalMap,
-              text: l.tubeTerminalMapWarning,
-              confirm: l.changeType,
-            );
-            if (!confirm || !mounted) return;
-            final fields = <String, dynamic>{
-              'model': model,
-              'heater_ohms': null,
-            };
-            final count = model == 'pentode' ? 7 : 9;
-            for (final (i, key) in terminalKeys.indexed) {
-              var net = 'n${p['id'].toLowerCase()}new$key';
-              while (nodes.contains(net)) {
-                net = '${net}x';
-              }
-              fields[key] = i < count ? net : null;
-            }
-            if (model == 'pentode') fields['d'] = fields['e'];
-            await run('transaction', {
-              'edits': [
-                {'op': 'update', 'id': p['id'], 'fields': fields},
-              ],
-            });
-          }),
-        if (kind == 'S')
-          button(
-            AppLocalizations.of(
-              context,
-            ).uiSwitch((p['position'] ?? 0) >= .5 ? '1' : '0'),
-            () => run('transaction', {
-              'edits': [
-                {
-                  'op': 'update',
-                  'id': p['id'],
-                  'fields': {'position': (p['position'] ?? 0) >= .5 ? 0 : 1},
-                },
-              ],
-            }),
+            ],
           ),
-        for (final k in [
-          if (!'KY'.contains(kind)) 'value',
-          ...pins(p),
-          if (kind == 'P') 'position',
-          if (kind == 'F') ...[
-            'turns_ratio',
-            'coupling',
-            'primary_ohms',
-            'secondary_ohms',
-          ],
-          if (kind == 'H') 'heater_ohms',
-          if ('DQJMX'.contains(kind)) ...['provenance', 'model'],
-          if ('YG'.contains(kind)) 'model',
-        ])
-          button(
-            '${pins(p).contains(k) ? names[pins(p).indexOf(k)] : fieldName(AppLocalizations.of(context), k, '${p['id']}')}   ${fieldText(p, k)}',
-            () => change(p, k),
+        ),
+        SideGroup(
+          caption: l.sideEdit,
+          child: SideActions(
+            children: [
+              KeyedSubtree(
+                key: const ValueKey('tut-rotate'),
+                child: button(
+                  'Rotate',
+                  canRotate(p) ? rotate : null,
+                  icon: Icons.rotate_right,
+                ),
+              ),
+              button(
+                'Duplicate',
+                () => place(kind, center(p) + const Offset(80, 100), p),
+                icon: Icons.copy_outlined,
+              ),
+              button(
+                'Delete',
+                remove,
+                icon: Icons.delete_outline,
+                danger: true,
+              ),
+            ],
+          ),
+        ),
+        SideGroup(
+          caption: l.sideTerminals,
+          child: Column(
+            children: [
+              for (final (i, k) in pins(p).indexed) value(k, names[i]),
+            ],
+          ),
+        ),
+        if (live.isNotEmpty)
+          SideGroup(
+            caption: l.sideMeasure,
+            child: SideActions(
+              children: [
+                for (final (name, k) in live)
+                  KeyedSubtree(
+                    key: ValueKey('tut-sonda-$k'),
+                    child: button(l.probeAction(name), () {
+                      if (probes.add(p['id'] as String, k) == null) {
+                        setState(() => status = l.probeFull);
+                      }
+                    }),
+                  ),
+              ],
+            ),
           ),
       ],
     );
@@ -2233,8 +2343,9 @@ class _Desk extends ConsumerState<Desk> {
   Widget menu(
     String title,
     List<String> items,
-    ValueChanged<String> action,
-  ) => PopupMenuButton<String>(
+    ValueChanged<String> action, {
+    bool boxed = false,
+  }) => PopupMenuButton<String>(
     key: ValueKey('tut-menu-$title'),
     enabled: !busy && rev >= 0,
     onSelected: action,
@@ -2247,17 +2358,47 @@ class _Desk extends ConsumerState<Desk> {
           ),
         ),
     ],
-    child: Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 10),
-      child: Center(
-        widthFactor: 1,
-        heightFactor: 1,
-        child: Text(
-          '${uiLabel(AppLocalizations.of(context), title)} ▾',
-          style: TapeTokens.of(context).control,
-        ),
-      ),
-    ),
+    child: boxed
+        ? Builder(
+            builder: (context) {
+              final t = TapeTokens.of(context);
+              return Container(
+                constraints: const BoxConstraints(minHeight: TapeSize.compact),
+                padding: const EdgeInsets.symmetric(horizontal: 10),
+                decoration: BoxDecoration(
+                  color: t.hover,
+                  borderRadius: BorderRadius.circular(TapeRadius.control),
+                  border: Border.all(color: t.border),
+                ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        uiLabel(AppLocalizations.of(context), title),
+                        style: t.control,
+                      ),
+                    ),
+                    Icon(
+                      Icons.expand_more,
+                      size: TapeSize.icon,
+                      color: t.secondary,
+                    ),
+                  ],
+                ),
+              );
+            },
+          )
+        : Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 10),
+            child: Center(
+              widthFactor: 1,
+              heightFactor: 1,
+              child: Text(
+                '${uiLabel(AppLocalizations.of(context), title)} ▾',
+                style: TapeTokens.of(context).control,
+              ),
+            ),
+          ),
   );
   Widget languageMenu() {
     final l = AppLocalizations.of(context);
@@ -2905,156 +3046,192 @@ class _Desk extends ConsumerState<Desk> {
     );
   }
 
-  Widget side() => Container(
-    width: inspectorWidth,
-    // A short inspector starts at the top and fills the height.
-    alignment: Alignment.topCenter,
-    color: TapeTheme.surfaceOf(context),
-    child: SingleChildScrollView(
-      primary: false,
-      // Inside the scroll view, so the scrollbar does not cover the figures.
-      padding: const EdgeInsets.all(14),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          // Beside the heading: the fields of the selected part need the height.
-          Wrap(
-            alignment: WrapAlignment.spaceBetween,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              Text(
-                AppLocalizations.of(context).analysisHeading,
-                style: TapeTokens.of(context).sectionTitle,
-              ),
-              Tooltip(
-                message: AppLocalizations.of(context).realConditionsHelp,
-                child: IntrinsicWidth(
-                  child: TapeToggle(
-                    switchKey: const ValueKey('real-conditions'),
-                    label: AppLocalizations.of(context).realConditions,
-                    value: realConditions,
-                    onChanged: (on) => setState(() => realConditions = on),
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: TapeSpace.md),
-          TapeSelect<String>(
-            key: const ValueKey('tut-probe'),
-            label: AppLocalizations.of(context).sideProbe,
-            value: probe.isEmpty ? null : probe,
-            items: [for (final n in nodes) (n, 'V($n)')],
-            onChanged: (n) => setState(() => measure(n!)),
-          ),
-          const SizedBox(height: TapeSpace.md),
-          if (beginner)
-            BeginnerPanel(
-              part: group.length < 2 ? part : null,
-              terminals: group.length < 2 && part != null
-                  ? {
-                      for (final (index, key) in pins(part!).indexed)
-                        key: terminalLabels(part!)[index],
-                    }
-                  : const {},
-              parts: parts,
-              canRun: probe.isNotEmpty,
-              onRun: analyze,
-              onOpenLab: openSignalLab,
-            )
-          else ...[
-            Wrap(
+  Widget side() {
+    final l = AppLocalizations.of(context);
+    final t = TapeTokens.of(context);
+    final showPart = part != null && group.length < 2;
+    return Container(
+      width: inspectorWidth,
+      // A short inspector starts at the top and fills the height.
+      alignment: Alignment.topCenter,
+      color: t.surface,
+      child: SingleChildScrollView(
+        primary: false,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            SideSection(
+              title: l.analysisHeading,
+              first: true,
               children: [
-                for (final m in ['op', 'ac', 'tran'])
-                  KeyedSubtree(
-                    key: ValueKey('tut-run-$m'),
-                    child: button(
-                      m.toUpperCase(),
-                      probe.isEmpty ? null : () => analyze(m),
+                TapeSelect<String>(
+                  key: const ValueKey('tut-probe'),
+                  label: l.sideProbe,
+                  value: probe.isEmpty ? null : probe,
+                  items: [for (final n in nodes) (n, 'V($n)')],
+                  onChanged: (n) => setState(() => measure(n!)),
+                ),
+                const SizedBox(height: TapeSpace.sm),
+                TapeToggle(
+                  switchKey: const ValueKey('real-conditions'),
+                  label: l.realConditions,
+                  tooltip: l.realConditionsHelp,
+                  value: realConditions,
+                  onChanged: (on) => setState(() => realConditions = on),
+                ),
+                if (!beginner) ...[
+                  SideGroup(
+                    caption: l.sideMain,
+                    child: Row(
+                      children: [
+                        for (final (i, (m, what)) in [
+                          ('op', l.tileOp),
+                          ('ac', l.tileAc),
+                          ('tran', l.tileTran),
+                        ].indexed) ...[
+                          if (i > 0) const SizedBox(width: 6),
+                          Expanded(
+                            key: ValueKey('tut-run-$m'),
+                            child: Tooltip(
+                              message: uiGuide(l, m.toUpperCase())!,
+                              child: AnalysisTile(
+                                name: m.toUpperCase(),
+                                description: what,
+                                onPressed: busy || rev < 0 || probe.isEmpty
+                                    ? null
+                                    : () => analyze(m),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ],
                     ),
                   ),
-              ],
-            ),
-            const SizedBox(height: TapeSpace.md),
-            TapeSelect<String>(
-              label: AppLocalizations.of(context).sideAnalysis,
-              value: mode,
-              items: [
-                for (final m in const [
-                  'op_details',
-                  'dc',
-                  'noise',
-                  'parameter',
-                  'temperature',
-                  'monte',
-                  'impedance',
-                  'current',
-                  'group_delay',
-                  'sensitivity',
-                  'zout',
-                  'family',
-                  'curves',
-                ])
-                  (m, analysisName(AppLocalizations.of(context), m)),
-              ],
-              onChanged: (n) => setState(() => mode = n!),
-            ),
-            const SizedBox(height: TapeSpace.sm),
-          ],
-          Wrap(
-            children: [
-              if (!beginner) ...[
-                button('Options', configure),
-                button('Run', probe.isEmpty ? null : () => analyze(mode)),
-              ],
-              if (job != null)
-                TextButton(
-                  onPressed: () async {
-                    try {
-                      await send('cancel', {'job': job});
-                    } catch (e) {
-                      error(e);
-                    }
-                  },
-                  child: Text(AppLocalizations.of(context).uiStop),
-                ),
-            ],
-          ),
-          const Divider(),
-          if (picked != null) wirePanel(picked!),
-          if (group.length > 1) groupPanel(),
-          if (part != null && group.length < 2) ...[
-            inspector(part!),
-            const Divider(),
-            KeyedSubtree(
-              key: const ValueKey('tut-slider'),
-              child: controls(part!),
-            ),
-          ] else if (!beginner && picked == null)
-            Text(AppLocalizations.of(context).inspectorHint),
-          const Divider(),
-          livePanel(),
-          if (!beginner && result != null)
-            Wrap(
-              children: [
-                for (final k in ['netlist', 'rows', 'log'])
-                  if (result![k] != null)
-                    button(
-                      'Copy $k',
-                      () => Clipboard.setData(
-                        ClipboardData(
-                          text: k == 'rows'
-                              ? result![k].map((r) => r.join(',')).join('\n')
-                              : result![k],
-                        ),
+                  const SizedBox(height: TapeSpace.lg),
+                  TapeSelect<String>(
+                    label: l.sideAnalysis,
+                    value: mode,
+                    items: [
+                      for (final m in const [
+                        'op_details',
+                        'dc',
+                        'noise',
+                        'parameter',
+                        'temperature',
+                        'monte',
+                        'impedance',
+                        'current',
+                        'group_delay',
+                        'sensitivity',
+                        'zout',
+                        'family',
+                        'curves',
+                      ])
+                        (m, analysisName(l, m)),
+                    ],
+                    onChanged: (n) => setState(() => mode = n!),
+                  ),
+                  const SizedBox(height: TapeSpace.sm),
+                  SideActions(
+                    children: [
+                      button('Options', configure, icon: Icons.tune),
+                      button(
+                        'Run',
+                        probe.isEmpty ? null : () => analyze(mode),
+                        icon: Icons.play_arrow,
+                        strong: true,
                       ),
-                    ),
+                    ],
+                  ),
+                ],
+                if (job != null) ...[
+                  const SizedBox(height: TapeSpace.sm),
+                  SideButton(
+                    label: l.uiStop,
+                    icon: Icons.stop,
+                    danger: true,
+                    onPressed: () async {
+                      try {
+                        await send('cancel', {'job': job});
+                      } catch (e) {
+                        error(e);
+                      }
+                    },
+                  ),
+                ],
               ],
             ),
-        ],
+            if (beginner)
+              SideSection(
+                title: l.sideExplore,
+                children: [
+                  BeginnerPanel(
+                    part: group.length < 2 ? part : null,
+                    terminals: showPart
+                        ? {
+                            for (final (index, key) in pins(part!).indexed)
+                              key: terminalLabels(part!)[index],
+                          }
+                        : const {},
+                    parts: parts,
+                    canRun: probe.isNotEmpty,
+                    onRun: analyze,
+                    onOpenLab: openSignalLab,
+                  ),
+                ],
+              ),
+            if (picked != null) wirePanel(picked!),
+            if (group.length > 1) groupPanel(),
+            if (showPart)
+              SideSection(
+                title: l.sideComponent,
+                children: [
+                  inspector(part!),
+                  KeyedSubtree(
+                    key: const ValueKey('tut-slider'),
+                    child: controls(part!),
+                  ),
+                ],
+              )
+            else if (!beginner && picked == null && group.length < 2)
+              SideSection(
+                title: l.sideComponent,
+                children: [Text(l.inspectorHint, style: t.description)],
+              ),
+            SideSection(
+              title: l.sideResults,
+              children: [
+                livePanel(),
+                if (!beginner && result != null)
+                  SideGroup(
+                    caption: l.sideCopy,
+                    child: SideActions(
+                      children: [
+                        for (final k in ['netlist', 'rows', 'log'])
+                          if (result![k] != null)
+                            button(
+                              'Copy $k',
+                              () => Clipboard.setData(
+                                ClipboardData(
+                                  text: k == 'rows'
+                                      ? result![k]
+                                            .map((r) => r.join(','))
+                                            .join('\n')
+                                      : result![k],
+                                ),
+                              ),
+                            ),
+                      ],
+                    ),
+                  ),
+              ],
+            ),
+          ],
+        ),
       ),
-    ),
-  );
+    );
+  }
+
   String workspace = 'schematic';
 
   /// Tube circuits are built on turrets; the others on a perfboard.
@@ -3401,6 +3578,60 @@ class _Desk extends ConsumerState<Desk> {
     }
   }
 
+  /// Revision, tool in use, last operation and simulator, each with its name.
+  Widget statusItems(double width) {
+    final l = AppLocalizations.of(context);
+    final t = TapeTokens.of(context);
+    final hint = wire == null ? toolHint(l) : l.statusNet(wire!);
+    Widget line() => Container(
+      width: 1,
+      height: 16,
+      margin: const EdgeInsets.symmetric(horizontal: TapeSpace.md),
+      color: t.border,
+    );
+    return Row(
+      children: [
+        StatusItem(
+          icon: Icons.history,
+          value: l.barRevision('$rev'),
+          tooltip: l.barRevisionHelp,
+        ),
+        // The hint gives way first: the status must stay readable.
+        if (width > 1100 && !presenting) ...[
+          line(),
+          Flexible(
+            flex: 3,
+            child: StatusItem(
+              label: l.barTool,
+              value: hint,
+              tooltip: '${l.barToolHelp}\n$hint',
+            ),
+          ),
+        ],
+        line(),
+        Flexible(
+          flex: 2,
+          child: StatusItem(
+            label: width > 700 ? l.barStatus : null,
+            icon: busy ? Icons.hourglass_top : Icons.circle,
+            iconColor: busy ? t.warning : t.accent,
+            value: uiStatus(l, status),
+            tooltip: '${l.barStatusHelp}\n${uiStatus(l, status)}',
+          ),
+        ),
+        if (engine != null && width > 940) ...[
+          line(),
+          StatusItem(
+            label: l.barEngine,
+            value: engine!,
+            color: engine!.contains('unavailable') ? t.warning : null,
+            tooltip: l.barEngineHelp,
+          ),
+        ],
+      ],
+    );
+  }
+
   Widget livePanel() {
     final d = result;
     final base =
@@ -3413,8 +3644,12 @@ class _Desk extends ConsumerState<Desk> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        if (dashboard.isNotEmpty)
-          Wrap(
+        if (dashboard.isEmpty && d == null && failures.isEmpty)
+          Text(l.sideNoResult, style: t.description),
+        if (dashboard.isNotEmpty) ...[
+          Text(l.sideOpen, style: t.caption),
+          const SizedBox(height: TapeSpace.sm),
+          SideActions(
             children: [
               for (final e in dashboard.entries)
                 button(
@@ -3427,6 +3662,8 @@ class _Desk extends ConsumerState<Desk> {
                 ),
             ],
           ),
+          const SizedBox(height: TapeSpace.md),
+        ],
         for (final e in failures.entries)
           Text(
             '${analysisName(l, e.key)}: ${backendText(l.localeName, errorText(e.value))}',
@@ -3435,14 +3672,6 @@ class _Desk extends ConsumerState<Desk> {
             style: TextStyle(color: TapeTheme.warningOf(context)),
           ),
         if (d != null) ...[
-          button(
-            'Freeze A',
-            () => setState(() {
-              frozen.addAll(dashboard);
-              frozen[d['mode']] = d;
-              reference = d;
-            }),
-          ),
           Text(
             '${analysisName(l, '${d['mode']}')} · Rev ${d['revision']}',
             style: t.sectionTitle,
@@ -3467,6 +3696,15 @@ class _Desk extends ConsumerState<Desk> {
                 ),
               ),
           ],
+          const SizedBox(height: TapeSpace.sm),
+          button(
+            'Freeze A',
+            () => setState(() {
+              frozen.addAll(dashboard);
+              frozen[d['mode']] = d;
+              reference = d;
+            }),
+          ),
           for (final msg in d['warnings'] ?? [])
             Text(
               backendText(AppLocalizations.of(context).localeName, '$msg'),
@@ -3510,7 +3748,11 @@ class _Desk extends ConsumerState<Desk> {
           ))
             TapeFigure(label, value),
         if (op is Map && op['available'] == true) ...[
-          Text(AppLocalizations.of(context).uiOpTitle),
+          const SizedBox(height: TapeSpace.lg),
+          Text(
+            AppLocalizations.of(context).uiOpTitle,
+            style: TapeTokens.of(context).sectionTitle,
+          ),
           for (final entry in (op['terminal_A'] as Map).entries)
             TapeFigure(
               '${op['terminal_names']?[entry.key] ?? entry.key}',
@@ -3546,25 +3788,37 @@ class _Desk extends ConsumerState<Desk> {
             ),
           ),
         if (placement != null)
-          Text(
-            (placement['pins'] as Map).entries
-                .map((e) {
-                  final at = pins(p).indexOf('${e.key}');
-                  return '${at < 0 ? e.key : terminalLabels(p)[at]} → ${e.value}';
-                })
-                .join('   '),
+          SideGroup(
+            caption: AppLocalizations.of(context).sideHoles,
+            child: Text(
+              (placement['pins'] as Map).entries
+                  .map((e) {
+                    final at = pins(p).indexOf('${e.key}');
+                    return '${at < 0 ? e.key : terminalLabels(p)[at]} → ${e.value}';
+                  })
+                  .join('   '),
+              style: TapeTokens.of(context).control,
+            ),
           ),
         if (id.startsWith('P')) ...[
+          const SizedBox(height: TapeSpace.lg),
+          Text(
+            AppLocalizations.of(context).sideKnob,
+            style: TapeTokens.of(context).caption,
+          ),
+          const SizedBox(height: TapeSpace.sm),
           DialControl(
             (p['position'] ?? .5).toDouble(),
             (v) => run('set_potentiometer_position', {'id': id, 'position': v}),
             knob: true,
           ),
-          menu(p['law'] ?? 'linear', [
-            'linear',
-            'log',
-            'reverse-log',
-          ], (v) => update({'law': v})),
+          menu(
+            p['law'] ?? 'linear',
+            ['linear', 'log', 'reverse-log'],
+            (v) => update({'law': v}),
+            boxed: true,
+          ),
+          const SizedBox(height: TapeSpace.sm),
           button('Gang', () async {
             final v = await ask(
               AppLocalizations.of(context).askGang,
@@ -3573,6 +3827,11 @@ class _Desk extends ConsumerState<Desk> {
             if (v != null) update({'gang': v});
           }),
         ] else if (value > 0 && 'RLVC'.contains(id[0])) ...[
+          const SizedBox(height: TapeSpace.lg),
+          Text(
+            AppLocalizations.of(context).sideQuick,
+            style: TapeTokens.of(context).caption,
+          ),
           DialControl(
             .5,
             (v) => update({
@@ -3609,30 +3868,37 @@ class _Desk extends ConsumerState<Desk> {
                 ),
               );
               if (v != null) update({'value': v});
-            }),
+            }, boxed: true),
         ],
-        button('Package & pinout', () async {
-          final d = await physicalCommand('get_component_pinout', {
-            'id': id,
-            'kind': workspace,
-          });
-          if (d == null || !mounted) return;
-          await showDialog<void>(
-            context: context,
-            builder: (ctx) => PackageDialog(
-              title:
-                  '$id · ${packageName(AppLocalizations.of(ctx), d, '${d["package_id"] ?? id}')}',
-              package: d,
-            ),
-          );
-        }),
-        button('Tolerance & ratings', () async {
-          final revision = rev;
-          final fields = await askRatings(context, p);
-          if (!mounted || fields == null) return;
-          if (rev != revision) return error('Circuit changed. Retry.');
-          update(fields);
-        }),
+        SideGroup(
+          caption: AppLocalizations.of(context).sideRealPart,
+          child: SideActions(
+            children: [
+              button('Package & pinout', () async {
+                final d = await physicalCommand('get_component_pinout', {
+                  'id': id,
+                  'kind': workspace,
+                });
+                if (d == null || !mounted) return;
+                await showDialog<void>(
+                  context: context,
+                  builder: (ctx) => PackageDialog(
+                    title:
+                        '$id · ${packageName(AppLocalizations.of(ctx), d, '${d["package_id"] ?? id}')}',
+                    package: d,
+                  ),
+                );
+              }),
+              button('Tolerance & ratings', () async {
+                final revision = rev;
+                final fields = await askRatings(context, p);
+                if (!mounted || fields == null) return;
+                if (rev != revision) return error('Circuit changed. Retry.');
+                update(fields);
+              }),
+            ],
+          ),
+        ),
         if (power is Map) ...[
           const SizedBox(height: TapeSpace.md),
           Text(
@@ -3749,13 +4015,21 @@ class _Desk extends ConsumerState<Desk> {
                               ),
                               KeyedSubtree(
                                 key: const ValueKey('tut-save'),
-                                child: button('Save', () => project('save')),
+                                child: button(
+                                  'Save',
+                                  () => project('save'),
+                                  flat: true,
+                                ),
                               ),
                               KeyedSubtree(
                                 key: const ValueKey('tut-undo'),
-                                child: button('Undo', () => run('undo')),
+                                child: button(
+                                  'Undo',
+                                  () => run('undo'),
+                                  flat: true,
+                                ),
                               ),
-                              button('Redo', () => run('redo')),
+                              button('Redo', () => run('redo'), flat: true),
                               if (library != null)
                                 KeyedSubtree(
                                   key: const ValueKey('tut-examples'),
@@ -3769,8 +4043,12 @@ class _Desk extends ConsumerState<Desk> {
                                 ),
                             ],
                             if (presenting) ...[
-                              button('Lab / Export', openSignalLab),
-                              button('Annotate', () => file('Note / equation')),
+                              button('Lab / Export', openSignalLab, flat: true),
+                              button(
+                                'Annotate',
+                                () => file('Note / equation'),
+                                flat: true,
+                              ),
                             ],
                             menu(
                               'View',
@@ -3988,7 +4266,7 @@ class _Desk extends ConsumerState<Desk> {
                                           SizedBox(
                                             width: math.min(
                                               inspectorWidth,
-                                              box.maxWidth * .4,
+                                              box.maxWidth * .31,
                                             ),
                                             child: KeyedSubtree(
                                               key: const ValueKey(
@@ -4091,42 +4369,35 @@ class _Desk extends ConsumerState<Desk> {
                         ),
                       ],
                       Container(
-                        color: TapeTheme.surfaceOf(context),
-                        // Clear of the rounded corner on every line.
-                        padding: const EdgeInsets.only(left: TapeSpace.md),
-                        child: Row(
-                          children: [
-                            Expanded(
-                              child: Text(
-                                'REV $rev    •    ${wire == null ? toolHint(AppLocalizations.of(context)) : AppLocalizations.of(context).statusNet(wire!)}    •    ${uiStatus(AppLocalizations.of(context), status)}',
-                                maxLines: 2,
-                              ),
+                        constraints: const BoxConstraints(minHeight: 40),
+                        decoration: BoxDecoration(
+                          color: TapeTheme.surfaceOf(context),
+                          border: Border(
+                            top: BorderSide(
+                              color: TapeTokens.of(context).border,
                             ),
-                            if (engine != null && box.maxWidth > 940)
-                              Padding(
-                                padding: const EdgeInsets.only(right: 12),
-                                child: Text(
-                                  engine!,
-                                  style: TextStyle(
-                                    color: engine!.contains('unavailable')
-                                        ? TapeTheme.warningOf(context)
-                                        : TapeTheme.accentOf(context),
-                                  ),
-                                ),
-                              ),
+                          ),
+                        ),
+                        // Clear of the rounded corner on every line.
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: TapeSpace.md,
+                          vertical: TapeSpace.xs,
+                        ),
+                        child: Row(
+                          spacing: TapeSpace.sm,
+                          children: [
+                            Expanded(child: statusItems(box.maxWidth)),
                             if (externalOn)
-                              TextButton.icon(
+                              SideButton(
                                 onPressed: showExternalAccess,
-                                icon: const Icon(Icons.link, size: 16),
-                                label: Text(
-                                  externalEdit
-                                      ? AppLocalizations.of(
-                                          context,
-                                        ).accessStatusEdit
-                                      : AppLocalizations.of(
-                                          context,
-                                        ).accessStatusRead,
-                                ),
+                                icon: Icons.link,
+                                label: externalEdit
+                                    ? AppLocalizations.of(
+                                        context,
+                                      ).accessStatusEdit
+                                    : AppLocalizations.of(
+                                        context,
+                                      ).accessStatusRead,
                               ),
                             if (reference != null)
                               button(

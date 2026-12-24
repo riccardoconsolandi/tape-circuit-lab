@@ -1,7 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 import '../l10n/app_localizations.dart';
 import 'component_guides.dart';
+import 'controls.dart';
 import 'si.dart';
+import 'tokens.dart';
 
 class BeginnerPanel extends StatelessWidget {
   const BeginnerPanel({
@@ -91,35 +93,36 @@ class BeginnerPanel extends StatelessWidget {
 
   Widget _actions(AppLocalizations l) {
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
-        _action(l, l.beginnerVoltages, l.beginnerVoltagesHint, 'op'),
-        _action(l, l.beginnerCurrents, l.beginnerCurrentsHint, 'op_details'),
-        _action(l, l.beginnerResponse, l.beginnerResponseHint, 'ac'),
-        _action(l, l.beginnerTime, l.beginnerTimeHint, 'tran'),
-        TextButton(
-          onPressed: canRun ? onOpenLab : null,
-          child: Text(l.beginnerSound),
-        ),
-        Text(l.beginnerSoundHint, style: const TextStyle(fontSize: 11)),
-        const SizedBox(height: 8),
+        for (final (icon, label, hint, mode) in [
+          (Icons.bolt, l.beginnerVoltages, l.beginnerVoltagesHint, 'op'),
+          (
+            Icons.battery_charging_full,
+            l.beginnerCurrents,
+            l.beginnerCurrentsHint,
+            'op_details',
+          ),
+          (Icons.show_chart, l.beginnerResponse, l.beginnerResponseHint, 'ac'),
+          (Icons.timeline, l.beginnerTime, l.beginnerTimeHint, 'tran'),
+        ])
+          _row(icon, label, hint, () => onRun(mode)),
+        _row(Icons.graphic_eq, l.beginnerSound, l.beginnerSoundHint, onOpenLab),
+        const SizedBox(height: TapeSpace.xs),
         Text(l.beginnerAssembly),
       ],
     );
   }
 
-  Widget _action(AppLocalizations l, String label, String hint, String mode) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        TextButton(
-          onPressed: canRun ? () => onRun(mode) : null,
-          child: Text(label),
+  Widget _row(IconData icon, String name, String hint, VoidCallback run) =>
+      Padding(
+        padding: const EdgeInsets.only(bottom: TapeSpace.sm),
+        child: TapeActionRow(
+          icon: icon,
+          name: name,
+          description: hint,
+          onPressed: canRun ? run : null,
         ),
-        Text(hint, style: const TextStyle(fontSize: 11)),
-      ],
-    );
-  }
+      );
 }
