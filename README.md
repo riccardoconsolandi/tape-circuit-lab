@@ -114,7 +114,7 @@ The app is built from source. There is no installer and nothing is downloaded at
 Python is found through the `TAPE_PYTHON` variable, an untracked `.python-path` file, the project environment or the usual install locations.
 
 > [!NOTE]
-> The build has not yet been tried on a fresh clone. Expect to resolve the Flutter packages and prepare the Python environment first; the build script copies `backend/.venv` and `backend/.local-packages` into the app.
+> A fresh clone builds once the Flutter packages are resolved (`flutter pub get --enforce-lockfile` in `frontend`) and the Python environment is prepared; the build script copies `backend/.venv` and `backend/.local-packages` into the app.
 
 ### Build and run
 
@@ -170,7 +170,7 @@ The backend is the single source of truth: the editor and the MCP bridge use the
 
 ## 🚧 Project status
 
-**Version 1.0.** The automated release gate and the native record agree on one build. What was not looked at by hand is listed in the [record](docs/evidence/native-acceptance-c1449186.md). See [acceptance criteria](docs/ACCEPTANCE_CRITERIA.md) and [traceability](docs/TRACEABILITY.md).
+**Version 1.0.** The automated release gate and the native record agree on one build. What was not looked at by hand is listed in the [record](docs/evidence/native-acceptance-7011fc20.md). See [acceptance criteria](docs/ACCEPTANCE_CRITERIA.md) and [traceability](docs/TRACEABILITY.md).
 
 Next on the list: more transformers, inductors and wirewound resistors in the component library ([wider plan](docs/COMPONENT_EXPANSION_PLAN.md)).
 

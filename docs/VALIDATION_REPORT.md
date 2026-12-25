@@ -84,11 +84,11 @@ This run is a candidate gate, not final native release signoff.
 | d5ae4b5f (source 1af80bac) | Every row passed: 1041 backend tests and 17 subtests, 726 Flutter tests | Background and full-screen halves done ([record](evidence/native-acceptance-d5ae4b5f.md)). RC-B89 open: a redundant audio run, correct result. Listening and trackpad open |
 | dbc4022e | Every row passed: 1041 backend tests and 17 subtests, 728 Flutter tests | Nearly every requirement seen in the background ([record](evidence/native-acceptance-dbc4022e.md)). Superseded by the owner's interface request |
 | c1449186 | Every row passed: 1063 backend tests and 17 subtests, 782 Flutter tests | Signed: noise, spectrum, live oscilloscope, typeset formulas. Native rows carried from dbc4022e and d5ae4b5f by the owner's decision ([record](evidence/native-acceptance-c1449186.md)) |
+| 7011fc20 | Every row passed: 1067 backend tests and 17 subtests, 782 Flutter tests | Signed: stored boards checked again when opened, axis label. Cmd+Q, frame rate, oscilloscope and spectrum tried in a native probe ([record](evidence/native-acceptance-7011fc20.md)) |
 
 Measured on a WAV exported from the native window, away from the app: 220 Hz
 through 10 kohm of source resistance, 20 kohm and 100 nF gives a ratio of
 0.23454; the formula gives 0.23442. Details in
 [the native record](evidence/native-editor-final.md).
 
-The release is signed off on c1449186. What was not looked at in the packaged
-window is listed in its record.
+The release is signed off on 7011fc20. What was not done is listed in its record.
