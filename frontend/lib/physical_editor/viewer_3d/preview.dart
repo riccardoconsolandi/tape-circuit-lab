@@ -87,6 +87,9 @@ class _PhysicalPreview3DState extends State<PhysicalPreview3D>
   late String sceneSignature;
   double yaw = -.65, pitch = .8, zoom = 1;
   Offset pan = Offset.zero;
+
+  /// Counts the camera moves made by hand: they redraw the view, not its menus.
+  final moved = ValueNotifier(0);
   bool perspective = false;
   String? selected;
   String? selectedJumper;
@@ -199,6 +202,7 @@ class _PhysicalPreview3DState extends State<PhysicalPreview3D>
   @override
   void dispose() {
     insertion.dispose();
+    moved.dispose();
     super.dispose();
   }
 
@@ -414,112 +418,118 @@ class _PhysicalPreview3DState extends State<PhysicalPreview3D>
         ),
         Expanded(
           child: LayoutBuilder(
-            builder: (context, constraints) {
-              final camera = PreviewCamera(
-                yaw: yaw,
-                pitch: pitch,
-                zoom: zoom,
-                pan: pan,
-                perspective: perspective,
-              );
-              final painter = _ScenePainter(
-                scene,
-                camera,
-                selected,
-                selectedJumper,
-                mode,
-                widget.assemblyPart,
-                widget.assemblyHoles,
-                mode == ViewMode.pinout
-                    ? pinLabels(
-                        widget.board,
-                        widget.catalog,
-                        only: widget.assemblyPart ?? selected,
-                        name: (label) => pinText(l, label),
-                      )
-                    : const [],
-                widget.netHoles,
-                widget.hum,
-                insertion,
-                {
-                  for (final id in scene.external)
-                    id: [
-                      id,
-                      if (partValue(widget.parts[id]) case final String s
-                          when s.isNotEmpty)
-                        s,
-                      if (scene.turretTop == null) l.ui3dOffBoard,
-                    ].join(' · '),
-                },
-              );
-              return ClipRect(
-                child: Listener(
-                  onPointerMove: (event) {
-                    if (event.buttons & kSecondaryMouseButton != 0) {
-                      setState(() => pan += event.delta);
-                    }
+            builder: (context, constraints) => ListenableBuilder(
+              listenable: moved,
+              builder: (context, _) {
+                final camera = PreviewCamera(
+                  yaw: yaw,
+                  pitch: pitch,
+                  zoom: zoom,
+                  pan: pan,
+                  perspective: perspective,
+                );
+                final painter = _ScenePainter(
+                  scene,
+                  camera,
+                  selected,
+                  selectedJumper,
+                  mode,
+                  widget.assemblyPart,
+                  widget.assemblyHoles,
+                  mode == ViewMode.pinout
+                      ? pinLabels(
+                          widget.board,
+                          widget.catalog,
+                          only: widget.assemblyPart ?? selected,
+                          name: (label) => pinText(l, label),
+                        )
+                      : const [],
+                  widget.netHoles,
+                  widget.hum,
+                  insertion,
+                  {
+                    for (final id in scene.external)
+                      id: [
+                        id,
+                        if (partValue(widget.parts[id]) case final String s
+                            when s.isNotEmpty)
+                          s,
+                        if (scene.turretTop == null) l.ui3dOffBoard,
+                      ].join(' · '),
                   },
-                  onPointerSignal: (event) {
-                    if (event is PointerScrollEvent) {
-                      setState(
-                        () => zoom =
-                            (zoom * math.exp(-event.scrollDelta.dy * .001))
-                                .clamp(.3, 5),
-                      );
-                    }
-                  },
-                  child: GestureDetector(
-                    behavior: HitTestBehavior.opaque,
-                    onPanUpdate: (event) => setState(() {
-                      yaw += event.delta.dx * .01;
-                      pitch = (pitch + event.delta.dy * .01).clamp(
-                        -math.pi,
-                        math.pi,
-                      );
-                    }),
-                    onTapUp: (event) {
-                      final jumper = painter.pickJumper(
-                        event.localPosition,
-                        Size(constraints.maxWidth, constraints.maxHeight),
-                      );
-                      if (jumper != null) {
-                        final wire = scene.wires.firstWhere(
-                          (w) => w.jumperKey == jumper,
-                        );
-                        setState(() => selectedJumper = jumper);
-                        widget.selectJumper?.call((
-                          wire.fromHole!,
-                          wire.toHole!,
-                        ));
-                        return;
-                      }
-                      final id = painter.pick(
-                        event.localPosition,
-                        Size(constraints.maxWidth, constraints.maxHeight),
-                      );
-                      if (id != null) {
-                        widget.select(id);
-                        setState(() {
-                          selected = id;
-                          selectedJumper = null;
-                        });
-                        return;
-                      }
-                      final hole = painter.pickHole(
-                        event.localPosition,
-                        Size(constraints.maxWidth, constraints.maxHeight),
-                      );
-                      if (hole != null) widget.selectHole?.call(hole);
-                    },
-                    child: CustomPaint(
-                      key: viewportKey,
-                      painter: painter,
-                      size: Size.infinite,
+                );
+                // Turning the view must not draw the flat board beside it again.
+                return RepaintBoundary(
+                  child: ClipRect(
+                    child: Listener(
+                      onPointerMove: (event) {
+                        if (event.buttons & kSecondaryMouseButton != 0) {
+                          pan += event.delta;
+                          moved.value++;
+                        }
+                      },
+                      onPointerSignal: (event) {
+                        if (event is PointerScrollEvent) {
+                          zoom = (zoom * math.exp(-event.scrollDelta.dy * .001))
+                              .clamp(.3, 5);
+                          moved.value++;
+                        }
+                      },
+                      child: GestureDetector(
+                        behavior: HitTestBehavior.opaque,
+                        onPanUpdate: (event) {
+                          yaw += event.delta.dx * .01;
+                          pitch = (pitch + event.delta.dy * .01).clamp(
+                            -math.pi,
+                            math.pi,
+                          );
+                          moved.value++;
+                        },
+                        onTapUp: (event) {
+                          final jumper = painter.pickJumper(
+                            event.localPosition,
+                            Size(constraints.maxWidth, constraints.maxHeight),
+                          );
+                          if (jumper != null) {
+                            final wire = scene.wires.firstWhere(
+                              (w) => w.jumperKey == jumper,
+                            );
+                            setState(() => selectedJumper = jumper);
+                            widget.selectJumper?.call((
+                              wire.fromHole!,
+                              wire.toHole!,
+                            ));
+                            return;
+                          }
+                          final id = painter.pick(
+                            event.localPosition,
+                            Size(constraints.maxWidth, constraints.maxHeight),
+                          );
+                          if (id != null) {
+                            widget.select(id);
+                            setState(() {
+                              selected = id;
+                              selectedJumper = null;
+                            });
+                            return;
+                          }
+                          final hole = painter.pickHole(
+                            event.localPosition,
+                            Size(constraints.maxWidth, constraints.maxHeight),
+                          );
+                          if (hole != null) widget.selectHole?.call(hole);
+                        },
+                        child: CustomPaint(
+                          key: viewportKey,
+                          painter: painter,
+                          size: Size.infinite,
+                        ),
+                      ),
                     ),
                   ),
-                ),
-              );
-            },
+                );
+              },
+            ),
           ),
         ),
       ],
@@ -609,32 +619,51 @@ class _ScenePainter extends CustomPainter {
 
   List<ProjectedFace3> _faces(Size size) {
     final above = math.cos(camera.pitch) >= 0;
-    ProjectedFace3 show(Face3 face) => ProjectedFace3(
-      [
-        for (final p in face.vertices)
-          camera.project(raised(p, lift(face.part)), scene, size),
-      ],
-      camera.lit(face.vertices, face.color),
-      face.part,
-      smooth: face.smooth,
-    );
+    final view = camera.view(scene, size);
+    ProjectedFace3 show(Face3 face) {
+      final z = lift(face.part);
+      return ProjectedFace3(
+        [for (final p in face.vertices) view.project(raised(p, z))],
+        view.lit(face.normal, face.color),
+        face.part,
+        smooth: face.smooth,
+      );
+    }
+
     if (scene.turretTop != null) return _chassisFaces(show, above);
-    final projected = [for (final face in scene.faces) show(face)];
     // The board plane separates it from every body, so the side the camera is
     // on decides the order exactly. Bodies are then drawn from far to near.
-    final sums = <String?, (double, int)>{};
-    for (final face in projected) {
-      final (sum, count) = sums[face.part] ?? (0.0, 0);
-      sums[face.part] = (sum + face.depth, count + 1);
+    return _farToNear([
+      for (final face in scene.faces)
+        (
+          face.part != null
+              ? 1
+              : above
+              ? 0
+              : 2,
+          face.part,
+          show(face),
+        ),
+    ]);
+  }
+
+  /// Tier by tier, then whole bodies from far to near, then their faces.
+  static List<ProjectedFace3> _farToNear(
+    List<(int, String?, ProjectedFace3)> entries,
+  ) {
+    final bodies = <(int, String?), List<ProjectedFace3>>{};
+    for (final (tier, body, face) in entries) {
+      (bodies[(tier, body)] ??= []).add(face);
     }
-    double rank(String? part) => part == null
-        ? (above ? double.negativeInfinity : double.infinity)
-        : sums[part]!.$1 / sums[part]!.$2;
-    projected.sort((a, b) {
-      final parts = a.part == b.part ? 0 : rank(a.part).compareTo(rank(b.part));
-      return parts != 0 ? parts : a.depth.compareTo(b.depth);
-    });
-    return projected;
+    final order = [
+      for (final MapEntry(:key, value: faces) in bodies.entries)
+        (
+          key.$1,
+          faces.fold(0.0, (sum, f) => sum + f.depth) / faces.length,
+          faces..sort((a, b) => a.depth.compareTo(b.depth)),
+        ),
+    ]..sort((a, b) => a.$1 != b.$1 ? a.$1 - b.$1 : a.$2.compareTo(b.$2));
+    return [for (final (_, _, faces) in order) ...faces];
   }
 
   /// Planes keep a chassis in order: the floor is under everything, and the
@@ -661,23 +690,11 @@ class _ScenePainter extends CustomPainter {
       };
     }
 
-    final sums = <String?, (double, int)>{};
-    final entries = [
+    return _farToNear([
       for (final face in scene.faces)
         if (above || face.group != '#chassis')
           (tier(face), face.part ?? face.group, show(face)),
-    ];
-    for (final (_, body, face) in entries) {
-      final (sum, count) = sums[body] ?? (0.0, 0);
-      sums[body] = (sum + face.depth, count + 1);
-    }
-    double rank(String? body) => sums[body]!.$1 / sums[body]!.$2;
-    entries.sort((a, b) {
-      if (a.$1 != b.$1) return a.$1.compareTo(b.$1);
-      if (a.$2 != b.$2) return rank(a.$2).compareTo(rank(b.$2));
-      return a.$3.depth.compareTo(b.$3.depth);
-    });
-    return [for (final (_, _, face) in entries) face];
+    ]);
   }
 
   String? pick(Offset point, Size size) {
@@ -685,7 +702,7 @@ class _ScenePainter extends CustomPainter {
     ProjectedFace3? closest;
     var depth = double.negativeInfinity;
     for (final face in faces) {
-      if (!face.bounds.contains(point) || !face.path.contains(point)) continue;
+      if (!face.covers(point)) continue;
       final z = face.depthAt(point);
       if (z != null && z > depth) {
         closest = face;
@@ -710,17 +727,23 @@ class _ScenePainter extends CustomPainter {
     final split = splitFaces(_faces(size), mode, focus);
     final faces = split.occluders;
     final index = FaceIndex(faces);
+    final view = camera.view(scene, size);
     final clashing = <String?>{
       for (final (a, b) in scene.collisions) ...[a, b],
       for (final (_, b) in scene.crossings) b,
     };
     // Shadows go on the board, before the first body standing on it.
     var shade = math.cos(camera.pitch) >= 0 && mode != ViewMode.copper;
+    // One outline and two brushes serve every face: a large board has thousands.
+    final outline = Path();
+    final brush = Paint(), pen = Paint()..style = PaintingStyle.stroke;
+    final screen = (Offset.zero & size).inflate(2);
     for (final face in split.drawn) {
       if (shade && face.part != null) {
         shade = false;
         _drawShadows(canvas, size);
       }
+      if (!face.bounds.overlaps(screen)) continue;
       final opacity = faceOpacity(mode, face.part, focus);
       final base = face.part != null && face.part == focus
           ? Color.lerp(face.color, const Color(0xffffb662), .7)!
@@ -732,7 +755,10 @@ class _ScenePainter extends CustomPainter {
       const red = Color(0xffff5252);
       final fill = (clash && face.smooth ? Color.lerp(base, red, .22)! : base)
           .withValues(alpha: base.a * opacity);
-      canvas.drawPath(face.path, Paint()..color = fill);
+      outline
+        ..reset()
+        ..addPolygon([for (final p in face.points) p.position], true);
+      canvas.drawPath(outline, brush..color = fill);
       if (!clash && base.a < 1) continue;
       final Color edge;
       if (face.smooth) {
@@ -745,18 +771,23 @@ class _ScenePainter extends CustomPainter {
         edge = Color.lerp(fill, const Color(0xff05090c), .3)!;
       }
       canvas.drawPath(
-        face.path,
-        Paint()
+        outline,
+        pen
           ..color = edge
-          ..style = PaintingStyle.stroke
           ..strokeWidth = clash && !face.smooth ? 1.4 : .6,
       );
     }
     final top = math.cos(camera.pitch) >= 0;
     final holeZ = scene.holeZ(top);
+    // Holes never overlap: one path for each colour costs far less to draw.
+    final rims = Path(), marked = Path();
+    final corners = [
+      for (var i = 0; i < 10; i++)
+        Offset.fromDirection(2 * math.pi * i / 10, scene.pitch * .18),
+    ];
     for (final entry in scene.holes.entries) {
       final hole = entry.value;
-      final point = camera.project(Point3(hole.x, hole.y, holeZ), scene, size);
+      final point = view.project(Point3(hole.x, hole.y, holeZ));
       if (!(Offset.zero & size).contains(point.position) ||
           isOccluded(
             point,
@@ -766,52 +797,42 @@ class _ScenePainter extends CustomPainter {
           )) {
         continue;
       }
-      final path = Path();
-      for (var i = 0; i < 10; i++) {
-        final angle = 2 * math.pi * i / 10;
-        final p = camera
-            .project(
-              Point3(
-                hole.x + scene.pitch * .18 * math.cos(angle),
-                hole.y + scene.pitch * .18 * math.sin(angle),
-                holeZ,
-              ),
-              scene,
-              size,
-            )
-            .position;
-        if (i == 0) {
-          path.moveTo(p.dx, p.dy);
-        } else {
-          path.lineTo(p.dx, p.dy);
-        }
-      }
-      path.close();
-      canvas.drawPath(
-        path,
-        Paint()
-          ..color =
-              assemblyHoles.contains(entry.key) || netHoles.contains(entry.key)
-              ? const Color(0xff70e0b0)
-              : scene.breadboard && top
-              ? const Color(0xff25313f)
-              : const Color(0xffb78650),
-      );
-      canvas.drawPath(
-        path,
-        Paint()
-          ..color = const Color(0xff1a252b)
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 1,
-      );
+      final target =
+          assemblyHoles.contains(entry.key) || netHoles.contains(entry.key);
+      (target ? marked : rims).addPolygon([
+        for (final c in corners)
+          view.project(Point3(hole.x + c.dx, hole.y + c.dy, holeZ)).position,
+      ], true);
+    }
+    final rim = Paint()
+      ..color = const Color(0xff1a252b)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1;
+    for (final (path, color) in [
+      (
+        rims,
+        scene.breadboard && top
+            ? const Color(0xff25313f)
+            : const Color(0xffb78650),
+      ),
+      (marked, const Color(0xff70e0b0)),
+    ]) {
+      canvas.drawPath(path, Paint()..color = color);
+      canvas.drawPath(path, rim);
     }
     final lines = <_VisibleLine>[];
     for (final wire in scene.wires) {
-      final points = [
-        for (final p in wire.points)
-          camera.project(raised(p, lift(wire.part)), scene, size),
-      ];
+      final z = lift(wire.part);
+      final points = [for (final p in wire.points) view.project(raised(p, z))];
       final inNet = netHoles.contains(wire.net);
+      final width = inNet ? wire.width + 1.5 : wire.width;
+      final color = selectedJumper != null && wire.jumperKey == selectedJumper
+          ? const Color(0xffffb662)
+          : inNet
+          ? const Color(0xff70e0b0)
+          : mode == ViewMode.net
+          ? wire.color.withValues(alpha: .3)
+          : wire.color;
       for (var i = 1; i < points.length; i++) {
         final a = points[i - 1], b = points[i];
         for (final interval in visibleIntervals(a, b, faces, index: index)) {
@@ -822,14 +843,8 @@ class _ScenePainter extends CustomPainter {
               a.position + delta * interval.$1,
               a.position + delta * interval.$2,
               a.depth + (b.depth - a.depth) * middle,
-              inNet ? wire.width + 1.5 : wire.width,
-              wire.jumperKey != null && wire.jumperKey == selectedJumper
-                  ? const Color(0xffffb662)
-                  : inNet
-                  ? const Color(0xff70e0b0)
-                  : mode == ViewMode.net
-                  ? wire.color.withValues(alpha: .3)
-                  : wire.color,
+              width,
+              color,
             ),
           );
         }
@@ -838,14 +853,14 @@ class _ScenePainter extends CustomPainter {
     lines.sort((a, b) => a.depth.compareTo(b.depth));
     _drawLabels(canvas, size, top);
     _drawOffBoard(canvas, size);
+    final lead = Paint()..strokeCap = StrokeCap.round;
     for (final line in lines) {
       canvas.drawLine(
         line.a,
         line.b,
-        Paint()
+        lead
           ..color = line.color
-          ..strokeWidth = line.width
-          ..strokeCap = StrokeCap.round,
+          ..strokeWidth = line.width,
       );
     }
     // Assembly targets are annotations projected from the actual board holes;

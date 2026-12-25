@@ -19,7 +19,8 @@ class Face3 {
   /// What the face belongs to when it is not a component: '#plate',
   /// '#chassis', '#standoff' or '#turret' followed by its name.
   final String? group;
-  const Face3(
+  late final normal = normalOf(vertices);
+  Face3(
     this.vertices,
     this.color, [
     this.part,
@@ -578,6 +579,24 @@ class ProjectedPoint {
   const ProjectedPoint(this.position, this.depth);
 }
 
+/// Normal of a face and its length: it depends on the board, not on the camera.
+(double, double, double, double) normalOf(List<Point3> face) {
+  var nx = 0.0, ny = 0.0, nz = 0.0;
+  for (var i = 0; i < face.length; i++) {
+    final a = face[i], b = face[(i + 1) % face.length];
+    nx += (a.y - b.y) * (a.z + b.z);
+    ny += (a.z - b.z) * (a.x + b.x);
+    nz += (a.x - b.x) * (a.y + b.y);
+  }
+  return (nx, ny, nz, math.sqrt(nx * nx + ny * ny + nz * nz));
+}
+
+/// The sixteenth power, by squaring.
+double _shine(double v) {
+  final v4 = v * v * v * v;
+  return v4 * v4 * v4 * v4;
+}
+
 class PreviewCamera {
   final double yaw, pitch, zoom;
   final Offset pan;
@@ -590,20 +609,31 @@ class PreviewCamera {
     this.perspective = false,
   });
 
-  /// The colour of a face under a lamp that travels with the camera, above and
-  /// to the left of the viewer.
-  Color lit(List<Point3> face, Color color) {
-    var nx = 0.0, ny = 0.0, nz = 0.0;
-    for (var i = 0; i < face.length; i++) {
-      final a = face[i], b = face[(i + 1) % face.length];
-      nx += (a.y - b.y) * (a.z + b.z);
-      ny += (a.z - b.z) * (a.x + b.x);
-      nz += (a.x - b.x) * (a.y + b.y);
-    }
-    final length = math.sqrt(nx * nx + ny * ny + nz * nz);
+  /// The projection of one frame. Its angles are resolved once, because a frame
+  /// projects thousands of points.
+  CameraView view(PreviewScene scene, Size size) =>
+      CameraView._(this, scene, size);
+
+  Color lit(List<Point3> face, Color color) =>
+      _Lamp(this).lit(normalOf(face), color);
+
+  ProjectedPoint project(Point3 p, PreviewScene scene, Size size) =>
+      view(scene, size).project(p);
+}
+
+/// A lamp that travels with the camera, above and to the left of the viewer.
+class _Lamp {
+  final double sy, cy, sp, cp;
+  _Lamp(PreviewCamera camera)
+    : sy = math.sin(camera.yaw),
+      cy = math.cos(camera.yaw),
+      sp = math.sin(camera.pitch),
+      cp = math.cos(camera.pitch);
+
+  /// The colour of a face under the lamp.
+  Color lit((double, double, double, double) normal, Color color) {
+    final (nx, ny, nz, length) = normal;
     if (length < 1e-12) return color;
-    final sy = math.sin(yaw), cy = math.cos(yaw);
-    final sp = math.sin(pitch), cp = math.cos(pitch);
     // World directions toward the viewer, to screen right and to screen up.
     final view = (sy * sp, cy * sp, cp);
     final right = (cy, -sy, 0.0);
@@ -615,7 +645,7 @@ class PreviewCamera {
     final facing = toward(view), across = toward(right), above = toward(up);
     final diffuse = math.max(0.0, .72 * facing - .46 * across + .52 * above);
     final shade = .5 + .62 * diffuse;
-    final shine = math.pow(math.min(1.0, diffuse), 16) * .22;
+    final shine = _shine(math.min(1.0, diffuse)) * .22;
     double channel(double c) =>
         (c * math.min(shade, 1.0) + (1 - c) * math.max(0.0, shade - 1) + shine)
             .clamp(0.0, 1.0);
@@ -626,25 +656,38 @@ class PreviewCamera {
       blue: channel(color.b),
     );
   }
+}
 
-  ProjectedPoint project(Point3 p, PreviewScene scene, Size size) {
-    final x = p.x - scene.centerX, y = p.y - scene.centerY;
-    final a = x * math.cos(yaw) - y * math.sin(yaw);
-    final b = x * math.sin(yaw) + y * math.cos(yaw);
-    final vertical = b * math.cos(pitch) - p.z * math.sin(pitch);
-    final depth = b * math.sin(pitch) + p.z * math.cos(pitch);
-    final scale = math.min(size.width, size.height) / scene.span * .68 * zoom;
+/// The camera on one scene in a viewport of one size.
+class CameraView extends _Lamp {
+  final double _centerX, _centerY, _scale, _focal;
+  final Offset _middle;
+  final bool _perspective;
+
+  CameraView._(super.camera, PreviewScene scene, Size size)
+    : _centerX = scene.centerX,
+      _centerY = scene.centerY,
+      _scale =
+          math.min(size.width, size.height) / scene.span * .68 * camera.zoom,
+      _focal = scene.cameraRadius * 3,
+      _middle = Offset(size.width / 2, size.height / 2) + camera.pan,
+      _perspective = camera.perspective;
+
+  ProjectedPoint project(Point3 p) {
+    final x = p.x - _centerX, y = p.y - _centerY;
+    final a = x * cy - y * sy;
+    final b = x * sy + y * cy;
+    final vertical = b * cp - p.z * sp;
+    final depth = b * sp + p.z * cp;
     // Reciprocal camera distance is affine in screen space, so the existing
     // plane and wire occlusion interpolation also works in perspective.
-    final focalDistance = scene.cameraRadius * 3;
-    final factor = perspective ? focalDistance / (focalDistance - depth) : 1.0;
+    final factor = _perspective ? _focal / (_focal - depth) : 1.0;
     return ProjectedPoint(
       Offset(
-            size.width / 2 + a * scale * factor,
-            size.height / 2 + vertical * scale * factor,
-          ) +
-          pan,
-      perspective ? factor : depth,
+        _middle.dx + a * _scale * factor,
+        _middle.dy + vertical * _scale * factor,
+      ),
+      _perspective ? factor : depth,
     );
   }
 }

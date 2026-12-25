@@ -20,6 +20,7 @@ void main() {
     ('perfboard', 21),
     ('stripboard', 21),
     ('breadboard', 21),
+    ('perfboard', 42), // The Big Muff example, with 65 crossing wires.
     ('perfboard', 51),
     ('stripboard', 51),
     ('breadboard', 51),

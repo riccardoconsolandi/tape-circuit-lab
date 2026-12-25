@@ -68,6 +68,51 @@ void main() {
     }
   });
 
+  test('a drawn piece is what the plain definition calls visible', () {
+    // Independent reference: the graphics engine's outline and every face.
+    bool hidden(Offset at, double depth, List<ProjectedFace3> faces) =>
+        faces.any((f) {
+          final d = f.path.contains(at) ? f.depthAt(at) : null;
+          return d != null && d > depth + 1e-6;
+        });
+    final faces = scene(31);
+    final index = FaceIndex(faces);
+    final r = math.Random(32);
+    var seen = 0, covered = 0;
+    for (var i = 0; i < 200; i++) {
+      final a = ProjectedPoint(
+        Offset(r.nextDouble() * 900, r.nextDouble() * 700),
+        r.nextDouble() * 12,
+      );
+      final b = ProjectedPoint(
+        a.position + Offset(r.nextDouble() * 160 - 80, r.nextDouble() * 160),
+        r.nextDouble() * 12,
+      );
+      final pieces = visibleIntervals(a, b, faces, index: index);
+      for (var k = 0; k < 40; k++) {
+        final t = r.nextDouble();
+        // Too close to a cut the two answers differ by rounding alone.
+        if (pieces.any(
+          (p) => (p.$1 - t).abs() < 1e-6 || (p.$2 - t).abs() < 1e-6,
+        )) {
+          continue;
+        }
+        final drawn = pieces.any((p) => p.$1 < t && t < p.$2);
+        drawn ? seen++ : covered++;
+        expect(
+          drawn,
+          !hidden(
+            a.position + (b.position - a.position) * t,
+            a.depth + (b.depth - a.depth) * t,
+            faces,
+          ),
+          reason: 'segment $i at $t',
+        );
+      }
+    }
+    expect(math.min(seen, covered), greaterThan(500));
+  });
+
   test('a face spanning an absurd area does not stall the index', () {
     final huge = ProjectedFace3(
       [
