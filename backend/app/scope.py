@@ -1,7 +1,9 @@
 """A steady picture of input and output for the live oscilloscope.
 
-ngspice runs the circuit until two consecutive periods agree and one period is
-kept: the oscilloscope repeats it. Noise and hum come apart, in `floor`, because
+ngspice runs the circuit until a longer wait no longer changes the spectrum and
+one period is kept: the oscilloscope repeats it. Comparing only neighbouring
+periods is not enough: a slow tail moves little from one to the next, and what
+is left of it looks like distortion. Noise and hum come apart, in `floor`, because
 they do not follow the generator. They are added on the screen as independent
 disturbances; the noise is one random record with the density ngspice computes.
 """
@@ -17,7 +19,9 @@ WAVES = ('sine', 'square', 'triangle', 'note', 'two_tones')
 # Relative strength of the first harmonics of the note, falling like those of a plucked string.
 NOTE = (1, .5, .33, .2, .12, .08)
 POINTS = 512         # samples kept for one period
-PATIENCE = (6, 30, 120)
+PATIENCE = (6, 30, 120, 480)
+SETTLED = 5e-4      # change that ends the wait, relative to the strongest line
+UNSETTLED = 5e-3    # change worth a warning after the longest wait
 RATE = 96000
 
 
@@ -68,7 +72,7 @@ def steady(circuit, probe, options, cancel=None):
     lines[next(i for i, line in enumerate(lines) if line.startswith('wrdata data '))] = \
         f'wrdata data v({plus}{"" if minus == "0" else ","+minus}) v({probe})'
     step = 1/(256*frequency) if cycles == 1 else period/2048
-    settled = False
+    last = None
     for wait in PATIENCE:
         start = math.ceil(wait/cycles)*period
         stop = start+2*period
@@ -77,19 +81,23 @@ def steady(circuit, probe, options, cancel=None):
         t, given, out = np.asarray(rows).T
         grid = start+np.arange(2*POINTS)*period/POINTS
         x, y = np.interp(grid, t, given), np.interp(grid, t, out)
-        before, after = y[:POINTS], y[POINTS:]
-        change = np.abs(after-before).max()
-        settled = change <= max(.01*np.ptp(after), 1e-9)
-        if settled:
+        before, after = np.fft.rfft(y[:POINTS]), np.fft.rfft(y[POINTS:])
+        scale = max(np.abs(after[1:]).max(), 1e-6*POINTS)
+        # A tail as slow as the wait itself can still move by the last step times the wait.
+        left = np.abs(after-before).max()*wait/cycles/scale
+        if last is not None:
+            left = min(left, np.abs(after-last).max()/scale)
+        if left <= SETTLED:
             break
-    x, y = x[POINTS:], after
+        last = after
+    x, y = x[POINTS:], y[POINTS:]
     strength = [np.abs(np.fft.rfft(v))*math.sqrt(2)/POINTS for v in (x, y)]
     top = max(s[1:].max() for s in strength)
     tones = [[k/period, float(strength[0][k]), float(strength[1][k])] for k in range(1, POINTS//4)
              if k/period <= 1e5 and max(s[k] for s in strength) > 1e-4*top]
     result = dict(mode='scope', probe=probe, source=drive.id, unit='Pa' if drive.id[0] == 'G' else 'V',
                   wave=options.get('wave', 'sine'), amplitude=amplitude, frequency=frequency, period_s=period,
-                  settled=bool(settled), input=x.tolist(), output=y.tolist(), lines=tones, rows=[])
+                  settled=bool(left <= UNSETTLED), input=x.tolist(), output=y.tolist(), lines=tones, rows=[])
     if second:
         result['frequency2'] = second
     return result

@@ -41,7 +41,7 @@ Transient measurements include mean, RMS, peak to peak, largest slopes, 10–90 
 
 The figures below the picture are peak-to-peak values, gain of the first line, THD for a sine and signal to noise.
 
-What it is: at each move ngspice solves the circuit until two consecutive periods agree within 1 % and the screen repeats that period. While it computes, the older picture is dimmed. It is not a sound-card instrument and it does not show how a circuit starts or settles: use TRAN for that. If the wave has not settled, a line says so. Two sines are moved to the nearest eighth of the first frequency, so that they repeat together. Noise and hum are computed at the rest point and added to the output: how they mix with a distorted signal is not shown. The noise trace is a random record with the density computed by ngspice.
+What it is: at each move ngspice solves the circuit until waiting longer no longer changes the result, for at most 480 cycles, and the screen repeats that period. While it computes, the older picture is dimmed. It is not a sound-card instrument and it does not show how a circuit starts or settles: use TRAN for that. If the wave has not settled, a line says so and the distortion shown can be far from the final one: use FFT with more settling cycles. Two sines are moved to the nearest eighth of the first frequency, so that they repeat together. Noise and hum are computed at the rest point and added to the output: how they mix with a distorted signal is not shown. The noise trace is a random record with the density computed by ngspice.
 
 ## Noise, hum and signal to noise
 

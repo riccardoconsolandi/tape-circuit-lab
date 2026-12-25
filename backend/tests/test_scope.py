@@ -31,6 +31,29 @@ def test_a_sine_leaves_a_filter_as_the_formula_says(frequency):
     assert np.array(r['input']) == pytest.approx(np.sin(2*np.pi*t), abs=.002)
 
 
+def distortion(r):
+    """In percent, from the lines above the fundamental."""
+    size = {round(f/r['frequency']): out for f, _, out in r['lines']}
+    return 100*math.sqrt(sum(v*v for n, v in size.items() if n > 1))/size[1]
+
+
+@pytest.mark.parametrize('name', ['rc', 'highpass'])
+@pytest.mark.parametrize('frequency', [160, 440, 1000, 1710, 2500, 5000, 8000, 15000])
+def test_the_tail_of_a_filter_is_not_taken_for_distortion(name, frequency):
+    r = look(demo(name), {'amplitude': 1, 'frequency': frequency})
+    assert r['settled']
+    assert distortion(r) < .01
+
+
+@pytest.mark.parametrize('frequency', [100, 1710])
+def test_a_fuzz_with_slow_capacitors_shows_the_distortion_it_settles_to(frequency, monkeypatch):
+    options = {'amplitude': 1, 'frequency': frequency}
+    r = look(demo('fuzz'), options)
+    monkeypatch.setattr('app.scope.PATIENCE', (1920,))
+    assert r['settled']
+    assert distortion(r) == pytest.approx(distortion(look(demo('fuzz'), options)), rel=2e-3)
+
+
 def test_a_square_has_odd_harmonics_and_the_filter_lowers_them():
     r = look(demo('rc'), {'amplitude': 1, 'frequency': 200, 'wave': 'square'})
     lines = {round(f): (a, b) for f, a, b in r['lines']}
