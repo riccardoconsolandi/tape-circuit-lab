@@ -33,6 +33,27 @@ def validate_layouts(c, previous):
     return c
 
 
+def refresh_layouts(c):
+    """A stored circuit with the verdicts of this version instead of those saved with it.
+
+    The rules, the ratings and the hazards change between versions. A board that no
+    longer reads is kept and marked invalid, so its owner can still open the project.
+    """
+    c = c.model_copy(deep=True)
+    for kind, board in c.layouts.items():
+        try:
+            validate_layouts(one := c.model_copy(update=dict(layouts={kind: board})), one)
+        except (ValueError, KeyError, TypeError, IndexError) as exc:
+            from .physical.placement import hazards
+            danger = hazards(c, board)
+            reason = str(exc) if isinstance(exc, ValueError) else 'Stored board cannot be read'
+            board['validation'] = dict(
+                valid=False, connectivity_valid=False, assembly_verified=False, errors=[reason],
+                warnings=danger, hazards=danger, rating_screen=dict(status='not-run', components={}))
+            board['completed'] = []
+    return c
+
+
 def command(c,op,data):
     kind=op.split('_')[1] if op.startswith('generate_') and op.endswith('_layout') else data.get('kind','breadboard')
     b=c.layouts.get(kind)

@@ -1074,9 +1074,11 @@ String axisNumber(num v, num span) {
   final digits = span == 0
       ? 4
       : (math.log(v.abs() / span.abs()) / math.ln10 + 3).ceil().clamp(4, 10);
-  return v.abs() >= 1e4 || v.abs() < 1e-3
+  // A tick just under 10000 rounds up into an exponent: the prefix reads better.
+  final plain = v.toStringAsPrecision(digits);
+  return v.abs() >= 1e4 || v.abs() < 1e-3 || plain.contains('e')
       ? siValue(v, '', digits: digits)
-      : v.toStringAsPrecision(digits);
+      : plain;
 }
 
 class Plot extends CustomPainter {

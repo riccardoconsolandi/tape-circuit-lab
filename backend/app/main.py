@@ -33,7 +33,7 @@ from . import logs
 from .logs import log
 from .presentation import COMMANDS as PRESENTATION_COMMANDS, Presentation
 from .access import ExternalAccess, external_file, activity_detail, reason
-from .workbench import TOOLS, command, validate_layouts
+from .workbench import TOOLS, command, refresh_layouts, validate_layouts
 from threading import Event
 routing={}
 from .persistence import (
@@ -258,6 +258,25 @@ def searched_layout(circuit, job_id, rev):
     return Circuit.model_validate(dict(circuit.model_dump(), layouts={**circuit.layouts, layout['kind']: layout}))
 
 
+draft_check = None
+
+
+async def check_draft():
+    """Once per store: the draft may carry the verdicts of the version that saved it."""
+    global draft_check
+
+    async def refresh(owner):
+        rev, circuit = owner.read()
+        if circuit.layouts:
+            fresh = await asyncio.to_thread(refresh_layouts, circuit)
+            if fresh != circuit:
+                owner.refresh(rev, circuit, fresh)
+
+    if draft_check is None or draft_check[0] is not store or draft_check[1].cancelled():
+        draft_check = store, asyncio.create_task(refresh(store))
+    await asyncio.shield(draft_check[1])
+
+
 async def dispatch(op, data):
     if op in agent_api.OPERATIONS:
         return await agent_api.run(op, data, dispatch, store, jobs)
@@ -302,6 +321,7 @@ async def dispatch(op, data):
             await asyncio.shield(job.task)
         return job.view()
 
+    await check_draft()
     rev, circuit = store.read()
     previous = circuit
     if op == 'state':
@@ -433,7 +453,12 @@ async def dispatch(op, data):
         if store.read()[0] != rev:
             raise Conflict('Revision conflict. Refresh and retry.')
         await asyncio.to_thread(validate_layouts, circuit, previous)
-    rev, circuit = store.change(rev, op, data, circuit, media=media)
+    checked = None
+    if op in ('open', 'recover', 'undo', 'redo'):
+        stored = store.stored(op, data)
+        if stored is not None and stored.layouts:
+            checked = stored, await asyncio.to_thread(refresh_layouts, stored)
+    rev, circuit = store.change(rev, op, data, circuit, media=media, checked=checked)
     notify({'save': 'project.saved', 'open': 'project.opened'}.get(op, 'circuit.updated'))
     if op != 'save':
         for event, extra in changes(previous, circuit, op):

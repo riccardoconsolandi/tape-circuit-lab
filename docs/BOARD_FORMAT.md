@@ -20,4 +20,5 @@ covers both electrical and physical edits.
 Derived validation and score cannot be trusted from imported JSON. Every
 command validates the canonical definition and reconstructs physical
 connectivity, orientation and applicable nominal ratings. Exporting assembly
-instructions revalidates the layout. See [Physical validation](PHYSICAL_VALIDATION.md).
+instructions revalidates the layout. Open, recover, undo, redo and the start of
+the program do the same with the stored boards, without a new revision. See [Physical validation](PHYSICAL_VALIDATION.md).

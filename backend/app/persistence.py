@@ -105,7 +105,26 @@ class Store:
         return dict(circuit.audio.options.model_dump(exclude_none=True),
                     wav=base64.b64encode(self.media(circuit.audio.digest)).decode('ascii'))
 
-    def change(self, rev, op, data, circuit, *, media=None):
+    def stored(self, op, data):
+        """The circuit that open, recover, undo or redo would bring back; None if there is none."""
+        if op == 'open':
+            return self.read(data['name'])[1]
+        if op == 'recover':
+            return self.version(data['target'])
+        row = self.db.execute('SELECT rev FROM timeline WHERE stack=? ORDER BY seq DESC LIMIT 1',
+                              (op,)).fetchone()
+        return self.version(row[0]) if row else None
+
+    def refresh(self, rev, before, after):
+        """Replace the derived verdicts of the draft in place: not an edit, so no new revision."""
+        with self.write():
+            if self.read() == (rev, before):
+                body = after.model_dump_json()
+                self.db.execute("UPDATE projects SET body=? WHERE name='current'", (body,))
+                self.db.execute('UPDATE versions SET body=? WHERE rev=?', (body, rev))
+
+    def change(self, rev, op, data, circuit, *, media=None, checked=None):
+        """`checked` pairs the stored circuit seen before the write with its refreshed copy."""
         with self.write():
             current_revision, previous = self.read()
             if current_revision != rev:
@@ -136,6 +155,10 @@ class Store:
                 self.db.execute('DELETE FROM timeline WHERE seq=?', (row[0],))
             else:
                 self.db.execute("DELETE FROM timeline WHERE stack='redo'")
+            if checked is not None:
+                if circuit != checked[0]:
+                    raise Conflict('Revision conflict. Refresh and retry.')
+                circuit = checked[1]
             if media is not None:
                 if circuit.audio is None or hashlib.sha256(media).hexdigest() != circuit.audio.digest:
                     raise ValueError('WAV digest mismatch')

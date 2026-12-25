@@ -186,6 +186,7 @@ void main() {
     expect(axisNumber(.6626, 1.3), '0.6626');
     expect(axisNumber(1e6, 0), '1 M');
     expect(axisNumber(31622.8, 0), '31.62 k');
+    expect(axisNumber(9999.999999999998, 0), '10 k');
     expect(axisNumber(2e-6, 4e-6), '2 µ');
     // Three ticks 5 µV apart around 4.62 V must not read the same.
     final ticks = {
