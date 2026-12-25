@@ -86,10 +86,11 @@ This run is a candidate gate, not final native release signoff.
 | c1449186 | Every row passed: 1063 backend tests and 17 subtests, 782 Flutter tests | Signed: noise, spectrum, live oscilloscope, typeset formulas. Native rows carried from dbc4022e and d5ae4b5f by the owner's decision ([record](evidence/native-acceptance-c1449186.md)) |
 | 7011fc20 | Every row passed: 1067 backend tests and 17 subtests, 782 Flutter tests | Signed: stored boards checked again when opened, axis label. Cmd+Q, frame rate, oscilloscope and spectrum tried in a native probe ([record](evidence/native-acceptance-7011fc20.md)) |
 | ba748275 | Every row passed: 1067 backend tests and 17 subtests, 784 Flutter tests | Signed: 3D view of large boards from 11 to 59 frames per second ([record](evidence/native-acceptance-ba748275.md)) |
+| 9e6a102b | Every row passed: 1085 backend tests and 17 subtests, 784 Flutter tests | Signed: session with mouse and keyboard on the signed application, oscilloscope settling corrected ([record](evidence/native-acceptance-9e6a102b.md)) |
 
 Measured on a WAV exported from the native window, away from the app: 220 Hz
 through 10 kohm of source resistance, 20 kohm and 100 nF gives a ratio of
 0.23454; the formula gives 0.23442. Details in
 [the native record](evidence/native-editor-final.md).
 
-The release is signed off on ba748275. What was not done is listed in its record.
+The release is signed off on 9e6a102b. What was not done is listed in its record.
