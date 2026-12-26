@@ -187,6 +187,34 @@ class BoardGeometry {
   }
 }
 
+/// Where a label centred on [at] starts: inside [within] when it fits, and in
+/// the first vertical slot that is free of the labels already [taken].
+Offset labelOrigin(Size text, Offset at, {List<Rect>? taken, Size? within}) {
+  Offset inside(Offset o) => within == null
+      ? o
+      : Offset(
+          o.dx.clamp(2, math.max(2.0, within.width - text.width - 2)),
+          o.dy.clamp(2, math.max(2.0, within.height - text.height - 2)),
+        );
+  final first = inside(at - Offset(text.width / 2, text.height / 2));
+  if (taken == null) return first;
+  for (final dy in const [
+    0.0,
+    -14.0,
+    14.0,
+    -28.0,
+    28.0,
+    -42.0,
+    42.0,
+    -56.0,
+    56.0,
+  ]) {
+    final origin = inside(first + Offset(0, dy));
+    if (!taken.any((origin & text).inflate(2).overlaps)) return origin;
+  }
+  return first;
+}
+
 void caption(
   Canvas c,
   String s,
@@ -194,6 +222,7 @@ void caption(
   Color color, {
   double font = 11,
   List<Rect>? taken,
+  Size? within,
 }) {
   final t = TextPainter(
     text: TextSpan(
@@ -206,18 +235,8 @@ void caption(
     ),
     textDirection: TextDirection.ltr,
   )..layout();
-  var origin = at - Offset(t.width / 2, t.height / 2);
-  if (taken != null) {
-    // Keep labels from sitting on top of each other: try nearby vertical slots.
-    for (final dy in const [0.0, -14.0, 14.0, -28.0, 28.0, -42.0, 42.0]) {
-      final box = ((origin + Offset(0, dy)) & t.size).inflate(2);
-      if (!taken.any(box.overlaps)) {
-        origin += Offset(0, dy);
-        break;
-      }
-    }
-    taken.add((origin & t.size).inflate(2));
-  }
+  final origin = labelOrigin(t.size, at, taken: taken, within: within);
+  taken?.add((origin & t.size).inflate(2));
   c.drawRRect(
     RRect.fromRectAndRadius(
       (origin & t.size).inflate(2),
@@ -511,6 +530,7 @@ class PhysicalPainter extends CustomPainter {
           active ? amber : Colors.white,
           font: turrets && !active ? 9 : 11,
           taken: turrets ? null : taken,
+          within: turrets ? null : size,
         );
         if (active && result?['mode'] == 'op') {
           final idx = (result!['nodes'] as List).indexOf(part['a']);
@@ -562,7 +582,13 @@ class PhysicalPainter extends CustomPainter {
       dashed(rect.bottomRight, rect.bottomLeft);
       dashed(rect.bottomLeft, rect.topLeft);
       if (areaLabel != null) {
-        caption(c, areaLabel!, rect.topCenter + const Offset(0, -13), amber);
+        caption(
+          c,
+          areaLabel!,
+          rect.topCenter + const Offset(0, -13),
+          amber,
+          within: size,
+        );
       }
     }
   }
