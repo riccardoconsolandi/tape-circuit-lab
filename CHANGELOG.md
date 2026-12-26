@@ -2,7 +2,7 @@
 
 Initial local linear circuit core, ngspice batch adapter, SQLite revision store, authenticated API, MCP bridge, WebSocket notifications, Flutter desktop editor and reference tests.
 
-## 1.0 (26 December 2026, build 9e6a102b)
+## 1.0 (26 December 2026, build cb9c651a)
 
 - **Live oscilloscope**: a generator (sine, square, triangle, musical note, two sines) with knobs for frequency and amplitude, input and output at the measured node and their spectrum. ngspice solves again at every move. With noise and hum on, both are added to the trace. API and MCP: modes `scope` and `scope_floor`.
 - **FFT / Spectrum** draws signal, harmonics, noise and, with Real conditions, the hum lines on one plot, and gives signal to noise and signal to noise and hum. Results names the parts that make the noise. API and MCP: mode `spectrum`.
@@ -14,6 +14,7 @@ Initial local linear circuit core, ngspice batch adapter, SQLite revision store,
 - Fixed: a project saved by an earlier version opens with its boards checked again, hazards included, instead of the verdict saved with them.
 - The 3D view turns smoothly on large boards.
 - Fixed: the live oscilloscope could show distortion that was only a tail not yet settled.
+- Fixed: the name of a part near the edge of a flat board is no longer cut.
 - Fixed: 10 kHz on a logarithmic axis could read `1.000e+4`.
 - Fixed: closing Signal Lab no longer solves the same audio a second time.
 - The editor has supply rails, test points and free text annotations, a grid step of 10, 20 or 40, three wire widths and a size for notes. File imports a SPICE netlist and View arranges the schematic. Projects gain the optional fields `annotations` and `probes`.
