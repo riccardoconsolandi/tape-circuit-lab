@@ -23,6 +23,16 @@ No cloud, no account, no paid API.
 
 </div>
 
+## Support the project
+
+If you like TAPE Circuit Lab, you can support me through my music:
+
+- **YouTube:** follow [Tape Music Stories](https://www.youtube.com/@tapemusicstories), where I talk about music
+- **Spotify:** [listen to my songs](https://open.spotify.com/intl-it/artist/1RcOYTtSspj76TU4nYK5gu), a new album is coming soon
+
+[![YouTube](https://img.shields.io/badge/YouTube-Tape%20Music%20Stories-FF0000?logo=youtube&logoColor=white)](https://www.youtube.com/@tapemusicstories)
+[![Spotify](https://img.shields.io/badge/Spotify-Listen-1DB954?logo=spotify&logoColor=white)](https://open.spotify.com/intl-it/artist/1RcOYTtSspj76TU4nYK5gu)
+
 ## At a glance
 
 | Draw | Measure | Build |
