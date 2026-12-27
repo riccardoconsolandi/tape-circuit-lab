@@ -1,75 +1,93 @@
 <div align="center">
 
-# TAPE Circuit Lab
+<h1><img src="docs/images/banner.png" alt="TAPE Circuit Lab" width="100%"></h1>
 
 **Draw an analog circuit, simulate it with real ngspice, listen to it, and lay it out on a board.**
 
 A local desktop lab for analog and audio electronics on macOS Apple Silicon.
 No cloud, no account, no paid API.
 
-![Status](https://img.shields.io/badge/status-pre--release-orange)
-![Platform](https://img.shields.io/badge/macOS-Apple%20Silicon-black?logo=apple)
+[![Version](https://img.shields.io/badge/version-1.0-f07820)](CHANGELOG.md)
+![Platform](https://img.shields.io/badge/macOS-Apple%20Silicon-13204a?logo=apple)
+![Engine](https://img.shields.io/badge/engine-ngspice%2047-189090)
 ![Flutter](https://img.shields.io/badge/Flutter-desktop-02569B?logo=flutter)
 ![Python](https://img.shields.io/badge/Python-3.13-3776AB?logo=python&logoColor=white)
-![FastAPI](https://img.shields.io/badge/FastAPI-local%20only-009688?logo=fastapi&logoColor=white)
-![ngspice](https://img.shields.io/badge/engine-ngspice%2047-2ea44f)
 ![MCP](https://img.shields.io/badge/MCP-ready-6E56CF)
 [![License](https://img.shields.io/badge/license-GPL--3.0-blue)](LICENSE)
 
-[Features](#-features) · [Tube Screamer](#-showcase-a-tube-screamer-from-schematic-to-board) · [Valves](#-valves-and-high-voltage) · [Screenshots](#-more-windows) · [Getting started](#-getting-started) · [Architecture](#-architecture) · [Docs](#-documentation) · [Status](#-project-status)
+[**Download**](../../releases/latest) · [Features](#features) · [Tube Screamer](#from-schematic-to-board-a-tube-screamer) · [Valves](#valves-and-high-voltage) · [Getting started](#getting-started) · [Architecture](#architecture) · [Documentation](#documentation) · [Safety](#limits-and-safety)
 
-<img src="docs/images/ts-waveform.png" alt="Tube Screamer schematic and its clipped output for a 1 kHz sine" width="820">
+<img src="docs/images/oscilloscope.png" alt="Tube Screamer schematic with the live oscilloscope: input, clipped output and spectrum" width="860">
 
-<sub>A Tube Screamer teaching circuit and its output for a 1 kHz, 1 V sine, computed by ngspice. The interface is available in English and Italian.</sub>
+<sub>A Tube Screamer teaching circuit under the live oscilloscope: 440 Hz, 1 V in, 20.7 % distortion out, computed by ngspice.</sub>
 
 </div>
 
----
+## At a glance
 
-## ✨ Features
+| Draw | Measure | Build |
+|---|---|---|
+| Schematic editor with undo, revisions and an electrical check that explains itself | Live oscilloscope, frequency response, spectrum, distortion, noise and hum | Breadboard, perfboard, stripboard and turret board, in 2D and 3D |
+| 53 teaching circuits, from Ohm's law to a two-tube amplifier | WAV files played through the circuit, with A/B listening | Parts list, step-by-step assembly, cut size and printable drawings |
 
-### 🔌 Schematic editor
-- Place, move, rotate and wire parts, with junctions, net labels, zoom, pan and inspector
-- Undo/redo, revision history, autosave and recovery
-- Electrical check that explains what is wrong and shows the parts involved
-- Resistors, capacitors, inductors, potentiometers, diodes, BJTs, JFETs, MOSFETs, op amps, didactic tube models, switches, connectors and transformers
-- Import of numeric `.model` cards and linear three-pin subcircuits, with source and usage terms recorded
+The interface is in English and Italian, with light and dark themes, a Beginner and an Expert mode, and a guided tutorial.
 
-### 📈 Simulation and measurement
-- Operating point, DC sweep, AC (magnitude and phase), transient, noise
+## Features
+
+### Schematic editor
+
+- Place, move, rotate and wire parts, with supply rails, test points, notes and net labels
+- Undo and redo, revision history, autosave and recovery
+- Resistors, capacitors, inductors, potentiometers, transformers, diodes, BJTs, JFETs, MOSFETs, op amps and teaching valve models
+- Loudspeakers, microphones, jacks, XLR, RCA and meters
+- Import of `.model` files and of a documented subset of SPICE netlists; no pasted directive is ever run
+- **Information** on any part opens a short lesson: theory, formulas, types and use
+
+### Simulation and measurement
+
+- **Live oscilloscope**: turn frequency and amplitude, and ngspice solves the circuit again
+- Operating point, DC sweep, AC magnitude and phase, transient, noise
+- Spectrum with signal, harmonics and noise together, THD, IMD, impedance, headroom, power and energy
 - Parameter and temperature sweeps, Monte Carlo, sensitivity, curve families
-- FFT, THD, IMD, input and output impedance, headroom, power and energy
 - Symbolic transfer function `H(s)` with poles and zeros for supported linear circuits
-- Live simulation while you turn a value, plus probe panels on any net
+- **Smart Probe** panels on any net, in frequency or in time
 
-### 🎧 Audio
+### Hum and grounding
+
+- Mains supply and signal solved together, with real ground wires, earth loops, nearby wires and transformer fields
+- Ranks where the hum comes from, tries the corrections one by one and compares before and after
+
+### Audio
+
 - Feed a WAV file into the circuit as an electrical source and render it offline
-- A/B comparison between dry and processed signal
+- Compare dry and processed sound at the same loudness
 - Export 24-bit listening audio, or raw volts for measurement
 
-### 🛠️ From schematic to board
-- Breadboard, perfboard, stripboard and turret board layouts checked against the schematic
-- 3D view, package and pinout cards, bill of materials, assembly steps
-- 208 packages, 154 of them documented from manufacturer datasheets with size and the voltage, current, power or temperature limits those state
-- Parts that cannot take the circuit's voltage or power are hidden, and the board and 3D view use the size of the part chosen
-- Board size and cut estimate, printable drawings and reports in English or Italian, with the hazard warnings first when a circuit is dangerous
+### From schematic to board
 
-### 🤖 AI-friendly
-- A built-in **MCP server** lets an AI assistant read, edit and simulate the same project you see on screen
+- Four board types checked against the schematic, with a 3D view, pinout cards and assembly steps
+- 208 packages, 154 of them documented from datasheets
+- Parts that cannot take the circuit's voltage or power are hidden
+- Board size and cut estimate, printable drawings and reports, hazard warnings first when a circuit is dangerous
+
+### Works with AI assistants
+
+- A built-in **MCP server** lets an assistant read, edit and simulate the project you see on screen
+- Access is off until you turn it on, read-only or with editing, and can be revoked at any time
 - Every change goes through revision checks, so two editors cannot silently overwrite each other
 
-## 🎸 Showcase: a Tube Screamer, from schematic to board
+| Hum, with its causes | A short lesson on every part |
+|:---:|:---:|
+| <img src="docs/images/hum.png" alt="Hum and grounding window with total hum, causes and spectrum" width="430"> | <img src="docs/images/lesson.png" alt="Triode lesson with its typeset formulas" width="370"> |
 
-Open **Examples → Tube Screamer, powered op amp**, then follow the same circuit all the way.
+## From schematic to board: a Tube Screamer
+
+Open **Examples → More examples → Tube Screamer, powered op amp**, then follow the same circuit all the way.
 
 | Frequency response | Harmonics at 1 kHz |
 |:---:|:---:|
-| <img src="docs/images/ts-ac.png" alt="Magnitude and phase of the Tube Screamer against frequency" width="420"> | <img src="docs/images/ts-fft.png" alt="Spectrum of the output with its harmonics" width="420"> |
-
-With a 1 V sine at 1 kHz the Signal Lab reports 11.7 % total harmonic distortion.
-
-| On a breadboard | On a perfboard |
-|:---:|:---:|
+| <img src="docs/images/ts-ac.png" alt="Magnitude and phase of the Tube Screamer against frequency" width="420"> | <img src="docs/images/ts-fft.png" alt="Spectrum of the output with signal, harmonics and noise" width="420"> |
+| **On a breadboard** | **On a perfboard** |
 | <img src="docs/images/ts-breadboard-3d.png" alt="3D view of the Tube Screamer on a breadboard" width="380"> | <img src="docs/images/ts-perfboard.png" alt="Top view of the perfboard layout" width="320"> |
 
 <p align="center"><img src="docs/images/ts-perfboard-3d.png" alt="3D view of the Tube Screamer soldered on a perfboard, with its potentiometers beside it" width="700"></p>
@@ -77,31 +95,37 @@ With a 1 V sine at 1 kHz the Signal Lab reports 11.7 % total harmonic distortion
 > [!IMPORTANT]
 > This is a teaching variant: the op amp, diodes and transistors are simplified models, so the curves are not a prediction of the real pedal. Automatic layouts are a starting point, wire routes in 3D are indicative, and the app lists the places where a jumper may collide with a part.
 
-## 🔥 Valves and high voltage
+## Valves and high voltage
 
-Triodes, pentodes and output transformers have their own symbols and 3D bodies. Choose a documented valve and the board view shows it at its datasheet size.
+Triodes, pentodes and output transformers have their own symbols and 3D bodies. A circuit like this one keeps a large warning on screen, gets no breadboard, and offers only parts rated for its voltage.
 
-<p align="center"><img src="docs/images/valve-schematic.png" alt="EL34 output stage at 300 V with the permanent danger alert" width="760"></p>
+<p align="center"><img src="docs/images/valve-schematic.png" alt="Two-tube amplifier with its 200 V supply winding and the permanent danger alert" width="800"></p>
 
-<p align="center"><img src="docs/images/valve-3d.png" alt="3D view of the stage with the EL34, the 450 V capacitor and the transformer beside the board" width="560"></p>
+<p align="center"><img src="docs/images/valve-3d.png" alt="3D view of an EL34 stage with a 450 V capacitor and the transformer beside the board" width="520"></p>
 
-A circuit like this keeps a large warning on screen, gets no breadboard, and offers only capacitors, resistors, diodes and transistors rated for its voltage: here 109 capacitor packages are hidden for the main filter capacitor and a 450 V part remains. The valve models are generic, not the EL34, so check currents and power around a valve against its datasheet.
+<p align="center"><sub>Above, the two-tube amplifier of the examples. Below, an EL34 stage with the valve at its datasheet size.</sub></p>
 
-## 📸 More windows
+The valve models are generic, not a commercial type, so check currents and power around a valve against its datasheet.
 
-| Signal Lab | Live simulation |
-|:---:|:---:|
-| <img src="docs/images/signal-lab.png" alt="Signal Lab with analysis settings and theoretical preview" width="420"> | <img src="docs/images/live-simulation.png" alt="Live simulation options" width="420"> |
-| **Board size and cut** | **Electrical check** |
-| <img src="docs/images/board-cut.png" alt="Estimated board size and cutting margins" width="420"> | <img src="docs/images/electrical-check.png" alt="List of problems found in a schematic" width="420"> |
+## Getting started
 
-<sub>All pictures on this page are rendered by the automated interface tests, not photographed from the packaged app.</sub>
+### Download
 
-## 🚀 Getting started
+1. Get the zip from the [latest release](../../releases/latest) and open it.
+2. Install Python 3.13 and ngspice, if they are missing: the app uses the ones on the Mac.
+3. Open **TAPE Circuit Lab.app**. It is not notarized by Apple: if macOS blocks it, allow it in **System Settings → Privacy & Security**.
 
-The app is built from source. There is no installer and nothing is downloaded at launch.
+Nothing is downloaded at launch.
 
-### Requirements
+### Your first circuit in one minute
+
+1. **Examples → RC low-pass filter**
+2. Select `V(out)` and press **AC**
+3. Press **Pin trace**, change `R1` to `20k`, run **AC** again and compare the two curves
+
+New to electronics? Press **Tutorial**: it lights what to click, from an empty sheet to a mounted board.
+
+### Build from source
 
 | Component | Used for |
 |---|---|
@@ -111,12 +135,7 @@ The app is built from source. There is no installer and nothing is downloaded at
 | Flutter and Xcode | building the editor |
 | Packages in [`backend/requirements.txt`](backend/requirements.txt) | expected in `backend/.venv` |
 
-Python is found through the `TAPE_PYTHON` variable, an untracked `.python-path` file, the project environment or the usual install locations.
-
-> [!NOTE]
-> A fresh clone builds once the Flutter packages are resolved (`flutter pub get --enforce-lockfile` in `frontend`) and the Python environment is prepared; the build script copies `backend/.venv` and `backend/.local-packages` into the app.
-
-### Build and run
+Python is found through the `TAPE_PYTHON` variable, an untracked `.python-path` file, the project environment or the usual install locations. A fresh clone builds once the Flutter packages are resolved (`flutter pub get --enforce-lockfile` in `frontend`) and the Python environment is prepared.
 
 ```bash
 ./scripts/build-local.sh
@@ -124,15 +143,8 @@ Python is found through the `TAPE_PYTHON` variable, an untracked `.python-path` 
 
 Then open **TAPE Circuit Lab.app**, or run `./Start.command`. Use one launcher at a time and keep the app inside the project folder.
 
-### Your first circuit in one minute
-
-1. **Examples → RC low-pass filter**
-2. Select `V(out)` and press **AC**
-3. Press **Pin trace**, change `R1` to `20k`, run **AC** again and compare the two curves
-
-There are 53 ready-made teaching circuits in [`examples/teaching`](examples/teaching), from Ohm's law to an overdrive, a Sallen-Key filter and a tube stage.
-
-### Command line
+<details>
+<summary><b>Command line</b></summary>
 
 | Command | Purpose |
 |---|---|
@@ -145,7 +157,9 @@ There are 53 ready-made teaching circuits in [`examples/teaching`](examples/teac
 | `scripts/verify-local.sh` | tests, analyzer, integrations and native build |
 | `scripts/clean-temporary.sh` | list test caches; `--yes` removes them |
 
-## 🏗 Architecture
+</details>
+
+## Architecture
 
 ```mermaid
 flowchart LR
@@ -158,7 +172,7 @@ flowchart LR
 
 The backend is the single source of truth: the editor and the MCP bridge use the same validated operations. Project files cannot run arbitrary SPICE directives.
 
-## 📚 Documentation
+## Documentation
 
 | | |
 |---|---|
@@ -168,20 +182,20 @@ The backend is the single source of truth: the editor and the MCP bridge use the
 | [Specification](docs/PRODUCT_SPEC.md) | [Known limits](docs/BUGS.md) |
 | [Component datasheets](docs/datasheets/INDEX.md) | [Design decisions](docs/DECISIONS.md) |
 
-## 🚧 Project status
+## Project status
 
-**Version 1.0.** The automated release gate and the native record agree on one build. What was not looked at by hand is listed in the [record](docs/evidence/native-acceptance-cb9c651a.md). See [acceptance criteria](docs/ACCEPTANCE_CRITERIA.md) and [traceability](docs/TRACEABILITY.md).
+**Version 1.0.** The automated release gate passed on this build: 1085 backend tests and 787 Flutter tests, with live checks against ngspice. What was not tried by hand is listed in the [record](docs/evidence/native-acceptance-cb9c651a.md). See the [changelog](CHANGELOG.md), [acceptance criteria](docs/ACCEPTANCE_CRITERIA.md) and [traceability](docs/TRACEABILITY.md).
 
 Next on the list: more transformers, inductors and wirewound resistors in the component library ([wider plan](docs/COMPONENT_EXPANSION_PLAN.md)).
 
-## ⚠️ Limits and safety
+## Limits and safety
 
 - A simulation is not a laboratory measurement. Models are simplified, and several are generic and describe no commercial part.
 - Board checks cover connectivity and nominal ratings only. They do not establish that a real build is mechanically sound or electrically safe.
 - **Tube, mains and above-24 V circuits can kill.** The app keeps a large alert on screen and refuses a breadboard for them. Their perfboard, stripboard and turret board layouts are study drawings: solder a real build on a board rated for its voltage and current (see [high-voltage supports](docs/HIGH_VOLTAGE_SUPPORT.md)).
 - Never share the `.session` file: it contains the local access token.
 
-## 📄 License
+## License
 
 TAPE Circuit Lab is free software under the [GNU General Public License, version 3](LICENSE) (`GPL-3.0-only`). You may use, study, change and share it, also commercially; if you distribute it or a modified version, you must provide the source under the same license. It comes with **no warranty**.
 
