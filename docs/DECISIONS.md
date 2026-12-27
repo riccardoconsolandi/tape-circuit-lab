@@ -89,7 +89,7 @@ Requested by the project owner for tube and high-voltage circuits.
 Asked directly by the project owner: real parts with real sizes, voltage,
 current, power and temperature limits; parts that cannot work in the circuit
 disappear from the list; board and 3D sizes follow the chosen part. This is
-separate from `docs/COMPONENT_EXPANSION_PLAN.md`, still awaiting approval.
+separate from the component expansion plan, still awaiting approval.
 
 - 133 entries added to `library/packages/catalog.json`; none renamed or changed.
   Each has a source link and ratings read from that datasheet. Humidity is left
@@ -167,7 +167,7 @@ as it is accepted, at most three run at once and a fourth request is refused wit
 "All simulation slots busy", so nothing ever waits in a queue.
 
 **Repository tree, §5.** The tree of the section is indicative. Interface rules
-are in `UI_UX_3D_SPECIFICATION.md` and `design_system/tokens.dart`, so there is
+are in `design_system/tokens.dart`, so there is
 no separate `UI_GUIDELINES.md`. `.env.example` lists the optional variables; the
 app does not load a `.env` file.
 

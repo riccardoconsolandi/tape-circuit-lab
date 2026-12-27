@@ -1,6 +1,6 @@
 # Numerical validation · ngspice 47
 
-The historical baselines were rerun. Use the [verbose regression](evidence/regression.txt), [live measurements](evidence/live.txt) and [independent derivations](PHYSICS.md) together. Values below are circuit-model predictions. Bench accuracy, part spread beyond the configured experiment and listening quality require independent measurements.
+The historical baselines were rerun. The [independent derivations](PHYSICS.md) explain the expected values. Values below are circuit-model predictions. Bench accuracy, part spread beyond the configured experiment and listening quality require independent measurements.
 
 ## What these tests validate
 

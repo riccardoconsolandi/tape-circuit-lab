@@ -20,9 +20,6 @@ projects/
 
 # Old logs, trials and superseded files, kept on this machine only
 /_archive/
-# Written again by scripts/verify_release.py on every run
-docs/evidence/release-*.txt
-docs/evidence/native-*/
 
 # Local machine and tool state
 .python-path
@@ -42,3 +39,24 @@ docs/datasheets/*.pdf
 # Left by an interrupted test run
 /tmp*/
 /tape-test-*/
+# Working diaries, plans and assistant instructions, kept on this machine only
+/AGENTS.md
+/CLAUDE.md
+/docs/PROGRESS.md
+/docs/TASKS.md
+/docs/PLANS.md
+/docs/ROADMAP.md
+/docs/GAP_ANALYSIS.md
+/docs/REQUIREMENT_AUDIT.md
+/docs/IMPLEMENTATION_STATUS.md
+/docs/USABILITY_AI_BOARD_PLAN.md
+/docs/MULTI_TERMINAL_PACKAGE_DESIGN.md
+/docs/macos-checklist.md
+# Test records, signoffs, defect ledger and requirement tracking
+/docs/evidence/
+/docs/ACCEPTANCE_CRITERIA.md
+/docs/TRACEABILITY.md
+/docs/BUGS.md
+/docs/COMPONENT_EXPANSION_PLAN*.md
+/docs/UI_UX_3D_SPECIFICATION.md
+/docs/SMART_PROBE_SPECIFICATION.md

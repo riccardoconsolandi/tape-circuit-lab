@@ -1,6 +1,6 @@
 // Measured, not asserted against targets: the figures are printed and the
 // limits below only guard against a hang. Fixtures are real layouts produced by
-// the backend for RC ladders (scripts in docs/evidence/rc-3d-benchmark.md).
+// the backend for RC ladders.
 //
 // `flutter test` runs the Dart VM in debug/JIT mode without a GPU, so this is
 // the CPU cost of building and recording a frame, not a displayed frame rate.

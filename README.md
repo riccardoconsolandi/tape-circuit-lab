@@ -15,7 +15,7 @@ No cloud, no account, no paid API.
 ![MCP](https://img.shields.io/badge/MCP-ready-6E56CF)
 [![License](https://img.shields.io/badge/license-GPL--3.0-blue)](LICENSE)
 
-[**Download**](../../releases/latest) · [Features](#features) · [Tube Screamer](#from-schematic-to-board-a-tube-screamer) · [Valves](#valves-and-high-voltage) · [Getting started](#getting-started) · [Architecture](#architecture) · [Documentation](#documentation) · [Safety](#limits-and-safety)
+[**Download**](../../releases/latest) · [Features](#features) · [Tube Screamer](#from-schematic-to-board-a-tube-screamer) · [Valves](#valves-and-high-voltage) · [Getting started](#getting-started) · [Install](docs/INSTALL.md) · [Architecture](#architecture) · [Documentation](#documentation) · [Safety](#limits-and-safety)
 
 <img src="docs/images/oscilloscope.png" alt="Tube Screamer schematic with the live oscilloscope: input, clipped output and spectrum" width="860">
 
@@ -109,13 +109,15 @@ The valve models are generic, not a commercial type, so check currents and power
 
 ## Getting started
 
-### Download
+### Install
+
+Step-by-step guide for Mac, and what to know on Windows: [English](docs/INSTALL.md) · [Italiano](docs/INSTALL.it.md). In short:
 
 1. Get the zip from the [latest release](../../releases/latest) and open it.
 2. Install Python 3.13 and ngspice, if they are missing: the app uses the ones on the Mac.
 3. Open **TAPE Circuit Lab.app**. It is not notarized by Apple: if macOS blocks it, allow it in **System Settings → Privacy & Security**.
 
-Nothing is downloaded at launch.
+Nothing is downloaded at launch. There is no Windows version yet.
 
 ### Your first circuit in one minute
 
@@ -176,17 +178,18 @@ The backend is the single source of truth: the editor and the MCP bridge use the
 
 | | |
 |---|---|
+| [Installation](docs/INSTALL.md) | [Validation and model limits](docs/VALIDATION_REPORT.md) |
 | [User guide](docs/USER_MANUAL.md) | [Examples and models](docs/COMPONENT_LIBRARY.md) |
 | [MCP configuration](docs/MCP.md) | [HTTP and WebSocket API](docs/API.md) |
 | [Architecture](docs/architecture.md) | [Numerical validation](docs/NUMERICAL_VALIDATION.md) |
-| [Specification](docs/PRODUCT_SPEC.md) | [Known limits](docs/BUGS.md) |
+| [Specification](docs/PRODUCT_SPEC.md) | [Hum and grounding](docs/HUM_AND_GROUNDING.md) |
 | [Component datasheets](docs/datasheets/INDEX.md) | [Design decisions](docs/DECISIONS.md) |
 
 ## Project status
 
-**Version 1.0.** The automated release gate passed on this build: 1085 backend tests and 787 Flutter tests, with live checks against ngspice. What was not tried by hand is listed in the [record](docs/evidence/native-acceptance-cb9c651a.md). See the [changelog](CHANGELOG.md), [acceptance criteria](docs/ACCEPTANCE_CRITERIA.md) and [traceability](docs/TRACEABILITY.md).
+**Version 1.0**, for Mac with Apple Silicon. Before the release 1085 backend tests and 787 Flutter tests passed, with live checks against ngspice. See the [changelog](CHANGELOG.md) and the [model limits](docs/VALIDATION_REPORT.md).
 
-Next on the list: more transformers, inductors and wirewound resistors in the component library ([wider plan](docs/COMPONENT_EXPANSION_PLAN.md)).
+Next on the list: more transformers, inductors and wirewound resistors in the component library.
 
 ## Limits and safety
 
@@ -194,6 +197,10 @@ Next on the list: more transformers, inductors and wirewound resistors in the co
 - Board checks cover connectivity and nominal ratings only. They do not establish that a real build is mechanically sound or electrically safe.
 - **Tube, mains and above-24 V circuits can kill.** The app keeps a large alert on screen and refuses a breadboard for them. Their perfboard, stripboard and turret board layouts are study drawings: solder a real build on a board rated for its voltage and current (see [high-voltage supports](docs/HIGH_VOLTAGE_SUPPORT.md)).
 - Never share the `.session` file: it contains the local access token.
+
+## Credits
+
+Designed and directed by its author, who used artificial intelligence tools to help write the code, the tests and the documentation. The checks behind the results are in the [validation report](docs/VALIDATION_REPORT.md).
 
 ## License
 

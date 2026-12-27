@@ -5,8 +5,8 @@ Standard library only. Runs the real backend suite (ngspice), MCP live check,
 Flutter analyzer and tests, the isolated editor integration, the documentation
 set, and the native bundle. Use --full to rebuild the bundle before bundle verification,
 --automated-only to omit native signoff, and --quick to skip the slow integration runs (never valid for release).
-Manual checks are recorded in docs/evidence/manual-checks.md and are listed,
-not simulated, by this script.
+Checks by hand are read from docs/evidence/native-release-signoff.json, not simulated. That record and the
+traceability table stay on the release machine: in a clone use --automated-only.
 """
 import hashlib
 import json
@@ -52,21 +52,16 @@ def check(name, ok, detail=''):
 
 
 def docs_and_files():
-    required = ['AGENTS.md', 'README.md', 'Start.command', 'docs/PRODUCT_SPEC.md', 'docs/PLANS.md',
-                'docs/ROADMAP.md', 'docs/TASKS.md', 'docs/PROGRESS.md', 'docs/ACCEPTANCE_CRITERIA.md',
-                'docs/BUGS.md', 'docs/DECISIONS.md', 'docs/VALIDATION_REPORT.md', 'docs/USER_MANUAL.md',
-                'docs/MCP.md', 'docs/API.md', 'docs/COMPONENT_LIBRARY.md', 'docs/physical-specification.md',
-                'CLAUDE.md', 'CHANGELOG.md', 'docs/TRACEABILITY.md', 'docs/UI_UX_3D_SPECIFICATION.md',
-                'docs/SMART_PROBE_SPECIFICATION.md',
-                'scripts/mcp.py', 'scripts/live_check.py']
+    required = ['README.md', 'LICENSE', 'CHANGELOG.md', 'Start.command', 'docs/INSTALL.md', 'docs/INSTALL.it.md',
+                'docs/USER_MANUAL.md', 'docs/PRODUCT_SPEC.md', 'docs/specification.md',
+                'docs/physical-specification.md', 'docs/VALIDATION_REPORT.md', 'docs/DECISIONS.md', 'docs/MCP.md', 'docs/API.md',
+                'docs/COMPONENT_LIBRARY.md', 'scripts/mcp.py', 'scripts/live_check.py']
     missing = [f for f in required if not (ROOT / f).is_file()]
     check('required-files', not missing, 'missing: ' + ', '.join(missing) if missing else f'{len(required)} present')
     # No temporary Starlette fallback may remain: FastAPI must import.
     leftovers = [str(p.relative_to(ROOT)) for p in (ROOT / 'backend' / 'app').rglob('*.py')
                  if re.search(r'fallback.*starlette|starlette.*fallback', p.read_text(), re.I)]
     check('no-starlette-fallback', not leftovers, ', '.join(leftovers))
-    # Ledger labels and old manual logs are not proof for this build.
-    check('traceability-documented', (ROOT/'docs/TRACEABILITY.md').is_file())
 
 
 # Text that would identify the author, a machine or an account in a published copy.

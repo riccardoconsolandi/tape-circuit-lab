@@ -49,8 +49,7 @@ across a 100-ohm resistor in a 10 V divider. It then lowers rating limits to
 4 V, 40 mA and 200 mW and requires every threshold to fail. Additional
 negative cases cover reversed electrolytic nominal bias, incompatible SPICE
 family, documented MOSFET gate-source overvoltage, and a 100 V nominal
-node produced by a 1 mA current source and 100 kohm resistor. See
-[evidence/physical-consolidation.txt](evidence/physical-consolidation.txt).
+node produced by a 1 mA current source and 100 kohm resistor.
 
 ### Multi-terminal physical integration
 

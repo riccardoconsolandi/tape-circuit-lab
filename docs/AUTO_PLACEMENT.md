@@ -23,8 +23,7 @@ AC results must be exactly equal before and after the extraction.
 |49|Perfboard|24 × 20|0.0623|72|0|94|337.77|
 |49|Stripboard|24 × 20|0.0785|56|64|50|258.39|
 
-* Single local measurement including nominal OP screening; not a hardware performance guarantee. Raw evidence in
-[physical-routing-scale.txt](evidence/physical-routing-scale.txt).
+* Single local measurement including nominal OP screening; not a hardware performance guarantee.
 
 The 39-part Tube Screamer demonstrates the opposite constraint: its ideal
 three-terminal op amp cannot be converted into a physical DIP with eight pins
