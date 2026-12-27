@@ -7,7 +7,7 @@
 A local desktop lab for analog and audio electronics on macOS Apple Silicon.
 No cloud, no account, no paid API.
 
-[![Version](https://img.shields.io/badge/version-1.0-f07820)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-1.1-f07820)](CHANGELOG.md)
 ![Platform](https://img.shields.io/badge/macOS-Apple%20Silicon-13204a?logo=apple)
 ![Engine](https://img.shields.io/badge/engine-ngspice%2047-189090)
 ![Flutter](https://img.shields.io/badge/Flutter-desktop-02569B?logo=flutter)
@@ -197,7 +197,7 @@ The backend is the single source of truth: the editor and the MCP bridge use the
 
 ## Project status
 
-**Version 1.0**, for Mac with Apple Silicon. Before the release 1085 backend tests and 787 Flutter tests passed, with live checks against ngspice. See the [changelog](CHANGELOG.md) and the [model limits](docs/VALIDATION_REPORT.md).
+**Version 1.1**, for Mac with Apple Silicon. Before the release 1120 backend tests and 789 Flutter tests passed, with live checks against ngspice. See the [changelog](CHANGELOG.md) and the [model limits](docs/VALIDATION_REPORT.md).
 
 Next on the list: more transformers, inductors and wirewound resistors in the component library.
 

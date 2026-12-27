@@ -141,7 +141,7 @@ def document():
     return {
         'openapi': '3.1.0',
         'info': {
-            'title': 'TAPE Circuit Lab local API', 'version': '1.0',
+            'title': 'TAPE Circuit Lab local API', 'version': '1.1',
             'description': 'Loopback only. POST a JSON object. Each operation is also served at '
                            '/api/v1/{tag}/{operation}. The port and the credential are described '
                            'in docs/API.md and docs/MCP.md.',

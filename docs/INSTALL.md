@@ -2,7 +2,7 @@
 
 [Italiano](INSTALL.it.md)
 
-| Your computer | Can it run version 1.0? |
+| Your computer | Can it run version 1.1? |
 |---|---|
 | Mac with Apple Silicon (M1 or later), macOS 14 or later | Yes |
 | Mac with an Intel processor | No |
@@ -38,7 +38,7 @@ Python must be 3.13: another version does not work. ngspice was tested in versio
 ### 2. Download the app
 
 1. Open the [latest release](../../../releases/latest). If GitHub answers *404*, sign in with an account that can see this repository.
-2. Under **Assets**, download `TAPE-Circuit-Lab-1.0-macOS-arm64.zip`. **Source code** is not the app.
+2. Under **Assets**, download the file whose name ends in `macOS-arm64.zip`. **Source code** is not the app.
 3. Double-click the zip, then move **TAPE Circuit Lab** to **Applications**.
 
 ### 3. Open it the first time
