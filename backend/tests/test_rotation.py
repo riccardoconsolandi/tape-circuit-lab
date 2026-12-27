@@ -8,7 +8,7 @@ def capacitor_at(hole, rotation):
     circuit = demo('rc')
     board = execute(circuit, None, 'create_physical_layout', dict(kind='breadboard'))
     board = execute(circuit, board, 'place_component',
-                    dict(kind='breadboard', id='C1', hole=hole, rotation=rotation))
+                    dict(kind='breadboard', id='C1', hole=hole, rotation=rotation, package='ceramic'))
     return circuit, board
 
 

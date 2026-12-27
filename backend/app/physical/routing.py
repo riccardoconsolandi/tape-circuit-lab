@@ -4,6 +4,7 @@ import time
 
 import numpy as np
 from collections import defaultdict
+from .arrangement import FINALISTS, SLACK, bodies, plan, rank, trade
 from .boards import blank, definition, larger
 from .connectivity import Conductors, intended, contacts
 from .placement import placement, validate, exclusions, geometry, box, overlap, usable, refusal
@@ -12,29 +13,68 @@ from .selection import needs, recommend, suits
 
 
 def locate(circuit, board, check, parallel):
-    holes = board['holes']
-    index = {tuple(v):h for h,v in holes.items()}
-    offsets = board['kind']=='stripboard' and board['direction']=='vertical'
-    linewise = 90 if offsets else 0
+    """Fill the most compact rectangle; without one, take any free place on the board."""
+    index = {tuple(v):h for h,v in board['holes'].items()}
+    along = board['kind']=='stripboard' and board['direction']=='vertical'
+    linewise = 90 if along else 0
     rotation = linewise if parallel else 90-linewise
-    used = [box(board,v) for v in board['placements'].values()]
+    fixed = dict(board['placements'])
+    body_mm = bodies(circuit,board)
+    found = []
+    for order, width in plan(circuit,board,rotation,index,body_mm):
+        board['placements'] = dict(fixed)
+        try:
+            fill(order,board,check,rotation,index,body_mm,width)
+        except ValueError:
+            continue
+        found.append((rank(board),len(found),board['placements']))
+    if not found:
+        board['placements'] = dict(fixed)
+        fill(circuit.parts,board,check,rotation,index,body_mm)
+        return
+    # Among rectangles of nearly the same size, the one with the shortest connections.
+    found.sort(key=lambda f:f[:2])
+    slack = math.inf if board['kind']=='breadboard' else found[0][0]*(1+SLACK)
+    best = None
+    for size, _, placements in found[:FINALISTS]:
+        if size>slack:
+            break
+        board['placements'] = placements
+        wires = trade(circuit,board,fixed,index,check,body_mm)
+        if best is None or wires<best[0]:
+            best = wires,board['placements']
+    board['placements'] = best[1]
+
+
+# The board ends this many pitches beyond its outer holes.
+EDGE = .51
+
+
+def fill(parts, board, check, rotation, index, body_mm, width=None):
+    """First free place for each part: by rows within `width` columns, or diagonally from the corner."""
+    holes = board['holes']
+    used = [box(board,v,body_mm[i]) for i,v in board['placements'].items()]
     graph = Conductors(board)
-    labels = intended(circuit)
-    claimed = {graph.root(h):labels[t] for t,h in contacts(board).items()}
+    claimed = {graph.root(h):None for h in contacts(board).values()}
     rail = {h for group in board['power'].values() for h in group}
     # Fill one board before the next, each from its top left corner.
     each = (max(x for x,_ in holes.values())+3)//board['copies']
     candidates = sorted((h for h in holes if h not in rail),
-                        key=lambda h:(holes[h][0]//each,holes[h][1]+holes[h][0]))
+                        key=lambda h:(holes[h][0]//each,holes[h][1]+holes[h][0]) if width is None else
+                        (holes[h][0]//each,holes[h][1],holes[h][0]))
+    if width is not None and board['copies']==1 and board['kind']!='breadboard':
+        candidates = [h for h in candidates if holes[h][0]<width]
+    # Bodies stay on the board. Without room for that, the last resort lets them reach over its edge.
+    inside = width is not None and board['kind']!='breadboard'
     # Bodies and claimed contacts only grow: a spot refused once to a package stays refused.
     tried, causes = {}, {}
-    for p in circuit.parts:
+    for p in parts:
         if p.id in board['placements']:
             continue
         pkg = package_for(p,board.get('packages',{}).get(p.id))
         if not usable(pkg, board['kind']):
             raise ValueError(refusal(p, pkg, board['kind']))
-        shape = (pkg['package_id'],tuple(p.pin_keys()))
+        shape = (pkg['package_id'],tuple(p.pin_keys()),tuple(body_mm[p.id] or ()))
         cause = causes.get(shape,'insufficient space')
         rotations = [0,180] if pkg['package_type']=='DIP' and board['kind']=='breadboard' else [rotation]
         for n in range(tried.get(shape,0),len(candidates)*len(rotations)):
@@ -49,7 +89,14 @@ def locate(circuit, board, check, parallel):
                 continue
             if rail.intersection(pl['pins'].values()):
                 continue
-            area = box(board,pl)
+            if width is not None and board['cols']>width and any(holes[a][0]>=width for a in pl['pins'].values()):
+                continue
+            area = box(board,pl,body_mm[p.id])
+            if inside and not pl['external']:
+                left = holes[h][0]//each*each
+                if not (area[0]>=left-EDGE and area[2]<=left+board['cols']-1+EDGE
+                        and area[1]>=-EDGE and area[3]<=board['rows']-1+EDGE):
+                    continue
             if any(overlap(area,b) for b in used):
                 continue
             if board['kind']=='breadboard':

@@ -25,6 +25,47 @@ AC results must be exactly equal before and after the extraction.
 
 * Single local measurement including nominal OP screening; not a hardware performance guarantee.
 
+The table was measured with the placement of version 1.0. The next section
+describes the present one, which gives shorter connections.
+
+## Shape of the arrangement
+
+`backend/app/physical/arrangement.py` decides where the parts of a perfboard or
+stripboard go:
+
+1. Parts are ordered along the signal, then by height, so that rows are full.
+   On large circuits this is done in groups of 32 or 64 parts, to keep
+   neighbours close.
+2. About ten widths are tried. Each is filled row after row, and the smallest
+   rectangles win; long strips are penalised.
+3. Among the best ones, parts with the same body trade places, and two-lead
+   parts turn round, while the estimated wire length gets shorter.
+4. The arrangement with the shortest connections is routed and checked as before.
+
+On a breadboard every row is already a contact, so there is no rectangle to
+fill: several orders are tried and the one with the shortest wires is kept. On a
+turret board parts already fill whole rows. Locked parts never move.
+
+Average of seven circuits of 8 to 100 parts (five on the breadboard), version
+1.0 and now. The capacitors of the present layouts are larger, because they have
+their real size:
+
+| Technology | Rectangle covered by parts | Emptiest quarter | Occupied area | Wire length |
+|---|---|---|---|---|
+|Perfboard|56 % → 73 %|14 % → 57 %|237 → 203|244 → 179|
+|Stripboard|53 % → 74 %|12 % → 54 %|245 → 204|201 → 138|
+|Breadboard|24 % → 31 %|11 % → 20 %|672 → 689|294 → 195|
+
+## Room for each part
+
+Bodies come from the catalogue, where each documented entry cites its datasheet.
+A capacitor gets the smallest documented body that offers its value and 1.5
+times its voltage: film or ceramic up to 1 µF, electrolytic above. A value that
+no entry offers uses a generic body, keeps free the space of the next larger
+documented value and is reported. No other body may enter that rectangle, and bodies stay within the edges of a
+perfboard or stripboard as long as there is room.
+Heights are not checked. Measure the real part: another series can be larger.
+
 ## Boards that grow
 
 When the parts do not fit, generation takes the next board by itself:
@@ -40,9 +81,9 @@ operation:
 
 | Technology | Board found | Time |
 |---|---|---:|
-|Breadboard|nine 830-point boards|11.7 s|
-|Perfboard|100 × 26|1.9 s|
-|Stripboard|100 × 26|2.6 s|
+|Breadboard|nine 830-point boards|12.1 s|
+|Perfboard|100 × 26|5.3 s|
+|Stripboard|100 × 26|6.8 s|
 |Turret board|28 rows|3.8 s|
 
 One request may take 90 s at most. The rating check solves the circuit with

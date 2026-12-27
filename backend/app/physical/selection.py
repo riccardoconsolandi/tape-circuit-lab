@@ -29,6 +29,8 @@ _LIMITS = {
 _REQUIRED = {'R': ('voltage_V', 'power_W'), 'C': ('voltage_V',), 'D': ('VR_V',), 'Q': ('VCEO_V',), 'M': ('VDSS_V',)}
 # Only parts whose model says nothing about the body are chosen automatically.
 AUTOMATIC = 'RCD'
+# Above this value the size of a capacitor changes too much for a generic body.
+GENERIC_F = 1e-6
 
 
 def _rectifier(circuit):
@@ -171,11 +173,56 @@ def needs(circuit):
         p.model_dump_json(exclude={'x', 'y', 'vertical', 'reversed', 'package'}) for p in circuit.parts))
 
 
+def generic(part, key):
+    """Whether this is a capacitor body with a made-up size: real ones depend on value and voltage."""
+    return part.id[0] == 'C' and CATALOG[key]['verification_status'] != 'documented'
+
+
+def offered(part):
+    """Whether some documented body comes in this capacitor's value."""
+    return any('C' in pkg['kind'] and pkg['verification_status'] == 'documented' and any(
+        math.isclose(part.value, v, rel_tol=1e-6) for v in pkg['values'] or ()) for pkg in CATALOG.values())
+
+
+def body_size(part, key, need):
+    """Length and width to keep free, in mm.
+
+    For a generic capacitor above GENERIC_F, the documented body of the next larger value and
+    voltage, or the largest one: a value outside the datasheets never gets a smaller space.
+    """
+    own = CATALOG[key]['body_mm']
+    if not generic(part, key) or part.value <= GENERIC_F:
+        return own
+    volts = (need or {}).get('voltage_V', 0)
+    known = [(min(v for v in pkg['values'] if v >= part.value), pkg['body_mm'])
+             for pkg in CATALOG.values()
+             if pkg['package_type'] == 'electrolytic' and not pkg['external'] and pkg['values']
+             and max(pkg['values']) >= part.value and pkg['ratings'].get('voltage_V', 0) >= volts]
+    if known:
+        nearest = min(value for value, _ in known)
+        size = min((body for value, body in known if value == nearest), key=lambda b: b[0]*b[1])
+    else:
+        size = max((pkg['body_mm'] for pkg in CATALOG.values()
+                    if pkg['package_type'] == 'electrolytic' and not pkg['external'] and pkg['values']),
+                   key=lambda b: b[0]*b[1])
+    return [max(own[0], size[0]), max(own[1], size[1]), own[2]]
+
+
+def unmeasured(circuit, layout):
+    """Large capacitors mounted with a generic body."""
+    return [p.id for p in circuit.parts if p.value > GENERIC_F and p.id in layout['placements']
+            and generic(p, layout['placements'][p.id]['package'])]
+
+
 def suits(part, key, need):
     """Whether catalog entry `key` can take this component. `need` is one value of needs()."""
     try:
         pkg = package_for(part, key)
     except ValueError:
+        return False
+    # A generic body stands in only for values no datasheet covers, and only as an electrolytic.
+    if generic(part, key) and part.value > GENERIC_F and (
+            pkg['package_type'] != 'electrolytic' or offered(part)):
         return False
     if need is None:
         return True
@@ -224,7 +271,10 @@ def underrated(circuit, layout):
 
 
 def recommend(circuit):
-    """Packages for the components whose default body does not suit this circuit."""
+    """Packages for the components whose default body does not suit this circuit.
+
+    Capacitors always get the datasheet body of their value when there is one.
+    """
     wanted, chosen = needs(circuit), {}
     for part in circuit.parts:
         need = wanted.get(part.id)
@@ -234,12 +284,14 @@ def recommend(circuit):
             current = package_for(part)['package_id']
         except ValueError:
             current = None
-        if current and suits(part, current, need):
+        if current and suits(part, current, need) and not generic(part, current):
             continue
         fits = [pkg for key, pkg in CATALOG.items()
                 if pkg['verification_status'] == 'documented' and suits(part, key, need)]
         if fits:
             chosen[part.id] = min(fits, key=lambda pkg: _preference(part, pkg))['package_id']
+        elif part.id[0] == 'C' and part.value > GENERIC_F and not need['reverse']:
+            chosen[part.id] = 'electrolytic'
     return chosen
 
 

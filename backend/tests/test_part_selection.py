@@ -30,8 +30,10 @@ def test_high_voltage_hides_parts_that_cannot_stand_it():
 def test_the_same_value_gets_a_smaller_part_at_nine_volts():
     low, high = selection(LOW)['C1'], selection(HIGH)['C1']
     assert set(low['suitable']) > set(high['suitable'])
-    assert 'C1' not in recommend(LOW)
+    small = CATALOG[recommend(LOW)['C1']]
     chosen = CATALOG[recommend(HIGH)['C1']]
+    assert small['verification_status'] == 'documented'
+    assert small['body_mm'][0]*small['body_mm'][1] < chosen['body_mm'][0]*chosen['body_mm'][1]
     assert chosen['ratings']['voltage_V'] >= 450
     assert chosen['verification_status'] == 'documented'
 

@@ -119,7 +119,8 @@ def placement(p,layout,data,index=None):
                 external=pkg['external'],pin_order=order,span=span,hole=hole)
 
 
-def box(layout,pl):
+def box(layout,pl,size=None):
+    """Rectangle a part takes, leads included. `size` replaces the body of its package."""
     from .packages import CATALOG
     if layout['kind']=='turretboard':
         from .turrets import body
@@ -127,7 +128,7 @@ def box(layout,pl):
     coords = [layout['holes'][h] for h in pl['pins'].values()]
     xs,ys = zip(*coords)
     w,h = max(xs)-min(xs)+.5,max(ys)-min(ys)+.5
-    body = CATALOG[pl['package']]['body_mm']
+    body = size or CATALOG[pl['package']]['body_mm']
     if body and not pl['external']:
         length,width = body[0]/layout['pitch_mm'], body[1]/layout['pitch_mm']
         if pl['rotation']%180:
@@ -210,7 +211,7 @@ def validate(circuit,layout):
         report['rating_screen'] = screen_result
         report['errors'].extend(rating_errors)
         warnings.extend(rating_warnings)
-        from .selection import needs, underrated, unrated
+        from .selection import needs, underrated, unmeasured, unrated
         if not needs(circuit):
             warnings.append('Part ratings could not be matched to this circuit: its simulation did not finish. '
                             'Choose documented parts by hand')
@@ -218,6 +219,8 @@ def validate(circuit,layout):
                         for i in unrated(circuit,layout))
         warnings.extend(f'{i}: rated {rated:g} V, this circuit calls for {wanted:.0f} V. Choose a documented part'
                         for i, rated, wanted in underrated(circuit,layout))
+        warnings.extend(i+': no datasheet body for this value, its size is an estimate. Measure the part'
+                        for i in unmeasured(circuit,layout))
         warnings.append('Verify the actual specimen, transient stress, insulation and thermal derating before assembly')
     if layout['kind']=='stripboard' and any(e.startswith('Short') for e in report['errors']):
         report['errors'].append('Check for missing track cuts or incorrect links')

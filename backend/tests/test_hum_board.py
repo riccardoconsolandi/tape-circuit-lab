@@ -153,7 +153,8 @@ def test_the_search_lowers_the_hum_and_keeps_the_circuit(kind, monkeypatch):
     circuit = amplifier()
     result = analyze(circuit, 'out', dict(kind=kind, mains=MAINS, search=True, seconds=60, grow=True))
     assert result['best']['worst_V'] < result['now']['worst_V']/2
-    assert result['best']['hum_V'] < result['now']['hum_V']
+    # Not hum_V: it also holds the supply ripple, which no position removes.
+    assert result['best']['added_V'] < result['now']['added_V']
     assert validate(circuit, result['layout'])['valid'] and result['moved']
 
 

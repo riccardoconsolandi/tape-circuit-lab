@@ -36,6 +36,13 @@ final _patterns = <(RegExp, String Function(List<String>))>[
     (g) => 'Quel modello è per un componente di tipo ${g[0]}',
   ),
   (
+    RegExp(
+      r'^(\S+): no datasheet body for this value, its size is an estimate\. Measure the part$',
+    ),
+    (g) =>
+        '${g[0]}: nessun datasheet per questo valore, la misura è una stima. Misura il componente',
+  ),
+  (
     RegExp(r'^(\S+) has no terminal (\S+)$'),
     (g) => '${g[0]} non ha il terminale ${g[1]}',
   ),

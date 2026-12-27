@@ -7,7 +7,9 @@ Initial local linear circuit core, ngspice batch adapter, SQLite revision store,
 - A project holds up to 500 components (it was 256).
 - **Generate** takes a larger board when the parts do not fit: bigger breadboards and then up to ten side by side, larger perfboards, stripboards and turret boards. A size typed in **Options** is kept; leave it empty for the automatic one.
 - Fixed: with more than 64 components a board could be refused only because the power check did not run. Operating point currents, power and energy now work up to 500 components.
-- Placement and routing are many times faster on large circuits; boards that already worked come out the same.
+- **Generate** fills a compact rectangle on perfboard and stripboard instead of a triangle in the corner, then swaps equal parts to shorten the connections. Breadboards keep their shape and get shorter wires. New layouts therefore differ from those of 1.0; saved boards do not change.
+- Capacitors get the datasheet body for their value and voltage, and other parts keep clear of it. Before, a 470 µF capacitor on a low-voltage board took the space of a small ceramic one. A value no datasheet covers keeps the space of the next larger one, with a warning.
+- Placement and routing are many times faster on large circuits.
 - **Arrange** continues a very long schematic on several lines, and the sheet zooms out far enough to show it whole. Wires are drawn about four times faster; above 150 components they follow a moved part when it is released.
 
 ## 1.0 (26 December 2026, build cb9c651a)
