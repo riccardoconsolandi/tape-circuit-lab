@@ -1480,7 +1480,7 @@
   "cutWorking": "Calcolo della proposta…",
   "helpIntro": "Come usare l’app, dal primo circuito alla basetta. Leggere non modifica il progetto.",
   "boardOptionsTitle": "Opzioni della basetta",
-  "boardOptionsHelp": "Applicate la prossima volta che scegli Nuova o Genera. La basetta attuale non cambia.",
+  "boardOptionsHelp": "Applicate la prossima volta che scegli Nuova o Genera. La basetta attuale non cambia. Se lasci vuota una misura, Genera passa a una basetta più grande, o ne affianca altre, quando i componenti non ci stanno.",
   "boardOptSize": "Contatti",
   "boardOptCopies": "Basette affiancate",
   "boardOptSplit": "Linee di alimentazione interrotte a metà",

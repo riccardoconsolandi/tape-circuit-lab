@@ -72,8 +72,6 @@ def bjt_region(part, volts, collector):
 
 def operating_point_details(c, probe, options, cancel=None):
     """Measure currents entering external terminals in a separate DC solve."""
-    if len(c.parts) > 64:
-        raise ValueError('Operating point instrumentation limited to 64 parts')
     base = deck(c, 'op', probe, options)
     transistors = [p for p in c.parts if p.id[0] == 'Q']
     parameters = ('gm', 'gpi', 'go')
@@ -141,8 +139,10 @@ def measure(c, mode, probe, options=None, cancel=None):
                     for f,a,b in rows],log=log,netlist=source,sha256=hashlib.sha256(source.encode()).hexdigest())
     # Generate the validated source waveforms, keeping every bias source.
     base = deck(c,'tran',probe,options)
-    if len(c.parts)>64 or float(options.get('stop',.01))/float(options.get('maxstep',2e-6))>20000:
-        raise ValueError('Power instrumentation limited to 64 parts and 20000 requested steps')
+    # Every terminal is sampled at every step: large circuits get fewer steps.
+    steps = min(20000, 2_560_000//max(1,len(c.parts)))
+    if float(options.get('stop',.01))/float(options.get('maxstep',2e-6))>steps:
+        raise ValueError(f'Power analysis of this circuit is limited to {steps} requested steps')
     nodes=c.nodes()
     source, indices = instrument(c, base)
     rows,log=run_deck(source,cancel)

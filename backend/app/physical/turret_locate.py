@@ -34,6 +34,7 @@ def locate(circuit, board, check):
         if not usable(pkg, KIND):
             raise ValueError(refusal(p, pkg, KIND))
         (chassis if pkg['external'] else waiting).append((p, pkg))
+    spots = {}
     while waiting:
         check()
         # Follow the circuit: next comes the part sharing most nets with what is placed.
@@ -44,27 +45,35 @@ def locate(circuit, board, check):
         wanted = dict(p.terminal_items())
         three = len(pkg['pin_order']) > 2
         best = None
-        for hole in holes:
+        # Where this package fits, worked out once. Bodies only grow: covered spots leave the list.
+        shape = (pkg['package_id'], tuple(p.pin_keys()))
+        if shape not in spots:
+            fitting, seen = [], 0
+            for hole in holes:
+                check()
+                for rotation in ((0, 180) if three else (90, 270)):
+                    for span in ((1, 2, 3) if three else (None,)):
+                        try:
+                            pl = placement(p, board, dict(hole=hole, rotation=rotation, span=span,
+                                                          package=pkg['package_id']), index)
+                        except ValueError:
+                            continue
+                        fitting.append((hole, span, pl, body(board, pl)))
+        else:
+            fitting, seen = spots[shape]
+        fitting = [s for s in fitting if not any(overlap(s[3], other) for other in bodies[seen:])]
+        spots[shape] = fitting, len(bodies)
+        for hole, span, pl, area in fitting:
             check()
-            for rotation in ((0, 180) if three else (90, 270)):
-                for span in ((1, 2, 3) if three else (None,)):
-                    try:
-                        pl = placement(p, board, dict(hole=hole, rotation=rotation, span=span,
-                                                      package=pkg['package_id']), index)
-                    except ValueError:
-                        continue
-                    if not all(claims.free(h, wanted[k]) for k, h in pl['pins'].items()) or not apart(
-                            claims, [(h, wanted[k]) for k, h in pl['pins'].items()]):
-                        continue
-                    area = body(board, pl)
-                    if any(overlap(area, other) for other in bodies):
-                        continue
-                    # Wire length counts; ties go to the compact corner and to fresh turrets.
-                    x, y = holes[hole]
-                    score = (sum(claims.distance(h, wanted[k]) for k, h in pl['pins'].items())
-                             + .02*(x+y) + .1*sum(claims.load[h] for h in pl['pins'].values()) + .05*(span or 0))
-                    if best is None or score < best[0]-1e-9:
-                        best = (score, pl, area)
+            if not all(claims.free(h, wanted[k]) for k, h in pl['pins'].items()) or not apart(
+                    claims, [(h, wanted[k]) for k, h in pl['pins'].items()]):
+                continue
+            # Wire length counts; ties go to the compact corner and to fresh turrets.
+            x, y = holes[hole]
+            score = (sum(claims.distance(h, wanted[k]) for k, h in pl['pins'].items())
+                     + .02*(x+y) + .1*sum(claims.load[h] for h in pl['pins'].values()) + .05*(span or 0))
+            if best is None or score < best[0]-1e-9:
+                best = (score, pl, area)
         if best is None:
             raise ValueError(f'Cannot place {p.id}. Check available space and pitch. insufficient space')
         _, pl, area = best

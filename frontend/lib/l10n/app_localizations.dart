@@ -4893,7 +4893,7 @@ abstract class AppLocalizations {
   /// No description provided for @boardOptionsHelp.
   ///
   /// In en, this message translates to:
-  /// **'Applied the next time you choose New or Generate. The current board does not change.'**
+  /// **'Applied the next time you choose New or Generate. The current board does not change. Leave a size empty and Generate takes a larger board, or more boards, when the parts do not fit.'**
   String get boardOptionsHelp;
 
   /// No description provided for @boardOptSize.

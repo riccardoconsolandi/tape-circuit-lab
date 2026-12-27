@@ -6,8 +6,11 @@ in the middle, parts returning to ground below. Which voltage source is a supply
 is a guess from its value, used for placement only.
 """
 from collections import deque
+from math import ceil, sqrt
 
 COLUMN, ROW = 220, 180
+# A schematic wider than this many columns continues below, like lines of text.
+WIDEST, BAND = 40, 3*180+120
 LEFT, TOP = 120, 120
 ABOVE, LINE, BELOW = 0, 1, 2
 
@@ -76,11 +79,13 @@ def arrange(circuit):
         offsets[column] = total
         total += widths[column]
 
+    line = total if total <= WIDEST else max(24, ceil(sqrt(total*1.6*BAND/COLUMN)))
     moved = {}
     for (column, row), members in cells.items():
         for index, part in enumerate(members):
             two = len(part.pins()) == 2
+            band, slot = divmod(offsets[column]+index, line)
             moved[part.id] = part.model_copy(update=dict(
-                x=LEFT+COLUMN*(offsets[column]+index), y=TOP+ROW*row,
+                x=LEFT+COLUMN*slot, y=TOP+ROW*row+BAND*band,
                 vertical=two and bool(reference & set(part.pins()))))
     return circuit.model_copy(update=dict(parts=[moved[p.id] for p in parts]))

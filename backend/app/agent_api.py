@@ -86,7 +86,7 @@ class End(Request):
 
 class CreateNet(Revised):
     name: str = Field(pattern=NET)
-    terminals: list[End] = Field(min_length=1, max_length=64)
+    terminals: list[End] = Field(min_length=1, max_length=512)
 
 
 class RenameNet(Revised):

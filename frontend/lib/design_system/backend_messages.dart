@@ -624,6 +624,21 @@ final _patterns = <(RegExp, String Function(List<String>))>[
         '${g[0]}: piedinatura dello zoccolo e dimensioni non verificate, controlla il datasheet',
   ),
   (
+    RegExp(
+      r'^Power analysis of this circuit is limited to (\S+) requested steps$',
+    ),
+    (g) =>
+        'Per questo circuito la misura di potenza è limitata a ${g[0]} passi: riduci la durata o aumenta il passo massimo',
+  ),
+  (
+    RegExp(r'^Maximum (\S+) pads\. Breadboard needs two equal banks$'),
+    (g) => 'Al massimo ${g[0]} fori. La breadboard richiede due metà uguali',
+  ),
+  (
+    RegExp(r'^A project holds at most (\S+) components$'),
+    (g) => 'Un progetto contiene al massimo ${g[0]} componenti',
+  ),
+  (
     RegExp(r'^Expected integer between (\S+) and (\S+)$'),
     (g) => 'Serve un intero tra ${g[0]} e ${g[1]}',
   ),
@@ -1099,8 +1114,6 @@ const _fixed = <String, String>{
   'Invalid subcircuit value (use SI decimal or exponent)':
       'Valore del sottocircuito non valido (usa un numero decimale o esponenziale in unità SI)',
   'Maximum 100 trials': 'Al massimo 100 prove',
-  'Maximum 4096 pads. Breadboard needs two equal banks':
-      'Al massimo 4096 fori. La breadboard richiede due metà uguali',
   'Mismatched board type': 'Il tipo di basetta non corrisponde',
   'Missing archive manifest': 'Nell’archivio manca l’elenco dei file',
   'Missing or duplicate component': 'Componente mancante o duplicato',
@@ -1120,13 +1133,9 @@ const _fixed = <String, String>{
       'Sono ammessi solo elementi R, L, C ed E con nomi diversi',
   'Operating point details must be true or false':
       'L’opzione dei dettagli del punto di lavoro non è valida',
-  'Operating point instrumentation limited to 64 parts':
-      'I dettagli del punto di lavoro sono limitati a 64 componenti',
   'Pitch must be 0.5–10 mm': 'Il passo deve essere tra 0,5 e 10 mm',
   'Potentiometer position must be within 0..1':
       'La posizione del potenziometro deve essere tra 0 e 1',
-  'Power instrumentation limited to 64 parts and 20000 requested steps':
-      'La misura di potenza è limitata a 64 componenti e 20.000 passi',
   'Primary probe must be among transient probes':
       'Il nodo principale deve essere tra quelli misurati',
   'Project exceeds portable size limit':
@@ -1222,8 +1231,6 @@ const _fixed = <String, String>{
       'La prima riga di una netlist SPICE è il titolo. Aggiungi una riga di titolo sopra i componenti',
   'No supported component in the netlist':
       'La netlist non contiene componenti supportati',
-  'A project holds at most 256 components':
-      'Un progetto contiene al massimo 256 componenti',
   'Probe node does not exist': 'Il nodo di misura non esiste',
   'Add or choose an input source for the signal path':
       'Aggiungi o scegli una sorgente d’ingresso per il percorso del segnale',

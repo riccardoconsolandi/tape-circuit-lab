@@ -122,6 +122,15 @@ class _Grid {
   final Int32List pins;
   final Uint8List lead;
 
+  /// Nodes beyond which a search is directed.
+  static const largeSheet = 20000;
+
+  /// Work of the last search, cleared where it was used.
+  late final cost = Float64List(w * h * 2)
+    ..fillRange(0, w * h * 2, double.infinity);
+  late final back = Int32List(w * h * 2)..fillRange(0, w * h * 2, -1);
+  final _touched = <int>[];
+
   /// Net with a corner, end or branch at a node, or -1.
   final Int32List turned;
   final Map<double, int> xIndex, yIndex;
@@ -134,8 +143,11 @@ class _Grid {
 
   void block(WireObstacle o) {
     final body = o.body;
-    for (var j = 0; j < h; j++) {
-      for (var i = 0; i < w; i++) {
+    // Only the lines around the body: one before it and those inside.
+    final (firstX, lastX) = _around(xs, body.left, body.right);
+    final (firstY, lastY) = _around(ys, body.top, body.bottom);
+    for (var j = firstY; j < lastY; j++) {
+      for (var i = firstX; i < lastX; i++) {
         final n = j * w + i, x = xs[i], y = ys[j];
         final insideY = y > body.top && y < body.bottom;
         final insideX = x > body.left && x < body.right;
@@ -162,6 +174,20 @@ class _Grid {
         }
       }
     }
+  }
+
+  /// Range of lines from the last one at or before [low] to the first beyond [high].
+  static (int, int) _around(List<double> lines, double low, double high) {
+    int after(double v) {
+      var a = 0, b = lines.length;
+      while (a < b) {
+        final m = (a + b) ~/ 2;
+        lines[m] <= v ? a = m + 1 : b = m;
+      }
+      return a;
+    }
+
+    return (math.max(0, after(low) - 1), after(high));
   }
 
   void occupy(List<int> path, int net) {
@@ -196,20 +222,35 @@ class _Grid {
   /// Cheapest path from any [from] node to any [to] node: length, then bends,
   /// then crossings. State is node × travel direction.
   List<int>? search(Set<int> from, Set<int> to, int net) {
-    final cost = Float64List(w * h * 2)
-      ..fillRange(0, w * h * 2, double.infinity);
-    final back = Int32List(w * h * 2)..fillRange(0, w * h * 2, -1);
+    for (final state in _touched) {
+      cost[state] = double.infinity;
+      back[state] = -1;
+    }
+    _touched.clear();
+    // On a large sheet the search leans towards the terminals to reach. The
+    // straight distance never exceeds the real cost, so the path stays cheapest.
+    var area = Rect.fromPoints(offset(to.first), offset(to.first));
+    for (final n in to) {
+      area = area.expandToInclude(Rect.fromPoints(offset(n), offset(n)));
+    }
+    final large = w * h > largeSheet;
+    double ahead(double x, double y) => !large
+        ? 0
+        : math.max(0.0, math.max(area.left - x, x - area.right)) +
+              math.max(0.0, math.max(area.top - y, y - area.bottom));
     final queue = _Heap();
     for (final n in from) {
       for (var d = 0; d < 2; d++) {
         cost[n * 2 + d] = 0;
-        queue.add(0, n * 2 + d);
+        _touched.add(n * 2 + d);
+        queue.add(ahead(xs[n % w], ys[n ~/ w]), n * 2 + d);
       }
     }
     while (queue.isNotEmpty) {
-      final (spent, state) = queue.removeFirst();
-      if (spent > cost[state]) continue;
+      final (reach, state) = queue.removeFirst();
       final n = state ~/ 2, direction = state % 2;
+      final spent = cost[state];
+      if (reach > spent + ahead(xs[n % w], ys[n ~/ w])) continue;
       if (to.contains(n)) {
         final path = <int>[];
         for (var s = state; s >= 0; s = back[s]) {
@@ -219,7 +260,8 @@ class _Grid {
       }
       final start = from.contains(n);
       final crossing = !start && (lead[n] == 1 || foreign(n, net));
-      for (final (step, d) in [(1, 0), (-1, 0), (w, 1), (-w, 1)]) {
+      for (var way = 0; way < 4; way++) {
+        final d = way ~/ 2, step = (way.isEven ? 1 : -1) * (d == 0 ? 1 : w);
         // Only straight across another wire or a lead: a corner looks joined.
         if (d != direction && crossing) continue;
         final x = n % w, next = n + step;
@@ -229,17 +271,19 @@ class _Grid {
         if (edge != 0 && edge != net + 1) continue;
         if (pins[next] != -1 && pins[next] != net) continue;
         if (turned[next] != -1 && turned[next] != net) continue;
-        final from = offset(n), target = offset(next);
+        final toX = xs[next % w], toY = ys[next ~/ w];
         final total =
             spent +
-            (target - from).distance +
+            (toX - xs[x]).abs() +
+            (toY - ys[n ~/ w]).abs() +
             (d != direction && !start ? 30 : 0) +
             (lead[next] == 1 ? 200 : 0) +
             (foreign(next, net) ? 60 : 0);
         if (total < cost[next * 2 + d]) {
+          if (cost[next * 2 + d] == double.infinity) _touched.add(next * 2 + d);
           cost[next * 2 + d] = total;
           back[next * 2 + d] = state;
-          queue.add(total, next * 2 + d);
+          queue.add(total + ahead(toX, toY), next * 2 + d);
         }
       }
     }
@@ -247,43 +291,46 @@ class _Grid {
   }
 }
 
+/// Binary heap of states by cost.
 class _Heap {
-  final _items = <(double, int)>[];
-  bool get isNotEmpty => _items.isNotEmpty;
+  final _costs = <double>[];
+  final _states = <int>[];
+  bool get isNotEmpty => _costs.isNotEmpty;
 
   void add(double cost, int state) {
-    _items.add((cost, state));
-    var i = _items.length - 1;
+    _costs.add(cost);
+    _states.add(state);
+    var i = _costs.length - 1;
     while (i > 0) {
       final up = (i - 1) ~/ 2;
-      if (_items[up].$1 <= _items[i].$1) break;
-      _swap(i, up);
+      if (_costs[up] <= cost) break;
+      _costs[i] = _costs[up];
+      _states[i] = _states[up];
       i = up;
     }
+    _costs[i] = cost;
+    _states[i] = state;
   }
 
   (double, int) removeFirst() {
-    final first = _items.first, last = _items.removeLast();
-    if (_items.isNotEmpty) {
-      _items[0] = last;
+    final first = (_costs.first, _states.first);
+    final cost = _costs.removeLast(), state = _states.removeLast();
+    final length = _costs.length;
+    if (length > 0) {
       var i = 0;
       while (true) {
-        var small = i;
-        for (final k in [2 * i + 1, 2 * i + 2]) {
-          if (k < _items.length && _items[k].$1 < _items[small].$1) small = k;
-        }
-        if (small == i) break;
-        _swap(i, small);
-        i = small;
+        var next = 2 * i + 1;
+        if (next >= length) break;
+        if (next + 1 < length && _costs[next + 1] < _costs[next]) next++;
+        if (_costs[next] >= cost) break;
+        _costs[i] = _costs[next];
+        _states[i] = _states[next];
+        i = next;
       }
+      _costs[i] = cost;
+      _states[i] = state;
     }
     return first;
-  }
-
-  void _swap(int a, int b) {
-    final t = _items[a];
-    _items[a] = _items[b];
-    _items[b] = t;
   }
 }
 

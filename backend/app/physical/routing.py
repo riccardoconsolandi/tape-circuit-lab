@@ -1,8 +1,10 @@
 """Bounded deterministic placer, strip splitting and nearest-tree routing."""
 import math
 import time
+
+import numpy as np
 from collections import defaultdict
-from .boards import blank
+from .boards import blank, definition, larger
 from .connectivity import Conductors, intended, contacts
 from .placement import placement, validate, exclusions, geometry, box, overlap, usable, refusal
 from .packages import CATALOG, package_for
@@ -20,22 +22,30 @@ def locate(circuit, board, check, parallel):
     labels = intended(circuit)
     claimed = {graph.root(h):labels[t] for t,h in contacts(board).items()}
     rail = {h for group in board['power'].values() for h in group}
+    # Fill one board before the next, each from its top left corner.
+    each = (max(x for x,_ in holes.values())+3)//board['copies']
     candidates = sorted((h for h in holes if h not in rail),
-                        key=lambda h:holes[h][1]+holes[h][0])
+                        key=lambda h:(holes[h][0]//each,holes[h][1]+holes[h][0]))
+    # Bodies and claimed contacts only grow: a spot refused once to a package stays refused.
+    tried, causes = {}, {}
     for p in circuit.parts:
         if p.id in board['placements']:
             continue
         pkg = package_for(p,board.get('packages',{}).get(p.id))
         if not usable(pkg, board['kind']):
             raise ValueError(refusal(p, pkg, board['kind']))
-        cause = 'insufficient space'
+        shape = (pkg['package_id'],tuple(p.pin_keys()))
+        cause = causes.get(shape,'insufficient space')
         rotations = [0,180] if pkg['package_type']=='DIP' and board['kind']=='breadboard' else [rotation]
-        for h, candidate_rotation in ((h,r) for h in candidates for r in rotations):
+        for n in range(tried.get(shape,0),len(candidates)*len(rotations)):
+            h, candidate_rotation = candidates[n//len(rotations)], rotations[n%len(rotations)]
+            tried[shape] = n+1
             check()
             try:
                 pl = placement(p,board,dict(hole=h,rotation=candidate_rotation,package=pkg['package_id']),index)
             except ValueError as exc:
                 cause = str(exc)
+                causes[shape] = cause.removeprefix(p.id+': ')
                 continue
             if rail.intersection(pl['pins'].values()):
                 continue
@@ -117,39 +127,58 @@ def route(circuit,b,check):
     # Wires of a turret board run underneath, clear of the bodies.
     bodies = [] if b['kind']=='turretboard' else [
         body(b,v) for v in b['placements'].values() if not v['external']]
+    corners = np.array(bodies,dtype=float).reshape(-1,4).T
+    def covered(here,there):
+        """Whether the straight link crosses a body. Only bodies around it are worth the full check."""
+        (x0,x1), (y0,y1) = sorted((here[0],there[0])), sorted((here[1],there[1]))
+        around = (corners[0]<=x1) & (corners[2]>=x0) & (corners[1]<=y1) & (corners[3]>=y0)
+        return any(through(here,there,bodies[i]) for i in np.flatnonzero(around))
     used = set(b['unused'])
     if b['kind']=='breadboard':
         used.update(labels)
+    def nearest(a,d,best):
+        """The shortest free link between groups a and d, when it beats `best`."""
+        for x in available[a]:
+            if x in used:
+                continue
+            for y in available[d]:
+                if y in used:
+                    continue
+                here, there = b['holes'][x],b['holes'][y]
+                edge = (math.dist(here,there),x,y)
+                if best is not None and edge>=best:
+                    continue
+                if covered(here,there):
+                    edge = (edge[0]+DETOUR,x,y)
+                if best is None or edge<best:
+                    best = edge
+        return best
     for n,roots in sorted(by_net.items()):
-        tree = {min(roots)}
-        roots -= tree
+        tree = [min(roots)]
+        roots.discard(tree[0])
+        # The best link from the tree to each group still outside it.
+        links = {}
+        for d in roots:
+            check()
+            links[d] = nearest(tree[0],d,None)
         while roots:
-            best = None
-            for a in sorted(tree):
-                check()
-                for x in available[a]:
-                    if x in used:
-                        continue
-                    for d in sorted(roots):
-                        for y in available[d]:
-                            if y in used:
-                                continue
-                            here, there = b['holes'][x],b['holes'][y]
-                            edge = (math.dist(here,there),x,y,d)
-                            if best is not None and edge>=best:
-                                continue
-                            if any(through(here,there,area) for area in bodies):
-                                edge = (edge[0]+DETOUR,x,y,d)
-                            if best is None or edge<best:
-                                best=edge
-            if best is None:
+            reachable = [(*links[d],d) for d in roots if links[d] is not None]
+            if not reachable:
                 raise ValueError('No free contact for '+n)
-            _,x,y,d = best
+            _,x,y,d = min(reachable)
             b['jumpers'].append([x,y])
-            if b['kind']=='breadboard':
-                used.update([x,y])
             roots.remove(d)
-            tree.add(d)
+            tree.append(d)
+            taken = {x,y} if b['kind']=='breadboard' else set()
+            used.update(taken)
+            for e in roots:
+                check()
+                if links[e] is None or taken.intersection(links[e][1:]):
+                    links[e] = None
+                    for a in tree:
+                        links[e] = nearest(a,e,links[e])
+                else:
+                    links[e] = nearest(d,e,links[e])
 
 
 def cost(b,weights):
@@ -173,8 +202,17 @@ def cost(b,weights):
     return dict(metrics,score=score)
 
 
+# Time for one layout. Only circuits of hundreds of parts come near it.
+MAX_SECONDS = 90.
+
+
+def too_small(errors):
+    """Whether a larger board may help: the parts or the links found no room."""
+    return any(e.startswith(('Cannot place','No free contact')) and 'pitch mismatch' not in e for e in errors)
+
+
 def generate(circuit,previous,data):
-    timeout = min(10.,max(.01,float(data.get('timeout',3))))
+    timeout = min(MAX_SECONDS,max(.01,float(data.get('timeout',MAX_SECONDS))))
     limit = time.monotonic()+timeout
     cancel = data.get('cancel')
     def check():
@@ -205,12 +243,29 @@ def generate(circuit,previous,data):
         sizes = board.sizes(circuit,opts,limits,{**recommended,**kept,**data.get('packages',{})})
         if not data.get('unused'):
             sizes = [dict(s,unused=[]) for s in sizes]
-    for size in sizes:
+        boards = sizes
+    else:
+        boards = [dict(opts,size=size) for size in sizes]
+    asked = len(boards)
+    if not turrets:
+        boards += larger(boards[-1],data)
+    # Every terminal needs its own contact: smaller boards cannot do.
+    pins = sum(len(p.pin_keys()) for p in circuit.parts)
+    for turn,shape in enumerate(boards):
         best = None
+        if turn>=asked:
+            # The board asked for is too small. The next ones replace its message.
+            if not too_small(errors):
+                break
+            plan = definition(shape)
+            spots = plan['rows']*plan['copies']*(2 if plan['kind']=='breadboard' else plan['cols'])
+            if pins>spots and turn<len(boards)-1:
+                continue
+            errors = []
         for parallel in ([False] if opts['kind'] in ('breadboard','turretboard') else [False,True]):
             check()
             try:
-                b = blank(size if turrets else dict(opts,size=size))
+                b = blank(shape)
             except ValueError as exc:
                 if not turrets:
                     raise

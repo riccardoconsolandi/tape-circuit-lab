@@ -4,6 +4,12 @@ from math import isfinite
 KINDS = ('breadboard', 'perfboard', 'stripboard', 'turretboard')
 # Rows of turrets stand this many pitches apart, at most.
 MAX_TURRET_GAP = 10
+MAX_TURRET_ROWS = 40
+# Boards side by side in one layout, and holes in all of them (rails excluded).
+MAX_COPIES = 10
+MAX_PADS = 10400
+# Perfboards and stripboards tried, in order, when the present one is too small.
+SHEETS = ((36, 26), (50, 26), (75, 26), (100, 26))
 
 
 def count(x, low, high):
@@ -20,7 +26,7 @@ def millimetres(value, name, low, high):
 
 def turret_board(data):
     """Turrets in rows. The pitch runs along a row; rows are `gap` pitches apart."""
-    rows = count(data.get('rows', 2), 1, 20)
+    rows = count(data.get('rows', 2), 1, MAX_TURRET_ROWS)
     cols = count(data.get('cols', 12), 2, 26)
     count(data.get('copies', 1), 1, 1)
     gap = count(data.get('gap', 4), 1, MAX_TURRET_GAP)
@@ -55,9 +61,9 @@ def definition(data):
     bread = kind == 'breadboard'
     rows = count(data.get('rows', {170:17,400:30,830:63}[size] if bread else 24), 1, 100)
     cols = count(data.get('cols', 10 if bread else 20), 2, 26)
-    copies = count(data.get('copies', 1), 1, 4)
-    if rows * cols * copies > 4096 or (bread and cols % 2):
-        raise ValueError('Maximum 4096 pads. Breadboard needs two equal banks')
+    copies = count(data.get('copies', 1), 1, MAX_COPIES)
+    if rows * cols * copies > MAX_PADS or (bread and cols % 2):
+        raise ValueError(f'Maximum {MAX_PADS} pads. Breadboard needs two equal banks')
     pitch = float(data.get('pitch_mm', 2.54))
     if not isfinite(pitch) or not .5 <= pitch <= 10:
         raise ValueError('Pitch must be 0.5–10 mm')
@@ -106,6 +112,34 @@ def definition(data):
                 size=size, copies=copies, gap=gap, segmented=segmented, rails=rails,
                 unused=unused, holes=holes, groups=groups, power=power,
                 dimensions_mm=[pitch*((width+2)*copies-2), pitch*rows])
+
+
+def larger(opts, data):
+    """Boards to try after `opts` turned out too small, smallest first.
+
+    What the user asked for in `data` stays. Hole names survive every step, so
+    parts locked on the smaller board keep their place.
+    """
+    now = definition(opts)
+    steps = []
+    if now['kind'] == 'breadboard':
+        fixed = {'size', 'rows', 'cols'} & data.keys()
+        for size in () if fixed else (400, 830):
+            if size > now['size']:
+                fresh = {k: v for k, v in opts.items() if k in data or k not in ('rows', 'segmented', 'rails')}
+                steps.append(dict(fresh, size=size))
+    elif now['kind'] in ('perfboard', 'stripboard'):
+        for rows, cols in SHEETS:
+            step = dict(opts, rows=data.get('rows') or max(rows, now['rows']),
+                        cols=data.get('cols') or max(cols, now['cols']))
+            if step['rows']*step['cols'] > now['rows']*now['cols'] and step not in steps:
+                steps.append(step)
+    if 'copies' not in data and now['kind'] != 'turretboard':
+        last = steps[-1] if steps else opts
+        shape = definition(last)
+        room = min(MAX_COPIES, MAX_PADS//(shape['rows']*shape['cols']))
+        steps += [dict(last, copies=n) for n in range(now['copies']+1, room+1)]
+    return steps
 
 
 def blank(data):

@@ -1480,7 +1480,7 @@
   "cutWorking": "Computing the proposal…",
   "helpIntro": "How to use the app, from the first circuit to the board. Reading does not change the project.",
   "boardOptionsTitle": "Board options",
-  "boardOptionsHelp": "Applied the next time you choose New or Generate. The current board does not change.",
+  "boardOptionsHelp": "Applied the next time you choose New or Generate. The current board does not change. Leave a size empty and Generate takes a larger board, or more boards, when the parts do not fit.",
   "boardOptSize": "Contacts",
   "boardOptCopies": "Boards side by side",
   "boardOptSplit": "Power rails split in half",

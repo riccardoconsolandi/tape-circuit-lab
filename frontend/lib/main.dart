@@ -2026,9 +2026,7 @@ class _Desk extends ConsumerState<Desk> {
     // Transistor regions are written on the schematic, so ask for them too.
     final detailed =
         kind == 'op_details' ||
-        kind == 'op' &&
-            parts.length <= 64 &&
-            parts.any((p) => '${p['id']}'.startsWith('Q'));
+        kind == 'op' && parts.any((p) => '${p['id']}'.startsWith('Q'));
     final params = {...?options[actualKind], if (detailed) 'details': true};
     await run('simulate', {
       'mode': actualKind,
@@ -2984,7 +2982,7 @@ class _Desk extends ConsumerState<Desk> {
           );
     final k = math
         .min(view0.width / box.width, view0.height / box.height)
-        .clamp(.2, 1.5)
+        .clamp(minSheetZoom, 1.5)
         .toDouble();
     fittedSize = view0;
     fitted = view.value = Matrix4.identity()
@@ -3092,6 +3090,7 @@ class _Desk extends ConsumerState<Desk> {
                         ..annotations = annotations
                         ..group = group
                         ..picked = ids.isEmpty ? picked : null
+                        ..dragging = ids.isNotEmpty
                         ..box = boxStart == null
                             ? null
                             : Rect.fromPoints(boxStart!, boxNow ?? boxStart!),

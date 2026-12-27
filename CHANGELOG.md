@@ -2,6 +2,14 @@
 
 Initial local linear circuit core, ngspice batch adapter, SQLite revision store, authenticated API, MCP bridge, WebSocket notifications, Flutter desktop editor and reference tests.
 
+## Unreleased
+
+- A project holds up to 500 components (it was 256).
+- **Generate** takes a larger board when the parts do not fit: bigger breadboards and then up to ten side by side, larger perfboards, stripboards and turret boards. A size typed in **Options** is kept; leave it empty for the automatic one.
+- Fixed: with more than 64 components a board could be refused only because the power check did not run. Operating point currents, power and energy now work up to 500 components.
+- Placement and routing are many times faster on large circuits; boards that already worked come out the same.
+- **Arrange** continues a very long schematic on several lines, and the sheet zooms out far enough to show it whole. Wires are drawn about four times faster; above 150 components they follow a moved part when it is released.
+
 ## 1.0 (26 December 2026, build cb9c651a)
 
 - **Live oscilloscope**: a generator (sine, square, triangle, musical note, two sines) with knobs for frequency and amplitude, input and output at the measured node and their spectrum. ngspice solves again at every move. With noise and hum on, both are added to the trace. API and MCP: modes `scope` and `scope_floor`.

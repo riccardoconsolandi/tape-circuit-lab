@@ -2736,7 +2736,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get boardOptionsHelp =>
-      'Applicate la prossima volta che scegli Nuova o Genera. La basetta attuale non cambia.';
+      'Applicate la prossima volta che scegli Nuova o Genera. La basetta attuale non cambia. Se lasci vuota una misura, Genera passa a una basetta più grande, o ne affianca altre, quando i componenti non ci stanno.';
 
   @override
   String get boardOptSize => 'Contatti';

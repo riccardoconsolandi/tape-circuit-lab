@@ -313,8 +313,15 @@ const groundSymbol = Rect.fromLTRB(-12, 4, 12, 24);
 String _wireKey = '';
 WireRoutes _wireRoutes = const WireRoutes([], []);
 
+/// Above this many parts the wires wait for the end of a drag.
+const wiresWait = 150;
+
 /// Wires of the drawing, recomputed only when a part moves or a net changes.
-WireRoutes schematicWires(List parts) {
+/// While [dragging] on a large schematic the last ones stay in place.
+WireRoutes schematicWires(List parts, {bool dragging = false}) {
+  if (dragging && parts.length > wiresWait && _wireKey.isNotEmpty) {
+    return _wireRoutes;
+  }
   final key = [
     for (final p in parts)
       '${p['x']},${p['y']},${p['vertical']},${p['reversed']},'
@@ -564,6 +571,9 @@ class Board extends CustomPainter {
 
   /// Only the symbols: the part that follows the pointer.
   bool bare = false;
+
+  /// Parts are being moved: a large schematic keeps its wires until the end.
+  bool dragging = false;
   Rect? box;
   final Json? experiment;
   final double progress;
@@ -712,7 +722,9 @@ class Board extends CustomPainter {
     pen
       ..strokeWidth = 1.6
       ..style = PaintingStyle.stroke;
-    final routes = bare ? const WireRoutes([], []) : schematicWires(parts);
+    final routes = bare
+        ? const WireRoutes([], [])
+        : schematicWires(parts, dragging: dragging);
     final shared = <String, int>{};
     for (final p in parts) {
       if (!lit.contains(p['id'])) continue;
@@ -927,6 +939,7 @@ class Board extends CustomPainter {
   @override
   bool shouldRepaint(Board old) =>
       old.experiment != experiment ||
+      old.dragging != dragging ||
       old.progress != progress ||
       old.notes != notes ||
       old.parts != parts ||

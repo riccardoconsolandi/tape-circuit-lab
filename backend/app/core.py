@@ -5,6 +5,10 @@ from .models import FAMILIES, card, DC, SOURCE, subcircuit, SWITCH_POLES, switch
 from .units import si_value
 from pydantic import field_validator, BaseModel, ConfigDict, Field, JsonValue, model_validator
 
+# Components of one project.
+MAX_PARTS = 500
+
+
 class Part(BaseModel):
     model_config = ConfigDict(extra='forbid', allow_inf_nan=False)
     id: str = Field(pattern=r'^[RCLVIDQJMPUTXASKHFYGN][1-9][0-9]{0,5}$')
@@ -154,7 +158,7 @@ class Circuit(BaseModel):
     mains: bool = False
     audio: AudioAttachment | None = None
     analysis_settings: dict[str, dict[str, JsonValue]] = Field(default_factory=dict, max_length=32)
-    parts: list[Part] = Field(max_length=256)
+    parts: list[Part] = Field(max_length=MAX_PARTS)
     annotations: list[Annotation] = Field(default_factory=list, max_length=64)
 
     @field_validator('analysis_settings')

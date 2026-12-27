@@ -3002,7 +3002,7 @@
           "items": {
            "$ref": "#/components/schemas/End"
           },
-          "maxItems": 64,
+          "maxItems": 512,
           "minItems": 1,
           "title": "Terminals",
           "type": "array"
@@ -14259,7 +14259,7 @@
       "items": {
        "$ref": "#/components/schemas/Part"
       },
-      "maxItems": 256,
+      "maxItems": 500,
       "title": "Parts",
       "type": "array"
      },

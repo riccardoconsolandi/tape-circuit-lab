@@ -30,17 +30,17 @@ class _BoardOptionsDialogState extends State<BoardOptionsDialog> {
   /// Each limit is the one the backend accepts.
   late final numbers = <String, (num, num, String)>{
     if (bread)
-      'copies': (1, 4, '${widget.initial['copies'] ?? 1}')
+      'copies': (1, 10, '${widget.initial['copies'] ?? ''}')
     else if (turrets) ...{
       'clearance_mm': (.1, 100, '${widget.initial['clearance_mm'] ?? ''}'),
       'pitch_mm': (5, 30, '${widget.initial['pitch_mm'] ?? 10}'),
       'turret_mm': (1, 10, '${widget.initial['turret_mm'] ?? 4}'),
       'gap': (1, 10, '${widget.initial['gap'] ?? ''}'),
-      'rows': (1, 20, '${widget.initial['rows'] ?? ''}'),
+      'rows': (1, 40, '${widget.initial['rows'] ?? ''}'),
       'cols': (2, 26, '${widget.initial['cols'] ?? ''}'),
     } else ...{
-      'rows': (1, 100, '${widget.initial['rows'] ?? 24}'),
-      'cols': (2, 26, '${widget.initial['cols'] ?? 20}'),
+      'rows': (1, 100, '${widget.initial['rows'] ?? ''}'),
+      'cols': (2, 26, '${widget.initial['cols'] ?? ''}'),
       'pitch_mm': (.5, 10, '${widget.initial['pitch_mm'] ?? 2.54}'),
     },
   };
@@ -57,10 +57,11 @@ class _BoardOptionsDialogState extends State<BoardOptionsDialog> {
     super.dispose();
   }
 
-  /// On a turret board the program can choose these.
+  /// The program can choose these: it takes a larger board, or more boards,
+  /// when the parts do not fit.
   late final optional = turrets
       ? const {'clearance_mm', 'gap', 'rows', 'cols'}
-      : const <String>{};
+      : const {'rows', 'cols', 'copies'};
 
   String? problem(AppLocalizations l, String key) {
     final (low, high, _) = numbers[key]!;
@@ -75,7 +76,9 @@ class _BoardOptionsDialogState extends State<BoardOptionsDialog> {
     final l = boardStrings(context);
     if (numbers.keys.any((key) => problem(l, key) != null)) return;
     Navigator.pop(context, <String, dynamic>{
-      if (!turrets) ...widget.initial,
+      if (!turrets)
+        for (final e in widget.initial.entries)
+          if (!optional.contains(e.key)) e.key: e.value,
       if (bread) ...{'size': size, 'segmented': segmented},
       if (!bread && !turrets) 'direction': direction,
       for (final key in numbers.keys)
@@ -151,7 +154,12 @@ class _BoardOptionsDialogState extends State<BoardOptionsDialog> {
                       items: const [(170, '170'), (400, '400'), (830, '830')],
                       onChanged: (v) => setState(() => size = v),
                     ),
-                    field('copies', l.boardOptCopies),
+                    field(
+                      'copies',
+                      l.boardOptCopies,
+                      null,
+                      l.boardOptAutomatic,
+                    ),
                   ] else if (turrets) ...[
                     field('pitch_mm', l.boardOptTurretPitch, 'mm'),
                     field('turret_mm', l.boardOptTurretSize, 'mm'),
@@ -174,8 +182,8 @@ class _BoardOptionsDialogState extends State<BoardOptionsDialog> {
                       l.boardOptAutomatic,
                     ),
                   ] else ...[
-                    field('rows', l.boardOptRows),
-                    field('cols', l.boardOptCols),
+                    field('rows', l.boardOptRows, null, l.boardOptAutomatic),
+                    field('cols', l.boardOptCols, null, l.boardOptAutomatic),
                     field('pitch_mm', l.boardOptPitch, 'mm'),
                     if (widget.kind == 'stripboard')
                       TapeSegmentedControl<String>(

@@ -24,7 +24,7 @@ CLEARANCE_SCOPE = ('The spacing check covers turret edges only: measure wires, l
 # A part never bridges more turrets than this.
 MAX_SPAN = 6
 # Row counts tried when the user leaves the board size to the program.
-ROWS = (2, 3, 4, 6, 8)
+ROWS = (2, 3, 4, 6, 8, 12, 16, 20, 28, 40)
 
 
 def reach(layout, pkg, rotation, count):
@@ -138,6 +138,7 @@ class Claims:
         self.apart = 0 if limit is None else (limit+layout['turret_mm'])/layout['pitch_mm']
         self.blocked = set(layout['unused'])
         self.points = defaultdict(list)
+        self.close, self.nearest = {}, defaultdict(dict)
         for h, net in self.net.items():
             self.points[net].append(layout['holes'][h])
 
@@ -147,13 +148,25 @@ class Claims:
         held = self.net.get(hole)
         if held is not None:
             return held == net
-        at = self.layout['holes'][hole]
-        return all(other == net or dist(at, self.layout['holes'][h]) >= self.apart-1e-9
-                   for h, other in self.net.items())
+        if self.apart <= 0:
+            return True
+        if hole not in self.close:
+            at = self.layout['holes'][hole]
+            self.close[hole] = [h for h, q in self.layout['holes'].items() if dist(at, q) < self.apart-1e-9]
+        return all(self.net.get(h, net) == net for h in self.close[hole])
 
     def distance(self, hole, net):
-        at = self.layout['holes'][hole]
-        return min((dist(at, q) for q in self.points[net]), default=0)
+        known, points = self.nearest[net], self.points[net]
+        if not points:
+            return 0
+        # Turrets are only ever added: compare with those added since the last answer.
+        count, best = known.get(hole, (0, None))
+        if count < len(points):
+            at = self.layout['holes'][hole]
+            fresh = min(dist(at, q) for q in points[count:])
+            best = fresh if best is None else min(best, fresh)
+            known[hole] = (len(points), best)
+        return best
 
     def claim(self, hole, net):
         if hole not in self.net:
@@ -212,7 +225,12 @@ def sizes(circuit, opts, data, packages):
         room = max(max(lengths)+2, opts.get('clearance_mm') or 0)+turret
         gap = min(MAX_TURRET_GAP, max(3, ceil(room/pitch - 1e-9)))
     rows = [data['rows']] if data.get('rows') else ROWS
-    return [dict(opts, rows=n, cols=data.get('cols') or 26, gap=gap, copies=1) for n in rows]
+    cols = data.get('cols') or 26
+    # Two bodies between the same pair of rows never share a column: skip boards that cannot do.
+    soldered = sum(len(pkg['pin_order']) == 2 and not pkg['external'] for pkg in
+                   (package_for(p, packages.get(p.id)) for p in circuit.parts))
+    rows = [n for n in rows if n <= 8 or n == rows[-1] or 2*(n-1)*cols >= soldered]
+    return [dict(opts, rows=n, cols=cols, gap=gap, copies=1) for n in rows]
 
 
 def trim(board, blank):

@@ -25,6 +25,29 @@ AC results must be exactly equal before and after the extraction.
 
 * Single local measurement including nominal OP screening; not a hardware performance guarantee.
 
+## Boards that grow
+
+When the parts do not fit, generation takes the next board by itself:
+
+- breadboard: 170, 400, 830 points, then up to ten 830-point boards side by side;
+- perfboard and stripboard: 24 × 20 holes, then up to 100 × 26, then more boards side by side;
+- turret board: up to 40 rows.
+
+A size sent with the request (`size`, `rows`, `cols`, `copies`), or typed in the
+board options, is kept: if it is too small the request fails. Locked parts keep
+their holes. Same RC ladder with 500 parts, one local measurement of the whole
+operation:
+
+| Technology | Board found | Time |
+|---|---|---:|
+|Breadboard|nine 830-point boards|11.7 s|
+|Perfboard|100 × 26|1.9 s|
+|Stripboard|100 × 26|2.6 s|
+|Turret board|28 rows|3.8 s|
+
+One request may take 90 s at most. The rating check solves the circuit with
+ngspice: if that does not converge, the board is refused whatever its size.
+
 The 39-part Tube Screamer demonstrates the opposite constraint: its ideal
 three-terminal op amp cannot be converted into a physical DIP with eight pins
 and power rails. The regression requires refusal rather than false

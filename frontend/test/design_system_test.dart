@@ -173,7 +173,6 @@ void main() {
     expect(chosen, {
       'unused': ['A1'],
       'rows': 30,
-      'cols': 20,
       'pitch_mm': 2.54,
       'direction': 'vertical',
     });
@@ -182,7 +181,14 @@ void main() {
     await t.pumpAndSettle();
     await t.tap(find.text('Apply'));
     await t.pumpAndSettle();
-    expect(chosen, {'size': 830, 'segmented': false, 'copies': 1});
+    // An empty number of boards is left to the program.
+    expect(chosen, {'size': 830, 'segmented': false});
+    await open('breadboard', {'copies': 3});
+    await t.enterText(find.byKey(const ValueKey('board-copies')), '');
+    await t.pump();
+    await t.tap(find.text('Apply'));
+    await t.pumpAndSettle();
+    expect((chosen as Map).containsKey('copies'), isFalse);
   });
 
   testWidgets('fields, selects and choices share one height on macOS', (

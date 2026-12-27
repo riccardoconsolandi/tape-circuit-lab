@@ -12,7 +12,9 @@ int gridStep = 20;
 
 /// Grid dots of the sheet, which is dark in both themes.
 const sheetDot = Color(0xff324353);
-const minSheetZoom = .2, maxSheetZoom = 5.0;
+
+/// Low enough to see a schematic of 500 parts at once.
+const minSheetZoom = .08, maxSheetZoom = 5.0;
 
 /// Not the largest axis: depth always stays at 1.
 double sheetZoom(Matrix4 view) => view.entry(0, 0);

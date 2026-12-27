@@ -211,9 +211,9 @@ def unrated(circuit, layout):
 
 def underrated(circuit, layout):
     """(component, rated volts, wanted volts) for bodies too weak for a high-voltage circuit."""
-    found = []
+    found, known = [], needs(circuit)
     for p in circuit.parts:
-        need = needs(circuit).get(p.id)
+        need = known.get(p.id)
         if not need or need['voltage_V'] <= SAFE_SPAN_V * VOLTAGE_MARGIN or p.id not in layout['placements']:
             continue
         ratings = CATALOG[layout['placements'][p.id]['package']]['ratings']

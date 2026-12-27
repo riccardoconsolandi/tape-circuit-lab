@@ -10,7 +10,7 @@ Analysis and output directives are ignored with a warning.
 import math
 import re
 
-from .core import Circuit, Part
+from .core import MAX_PARTS, Circuit, Part
 from .models import DC, FAMILIES, GENERIC, SCALE
 
 MAX_BYTES = 65536
@@ -250,8 +250,8 @@ def parse(text):
             text_of = reason()[0]['msg'] if reason else str(error)
             text_of = text_of.removeprefix('Value error, ')
             raise ValueError(f'Line {element["line"]}: {text_of}') from error
-    if len(parts) > 256:
-        raise ValueError('A project holds at most 256 components')
+    if len(parts) > MAX_PARTS:
+        raise ValueError(f'A project holds at most {MAX_PARTS} components')
     circuit = Circuit(parts=parts, notes=('Imported netlist: '+title)[:4096])
     return circuit, dict(title=title, components=len(parts), renamed=renamed,
                          warnings=warnings[:100])

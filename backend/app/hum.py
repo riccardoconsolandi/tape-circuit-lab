@@ -140,7 +140,7 @@ class Assembly(Strict):
     mains: dict[str, Mains] = Field(default_factory=dict, max_length=8)
     board: BoardWiring | None = None
     wires: list[Wire] = Field(default_factory=list, max_length=128)
-    terminals: dict[str, str] = Field(default_factory=dict, max_length=512)
+    terminals: dict[str, str] = Field(default_factory=dict, max_length=4500)
     chassis: dict[str, Chassis] = Field(default_factory=dict, max_length=8)
     joins: list[Join] = Field(default_factory=list, max_length=32)
     bonds: list[Bond] = Field(default_factory=list, max_length=16)

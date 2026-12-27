@@ -2723,7 +2723,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get boardOptionsHelp =>
-      'Applied the next time you choose New or Generate. The current board does not change.';
+      'Applied the next time you choose New or Generate. The current board does not change. Leave a size empty and Generate takes a larger board, or more boards, when the parts do not fit.';
 
   @override
   String get boardOptSize => 'Contacts';
