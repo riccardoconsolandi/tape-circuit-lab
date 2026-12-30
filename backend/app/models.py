@@ -191,7 +191,10 @@ def component(part):
             return ics.opamp(part)
         return ics.tl072(part) if part.model.strip().lower() == 'tl072' else dual_opamp(part)
     if k == 'W':
-        return {'that2180': ics.that2180, 'lm3914': ics.lm3914}[part.model.strip().lower()](part)
+        name = part.model.strip().lower()
+        if name in ics.chips.CATALOG:
+            return ics.chips.netlist(part)
+        return {'that2180': ics.that2180, 'lm3914': ics.lm3914}[name](part)
     if k == 'S':
         return [f'R{i}contact{n} {a} {b} {r:.17g}'
                 for n,a,b,r in switch_contacts(part) if a != b]

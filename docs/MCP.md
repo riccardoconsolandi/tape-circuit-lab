@@ -123,7 +123,7 @@ Add `"polarized": true` to a `C` part to make `a` the positive and `b` the negat
 
 ## Component library
 
-`search_library`, `get_library_component`, `use_library_component`, `save_library_component` and `remove_library_component`. The guide topic `parts` explains them to the AI.
+`search_library`, `get_library_component`, `use_library_component`, `save_library_component` and `remove_library_component`. The guide topic `library` explains them to the AI.
 
 ## Verification
 

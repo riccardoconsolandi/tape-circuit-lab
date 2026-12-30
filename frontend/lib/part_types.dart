@@ -87,10 +87,47 @@ int amplifiers(Object? model) {
   return 2;
 }
 
+/// The built-in integrated circuits and their pins, in package order.
+const chipPins = <String, List<String>>{
+  'lm393': ['OUT1', 'IN1−', 'IN1+', 'GND', 'IN2+', 'IN2−', 'OUT2', 'VCC'],
+  'lm311': ['EMIT', 'IN+', 'IN−', 'V−', 'BAL', 'STRB', 'COL', 'V+'],
+  'lm13700': [
+    'IABC1',
+    'DIODE1',
+    'IN1+',
+    'IN1−',
+    'OUT1',
+    'V−',
+    'BUFIN1',
+    'BUFOUT1',
+    'BUFOUT2',
+    'BUFIN2',
+    'V+',
+    'OUT2',
+    'IN2−',
+    'IN2+',
+    'DIODE2',
+    'IABC2',
+  ],
+  'ne555': ['GND', 'TRIG', 'OUT', 'RESET', 'CONT', 'THRES', 'DISCH', 'VCC'],
+  'tlc555': ['GND', 'TRIG', 'OUT', 'RESET', 'CONT', 'THRES', 'DISCH', 'VCC'],
+  '7805': ['IN', 'GND', 'OUT'],
+  '7812': ['IN', 'GND', 'OUT'],
+  '7815': ['IN', 'GND', 'OUT'],
+  '7824': ['IN', 'GND', 'OUT'],
+  '7905': ['GND', 'IN', 'OUT'],
+  '7912': ['GND', 'IN', 'OUT'],
+  '7915': ['GND', 'IN', 'OUT'],
+  '78l05': ['OUT', 'GND', 'IN'],
+  'lm317': ['ADJ', 'OUT', 'IN'],
+  'lm337': ['ADJ', 'IN', 'OUT'],
+  'tl431': ['CATHODE', 'ANODE', 'REF'],
+};
+
 int terminalCount(String kind, [Object? model]) => switch (kind) {
   'A' => amplifiers(model) == 4 ? 14 : 8,
   'H' => 9,
-  'W' => model == 'that2180' ? 8 : 18,
+  'W' => chipPins['$model']?.length ?? (model == 'that2180' ? 8 : 18),
   'F' => 4,
   'S' => _switches['$model'] ?? 2,
   'K' || 'G' => terminalRoles(kind, model).length,

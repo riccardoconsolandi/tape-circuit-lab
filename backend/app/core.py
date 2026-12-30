@@ -3,6 +3,7 @@ from typing import Literal
 from . import audio_parts
 from .models import FAMILIES, card, DC, SOURCE, subcircuit, SWITCH_POLES, ROTARY, switch_contacts
 from .units import si_value
+from . import chips
 from .ics import opamp_parameters, amplifiers, layout_nets, LAYOUTS
 from pydantic import field_validator, BaseModel, ConfigDict, Field, JsonValue, model_validator
 
@@ -15,7 +16,7 @@ MAX_PARTS = 500
 PINS = 'abcdefghijklmnopqr'
 NET = r'^(0|[a-z][a-z0-9_]{0,30})$'
 # Integrated circuits of kind W and their pin count.
-CHIPS = {'that2180': 8, 'lm3914': 18}
+CHIPS = {'that2180': 8, 'lm3914': 18, **{name: len(c['terminals']) for name, c in chips.CATALOG.items()}}
 
 
 class Part(BaseModel):
@@ -104,7 +105,7 @@ class Part(BaseModel):
         elif kind == 'W':
             name = self.model.lower()
             if name not in CHIPS or self.value != 1:
-                raise ValueError(self.id+': expected that2180 or lm3914 with value 1')
+                raise ValueError(self.id+': expected a known integrated circuit with value 1')
             count = CHIPS[name]
         elif kind == 'S':
             name = self.model.lower() or 'spst'
@@ -277,7 +278,10 @@ class Circuit(BaseModel):
                 edges.extend({net,low} for net in p.pins() if net != low)
             elif kind == 'W':
                 pins = p.pins()
-                if p.model.lower() == 'that2180':
+                if p.model.lower() in chips.CATALOG:
+                    ground = pins[chips.CATALOG[p.model.lower()]['ground']]
+                    edges.extend({net, ground} for net in pins if net != ground)
+                elif p.model.lower() == 'that2180':
                     # Input and control pins return to the ground pin; OUT only sinks a current.
                     edges.extend({pins[n],pins[5]} for n in range(4))
                 else:

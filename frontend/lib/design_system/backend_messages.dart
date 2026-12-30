@@ -519,8 +519,18 @@ final _patterns = <(RegExp, String Function(List<String>))>[
         '${g[0]}: il tipo deve essere SPST, SPDT, DPDT, 3PDT o un selettore a 4, 6 o 12 posizioni',
   ),
   (
-    RegExp(r'^(\S+): expected that2180 or lm3914 with value 1$', dotAll: true),
-    (g) => '${g[0]}: serve il modello that2180 o lm3914 con valore 1',
+    RegExp(
+      r'^(\S+): expected a known integrated circuit with value 1$',
+      dotAll: true,
+    ),
+    (g) => '${g[0]}: serve un integrato conosciuto, con valore 1',
+  ),
+  (
+    RegExp(
+      r'^That component is the (\S+): place that integrated circuit first$',
+      dotAll: true,
+    ),
+    (g) => 'Quel componente è il ${g[0]}: inserisci prima quell’integrato',
   ),
   (
     RegExp(

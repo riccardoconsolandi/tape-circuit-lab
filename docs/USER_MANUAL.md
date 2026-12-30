@@ -71,7 +71,7 @@ The palette has a polarized (electrolytic) capacitor, drawn with a plus sign. In
 
 ## Component library and your own components
 
-Select a resistor, capacitor, inductor, diode, transistor or transformer and press "Component library…" in the right column. Search by part number and click a result to link it. Under "New, my own" give a name and the numbers you know, and say whether they are estimates. Op amps with their supply pins (A: single, dual and quad, in the amplifiers group) can be linked too; where the datasheet says enough it is simulated with its own numbers. With shape and measurements in millimetres the part gets its own body on the boards and in 3D. Nothing in the library is validated against a real part.
+Select a resistor, capacitor, inductor, diode, transistor or transformer and press "Component library…" in the right column. Search by part number and click a result to link it. Under "New, my own" give a name and the numbers you know, and say whether they are estimates. The amplifiers group also holds comparators, the LM13700, 555 timers, regulators and the TL431, with their real pins. Op amps with their supply pins (A: single, dual and quad) can be linked too; where the datasheet says enough it is simulated with its own numbers. With shape and measurements in millimetres the part gets its own body on the boards and in 3D. Nothing in the library is validated against a real part.
 
 ## Speakers, microphones and connectors
 

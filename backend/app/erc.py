@@ -3,6 +3,7 @@
 Errors stop a simulation, warnings deserve a look, information states a model choice.
 A clean list is not a statement about safety or suitability of a real build.
 """
+from . import chips
 from .ics import layout
 from .audio_parts import findings
 from .core import Circuit
@@ -71,6 +72,7 @@ def check(c: Circuit):
         kept.append(p)
     # Pins that a package has and the chip does not use are meant to be left open.
     spare = {p.pins()[i] for p in c.parts if p.id[0] == 'A' for i in layout(p)['spare']}
+    spare |= {p.pins()[i] for p in c.parts if p.id[0] == 'W' for i in chips.CATALOG.get(p.model.lower(), {}).get('spare', ())}
     for net, parts in sorted(pins.items()):
         if net != '0' and len(parts) == 1 and net not in spare:
             add('warning', 'loose_terminal', parts, [net])

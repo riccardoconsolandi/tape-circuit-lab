@@ -55,6 +55,7 @@ List<String> terminalLabels(Map p) {
       return ['P1', 'P2', 'S1', 'S2'];
     case 'W':
       // In the order of the package pins.
+      if (chipPins[model] case final names?) return names;
       return model == 'that2180'
           ? ['IN', 'EC+', 'EC−', 'SYM', 'V−', 'GND', 'V+', 'OUT']
           : [

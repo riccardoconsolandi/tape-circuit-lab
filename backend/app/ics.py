@@ -5,6 +5,8 @@ a vendor model. Each stays smooth so the operating point can be solved, and each
 states what it leaves out.
 """
 
+from . import chips
+
 # 4 k T at 27 C: a resistor R has a current noise of sqrt(FOUR_KT/R) A/sqrt(Hz).
 FOUR_KT = 1.6576e-20
 
@@ -70,6 +72,7 @@ CATALOG = {
                      note='Current in, current out, 6.1 mV/dB. Needs at least 4 V on each side of GND. value is 1.'),
     'lm3914': dict(kind='W', terminals=_BAR, source=LM3914_SOURCE, level=2,
                    note='Ten LED sinks. No longer in production at TI. value is 1.'),
+    **chips.CATALOG,
     **{f'rotary{n}': dict(kind='S', terminals=('COM', *(str(k) for k in range(1, n+1))),
                           source='', level=1,
                           note='a is the common contact. position from 0 to 1 picks the way.')

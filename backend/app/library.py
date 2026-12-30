@@ -14,7 +14,7 @@ from pathlib import Path
 from jsonschema import Draft202012Validator
 
 from .core import Part
-from .ics import LAYOUTS, OPAMP_LIMITS, amplifiers, opamp_parameters
+from .ics import CATALOG, LAYOUTS, OPAMP_LIMITS, amplifiers, opamp_parameters
 
 LIBRARY = Path(__file__).resolve().parents[2] / 'library'
 MAX_BYTES, MAX_CUSTOM = 64_000, 500
@@ -122,9 +122,9 @@ def estimated(record):
 
 
 def summary(record):
-    return dict(id=record['id'], kind=record['kind'], name=record['name'], category=record['category'],
+    return dict(id=record['id'], chip=chip(record), kind='W' if chip(record) else record['kind'], name=record['name'], category=record['category'],
                 origin=record['origin'], manufacturer=record.get('manufacturer', ''),
-                subtype=record.get('subtype', ''), has_card=any(m.get('card') for m in record.get('models', [])) or bool(op_amp_card(record)[0]),
+                subtype=record.get('subtype', ''), has_card=any(m.get('card') for m in record.get('models', [])) or bool(op_amp_card(record)[0]) or bool(chip(record)),
                 amplifiers=channels(record),
                 estimated=len(estimated(record)))
 
@@ -136,7 +136,7 @@ def search(folder, query='', kind=None, limit=20):
         text = ' '.join(str(record.get(k, '')) for k in (
             'id', 'name', 'manufacturer', 'manufacturer_part_number', 'family', 'subcategory',
             'subtype', 'description_en', 'description_it', 'aliases')).casefold()
-        if (kind in (None, record['kind'])) and all(word in text for word in words):
+        if (kind in (None, 'W' if chip(record) else record['kind'])) and all(word in text for word in words):
             found.append(record)
     return dict(total=len(found), components=[summary(r) for r in found[:limit]])
 
@@ -209,6 +209,18 @@ def op_amp_card(record):
     return text, sorted(set(assumed))
 
 
+# Part numbers of the collection and the built-in model that stands for each.
+CHIP_RECORDS = {'LM393': 'lm393', 'LM311': 'lm311', 'LM13700': 'lm13700', 'NE555': 'ne555', 'TLC555': 'tlc555',
+                'uA7805': '7805', 'uA7812': '7812', 'uA7815': '7815', 'uA7824': '7824', 'UA78L05': '78l05',
+                'LM7905': '7905', 'LM7912': '7912', 'LM7915': '7915', 'LM317': 'lm317', 'LM337': 'lm337',
+                'TL431': 'tl431'}
+
+
+def chip(record):
+    """The built-in integrated circuit a shipped record can be linked to, or None."""
+    return CHIP_RECORDS.get(record['name']) if record['origin'] == 'catalog' else None
+
+
 def footprint(record, order):
     """The body id of the record's own measurements, from its first package that has all three."""
     from .physical.packages import body_id
@@ -235,6 +247,14 @@ def _value(record, key):
 def link(part, record, model=None):
     """The fields that change on `part`, and an account of what the record could give."""
     kind = part.id[0]
+    if chip(record):
+        if kind != 'W' or part.model.lower() != chip(record):
+            raise ValueError(f'That component is the {chip(record)}: place that integrated circuit first')
+        fields = dict(device=record['id'], device_name=record.get('manufacturer_part_number') or record['name'],
+                      pinout=None, footprint=None)
+        return fields, dict(component=record['id'], simulation=f'built-in model, {NOT_VALIDATED}',
+                            validation=NOT_VALIDATED, copied={}, estimated=estimated(record), pinout=None,
+                            body=None, assumed=[CATALOG[chip(record)]['note']])
     if record['kind'] != kind:
         raise ValueError(f'That component is for a {record["kind"]} part')
     order = pinout(record) if kind in 'QJM' else None

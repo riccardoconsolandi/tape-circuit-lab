@@ -2541,7 +2541,7 @@ class _Desk extends ConsumerState<Desk> {
                     ],
                   }),
                 ),
-              if ('RCLDQJMFA'.contains(kind)) ...[
+              if ('RCLDQJMFAW'.contains(kind)) ...[
                 button(l.libraryButton, () => openLibrary(p)),
                 if (p['device'] != null)
                   TapeNote(

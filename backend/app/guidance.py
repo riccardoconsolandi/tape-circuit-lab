@@ -178,6 +178,17 @@ unless noted, positive. Set `model` only where a list is given.
 | G microphone | 1 shield, 2 hot, 3 cold; electret: output, ground | sound pressure, Pa | dynamic, condenser, electret, shure-sm58 |
 | W VCA THAT 2180 | in, ec+, ec-, sym, v-, gnd, v+, out | 1 | that2180 |
 | W LED driver LM3914 | the 18 pins in package order | 1 | lm3914 |
+| W lm393 | out1, in1-, in1+, gnd, in2+, in2-, out2, vcc | 1 | lm393 |
+| W lm311 | emit, in+, in-, v-, bal, strb, col, v+ | 1 | lm311 |
+| W lm13700 | iabc1, diode1, in1+, in1-, out1, v-, bufin1, bufout1, bufout2, bufin2, v+, out2, in2-, in2+, diode2, iabc2 | 1 | lm13700 |
+| W ne555 | gnd, trig, out, reset, cont, thres, disch, vcc | 1 | ne555 |
+| W 7805 | in, gnd, out | 1 | 7805 |
+| W 7905 | gnd, in, out | 1 | 7905 |
+| W 78l05 | out, gnd, in | 1 | 78l05 |
+| W lm317 | adj, out, in | 1 | lm317 |
+| W lm337 | adj, in, out | 1 | lm337 |
+| W tl431 | cathode, anode, ref | 1 | tl431 |
+| W others | tlc555 as ne555, 7812 7815 7824 as 7805, 7912 7915 as 7905 | 1 | |
 
 Rules that avoid most refusals:
 - Unused op amp half: tie its output to its - input and its + input to the reference voltage.
@@ -192,6 +203,12 @@ Missing part (a named tube, transistor or chip not listed): say so, use the near
 `search_components` {"query":"zener"} looks up names. Tolerance and ratings are part fields:
 tolerance (0.05), watts, volts, amps. A polarized capacitor is a C with polarized true: a is +.
 
+Real part numbers, op amp models and integrated circuits from the component library: guide topic library.
+'''
+
+GUIDES['library'] = '''\
+# Component library
+
 Component library (real part numbers, data read from datasheets, not validated):
 search_library* {"query":"2n3904","kind":"Q"}, get_library_component* {"component":ID}, then
 use_library_component {"id":"Q1","component":ID}. It keeps the pinout for boards. Its answer says under
@@ -199,7 +216,8 @@ library.simulation whether a card of that device is used or a generic model: tel
 An op amp A (single, dual or quad) gets a model derived from its datasheet typicals when the record says enough (gain,
 bandwidth, slew rate, noise, output limits, consumption); library.assumed lists what was supposed.
 Offset, bias current, input range and distortion are not modelled. A record fits only a part with
-as many amplifiers. Instrumentation amplifiers and regulators are reference data only.
+as many amplifiers. Comparators, the LM13700, timers, regulators and the TL431 are W parts with built-in
+models: place the W, then link its record. Instrumentation amplifiers are reference data only.
 A part the person describes: save_library_component {"record":{"id":"my-transformer",
 "record_type":"device","kind":"F","category":"magnetics","name":"...","origin":"ai_mcp",
 "electrical_characteristics":{"turns_ratio":{"typ":0.05,"unit":"1","provenance":"USER_MEASURED"}}}}
@@ -396,7 +414,8 @@ TOPICS = tuple(GUIDES)
 
 GUIDE_TOOL = ('How to use TAPE Circuit Lab. Read topic start before the first edit, questions before a new '
               'circuit (what to ask the person), then only what the '
-              'task needs: parts (terminals and models of every component), analyses (which test answers '
+              'task needs: parts (terminals and models of every component), library (real part numbers and '
+              'components of the person), analyses (which test answers '
               'which question, with options), view (what the person sees), safety (mains, tubes, more '
               'than 24 V), boards, noise, audio.')
 

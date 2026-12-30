@@ -191,14 +191,20 @@ class _LibraryDialogState extends State<LibraryDialog> {
     final d = await widget.post('search_library', {
       'query': asked,
       'kind': kind,
-      'limit': kind == 'A' ? 50 : 30,
+      'limit': 'AW'.contains(kind) ? 50 : 30,
     });
     // A later search may have answered first.
     if (!mounted || asked != query.text) return;
     setState(() {
       final all = d['components'] as List;
       // An op amp fits only a part with as many amplifiers.
-      found = kind != 'A'
+      // An integrated circuit record stands for one built-in model.
+      found = kind == 'W'
+          ? [
+              for (final c in all)
+                if (c['chip'] == widget.part['model']) c,
+            ]
+          : kind != 'A'
           ? all
           : [
               for (final c in all)
