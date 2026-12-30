@@ -622,7 +622,8 @@ async def get_library_component(service, request):
 async def use_library_component(service, request):
     _, part = service.part(request.revision, request.id)
     if request.component is None:
-        return await service.update(request.revision, part.id, device=None, device_name=None, pinout=None)
+        return await service.update(request.revision, part.id, device=None, device_name=None,
+                                    pinout=None, footprint=None)
     record = library.get(request.component, own_components(service))
     fields, account = library.link(part, record, request.model)
     return dict(await service.update(request.revision, part.id, **fields), library=account)

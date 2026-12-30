@@ -2611,6 +2611,34 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get libraryBodyHelp =>
+      'Measurements give this component its own body on the boards and in 3D. Leave them empty to use a standard one.';
+
+  @override
+  String get libraryShape => 'Shape';
+
+  @override
+  String get libraryLength => 'Length (mm)';
+
+  @override
+  String get libraryWidth => 'Width (mm)';
+
+  @override
+  String get libraryHeight => 'Height (mm)';
+
+  @override
+  String get libraryPitch => 'Pin spacing (mm)';
+
+  @override
+  String get libraryPins => 'Pins 1, 2, 3';
+
+  @override
+  String get libraryWire => 'Off the board, connected by wires';
+
+  @override
+  String get libraryThreeSides => 'Give all three measurements, or none';
+
+  @override
   String get variantComparator => 'Comparator (dual op amp, open loop)';
 
   @override

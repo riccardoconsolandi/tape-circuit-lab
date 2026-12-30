@@ -15411,6 +15411,20 @@
       "default": null,
       "title": "Pinout"
      },
+     "footprint": {
+      "anyOf": [
+       {
+        "maxLength": 80,
+        "pattern": "^body:[A-Za-z0-9:.-]+$",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Footprint"
+     },
      "model": {
       "default": "",
       "maxLength": 4096,

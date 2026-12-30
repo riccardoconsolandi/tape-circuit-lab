@@ -46,6 +46,9 @@ class Part(BaseModel):
     device: str | None = Field(default=None, pattern=r'^[a-z0-9][a-z0-9._-]{1,79}$', exclude_if=lambda v: v is None)
     device_name: str | None = Field(default=None, max_length=80, exclude_if=lambda v: v is None)
     pinout: str | None = Field(default=None, pattern=r'^(abc|acb|bac|bca|cab|cba)$', exclude_if=lambda v: v is None)
+    # A board body made from the record's measurements (physical/packages.py).
+    footprint: str | None = Field(default=None, max_length=80, pattern=r'^body:[A-Za-z0-9:.-]+$',
+                                  exclude_if=lambda v: v is None)
     model: str = Field(default='', max_length=4096)
     provenance: str = Field(default='', max_length=1024)
     position: float = Field(default=.5, ge=0, le=1)

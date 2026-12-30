@@ -7,6 +7,17 @@ import 'package:tape_circuit_lab/library_dialog.dart';
 void main() {
   dialogTests();
 
+  test('measurements make a body, with the pin order as printed', () {
+    expect(ownBody('Q', shape: 'to-92', size: [5, null, 5]), isNull);
+    expect(pinOrders('Q'), hasLength(6));
+    final body = ownBody('Q', shape: 'to-92', size: [5, 4, 5], pins: 'EBC')!;
+    expect(body['terminal_map'], {'c': 1, 'b': 2, 'a': 3});
+    expect(
+      ownBody('F', shape: 'transformer', size: [1, 1, 1])!['mounting'],
+      'wire',
+    );
+  });
+
   test('a component of your own keeps unknown numbers out', () {
     final record = ownRecord(
       {'id': 'F1'},
@@ -84,6 +95,11 @@ void dialogTests() {
       find.byKey(const ValueKey('library-field-turns_ratio')),
       '0,05',
     );
+    for (var i = 0; i < 3; i++) {
+      final field = find.byKey(ValueKey('library-size-$i'));
+      await t.ensureVisible(field);
+      await t.enterText(field, '40');
+    }
     await t.pumpAndSettle();
     await t.tap(find.text('Save and use'));
     await t.pumpAndSettle();

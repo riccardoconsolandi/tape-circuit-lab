@@ -4692,6 +4692,60 @@ abstract class AppLocalizations {
   /// **'{field}: not a number'**
   String libraryNotNumber(String field);
 
+  /// No description provided for @libraryBodyHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Measurements give this component its own body on the boards and in 3D. Leave them empty to use a standard one.'**
+  String get libraryBodyHelp;
+
+  /// No description provided for @libraryShape.
+  ///
+  /// In en, this message translates to:
+  /// **'Shape'**
+  String get libraryShape;
+
+  /// No description provided for @libraryLength.
+  ///
+  /// In en, this message translates to:
+  /// **'Length (mm)'**
+  String get libraryLength;
+
+  /// No description provided for @libraryWidth.
+  ///
+  /// In en, this message translates to:
+  /// **'Width (mm)'**
+  String get libraryWidth;
+
+  /// No description provided for @libraryHeight.
+  ///
+  /// In en, this message translates to:
+  /// **'Height (mm)'**
+  String get libraryHeight;
+
+  /// No description provided for @libraryPitch.
+  ///
+  /// In en, this message translates to:
+  /// **'Pin spacing (mm)'**
+  String get libraryPitch;
+
+  /// No description provided for @libraryPins.
+  ///
+  /// In en, this message translates to:
+  /// **'Pins 1, 2, 3'**
+  String get libraryPins;
+
+  /// No description provided for @libraryWire.
+  ///
+  /// In en, this message translates to:
+  /// **'Off the board, connected by wires'**
+  String get libraryWire;
+
+  /// No description provided for @libraryThreeSides.
+  ///
+  /// In en, this message translates to:
+  /// **'Give all three measurements, or none'**
+  String get libraryThreeSides;
+
   /// No description provided for @variantComparator.
   ///
   /// In en, this message translates to:

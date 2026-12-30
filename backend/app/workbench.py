@@ -61,7 +61,11 @@ def command(c,op,data):
         from .physical.packages import CATALOG,package_for
         if op=='list_physical_packages':
             from .physical.selection import selection
-            return dict(packages=CATALOG, selection=selection(c))
+            used = {p.footprint for p in c.parts} | {
+                placed.get('package') for layout in c.layouts.values()
+                for placed in (layout or {}).get('placements', {}).values()}
+            extra = {key: CATALOG[key] for key in used if key and key.startswith('body:') and key in CATALOG}
+            return dict(packages=CATALOG | extra, selection=selection(c))
         p={p.id:p for p in c.parts}[data['id']]
         return package_for(p,data.get('package') or (b or {}).get('placements',{}).get(p.id,{}).get('package'))
     if op in REPORTS:

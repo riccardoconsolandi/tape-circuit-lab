@@ -89,3 +89,51 @@ def test_a_wrong_record_is_refused(tmp_path, changes, message):
 def test_shipped_records_cannot_be_removed(tmp_path):
     with pytest.raises(ValueError, match='your own'):
         library.remove('onsemi-2n3904', tmp_path)
+
+
+def measured(kind, shape, body, **extra):
+    record = own(id='mio-pezzo', kind=kind, category='passive', name='Mio pezzo',
+                 electrical_characteristics={},
+                 packages=[dict(id='body', shape=shape, mounting='THT', body_mm=body, **extra)])
+    if kind == 'C':
+        record['polarized'] = False
+    if kind == 'Q':
+        record |= dict(subtype='npn', category='semiconductors')
+    return record
+
+
+def linked(part_, record):
+    library.check(record)
+    fields, _ = library.link(part_, record)
+    return Part.model_validate(part_.model_dump() | fields)
+
+
+def test_measurements_become_a_body_of_their_own():
+    c = linked(part('C1', 1e-6), measured('C', 'film', [13, 5, 11], pin_pitch_mm=10))
+    package = package_for(c)
+    assert package['package_id'] == 'body:C:film:ab:13x5x11:10:board'
+    assert package['body_mm'] == [13, 5, 11] and package['offsets']['b'] == [4, 0]
+    assert package['verification_status'] == 'template'
+    q = linked(part('Q1'), measured('Q', 'to-92', [5, 4, 5], terminal_map={'a': 3, 'b': 2, 'c': 1},
+                                    pinout_status='documented'))
+    assert package_for(q)['pin_order'] == ['c', 'b', 'a']
+
+
+@pytest.mark.parametrize('kind', ['breadboard', 'stripboard', 'perfboard'])
+def test_a_measured_body_is_mounted_and_keeps_its_size(kind):
+    from app.physical import execute
+    from app.physical.connectivity import compare_electrical_and_physical_topology as compare
+    c1 = linked(Part(id='C1', a='out', b='0', value=1e-6), measured('C', 'film', [13, 5, 11], pin_pitch_mm=10))
+    circuit = Circuit(parts=[Part(id='V1', a='in', b='0', value=1), Part(id='R1', a='in', b='out', value=1000), c1])
+    layout = execute(circuit, None, f'generate_{kind}_layout', {})
+    assert layout['validation']['valid'] and compare(circuit, layout)['equivalent']
+    assert layout['placements']['C1']['package'] == c1.footprint
+
+
+def test_a_body_id_is_read_strictly_and_stays_out_of_the_listing():
+    from app.physical.packages import CATALOG
+    assert 'body:C:film:ab:13x5x11:10:board' in CATALOG
+    for wrong in ('body:C:to-92:ab:1x1x1:0:board', 'body:C:film:ab:0x5x11:10:board',
+                  'body:Q:to-92:aab:5x4x5:0:board', 'body:x'):
+        assert wrong not in CATALOG and CATALOG.get(wrong) is None
+    assert not any(key.startswith('body:') for key in CATALOG)

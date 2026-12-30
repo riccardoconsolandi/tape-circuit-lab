@@ -20,6 +20,63 @@ const ownFields = <String, List<(String, String)>>{
   'M': [('vgs_th', 'V'), ('rds_on', 'ohm')],
 };
 
+/// The body shapes one can give measurements for, by kind of part.
+const ownShapes = <String, List<String>>{
+  'R': ['axial'],
+  'C': ['ceramic', 'film', 'electrolytic'],
+  'L': ['inductor', 'axial'],
+  'D': ['diode'],
+  'Q': ['to-92', 'to-18', 'to-220'],
+  'J': ['to-92', 'to-18', 'to-220'],
+  'M': ['to-92', 'to-18', 'to-220'],
+  'F': ['transformer'],
+};
+
+/// Which letters the terminals a, b, c of a transistor stand for.
+const _leadLetters = {
+  'Q': {'C': 'a', 'B': 'b', 'E': 'c'},
+  'J': {'D': 'a', 'G': 'b', 'S': 'c'},
+  'M': {'D': 'a', 'G': 'b', 'S': 'c'},
+};
+
+/// The orders of pins 1, 2, 3 a transistor can have, as printed: EBC and so on.
+List<String> pinOrders(String kind) {
+  final letters = _leadLetters[kind]?.keys.toList();
+  if (letters == null) return const [];
+  return [
+    for (final x in letters)
+      for (final y in letters)
+        for (final z in letters)
+          if (x != y && y != z && x != z) '$x$y$z',
+  ];
+}
+
+/// The body of a component of one's own, when all three measurements are given.
+Map<String, dynamic>? ownBody(
+  String kind, {
+  required String shape,
+  required List<double?> size,
+  double? pitch,
+  bool wire = false,
+  String? pins,
+}) {
+  if (size.length != 3 || size.any((v) => v == null || v <= 0)) return null;
+  return {
+    'id': 'body',
+    'shape': shape,
+    'mounting': wire || kind == 'F' ? 'wire' : 'THT',
+    'body_mm': size,
+    if (pitch != null && pitch > 0) 'pin_pitch_mm': pitch,
+    if (pins != null) ...{
+      'terminal_map': {
+        for (final (i, letter) in pins.split('').indexed)
+          _leadLetters[kind]![letter]!: i + 1,
+      },
+      'pinout_status': 'documented',
+    },
+  };
+}
+
 /// The record of a component the person describes. Numbers not given stay
 /// unknown; the ones marked as estimates say so.
 Map<String, dynamic> ownRecord(
@@ -27,6 +84,7 @@ Map<String, dynamic> ownRecord(
   String name,
   Map<String, double> values, {
   required bool estimated,
+  Map<String, dynamic>? body,
 }) {
   final kind = part['id'][0] as String;
   final slug = name
@@ -45,6 +103,7 @@ Map<String, dynamic> ownRecord(
         : 'passive',
     'name': name,
     'origin': 'user',
+    if (body != null) 'packages': [body],
     if (kind == 'C') 'polarized': part['polarized'] == true,
     if (kind == 'Q') 'subtype': model.contains('pnp') ? 'pnp' : 'npn',
     if (kind == 'J') 'subtype': model.contains('pjf') ? 'pjf' : 'njf',
@@ -89,6 +148,11 @@ class _LibraryDialogState extends State<LibraryDialog> {
     for (final (key, _) in ownFields[kind] ?? const <(String, String)>[])
       key: TextEditingController(),
   };
+  final size = [for (var i = 0; i < 3; i++) TextEditingController()];
+  final pitch = TextEditingController();
+  late String shape = ownShapes[kind]?.first ?? '';
+  String? pins;
+  bool wire = false;
   List found = const [];
   int total = 0;
   String tab = 'search', message = '';
@@ -106,7 +170,8 @@ class _LibraryDialogState extends State<LibraryDialog> {
   void dispose() {
     query.dispose();
     name.dispose();
-    for (final c in values.values) {
+    pitch.dispose();
+    for (final c in [...values.values, ...size]) {
       c.dispose();
     }
     super.dispose();
@@ -139,7 +204,12 @@ class _LibraryDialogState extends State<LibraryDialog> {
   Future<void> save() => attempt(() async {
     final l = AppLocalizations.of(context);
     final given = <String, double>{};
-    for (final entry in values.entries) {
+    final typed = {
+      ...values,
+      for (final (i, c) in size.indexed) _sides(l)[i]: c,
+      l.libraryPitch: pitch,
+    };
+    for (final entry in typed.entries) {
       final text = entry.value.text.trim().replaceAll(',', '.');
       if (text.isEmpty) continue;
       final number = double.tryParse(text);
@@ -149,17 +219,37 @@ class _LibraryDialogState extends State<LibraryDialog> {
       }
       given[entry.key] = number;
     }
+    final measured = [for (final side in _sides(l)) given[side]];
+    // Half a body is not a body: say so instead of dropping the numbers.
+    if (measured.any((v) => v != null) && measured.any((v) => v == null)) {
+      setState(() => message = l.libraryThreeSides);
+      return;
+    }
     final record = ownRecord(
       widget.part,
       name.text.trim(),
       given,
       estimated: estimated,
+      body: ownBody(
+        kind,
+        shape: shape,
+        size: measured,
+        pitch: given[l.libraryPitch],
+        wire: wire,
+        pins: pins,
+      ),
     );
     final saved = await widget.post('save_library_component', {
       'record': record,
     });
     if (mounted) Navigator.pop(context, saved['id'] as String);
   });
+
+  List<String> _sides(AppLocalizations l) => [
+    l.libraryLength,
+    l.libraryWidth,
+    l.libraryHeight,
+  ];
 
   Future<void> remove(String id) => attempt(() async {
     await widget.post('remove_library_component', {'component': id});
@@ -247,6 +337,45 @@ class _LibraryDialogState extends State<LibraryDialog> {
               decoration: InputDecoration(
                 labelText: unit == '1' ? key : '$key ($unit)',
               ),
+            ),
+          TapeNote(l.libraryBodyHelp),
+          DropdownButtonFormField<String>(
+            key: const ValueKey('library-shape'),
+            initialValue: shape,
+            decoration: InputDecoration(labelText: l.libraryShape),
+            items: [
+              for (final s in ownShapes[kind]!)
+                DropdownMenuItem(value: s, child: Text(s)),
+            ],
+            onChanged: (s) => setState(() => shape = s ?? shape),
+          ),
+          for (final (i, side) in _sides(l).indexed)
+            TextField(
+              key: ValueKey('library-size-$i'),
+              controller: size[i],
+              decoration: InputDecoration(labelText: side),
+            ),
+          if (!'QJMF'.contains(kind))
+            TextField(
+              controller: pitch,
+              decoration: InputDecoration(labelText: l.libraryPitch),
+            ),
+          if (pinOrders(kind).isNotEmpty)
+            DropdownButtonFormField<String>(
+              key: const ValueKey('library-pins'),
+              initialValue: pins,
+              decoration: InputDecoration(labelText: l.libraryPins),
+              items: [
+                for (final order in pinOrders(kind))
+                  DropdownMenuItem(value: order, child: Text(order)),
+              ],
+              onChanged: (order) => setState(() => pins = order),
+            ),
+          if (kind != 'F')
+            CheckboxListTile(
+              value: wire,
+              title: Text(l.libraryWire),
+              onChanged: (v) => setState(() => wire = v == true),
             ),
           CheckboxListTile(
             value: estimated,

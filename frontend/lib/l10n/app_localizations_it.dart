@@ -2622,6 +2622,34 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String get libraryBodyHelp =>
+      'Con le misure questo componente ha un corpo suo sulle basette e in 3D. Lasciale vuote per usarne uno standard.';
+
+  @override
+  String get libraryShape => 'Forma';
+
+  @override
+  String get libraryLength => 'Lunghezza (mm)';
+
+  @override
+  String get libraryWidth => 'Larghezza (mm)';
+
+  @override
+  String get libraryHeight => 'Altezza (mm)';
+
+  @override
+  String get libraryPitch => 'Passo dei piedini (mm)';
+
+  @override
+  String get libraryPins => 'Piedini 1, 2, 3';
+
+  @override
+  String get libraryWire => 'Fuori basetta, collegato con fili';
+
+  @override
+  String get libraryThreeSides => 'Inserisci tutte e tre le misure, o nessuna';
+
+  @override
   String get variantComparator =>
       'Comparatore (doppio operazionale, anello aperto)';
 

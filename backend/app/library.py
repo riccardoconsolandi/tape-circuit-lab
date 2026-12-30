@@ -146,6 +146,21 @@ def pinout(record):
     return orders.pop() if len(orders) == 1 else None
 
 
+def footprint(record, order):
+    """The body id of the record's own measurements, from its first package that has all three."""
+    from .physical.packages import body_id
+    kind = record['kind']
+    leads = order if kind in 'QJM' else {'F': 'abcd'}.get(kind, 'ab')
+    for package in record.get('packages', []):
+        if not leads or package['mounting'] == 'SMD' or not package.get('body_mm'):
+            continue
+        key = body_id(kind, package['shape'], leads, package['body_mm'], package.get('pin_pitch_mm', 0),
+                      package['mounting'] != 'THT')
+        if key:
+            return key
+    return None
+
+
 def _value(record, key):
     for group in _QUANTITIES:
         quantity = record.get(group, {}).get(key)
@@ -162,6 +177,7 @@ def link(part, record, model=None):
     order = pinout(record) if kind in 'QJM' else None
     fields = dict(device=record['id'], device_name=record.get('manufacturer_part_number') or record['name'],
                   pinout=order if order and sorted(order) == ['a', 'b', 'c'] else None)
+    fields['footprint'] = footprint(record, fields['pinout'])
     cards = [m for m in record.get('models', []) if m.get('card')]
     copied = {}
     if cards:
@@ -193,4 +209,5 @@ def link(part, record, model=None):
     # A rejected value or card stops here, before the project changes.
     Part.model_validate(part.model_dump() | fields)
     return fields, dict(component=record['id'], simulation=simulation, validation=NOT_VALIDATED,
-                        copied=copied, estimated=estimated(record), pinout=fields['pinout'])
+                        copied=copied, estimated=estimated(record), pinout=fields['pinout'],
+                        body=fields['footprint'])

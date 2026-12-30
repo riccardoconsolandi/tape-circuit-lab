@@ -197,7 +197,11 @@ library.simulation whether a card of that device is used or a generic model: tel
 A part the person describes: save_library_component {"record":{"id":"my-transformer",
 "record_type":"device","kind":"F","category":"magnetics","name":"...","origin":"ai_mcp",
 "electrical_characteristics":{"turns_ratio":{"typ":0.05,"unit":"1","provenance":"USER_MEASURED"}}}}
-then use it the same way. Only these six fields are needed. Every number has provenance:
+then use it the same way. Only these six fields are needed. Measurements give it its own body on the
+boards and in 3D: "packages":[{"id":"body","shape":"film","mounting":"THT","body_mm":[13,5,11],
+"pin_pitch_mm":10}]. body_mm is length, width, height. Shapes: axial, ceramic, film, electrolytic,
+inductor, diode, to-92, to-18, to-220, transformer; mounting wire puts it off the board. A transistor
+also needs "terminal_map":{"a":3,"b":2,"c":1} and "pinout_status":"documented". Every number has provenance:
 MANUFACTURER_SPECIFIED (with source and locator), USER_MEASURED, ESTIMATED (with method) or UNKNOWN
 (no number). SI units without prefixes. Never present a guess as data. remove_library_component
 removes one of the person's own.

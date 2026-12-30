@@ -31,6 +31,7 @@ String electrical(Json c) => jsonEncode([
         'device',
         'device_name',
         'pinout',
+        'footprint',
         'watts',
         'volts',
         'amps',

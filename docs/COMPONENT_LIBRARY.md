@@ -91,7 +91,8 @@ The `2n2222` model now gets the PN2222A by default (pins 1, 2, 3 are emitter, ba
 - A few JFET and MOSFET records carry a SPICE card computed from datasheet numbers. The others are simulated with a generic model, and the program says so.
 - A linked transistor is mounted only on a package with the same pin order.
 - Your own components are saved in the data folder, under `projects/components`, with `origin` `user` or `ai_mcp`. Numbers you guess are marked `ESTIMATED`.
-- Not yet done: board bodies drawn from the record's own dimensions, curves and per value tables.
+- A record with length, width and height gives the part its own body on the boards and in 3D: the standard shape of its family resized, with leads from the pin spacing. It is a template until the specimen is measured, and SMD packages are not used.
+- Not yet done: curves and per value tables.
 
 ## Model provenance and import
 

@@ -175,7 +175,8 @@ def needs(circuit):
 
 def generic(part, key):
     """Whether this is a capacitor body with a made-up size: real ones depend on value and voltage."""
-    return part.id[0] == 'C' and CATALOG[key]['verification_status'] != 'documented'
+    return (part.id[0] == 'C' and not key.startswith('body:')
+            and CATALOG[key]['verification_status'] != 'documented')
 
 
 def offered(part):
@@ -286,6 +287,9 @@ def recommend(circuit):
             current = package_for(part)['package_id']
         except ValueError:
             current = None
+        # Measurements of this very component beat another maker's datasheet body.
+        if current and current == part.footprint:
+            continue
         if current and suits(part, current, need) and not generic(part, current):
             continue
         fits = [pkg for key, pkg in CATALOG.items()
