@@ -22,7 +22,7 @@ SILENT = 'UATH'
 def silent(parts):
     """The parts whose model adds no noise. The TL072 and the THAT 2180 carry their own."""
     return [p.id for p in parts
-            if p.id[0] in SILENT and p.model.lower() != 'tl072' or p.model.lower() == 'lm3914']
+            if p.id[0] in SILENT and p.model.lower() != 'tl072' and not p.model.lower().startswith('opamp(') or p.model.lower() == 'lm3914']
 
 
 def level(signal, disturbance):

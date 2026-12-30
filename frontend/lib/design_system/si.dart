@@ -37,6 +37,9 @@ String partValue(Map? p) {
   // A custom audio model such as `speaker(re=…)` shows only its kind.
   final name = model.startsWith('.')
       ? ''
+      // A card derived from the library names the device, not its numbers.
+      : model.startsWith('opamp(')
+      ? '${p['device_name'] ?? ''}'
       : ('YG'.contains(id.isEmpty ? '-' : id[0])
                 ? model.split('(').first
                 : model)

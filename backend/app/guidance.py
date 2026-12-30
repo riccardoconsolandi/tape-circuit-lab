@@ -194,6 +194,10 @@ Component library (real part numbers, data read from datasheets, not validated):
 search_library* {"query":"2n3904","kind":"Q"}, get_library_component* {"component":ID}, then
 use_library_component {"id":"Q1","component":ID}. It keeps the pinout for boards. Its answer says under
 library.simulation whether a card of that device is used or a generic model: tell the person which.
+A dual op amp A gets a model derived from its datasheet typicals when the record says enough (gain,
+bandwidth, slew rate, noise, output limits, consumption); library.assumed lists what was supposed.
+Offset, bias current, input range and distortion are not modelled. Single, quad and instrumentation
+amplifiers and regulators are reference data only.
 A part the person describes: save_library_component {"record":{"id":"my-transformer",
 "record_type":"device","kind":"F","category":"magnetics","name":"...","origin":"ai_mcp",
 "electrical_characteristics":{"turns_ratio":{"typ":0.05,"unit":"1","provenance":"USER_MEASURED"}}}}

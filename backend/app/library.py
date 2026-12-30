@@ -13,6 +13,7 @@ from pathlib import Path
 from jsonschema import Draft202012Validator
 
 from .core import Part
+from .ics import OPAMP_LIMITS, opamp_parameters
 
 LIBRARY = Path(__file__).resolve().parents[2] / 'library'
 MAX_BYTES, MAX_CUSTOM = 64_000, 500
@@ -122,7 +123,7 @@ def estimated(record):
 def summary(record):
     return dict(id=record['id'], kind=record['kind'], name=record['name'], category=record['category'],
                 origin=record['origin'], manufacturer=record.get('manufacturer', ''),
-                subtype=record.get('subtype', ''), has_card=any(m.get('card') for m in record.get('models', [])),
+                subtype=record.get('subtype', ''), has_card=any(m.get('card') for m in record.get('models', [])) or bool(dual_card(record)[0]),
                 estimated=len(estimated(record)))
 
 
@@ -144,6 +145,57 @@ def pinout(record):
               for p in record.get('packages', [])
               if p['mounting'] == 'THT' and p.get('pinout_status') == 'documented' and p.get('terminal_map')}
     return orders.pop() if len(orders) == 1 else None
+
+
+_DUAL = 'abcdefgh'
+
+
+def dual_card(record):
+    """(card, what was assumed) for a dual voltage-feedback op amp whose record says enough,
+    else (None, what it lacks)."""
+    if record['kind'] != 'A' or record.get('subtype') not in (None, 'voltage-feedback'):
+        return None, ['not a dual voltage-feedback op amp']
+    if not any(''.join(sorted(p.get('terminal_map', {}), key=p.get('terminal_map', {}).get)) == _DUAL
+               for p in record.get('packages', [])):
+        return None, ['pin order']
+    data = record.get('electrical_characteristics', {})
+    missing, assumed, card = [], [], {}
+    for field, names in (('gain', ('open_loop_gain',)), ('gbw', ('gbw', 'unity_gain_bw')), ('slew', ('slew_rate',)),
+                         ('noise', ('voltage_noise',)), ('supply', ('supply_current',))):
+        found = next((data[n] for n in names if 'typ' in data.get(n, {})), None)
+        if found:
+            card[field] = found['typ']
+        else:
+            missing.append(names[0])
+    for field, side in (('high', 'output_headroom_high'), ('low', 'output_headroom_low')):
+        headroom, swing = data.get(side, {}), data.get('output_swing', {})
+        value = next((headroom[k] for k in ('typ', 'max', 'min') if k in headroom), None)
+        if value is not None:
+            card[field] = value
+            if 'typ' not in headroom:
+                assumed.append(f'{side} taken from a limit')
+        elif 5 < swing.get('typ', 0) <= 15:
+            card[field] = round(15 - swing['typ'], 4)
+            if '15' not in swing.get('note', ''):
+                assumed.append(f'{side} from the swing, supposing a 15 V test supply')
+        else:
+            missing.append(side)
+    for field, name, default in (('ohms', 'output_impedance', 100), ('limit', 'output_current_sc', .025)):
+        if 'typ' in data.get(name, {}):
+            card[field] = data[name]['typ']
+        else:
+            card[field] = default
+            assumed.append(f'{name} not in the record: {default:g} assumed')
+    if missing:
+        return None, missing
+    note = ' '.join(str(data.get(n, {}).get('note', '')) for n in ('output_headroom_high', 'output_swing'))
+    card['load'] = 2000 if '2 kohm' in note else 10000
+    if 'kohm' not in note:
+        assumed.append('output limits taken to be into 10 kohm')
+    text = 'opamp(' + ' '.join(f'{k}={card[k]:g}' for k in OPAMP_LIMITS) + ')'
+    if opamp_parameters(text) is None:
+        return None, ['a figure out of range']
+    return text, sorted(set(assumed))
 
 
 def footprint(record, order):
@@ -179,8 +231,28 @@ def link(part, record, model=None):
                   pinout=order if order and sorted(order) == ['a', 'b', 'c'] else None)
     fields['footprint'] = footprint(record, fields['pinout'])
     cards = [m for m in record.get('models', []) if m.get('card')]
-    copied = {}
-    if cards:
+    copied, assumed = {}, []
+    # A card or derived model left by another component must not pass for this one.
+    stale = part.device != record['id'] and part.device and (
+        part.model.startswith('opamp(') or 'card from library numbers' in part.provenance)
+    if stale:
+        families = {'Q': 'npn', 'J': 'njf', 'M': 'nmos', 'D': 'silicon-signal', 'A': 'dual-opamp'}
+        fields |= dict(model=families.get(kind, ''), provenance='')
+        part = Part.model_validate(part.model_dump() | dict(model=fields['model'], provenance=''))
+    derived, why = dual_card(record) if kind == 'A' else (None, [])
+    if derived:
+        url = next((s['url'] for s in record.get('sources', []) if s.get('url')), '')
+        source = 'datasheet typicals' if record['origin'] == 'catalog' else 'the numbers you entered'
+        fields |= dict(model=derived, provenance=(
+            f'Derived from {source} for {record["name"]}, {NOT_VALIDATED}. '
+            + ('Assumed: ' + '; '.join(why) + '. ' if why else '') + url)[:1024])
+        assumed = why
+        simulation = f'model derived from {source}, {NOT_VALIDATED}'
+    elif kind == 'A':
+        if part.model.startswith('opamp('):
+            fields |= dict(model='dual-opamp', provenance='')
+        simulation = 'generic model: the record lacks ' + ', '.join(why)
+    elif cards:
         if model is None:
             chosen = next((m for m in cards if m['card'].split()[1].lower().endswith('mid')), cards[0])
         elif 0 <= model < len(cards):
@@ -210,4 +282,5 @@ def link(part, record, model=None):
     Part.model_validate(part.model_dump() | fields)
     return fields, dict(component=record['id'], simulation=simulation, validation=NOT_VALIDATED,
                         copied=copied, estimated=estimated(record), pinout=fields['pinout'],
-                        body=fields['footprint'])
+                        body=fields['footprint'],
+                        assumed=assumed)

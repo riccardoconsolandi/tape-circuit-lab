@@ -190,6 +190,8 @@ def package_for(part, package_id=None):
     if kind not in package['kind'] or len(package['pin_order']) != len(part.pins()):
         raise ValueError(f'{part.id}: incompatible package {choice}')
     variants = package.get('variants')
+    if kind == 'A' and model.startswith('opamp('):
+        model = 'dual-opamp'  # A library card is a dual op amp like any other on a board.
     if variants and (model or {'A':'dual-opamp','S':'spst','K':'ts','F':'transformer','H':'dual-triode'}.get(kind)) not in variants:
         raise ValueError(f'{part.id}: incompatible contact variant for {choice}')
     if pinout and package['verification_status'] == 'documented' and package['pin_order'] != list(pinout):

@@ -185,6 +185,8 @@ def component(part):
     if k == 'H':
         return heater_tube(part)
     if k == 'A':
+        if ics.opamp_parameters(part.model):
+            return ics.opamp(part)
         return ics.tl072(part) if part.model.strip().lower() == 'tl072' else dual_opamp(part)
     if k == 'W':
         return {'that2180': ics.that2180, 'lm3914': ics.lm3914}[part.model.strip().lower()](part)

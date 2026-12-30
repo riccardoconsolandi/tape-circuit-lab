@@ -8,6 +8,10 @@ from app.spice import simulate
 from app.core import Circuit
 
 
+def dual(value=1e5):
+    return Part(id='A1', value=value, **{k: 'n' + k for k in 'abcdefgh'})
+
+
 def part(id, value=1, **fields):
     letters = 'abc' if id[0] in 'QJM' else 'ab'
     return Part(id=id, value=value, **{k: f'n{k}' for k in letters}, **fields)
@@ -137,3 +141,95 @@ def test_a_body_id_is_read_strictly_and_stays_out_of_the_listing():
                   'body:Q:to-92:aab:5x4x5:0:board', 'body:x'):
         assert wrong not in CATALOG and CATALOG.get(wrong) is None
     assert not any(key.startswith('body:') for key in CATALOG)
+
+
+def derived():
+    """Every dual op amp of the library whose record says enough."""
+    found = []
+    for record in library.shipped().values():
+        card, _ = library.dual_card(record)
+        if card:
+            found.append((record['id'], card))
+    return found
+
+
+def stage(card, gain, supply=15.0, load=10000, base=1000):
+    """Non-inverting stage on two supplies; the second half follows."""
+    return Circuit(parts=[
+        Part(id='V1', a='vp', b='0', value=supply), Part(id='V2', a='0', b='vn', value=supply),
+        Part(id='V3', a='in', b='0', value=0), Part(id='R1', a='m', b='0', value=base),
+        Part(id='R2', a='out', b='m', value=base * (gain - 1)), Part(id='R3', a='out', b='0', value=load),
+        Part(id='A1', a='out', b='m', c='in', d='vn', e='out', f='o2', g='o2', h='vp', value=1e5,
+             model=card, provenance='test')])
+
+
+def test_some_duals_get_a_model_and_others_say_why():
+    assert {'ti-tl072', 'ti-opa2134', 'ti-mc33078', 'ti-lm4562'} <= {i for i, _ in derived()}
+    fields, account = library.link(dual(), library.shipped()['ti-ne5532'])
+    assert account['simulation'].startswith('generic model: the record lacks output_headroom_high')
+    assert 'model' not in fields
+
+
+@pytest.mark.parametrize('name, card', derived())
+def test_a_derived_model_keeps_its_datasheet_figures(name, card):
+    from app.ics import opamp_parameters
+    from app.spice import simulate
+    d = opamp_parameters(card)
+    gain = 11
+    circuit = stage(card, gain)
+    op = simulate(circuit, 'op', 'out')
+    assert dict(zip(op['nodes'], op['rows'][0][1:]))['out'] == pytest.approx(0, abs=.02)
+    corner = d['gbw'] / gain
+    rows = simulate(circuit, 'ac', 'out', {'source': 'V3', 'start': min(100.0, corner / 1e3), 'stop': corner,
+                                           'points_per_decade': 40})['rows']
+    assert rows[0][1] == pytest.approx(gain / (1 + gain / d['gain']), rel=.01)
+    assert rows[-1][1] == pytest.approx(rows[0][1] / 2 ** .5, rel=.1)
+    noise = simulate(circuit, 'noise', 'out', {'source': 'V3', 'start': 1e3, 'stop': 2e3,
+                                               'points_per_decade': 10})
+    # The feedback resistors add their own noise to the amplifier's.
+    resistors = 1.6576e-20 * 1000 * 10 / 11
+    assert noise['input_noise'][0][1] == pytest.approx((d['noise'] ** 2 + resistors) ** .5, rel=.05)
+    # A large square step: the output moves at the slew rate and stops at the stated headroom.
+    step = 26 / d['slew']
+    wave = simulate(stage(card, 1.001, load=d['load'], base=1e6), 'tran', 'out', {
+        'source': 'V3', 'waveform': 'square', 'offset': -20, 'amplitude': 40, 'frequency': 1 / (12 * step),
+        'stop': 24 * step, 'maxstep': step / 200})['rows']
+    values = [row[1] for row in wave]
+    assert max(values) == pytest.approx(15 - d['high'], abs=.35)
+    assert min(values) == pytest.approx(-15 + d['low'], abs=.35)
+    slopes = [(b[1] - a[1]) / (b[0] - a[0]) for a, b in zip(wave, wave[1:]) if b[0] > a[0] and abs(a[1]) < 5]
+    assert max(slopes) == pytest.approx(d['slew'], rel=.2)
+
+
+def test_an_unloaded_output_stays_within_the_rails():
+    from app.spice import simulate
+    card = dict(derived())['ti-opa2197']
+    rows = simulate(stage(card, 1.001, load=1e8, base=1e7), 'tran', 'out', {
+        'source': 'V3', 'waveform': 'square', 'offset': -20, 'amplitude': 40, 'frequency': 1e4,
+        'stop': 3e-4, 'maxstep': 1e-7})['rows']
+    assert -15.02 < min(r[1] for r in rows) and max(r[1] for r in rows) < 15.02
+
+
+@pytest.mark.parametrize('kind', ['breadboard', 'stripboard', 'perfboard'])
+def test_a_linked_op_amp_is_mounted(kind):
+    from app.physical import execute
+    circuit = stage(dict(derived())['ti-opa2134'], 11, supply=9)
+    layout = execute(circuit, None, f'generate_{kind}_layout', {})
+    assert layout['validation']['valid']
+    assert layout['placements']['A1']['package'] == 'dual-opamp-dip8'
+
+
+def test_a_card_from_another_component_does_not_stay():
+    opa = library.shipped()['ti-opa2134']
+    first = dual()
+    fields, _ = library.link(first, opa)
+    linked_part = Part.model_validate(first.model_dump() | fields)
+    again, account = library.link(linked_part, library.shipped()['ti-ne5532'])
+    assert again['model'] == 'dual-opamp' and account['simulation'].startswith('generic')
+
+
+@pytest.mark.parametrize('text', ['opamp(gain=1)', 'opamp(gain=1e5 gbw=1e6 slew=1e6 ohms=1 limit=1 high=1 '
+                                  'low=1 noise=1e-9 supply=nan)', 'opamp(.include x)'])
+def test_a_broken_card_is_refused(text):
+    with pytest.raises(ValueError):
+        Part(id='A1', a='a', b='b', c='c', d='d', e='e', f='f', g='g', h='h', value=1, model=text)

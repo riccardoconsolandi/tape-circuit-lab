@@ -89,10 +89,19 @@ The `2n2222` model now gets the PN2222A by default (pins 1, 2, 3 are emitter, ba
 
 - A linked part keeps its own copy of the pinout, values and simulation card, so the project opens without the library.
 - A few JFET and MOSFET records carry a SPICE card computed from datasheet numbers. The others are simulated with a generic model, and the program says so.
+- A dual voltage-feedback op amp whose record states open loop gain, bandwidth, slew rate, noise, consumption and output limits is simulated with the TL072 structure and those numbers (`opamp(...)` in the part). Missing output impedance (100 ohm), current limit (25 mA), test supply (15 V) or load (10 kohm) are assumed and named in the provenance. Offset, bias current, input common-mode range, distortion and 1/f noise are left out. Single, quad and instrumentation amplifiers, regulators and other ICs cannot be linked yet.
 - A linked transistor is mounted only on a package with the same pin order.
 - Your own components are saved in the data folder, under `projects/components`, with `origin` `user` or `ai_mcp`. Numbers you guess are marked `ESTIMATED`.
 - A record with length, width and height gives the part its own body on the boards and in 3D: the standard shape of its family resized, with leads from the pin spacing. It is a template until the specimen is measured, and SMD packages are not used.
 - Not yet done: curves and per value tables.
+
+### Updating the shipped records
+
+```bash
+python scripts/import-library.py /path/to/tape-circuit-lab-library/data
+```
+
+It rewrites `library/components` and the schema from the collection, prints what it left out and why, and uses the Python environment of the backend. Run the tests afterwards: they simulate every derived op amp.
 
 ## Model provenance and import
 

@@ -3,6 +3,7 @@ from typing import Literal
 from . import audio_parts
 from .models import FAMILIES, card, DC, SOURCE, subcircuit, SWITCH_POLES, ROTARY, switch_contacts
 from .units import si_value
+from .ics import opamp_parameters
 from pydantic import field_validator, BaseModel, ConfigDict, Field, JsonValue, model_validator
 
 # Components of one project.
@@ -92,7 +93,7 @@ class Part(BaseModel):
         if self.polarized and kind != 'C':
             raise ValueError(self.id+': only a capacitor can be polarized')
         if kind == 'A':
-            if self.model.lower() not in ('', 'dual-opamp', 'tl072'):
+            if self.model.lower() not in ('', 'dual-opamp', 'tl072') and opamp_parameters(self.model) is None:
                 raise ValueError(self.id+': expected dual-opamp or tl072')
             count = 8
             if self.d is not None and self.h == self.d:

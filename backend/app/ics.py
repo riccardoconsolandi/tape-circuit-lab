@@ -46,25 +46,61 @@ CATALOG = {
 }
 
 
+# What a dual op amp card made from a datasheet states, and the range each number may take.
+OPAMP_LIMITS = dict(gain=(10, 1e10), gbw=(1e3, 1e10), slew=(1e3, 1e11), ohms=(.1, 1e5), limit=(1e-4, 10),
+                    high=(0, 20), low=(0, 20), noise=(1e-11, 1e-5), supply=(1e-7, 1), load=(50, 1e7))
+
+
+def opamp_parameters(model):
+    """The numbers of an `opamp(gain=... gbw=...)` card, or None when the text is not one."""
+    text = model.strip().lower()
+    if not (text.startswith('opamp(') and text.endswith(')') and len(text) < 400):
+        return None
+    pairs = [item.split('=') for item in text[6:-1].split()]
+    if any(len(pair) != 2 for pair in pairs) or sorted(k for k, _ in pairs) != sorted(OPAMP_LIMITS):
+        return None
+    try:
+        found = {k: float(v) for k, v in pairs}
+    except ValueError:
+        return None
+    if all(low <= found[k] <= high for k, (low, high) in OPAMP_LIMITS.items()):
+        return found
+    return None
+
+
+def opamp(part):
+    """A dual op amp of the library: the TL072 structure with the numbers of its card."""
+    d = opamp_parameters(part.model)
+    # The datasheet states the headroom into a load, the model aims higher by the drop it will have there.
+    return _dual(part, dict(d, output_ohms=d['ohms']), d['high'], d['low'], 1 + d['ohms'] / d['load'])
+
+
 def tl072(part):
     """Dual op amp: finite gain and bandwidth, slew rate, current limit, rails and input noise.
 
     Left out: offset, bias current, input common-mode limit, distortion and the 1/f noise.
     """
-    d = TL072
+    return _dual(part, TL072, TL072['headroom'], TL072['headroom'])
+
+
+def _dual(part, d, headroom_high, headroom_low, drop=1):
     a, b, c, low, e, f, g, high = part.pins()
     ref = part.id
     pole_ohms = 1e6
     farads = d['gain'] / (2 * 3.141592653589793 * d['gbw'] * pole_ohms)
     drive, most = d['gain'] / pole_ohms, d['slew'] * farads
     noisy = d['noise'] ** 2 / FOUR_KT
+    # Holds the clipped node within 20 mV however much current drives it.
+    hold = 10 if part.model.strip().lower() == 'tl072' else max(10, float(f'{50 * most:.3g}'))
     lines = [f'I{ref}supply {high} {low} {2 * d["supply"]:.17g}']
     for n, (out, minus, plus) in enumerate(((a, b, c), (g, f, e)), 1):
         for j, node in enumerate((minus, plus), 1):
             if node != low:
                 lines.append(f'R{ref}in{n}{j} {node} {low} 1T')
         noise, stage = f'{ref}_noise{n}'.lower(), f'{ref}_pole{n}'.lower()
-        swing = f'(v({high},{low})/2-{d["headroom"]})'
+        swing, floor = (f'(v({high},{low})/2-{h})' if drop == 1 else
+                        f'(v({high},{low})/2-{h})*{drop:.17g}'
+                        for h in (headroom_high, headroom_low))
         target = f'(v({low})+v({high},{low})/2+v({stage}))'
         current = (f'{d["limit"]}*tanh(({target}-v({out}))/'
                    f'{d["output_ohms"] * d["limit"]:.17g})')
@@ -74,8 +110,11 @@ def tl072(part):
                   f'R{ref}pole{n} {stage} 0 {pole_ohms:.17g}',
                   f'C{ref}pole{n} {stage} 0 {farads:.17g}',
                   # Keeps the internal node at the rails, so it recovers at once after clipping.
-                  f'B{ref}clip{n} {stage} 0 I=10*(max(v({stage})-{swing},0)-max(-{swing}-v({stage}),0))']
+                  f'B{ref}clip{n} {stage} 0 I={hold}*(max(v({stage})-{swing},0)-max(-{floor}-v({stage}),0))']
         magnitude = f'sqrt(({current})^2+1e-18)'
+        # Aiming past the drop must not lift a lightly loaded output beyond its rails.
+        if drop != 1 and out not in (low, high):
+            lines.append(f'B{ref}rail{n} {out} 0 I=10*(max(v({out},{high}),0)-max(v({low},{out}),0))')
         if out != high:
             lines.append(f'B{ref}up{n} {high} {out} I=({current}+{magnitude})/2')
         if out != low:
