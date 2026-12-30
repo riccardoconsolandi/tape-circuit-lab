@@ -4266,6 +4266,48 @@ abstract class AppLocalizations {
   /// **'Tolerance (0.05 = 5%)'**
   String get optTolerance;
 
+  /// No description provided for @optRandom.
+  ///
+  /// In en, this message translates to:
+  /// **'Random trials'**
+  String get optRandom;
+
+  /// No description provided for @optWorst.
+  ///
+  /// In en, this message translates to:
+  /// **'Worst case (both bounds)'**
+  String get optWorst;
+
+  /// No description provided for @optUniform.
+  ///
+  /// In en, this message translates to:
+  /// **'Uniform'**
+  String get optUniform;
+
+  /// No description provided for @optNormal.
+  ///
+  /// In en, this message translates to:
+  /// **'Normal, cut at the tolerance'**
+  String get optNormal;
+
+  /// No description provided for @optGaussian.
+  ///
+  /// In en, this message translates to:
+  /// **'Gaussian, 3 sigma = tolerance'**
+  String get optGaussian;
+
+  /// No description provided for @optMethod.
+  ///
+  /// In en, this message translates to:
+  /// **'Method'**
+  String get optMethod;
+
+  /// No description provided for @optDistribution.
+  ///
+  /// In en, this message translates to:
+  /// **'Distribution'**
+  String get optDistribution;
+
   /// No description provided for @optSeed.
   ///
   /// In en, this message translates to:

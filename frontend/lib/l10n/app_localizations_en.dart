@@ -2368,6 +2368,27 @@ class AppLocalizationsEn extends AppLocalizations {
   String get optTolerance => 'Tolerance (0.05 = 5%)';
 
   @override
+  String get optRandom => 'Random trials';
+
+  @override
+  String get optWorst => 'Worst case (both bounds)';
+
+  @override
+  String get optUniform => 'Uniform';
+
+  @override
+  String get optNormal => 'Normal, cut at the tolerance';
+
+  @override
+  String get optGaussian => 'Gaussian, 3 sigma = tolerance';
+
+  @override
+  String get optMethod => 'Method';
+
+  @override
+  String get optDistribution => 'Distribution';
+
+  @override
   String get optSeed => 'Random seed';
 
   @override

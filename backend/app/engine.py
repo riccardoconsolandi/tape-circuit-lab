@@ -184,6 +184,11 @@ def deck(c: Circuit, mode: str, probe: str, options=None):
         command = f'dc {variable} {start:.17g} {stop:.17g} {delta:.17g}'
     else:
         raise ValueError('Invalid analysis')
+    if 'temperature' in options:
+        celsius = float(options['temperature'])
+        if not -150 <= celsius <= 300:
+            raise ValueError('Temperature must be within -200..500 °C')
+        lines.append(f'.temp {celsius:.17g}')
     return '\n'.join(lines+['.control','set wr_singlescale','set numdgt=15',command,
                            'wrdata data '+vector,'quit','.endc','.end',''])
 

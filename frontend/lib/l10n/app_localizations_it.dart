@@ -2379,6 +2379,27 @@ class AppLocalizationsIt extends AppLocalizations {
   String get optTolerance => 'Tolleranza (0,05 = 5%)';
 
   @override
+  String get optRandom => 'Prove casuali';
+
+  @override
+  String get optWorst => 'Caso peggiore (i due estremi)';
+
+  @override
+  String get optUniform => 'Uniforme';
+
+  @override
+  String get optNormal => 'Normale, tagliata alla tolleranza';
+
+  @override
+  String get optGaussian => 'Gaussiana, 3 sigma = tolleranza';
+
+  @override
+  String get optMethod => 'Metodo';
+
+  @override
+  String get optDistribution => 'Distribuzione';
+
+  @override
   String get optSeed => 'Seme casuale';
 
   @override

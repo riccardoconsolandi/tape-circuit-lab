@@ -1,8 +1,8 @@
 """Generate bounded, reproducible ngspice jobs from typed circuits."""
 import hashlib
 import math
-import random
 
+from . import variation
 from .analysis import operating_point_details
 from .audio_parts import default_drive, meters
 from .engine import (check_cancel, deck, frequency_sweep, run_deck, simulator,  # noqa: F401
@@ -86,6 +86,8 @@ def metric_result(c, probe, options, cancel):
     metric = options.get('metric', 'op')
     source = options.get('source')
     cfg = {'source': source} if source is not None else {}
+    if 'temperature' in options:
+        cfg['temperature'] = options['temperature']
     if metric == 'op':
         result = simulate(c, 'op', probe, cfg, cancel)
         return result['rows'][0][1+c.nodes().index(probe)], 'V', result
@@ -116,62 +118,35 @@ def metric_result(c, probe, options, cancel):
     raise ValueError('Choose metric op, ac_gain or cutoff_hz')
 
 
-def ensemble_parameters(parts, options):
-    tolerances = options.get('tolerances')
-    if not isinstance(tolerances, dict) or not 1 <= len(tolerances) <= 20:
-        raise ValueError('Choose 1–20 component tolerances')
-    result = {}
-    # Use circuit ordering for deterministic draws even if JSON object keys
-    # are supplied in a different order by another API client.
-    if not tolerances.keys() <= parts.keys():
-        raise ValueError('Choose known components to vary')
-    for key in parts:
-        if key not in tolerances:
-            continue
-        spec = tolerances[key]
-        if isinstance(spec, dict):
-            if set(spec) - {'tolerance', 'distribution'}:
-                raise ValueError('Unknown component tolerance option')
-            fraction = float(spec['tolerance'])
-            distribution = spec.get('distribution', 'uniform')
-        else:
-            fraction, distribution = float(spec), 'uniform'
-        if not 0 < fraction < 1 or distribution not in ('uniform', 'normal'):
-            raise ValueError('Expected fractional tolerance between 0 and 1 and uniform or normal distribution')
-        if parts[key].value == 0:
-            raise ValueError('Relative tolerance requires a nonzero nominal component value')
-        result[key] = (parts[key].value, fraction, distribution)
-    return result
-
-
-def tolerance_value(rng, nominal, fraction, distribution):
-    if distribution == 'uniform':
-        offset = rng.uniform(-fraction, fraction)
-    else:
-        # Truncated normal: tolerance is the hard ±3 sigma bound.
-        while True:
-            offset = rng.gauss(0, fraction/3)
-            if abs(offset) <= fraction:
-                break
-    return nominal*(1+offset)
-
-
 def ensemble(c,mode,probe,options,cancel):
     check_cancel(cancel)
-    trial = c.model_copy(deep=True)
-    parts = {p.id:p for p in trial.parts}
-    multivariate = mode == 'monte' and 'tolerances' in options
     seed = options.get('seed', 42)
     if type(seed) is not int:
         raise ValueError('Expected integer random seed')
-    rng = random.Random(seed)
-    if multivariate:
-        specs = ensemble_parameters(parts, options)
-        count = options.get('steps', 11)
-        if type(count) is not int or not 2 <= count <= 100:
-            raise ValueError('Use 2–100 Monte Carlo trials')
-        key = next(iter(specs))
+    method = options.get('method', 'random')
+    entries = None
+    if mode == 'monte':
+        if method not in ('random', 'worst'):
+            raise ValueError('Choose method random or worst')
+        tolerances = options.get('tolerances')
+        if tolerances is None:
+            parts = {p.id:p for p in c.parts}
+            key = options.get('part',next((i for i in parts if i[0] in 'RLCP'),None))
+            if key not in parts:
+                raise ValueError('Choose a component to vary')
+            tolerances = {key: dict(tolerance=float(options.get('tolerance',.05)),
+                                    distribution=options.get('distribution','uniform'))}
+        entries = variation.prepared(c, tolerances)
+        if method == 'worst':
+            trials = list(variation.corners(entries))
+        else:
+            count = options.get('steps', 11)
+            if type(count) is not int or not 2 <= count <= 100:
+                raise ValueError('Use 2–100 Monte Carlo trials')
+            trials = list(variation.random_trials(entries, seed, count))
+        key = entries[0]['name']
     else:
+        parts = {p.id:p for p in c.parts}
         key = options.get('part',next((i for i in parts if i[0] in 'RLCP'),None))
         if key not in parts:
             raise ValueError('Choose a component to vary')
@@ -182,26 +157,32 @@ def ensemble(c,mode,probe,options,cancel):
         start,stop,delta,count = sweep(options,nominal-abs(nominal)*tol,nominal+abs(nominal)*tol,11)
         if count > 100:
             raise ValueError('Maximum 100 trials')
+        trials = [{key: start+index*delta} for index in range(count)]
     rows, logs, values, hashes, trial_values = [], [], [], [], []
-    for index in range(count):
+    for index, changes in enumerate(trials):
         check_cancel(cancel)
-        if multivariate:
-            changes = {ref: tolerance_value(rng, *spec) for ref,spec in specs.items()}
+        if entries:
+            trial, temperature = variation.apply(c, entries, changes)
         else:
-            value = nominal*(1+rng.uniform(-tol,tol)) if mode == 'monte' else start+index*delta
-            changes = {key: value}
-        for ref,value in changes.items():
-            parts[ref].value = value
-        scalar, units, result = metric_result(trial, probe, options, cancel)
+            trial, temperature = c.model_copy(deep=True), None
+            next(p for p in trial.parts if p.id == key).value = changes[key]
+        scalar, units, result = metric_result(
+            trial, probe, options if temperature is None else dict(options, temperature=temperature), cancel)
         rows.append([index+1 if mode == 'monte' else changes[key], scalar])
         values.append(changes[key])
         trial_values.append(changes)
         hashes.append(result['sha256'])
         logs.append(result['log'])
     check_cancel(cancel)
-    return dict(mode=mode,probe=probe,rows=rows,nodes=c.nodes(),part=key,values=values,seed=seed,
-                trial_values=trial_values,metric=options.get('metric','op'),metric_unit=units,
-                netlist=result['netlist'],trial_hashes=hashes,sha256=result['sha256'],log='\n'.join(logs))
+    found = dict(mode=mode,probe=probe,rows=rows,nodes=c.nodes(),part=key,values=values,seed=seed,
+                 trial_values=trial_values,metric=options.get('metric','op'),metric_unit=units,
+                 netlist=result['netlist'],trial_hashes=hashes,sha256=result['sha256'],log='\n'.join(logs))
+    if entries:
+        measured = [row[1] for row in rows]
+        found.update(method=method, distributions=variation.declared(entries),
+                     summary=dict(minimum=min(measured), maximum=max(measured),
+                                  mean=sum(measured)/len(measured), trials=len(measured)))
+    return found
 
 
 def sensitivity(c, probe, options, cancel):

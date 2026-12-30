@@ -320,3 +320,12 @@ source holds the file name and its SHA-256.
 
 **Add datasheet** notes the name and SHA-256 of a PDF next to the source of an
 imported model. The file is not copied into the project.
+
+## Tolerances and worst case
+
+In the Monte Carlo analysis choose random trials or the worst case (both bounds of the tolerance). For random
+trials choose the distribution: uniform, normal cut at the tolerance, or Gaussian with 3 sigma equal to the
+tolerance. A guaranteed tolerance does not say how parts spread, so the result records the distribution and the
+seed. Through the AI (MCP) several components can vary at once, also BJT gain, JFET IDSS and pinch-off,
+saturation currents (leakage), op amp input offset, temperature, and lists of measured values. Mechanical
+tolerances and tube parameters are not covered.

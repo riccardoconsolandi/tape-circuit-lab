@@ -258,7 +258,7 @@ Always pass "source": the V or G that carries the signal. Without it the program
 | Input, output impedance | impedance, zout | as ac |
 | Transfer curve, clipping limits | dc | start, stop, steps (volts of the source) |
 | Effect of a knob or value | family | part, values [2 to 12], analysis ac, dc or tran. For a pot use set_potentiometer_position and repeat |
-| Tolerances | monte | tolerances {"R1":0.05}, steps, metric op, ac_gain or cutoff_hz |
+| Tolerances | monte | tolerances {"R1":0.05,"Q1.bf":0.5,"A1.offset":0.006,"temperature":30}, steps, seed, metric |
 | Which part matters most | sensitivity | parts, metric |
 | Temperature | temperature | start, stop, steps |
 | Margin before clipping | headroom | low, high (volts of the usable range), amplitude, waveform |
@@ -266,6 +266,11 @@ Always pass "source": the V or G that carries the signal. Without it the program
 | Device curves and load line | curves | part |
 | Formula of a small RLC circuit | symbolic | |
 | Hum, audio | topics noise and audio | |
+
+monte: each tolerance may be {"tolerance":0.05,"distribution":"uniform|normal|gaussian"} or
+{"distribution":"empirical","values":[measured]}; method "worst" tries every corner (6 numbers at most).
+Model numbers: D is rs n cjo bv; Q bf br is vaf; J vto beta idss lambda; M vto kp lambda. A tolerance does
+not say its distribution: report the one used and the seed.
 
 Reading the numbers:
 - Gain is a ratio of voltages, V/Pa for a microphone. Amplitude is a peak value, not RMS.

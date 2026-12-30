@@ -29,6 +29,11 @@ class OptionField {
 
 String optionChoice(AppLocalizations l, String value) => switch (value) {
   'log' => l.optLog,
+  'random' => l.optRandom,
+  'worst' => l.optWorst,
+  'uniform' => l.optUniform,
+  'normal' => l.optNormal,
+  'gaussian' => l.optGaussian,
   'linear' => l.optLinear,
   'step' => l.optStep,
   'sine' => l.optSine,
@@ -194,8 +199,25 @@ List<OptionField> analysisFields(
     'monte' => [
       part(passive),
       number('tolerance', (l) => l.optTolerance, .05),
-      steps,
-      OptionField('seed', FieldKind.integer, (l) => l.optSeed, initial: 42),
+      OptionField(
+        'method',
+        FieldKind.choice,
+        (l) => l.optMethod,
+        initial: 'random',
+        choices: const ['random', 'worst'],
+      ),
+      // The worst case tries the two bounds: nothing is drawn.
+      if (now['method'] != 'worst') ...[
+        OptionField(
+          'distribution',
+          FieldKind.choice,
+          (l) => l.optDistribution,
+          initial: 'uniform',
+          choices: const ['uniform', 'normal', 'gaussian'],
+        ),
+        steps,
+        OptionField('seed', FieldKind.integer, (l) => l.optSeed, initial: 42),
+      ],
       ...metric,
     ],
     'sensitivity' => [

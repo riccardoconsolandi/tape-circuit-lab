@@ -526,6 +526,34 @@ final _patterns = <(RegExp, String Function(List<String>))>[
     (g) => '${g[0]}: serve un integrato conosciuto, con valore 1',
   ),
   (
+    RegExp(r'^Choose method random or worst$'),
+    (g) => 'Scegli il metodo: casuale o caso peggiore',
+  ),
+  (
+    RegExp(r'^Distributions: (.+)$', dotAll: true),
+    (g) => 'Distribuzioni: ${g[0]}',
+  ),
+  (
+    RegExp(r'^(\S+): this number cannot be varied$', dotAll: true),
+    (g) => '${g[0]}: questo numero non si può far variare',
+  ),
+  (
+    RegExp(r'^(\S+): the model does not give (?:vto and beta|this number)$'),
+    (g) => '${g[0]}: il modello non riporta questo numero',
+  ),
+  (
+    RegExp(r'^(\S+): empirical needs 2 to 1000 measured values$'),
+    (g) => '${g[0]}: servono da 2 a 1000 valori misurati',
+  ),
+  (
+    RegExp(r'^(\S+): expected a span between 0 and (\S+)$'),
+    (g) => '${g[0]}: l’ampiezza deve stare tra 0 e ${g[1]}',
+  ),
+  (
+    RegExp(r'^Worst case covers at most 6 numbers: 64 combinations$'),
+    (g) => 'Il caso peggiore copre al massimo 6 numeri: 64 combinazioni',
+  ),
+  (
     RegExp(
       r'^That component is the (\S+): place that integrated circuit first$',
       dotAll: true,
@@ -1192,8 +1220,8 @@ const _fixed = <String, String>{
   'Expected circuit.json': 'Nell’archivio manca circuit.json',
   'Expected finite amplitude and DC offset':
       'Inserisci ampiezza e offset continuo validi',
-  'Expected fractional tolerance between 0 and 1 and uniform or normal distribution':
-      'La tolleranza deve essere una frazione tra 0 e 1, con distribuzione uniforme o normale',
+  'Expected fractional tolerance between 0 and 1':
+      'La tolleranza deve essere una frazione tra 0 e 1',
   'Expected increasing range and 2–5001 points':
       'Serve un intervallo crescente con 2–5001 punti',
   'Expected integer random seed':
