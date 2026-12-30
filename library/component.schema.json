@@ -1,0 +1,199 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "tape-circuit-lab/component.schema.json",
+  "title": "TAPE Circuit Lab component records, version 0.2 (reads 0.1)",
+  "type": "object",
+  "required": ["schema_version", "records"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {"enum": ["0.1", "0.2"]},
+    "records": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/record"}}
+  },
+  "$defs": {
+    "provenance": {"enum": ["MANUFACTURER_SPECIFIED", "MANUFACTURER_MEASURED", "DATASHEET_DIGITIZED", "MATHEMATICALLY_DERIVED", "EXPERIMENTALLY_FITTED", "USER_MEASURED", "ESTIMATED", "UNKNOWN"]},
+    "license_status": {"enum": ["REDISTRIBUTABLE", "REDISTRIBUTABLE_WITH_ATTRIBUTION", "REDISTRIBUTABLE_UNDER_SEPARATE_LICENSE", "LOCAL_IMPORT_ONLY", "PERMISSION_REQUIRED", "LICENSE_UNKNOWN"]},
+    "quantity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["provenance"],
+      "properties": {
+        "min": {"type": "number"},
+        "typ": {"type": "number"},
+        "max": {"type": "number"},
+        "unit": {"type": "string", "description": "SI base unit without prefix: ohm F H V A W Hz s degC ohm/m F/m Pa V/Pa m/s kg T·m ... '1' for ratios. Lengths in *_mm fields only."},
+        "conditions": {"type": "object", "description": "For example temperature_C, voltage_V, current_A, frequency_Hz, note"},
+        "provenance": {"$ref": "#/$defs/provenance"},
+        "source": {"type": "string", "description": "id of an entry of the record 'sources'"},
+        "locator": {"type": "string", "description": "page, table or figure"},
+        "method": {"type": "string"},
+        "confidence": {"enum": ["high", "medium", "low"]},
+        "uncertainty": {"type": "string"},
+        "note": {"type": "string"}
+      },
+      "allOf": [
+        {"if": {"properties": {"provenance": {"const": "UNKNOWN"}}},
+         "then": {"not": {"anyOf": [{"required": ["min"]}, {"required": ["typ"]}, {"required": ["max"]}]}},
+         "else": {"required": ["unit"], "anyOf": [{"required": ["min"]}, {"required": ["typ"]}, {"required": ["max"]}]}},
+        {"if": {"properties": {"provenance": {"enum": ["MANUFACTURER_SPECIFIED", "MANUFACTURER_MEASURED", "DATASHEET_DIGITIZED"]}}},
+         "then": {"required": ["source", "locator"]}},
+        {"if": {"properties": {"provenance": {"enum": ["ESTIMATED", "MATHEMATICALLY_DERIVED", "EXPERIMENTALLY_FITTED"]}}},
+         "then": {"required": ["method"]}}
+      ]
+    },
+    "quantities": {"type": "object", "additionalProperties": {"$ref": "#/$defs/quantity"}},
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "title", "license_status"],
+      "properties": {
+        "id": {"type": "string"},
+        "title": {"type": "string"},
+        "publisher": {"type": "string"},
+        "url": {"type": "string"},
+        "revision": {"type": "string"},
+        "date": {"type": "string"},
+        "accessed": {"type": "string", "format": "date"},
+        "access": {"enum": ["read", "not_accessible", "not_read"]},
+        "official": {"type": "boolean", "description": "false for a mirror or distributor copy"},
+        "license_status": {"$ref": "#/$defs/license_status"}
+      }
+    },
+    "model": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["level", "form", "license_status"],
+      "properties": {
+        "level": {"enum": ["ELECTRICAL_IDEAL", "ELECTRICAL_DATASHEET", "MANUFACTURER_SPICE", "ADVANCED_BEHAVIORAL", "ELECTROTHERMAL", "ELECTROMECHANICAL", "ELECTROACOUSTIC"]},
+        "form": {"enum": ["spice_card", "spice_subckt", "native", "link_only"]},
+        "card": {"type": "string", "description": "Only for models written by us: .model NAME TYPE(key=value ...) with keys of backend/app/models.py PARAMS. Never paste third-party text."},
+        "native_name": {"type": "string", "description": "model name the program already understands"},
+        "url": {"type": "string"},
+        "license_status": {"$ref": "#/$defs/license_status"},
+        "provenance": {"$ref": "#/$defs/provenance"},
+        "method": {"type": "string"},
+        "valid_conditions": {"type": "string"},
+        "not_modelled": {"type": "array", "items": {"type": "string"}}
+      }
+    },
+    "package": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "shape", "mounting"],
+      "properties": {
+        "id": {"type": "string", "description": "lowercase slug, unique inside the record"},
+        "case": {"type": "string", "description": "DO-35, TO-92, radial 5x11 ..."},
+        "order_code": {"type": "string"},
+        "shape": {"enum": ["axial", "ceramic", "film", "electrolytic", "inductor", "diode", "led", "to-92", "to-18", "to-220", "to-3", "dip", "sip", "pot", "trimmer", "tube", "socket", "transformer", "jack", "connector", "switch", "footswitch", "speaker", "microphone", "meter", "power", "other"]},
+        "mounting": {"enum": ["THT", "SMD", "panel", "chassis", "wire", "other"]},
+        "body_mm": {"type": "array", "items": {"type": ["number", "null"], "exclusiveMinimum": 0}, "minItems": 3, "maxItems": 3, "description": "[along the leads or pin row, across, height]. null when unknown"},
+        "pin_pitch_mm": {"type": "number", "exclusiveMinimum": 0},
+        "lead_diameter_mm": {"type": "number", "exclusiveMinimum": 0},
+        "lead_length_mm": {"type": "number", "exclusiveMinimum": 0},
+        "mass_g": {"type": "number", "exclusiveMinimum": 0},
+        "geometry_provenance": {"$ref": "#/$defs/provenance"},
+        "pins": {"type": "array", "items": {"type": "object", "additionalProperties": false, "required": ["number", "name"], "properties": {"number": {"type": "integer"}, "name": {"type": "string"}}}},
+        "terminal_map": {"type": "object", "description": "schematic terminal letter -> physical pin number", "additionalProperties": {"type": "integer"}},
+        "pinout_status": {"enum": ["documented", "unverified"]},
+        "source": {"type": "string"},
+        "locator": {"type": "string"},
+        "notes": {"type": "string"},
+        "ratings": {"$ref": "#/$defs/quantities", "description": "0.2: limits that depend on the case, for example power and voltage_max of each chip size"}
+      }
+    },
+    "table": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "columns", "rows", "provenance"],
+      "properties": {
+        "name": {"type": "string"},
+        "columns": {"type": "array", "minItems": 2, "items": {"type": "object", "additionalProperties": false, "required": ["key", "unit"], "properties": {
+          "key": {"type": "string"}, "unit": {"type": "string"}, "bound": {"enum": ["min", "typ", "max"]}}}},
+        "rows": {"type": "array", "minItems": 1, "items": {"type": "array", "items": {"type": ["number", "string", "null"]}}},
+        "conditions": {"type": "object"},
+        "provenance": {"$ref": "#/$defs/provenance"},
+        "source": {"type": "string"},
+        "locator": {"type": "string"},
+        "method": {"type": "string"},
+        "note": {"type": "string"}
+      },
+      "allOf": [
+        {"if": {"properties": {"provenance": {"enum": ["MANUFACTURER_SPECIFIED", "MANUFACTURER_MEASURED", "DATASHEET_DIGITIZED"]}}},
+         "then": {"required": ["source", "locator"]}},
+        {"if": {"properties": {"provenance": {"enum": ["ESTIMATED", "MATHEMATICALLY_DERIVED", "EXPERIMENTALLY_FITTED"]}}},
+         "then": {"required": ["method"]}}
+      ]
+    },
+    "formula": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["key", "expression", "unit", "variables", "provenance"],
+      "properties": {
+        "key": {"type": "string", "description": "parameter the formula gives, e.g. leakage_current"},
+        "expression": {"type": "string", "maxLength": 200, "description": "text for people and for a future parser with a whitelist; never executed"},
+        "unit": {"type": "string"},
+        "variables": {"type": "object", "description": "name -> SI unit", "additionalProperties": {"type": "string"}},
+        "bound": {"enum": ["min", "typ", "max"]},
+        "conditions": {"type": "object"},
+        "provenance": {"$ref": "#/$defs/provenance"},
+        "source": {"type": "string"},
+        "locator": {"type": "string"},
+        "method": {"type": "string"},
+        "note": {"type": "string"}
+      },
+      "allOf": [
+        {"if": {"properties": {"provenance": {"enum": ["MANUFACTURER_SPECIFIED", "MANUFACTURER_MEASURED", "DATASHEET_DIGITIZED"]}}},
+         "then": {"required": ["source", "locator"]}},
+        {"if": {"properties": {"provenance": {"enum": ["ESTIMATED", "MATHEMATICALLY_DERIVED", "EXPERIMENTALLY_FITTED"]}}},
+         "then": {"required": ["method"]}}
+      ]
+    },
+    "record": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "record_type", "kind", "category", "name", "origin"],
+      "properties": {
+        "id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9._-]{1,79}$"},
+        "record_type": {"enum": ["device", "family", "generic"]},
+        "kind": {"enum": ["R","C","L","V","I","D","Q","J","M","P","U","T","X","A","S","K","H","F","Y","G","N","W","none"], "description": "first letter of the part ID in the program; 'none' when the program cannot place it yet"},
+        "category": {"enum": ["passive", "semiconductors", "analog_ic", "digital_ic", "power", "vacuum_tubes", "magnetics", "electromechanical", "sensors", "connectors", "cables", "electroacoustic", "mechanical"]},
+        "subcategory": {"type": "string"},
+        "name": {"type": "string"},
+        "origin": {"enum": ["catalog", "user", "ai_mcp"]},
+        "manufacturer": {"type": "string"},
+        "manufacturer_part_number": {"type": "string"},
+        "family": {"type": "string"},
+        "description_it": {"type": "string"},
+        "description_en": {"type": "string"},
+        "aliases": {"type": "array", "items": {"type": "string"}},
+        "lifecycle_status": {"enum": ["active", "nrnd", "obsolete", "nos", "historical", "unknown"]},
+        "subtype": {"type": "string", "description": "npn, pnp, njf, pjf, nmos, pmos, linear, log, reverse-log, ceramic-c0g, electrolytic-al, ..."},
+        "polarized": {"type": "boolean", "description": "capacitors: true means terminal a is positive"},
+        "series": {
+          "type": "object", "additionalProperties": false,
+          "properties": {
+            "e_series": {"type": "array", "items": {"enum": ["E6","E12","E24","E48","E96","E192"]}},
+            "min": {"type": "number"}, "max": {"type": "number"}, "unit": {"type": "string"},
+            "values": {"type": "array", "items": {"type": "number"}},
+            "tolerances_percent": {"type": "array", "items": {"type": "number"}},
+            "source": {"type": "string"}, "locator": {"type": "string"}
+          }
+        },
+        "absolute_maximum_ratings": {"$ref": "#/$defs/quantities"},
+        "recommended_operating_conditions": {"$ref": "#/$defs/quantities"},
+        "electrical_characteristics": {"$ref": "#/$defs/quantities"},
+        "temperature_characteristics": {"$ref": "#/$defs/quantities"},
+        "thermal_model": {"$ref": "#/$defs/quantities"},
+        "mechanical_model": {"$ref": "#/$defs/quantities"},
+        "acoustic_model": {"$ref": "#/$defs/quantities"},
+        "models": {"type": "array", "items": {"$ref": "#/$defs/model"}},
+        "packages": {"type": "array", "items": {"$ref": "#/$defs/package"}},
+        "sources": {"type": "array", "items": {"$ref": "#/$defs/source"}},
+        "status": {"type": "array", "uniqueItems": true, "items": {"enum": ["EXISTING_VALIDATED","EXISTING_INCOMPLETE","MISSING","DATASHEET_AVAILABLE","SPICE_AVAILABLE","MODEL_TO_BE_DERIVED","GEOMETRY_AVAILABLE","LICENSE_RESTRICTED","IMPLEMENTED_UNVERIFIED","VALIDATED"]}},
+        "validation_results": {"type": "array", "items": {"type": "object"}},
+        "tables": {"type": "array", "items": {"$ref": "#/$defs/table"}},
+        "formulas": {"type": "array", "items": {"$ref": "#/$defs/formula"}},
+        "notes": {"type": "string"}
+      }
+    }
+  }
+}
