@@ -72,7 +72,7 @@ MultipinSymbol? multipinSymbol(Map part) {
       };
   }
   if (!id.startsWith('H')) return null;
-  return part['model'] == 'pentode' ? _pentode : _dualTriode(part['i'] != null);
+  return isPentode(part['model']) ? _pentode : _dualTriode(part['i'] != null);
 }
 
 List<Offset> _path(List<num> xy) => [

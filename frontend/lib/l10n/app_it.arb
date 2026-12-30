@@ -1438,6 +1438,7 @@
   "libraryOwn": "Tuo",
   "libraryWithModel": "Con una scheda di simulazione propria",
   "libraryWithoutModel": "Simulato con un modello generico",
+  "libraryConsultOnly": "Solo da consultare",
   "libraryEstimates": "Ha valori stimati o sconosciuti",
   "libraryRemove": "Rimuovi dai miei componenti",
   "libraryName": "Nome",

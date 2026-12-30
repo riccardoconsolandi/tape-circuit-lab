@@ -5,6 +5,7 @@ from pathlib import Path
 import math
 import re
 from ..ics import amplifiers
+from .. import tubes
 
 
 _BOARDS = ['breadboard', 'perfboard', 'stripboard']
@@ -178,7 +179,7 @@ def package_for(part, package_id=None):
         if kind == 'A' and model == 'tl072':
             choice = 'tl072-pdip8-footprint'
         if kind == 'H':
-            choice = 'pentode-virtual' if model=='pentode' else 'ecc83s-full-virtual'
+            choice = 'pentode-virtual' if tubes.is_pentode(model) else 'ecc83s-full-virtual'
         if kind == 'K':
             choice = 'connector-' + (model or 'ts')
         if kind == 'G' and part.c is None:
@@ -196,6 +197,8 @@ def package_for(part, package_id=None):
     if kind == 'A' and '(' in model:
         # A library card is an op amp of its count like any other on a board.
         model = {1: 'single-opamp', 2: 'dual-opamp', 4: 'quad-opamp'}[amplifiers(model)]
+    if kind == 'H':
+        model = tubes.base(model)
     if variants and (model or {'A':'dual-opamp','S':'spst','K':'ts','F':'transformer','H':'dual-triode'}.get(kind)) not in variants:
         raise ValueError(f'{part.id}: incompatible contact variant for {choice}')
     if pinout and package['verification_status'] == 'documented' and package['pin_order'] != list(pinout):

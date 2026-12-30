@@ -2622,6 +2622,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get libraryWithoutModel => 'Simulato con un modello generico';
 
   @override
+  String get libraryConsultOnly => 'Solo da consultare';
+
+  @override
   String get libraryEstimates => 'Ha valori stimati o sconosciuti';
 
   @override

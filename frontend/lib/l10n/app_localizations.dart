@@ -4698,6 +4698,12 @@ abstract class AppLocalizations {
   /// **'Simulated with a generic model'**
   String get libraryWithoutModel;
 
+  /// No description provided for @libraryConsultOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'For consultation only'**
+  String get libraryConsultOnly;
+
   /// No description provided for @libraryEstimates.
   ///
   /// In en, this message translates to:

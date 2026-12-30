@@ -141,6 +141,10 @@ List<String> subcircuitPins(Object? model) {
       .toList();
 }
 
+/// Whether an H part is a pentode: the virtual one or a fitted korenp card.
+bool isPentode(Object? model) =>
+    model == 'pentode' || '$model'.startsWith('korenp(');
+
 int terminalCount(String kind, [Object? model]) => switch (kind) {
   'X' when subcircuitPins(model).isNotEmpty => subcircuitPins(model).length,
   'A' => amplifiers(model) == 4 ? 14 : 8,

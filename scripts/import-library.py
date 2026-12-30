@@ -16,7 +16,10 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'backend'))
 from app import library  # noqa: E402
 
-FAMILIES = ('diodes-bjt', 'jfet-mosfet', 'passive', 'opamps', 'analog-power')
+FAMILIES = ('diodes-bjt', 'jfet-mosfet', 'passive', 'opamps', 'analog-power', 'tubes-transformers',
+            'electroacoustic', 'digital-sensors')
+# Families whose records are shipped even when a number is missing: they can be consulted.
+CONSULTABLE = ('tubes-transformers', 'electroacoustic', 'digital-sensors')
 NUMBERS = ('min', 'typ', 'max')
 
 
@@ -34,6 +37,14 @@ def incomplete(record, family):
     sources = {s['id']: s for s in record.get('sources', [])}
     if not any(s.get('access') == 'read' for s in sources.values()):
         return 'datasheet not read'
+    numbered = any(any(k in q for k in NUMBERS) for q in quantities(record))
+    if family in CONSULTABLE:
+        # A maker's own page is not always the only copy: unofficial ones are marked by the collectors.
+        # Valves and old transformers survive only as archive copies of the maker's sheet: they are
+        # shipped, and the source of each says it is not official.
+        if family != 'tubes-transformers' and all(s.get('official') is False for s in sources.values()):
+            return 'unofficial source'
+        return None if numbered else 'no numbers'
     used = {q.get('source') for q in quantities(record)} | {p.get('source') for p in record.get('packages', [])}
     if any(sources.get(u, {}).get('official') is False for u in used) or all(
             s.get('official') is False for s in sources.values()):
@@ -96,7 +107,7 @@ def main(data):
     seen = set()
     for family in FAMILIES:
         kept, left = [], Counter()
-        partial = partial_names(data / family)
+        partial = set() if family in CONSULTABLE else partial_names(data / family)
         for path in sorted((data / family).glob('*.json')):
             for record in json.loads(path.read_text(encoding='utf-8')).get('records', []):
                 if family == 'opamps':

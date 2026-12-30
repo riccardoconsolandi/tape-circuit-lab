@@ -13,6 +13,8 @@ from pathlib import Path
 
 from jsonschema import Draft202012Validator
 
+from . import derived as derivation
+from . import tubes
 from .core import Part
 from .ics import CATALOG, LAYOUTS, OPAMP_LIMITS, amplifiers, opamp_parameters
 
@@ -122,9 +124,12 @@ def estimated(record):
 
 
 def summary(record):
-    return dict(id=record['id'], chip=chip(record), kind='W' if chip(record) else record['kind'], name=record['name'], category=record['category'],
+    kinds, lacking, cards = derivation.plan(record)
+    return dict(id=record['id'], chip=chip(record), kind='W' if chip(record) else kinds[0], name=record['name'],
+                category=record['category'],
                 origin=record['origin'], manufacturer=record.get('manufacturer', ''),
-                subtype=record.get('subtype', ''), has_card=any(m.get('card') for m in record.get('models', [])) or bool(op_amp_card(record)[0]) or bool(chip(record)),
+                subtype=record.get('subtype', ''), has_card=any(m.get('card') for m in record.get('models', [])) or bool(op_amp_card(record)[0]) or bool(chip(record)) or bool(cards),
+                consult_only=None if chip(record) else lacking,
                 amplifiers=channels(record),
                 estimated=len(estimated(record)))
 
@@ -136,7 +141,7 @@ def search(folder, query='', kind=None, limit=20):
         text = ' '.join(str(record.get(k, '')) for k in (
             'id', 'name', 'manufacturer', 'manufacturer_part_number', 'family', 'subcategory',
             'subtype', 'description_en', 'description_it', 'aliases')).casefold()
-        if (kind in (None, 'W' if chip(record) else record['kind'])) and all(word in text for word in words):
+        if (kind is None or kind in (('W',) if chip(record) else derivation.plan(record)[0])) and all(word in text for word in words):
             found.append(record)
     return dict(total=len(found), components=[summary(r) for r in found[:limit]])
 
@@ -244,6 +249,32 @@ def _value(record, key):
     return None
 
 
+def _link_derived(part, record, card):
+    """Put on the part the model computed from the numbers of a speaker or valve."""
+    kind = part.id[0]
+    if kind == 'H' and tubes.base(part.model or 'dual-triode') != tubes.base(card):
+        raise ValueError(f'That valve needs a {tubes.base(card)} part: choose that tube type first')
+    url = next((s['url'] for s in record.get('sources', []) if s.get('url')), '')
+    fields = dict(device=record['id'], device_name=record.get('manufacturer_part_number') or record['name'][:80],
+                  pinout=None, footprint=None, model=card,
+                  provenance=f'{record["name"]}: model from library numbers, {NOT_VALIDATED}. {url}'[:1024])
+    assumed, copied = [], {}
+    if kind == 'Y':
+        watts = _value(record, 'power_rated')
+        if watts:
+            fields['watts'] = watts[0]
+            copied['watts'] = dict(value=watts[0], provenance=watts[1])
+    else:
+        assumed.append(derivation.fitted_range(record))
+        ohms = derivation.heater_ohms(record, tubes.family(card) == 'koren2') if kind == 'H' else None
+        if ohms:
+            fields['heater_ohms'] = ohms
+    Part.model_validate(part.model_dump() | fields)
+    return fields, dict(component=record['id'], simulation=f'model from library numbers, {NOT_VALIDATED}',
+                        validation=NOT_VALIDATED, copied=copied, estimated=estimated(record), pinout=None,
+                        body=None, assumed=assumed)
+
+
 def link(part, record, model=None):
     """The fields that change on `part`, and an account of what the record could give."""
     kind = part.id[0]
@@ -255,8 +286,13 @@ def link(part, record, model=None):
         return fields, dict(component=record['id'], simulation=f'built-in model, {NOT_VALIDATED}',
                             validation=NOT_VALIDATED, copied={}, estimated=estimated(record), pinout=None,
                             body=None, assumed=[CATALOG[chip(record)]['note']])
-    if record['kind'] != kind:
-        raise ValueError(f'That component is for a {record["kind"]} part')
+    kinds, lacking, cards = derivation.plan(record)
+    if lacking:
+        raise ValueError(f'This record can only be consulted: it lacks {lacking}')
+    if kind not in kinds:
+        raise ValueError(f'That component is for a {kinds[0]} part')
+    if cards:
+        return _link_derived(part, record, cards[kind])
     order = pinout(record) if kind in 'QJM' else None
     fields = dict(device=record['id'], device_name=record.get('manufacturer_part_number') or record['name'],
                   pinout=order if order and sorted(order) == ['a', 'b', 'c'] else None)

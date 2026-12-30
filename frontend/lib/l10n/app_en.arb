@@ -1441,6 +1441,7 @@
   "libraryOwn": "Yours",
   "libraryWithModel": "With its own simulation card",
   "libraryWithoutModel": "Simulated with a generic model",
+  "libraryConsultOnly": "For consultation only",
   "libraryEstimates": "Has estimated or unknown values",
   "libraryRemove": "Remove from my components",
   "libraryName": "Name",

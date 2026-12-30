@@ -2543,7 +2543,8 @@ class _Desk extends ConsumerState<Desk> {
                 menu('Tube type (virtual)', ['dual-triode', 'pentode'], (
                   model,
                 ) async {
-                  if (p['model'] == model) return;
+                  // A card of the library already is one of the two types.
+                  if (isPentode(p['model']) == (model == 'pentode')) return;
                   final l = AppLocalizations.of(context);
                   final confirm = await tapeConfirm(
                     context,

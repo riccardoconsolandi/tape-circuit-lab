@@ -614,6 +614,18 @@ final _patterns = <(RegExp, String Function(List<String>))>[
     (g) => 'ngspice non lo accetta: ${g[0]}',
   ),
   (
+    RegExp(r'^This record can only be consulted: it lacks (.+)$', dotAll: true),
+    (g) => 'Questa scheda si può solo consultare: manca ${g[0]}',
+  ),
+  (
+    RegExp(r'^That valve needs a (\S+) part: choose that tube type first$'),
+    (g) => 'La valvola richiede un componente ${g[0]}: scegli prima quel tipo',
+  ),
+  (
+    RegExp(r'^(\S+): expected (.+) with values in range$', dotAll: true),
+    (g) => '${g[0]}: serve ${g[1]} con valori nei limiti',
+  ),
+  (
     RegExp(r'^Choose method random or worst$'),
     (g) => 'Scegli il metodo: casuale o caso peggiore',
   ),

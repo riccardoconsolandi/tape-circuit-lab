@@ -246,3 +246,13 @@ rectifier peak budget covers a 2 µs time grid at 1 kHz. Incremental gains
 use a 1% allowance for curvature at 10 mV. Nonlinear bounds are software
 regression checks for the stated models. No commercial pedal replication or
 measured hardware response is implied.
+
+## Speakers, valves, magnetics and digital parts
+
+- A speaker record with Re, Le, Fs, Qms and Qes links to a loudspeaker (Y) with those numbers and its rated power.
+- A valve with a fit of its plate curves links to a triode (T), a dual triode or pentode (H) or, for one plate of a
+  rectifier, a diode (D). The models are in `backend/app/tubes.py`; the range of each fit is in the record and in
+  what the link reports. No grid current, warm-up or spread. A vacuum rectifier on a board is drawn as a diode.
+- Valve and transformer sheets that survive only as archive copies are shipped, and their source says so.
+- Transformers, pickups, microphones, cabinets, digital ICs, optocouplers, sensors, crystals and relays are for
+  consultation: something needed to simulate them is missing and it is not estimated.

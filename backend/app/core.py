@@ -3,7 +3,7 @@ from typing import Literal
 from . import audio_parts
 from .models import FAMILIES, card, DC, SOURCE, subcircuit, SWITCH_POLES, ROTARY, switch_contacts
 from .units import si_value
-from . import chips
+from . import chips, tubes
 from .spice_import import outer_pins
 from .ics import opamp_parameters, amplifiers, layout_nets, LAYOUTS
 from pydantic import field_validator, BaseModel, ConfigDict, Field, JsonValue, model_validator
@@ -128,11 +128,13 @@ class Part(BaseModel):
                 raise ValueError(self.id+': expected generic coupled-inductor transformer')
             count = 4
         elif kind == 'H':
-            name = self.model.lower() or 'dual-triode'
+            if tubes.family(self.model):
+                tubes.numbers(self.id, self.model)
+            name = tubes.base(self.model) or 'dual-triode'
             if name not in ('dual-triode','pentode'):
                 raise ValueError(self.id+': expected dual-triode or pentode')
             count = 9 if name=='dual-triode' else 7
-            if name=='pentode' and self.d != self.e:
+            if self.model.lower()=='pentode' and self.d != self.e:
                 raise ValueError(self.id+': generic pentode requires suppressor tied to cathode')
         else:
             count = 3 if kind in 'QJMPUTX' else 2
@@ -140,6 +142,8 @@ class Part(BaseModel):
                 count = len(outer_pins(self.model)) or 3
         if self.pin_keys() != tuple(PINS[:count]):
             raise ValueError(self.id+': incorrect or noncontiguous terminals')
+        if kind == 'T' and tubes.family(self.model):
+            tubes.numbers(self.id, self.model)
         if kind == 'X':
             subcircuit(self)
         elif kind in FAMILIES:
@@ -154,7 +158,7 @@ class Part(BaseModel):
             source = audio_parts.source_of(self)
             if source or self.provenance in audio_parts.SOURCES:
                 self.provenance = source
-        elif self.model and kind not in 'ASKHFNW':
+        elif self.model and kind not in 'ASKHFNW' and not (kind == 'T' and tubes.family(self.model) == 'koren'):
             raise ValueError('This part does not accept a model')
         if kind not in 'VI' and self.value <= 0:
             raise ValueError('Component values must be positive')
@@ -295,7 +299,7 @@ class Circuit(BaseModel):
             elif kind == 'F':
                 edges.extend(({p.a,p.b},{p.c,p.d}))
             elif kind == 'H':
-                if p.model.lower()=='pentode':
+                if tubes.is_pentode(p.model):
                     edges.extend(({p.a,p.e},{p.c,p.e},{p.f,p.g}))
                 else:
                     edges.extend(({p.a,p.c},{p.f,p.h},{p.d,p.i},{p.e,p.i}))

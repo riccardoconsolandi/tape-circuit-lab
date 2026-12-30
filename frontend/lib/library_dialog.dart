@@ -322,7 +322,9 @@ class _LibraryDialogState extends State<LibraryDialog> {
               subtitle: Text(
                 [
                   if (c['origin'] != 'catalog') l.libraryOwn,
-                  c['has_card'] == true
+                  c['consult_only'] != null
+                      ? l.libraryConsultOnly
+                      : c['has_card'] == true
                       ? l.libraryWithModel
                       : l.libraryWithoutModel,
                   if (c['estimated'] > 0) l.libraryEstimates,

@@ -3,7 +3,7 @@ import math
 import re
 from . import ics
 from .model_text import SCALE, parameters  # noqa: F401
-from . import spice_import
+from . import spice_import, tubes
 
 # Numerical DC parameter subsets from E. Hellen's UNCG teaching examples.
 # No third-party model file included. No assertion of vendor validation.
@@ -61,6 +61,9 @@ def card(part):
     kind = part.id[0]
     families = FAMILIES[kind]
     name = part.model.strip().lower() or families[0]
+    if kind == 'D' and tubes.family(name) == 'tubediode':
+        tubes.numbers(part.id, name)
+        return name
     if name in families:
         return name
     if name in GENERIC.get(kind, {}):
@@ -158,7 +161,7 @@ def heater_tube(part):
     '''
     name = 'heatedtube'+part.id
     scale = f'{part.value:.17g}'
-    if part.model.lower() == 'pentode':
+    if part.model.lower() == 'pentode':  # A fitted card goes through tubes.netlist.
         resistance = part.heater_ohms or 10.
         control = 'pow(max(v(g1,k)+v(g2,k)/20,0),1.5)'
         # Positive voltage and control dependence, approximate plateau.
@@ -185,6 +188,8 @@ def component(part):
         return audio_component(part)
     if k == 'F':
         return transformer(part)
+    if k in 'HTD' and tubes.family(part.model):
+        return tubes.netlist(part)
     if k == 'H':
         return heater_tube(part)
     if k == 'A':

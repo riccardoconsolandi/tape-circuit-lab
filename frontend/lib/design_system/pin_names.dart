@@ -84,7 +84,7 @@ List<String> terminalLabels(Map p) {
               'LED2',
             ];
     case 'H':
-      return model == 'pentode'
+      return isPentode(model)
           ? ['P', 'G1', 'G2', 'G3', 'K', 'H1', 'H2']
           : ['P1', 'G1', 'K1', 'H1', 'H2', 'P2', 'G2', 'K2', 'HT'];
     case 'K':
