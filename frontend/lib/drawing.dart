@@ -349,9 +349,17 @@ const _plusMark = [
   [-13, -15, -13, -7],
 ];
 
+String _diodeDisplayModel(Json part) {
+  final model = (part['model'] ?? '').toString().trim().toLowerCase();
+  return RegExp(
+        r'^\.model\s+(led|zener|schottky)_library\s+d',
+      ).firstMatch(model)?.group(1) ??
+      model;
+}
+
 /// Cathode bar of the diode families, and the light arrows of a LED.
 List<List<int>> _diodeBar(Json p) {
-  final model = (p['model'] ?? '').toString().toLowerCase();
+  final model = _diodeDisplayModel(p);
   return [
     if (model.startsWith('zener'))
       [11, -18, 16, -13, 16, 13, 21, 18]
@@ -582,7 +590,10 @@ Offset _partNameAt(Json p, MultipinSymbol symbol) => p['vertical'] == true
 Offset _labelOffset(Json p) => _active(p)
     ? Offset(26, p['id'][0] == 'U' ? -34 : -30)
     : p['vertical']
-    ? Offset('${p['model']}'.toLowerCase().startsWith('led') ? 32 : 22, -6)
+    ? Offset(
+        p['id'][0] == 'D' && _diodeDisplayModel(p).startsWith('led') ? 32 : 22,
+        -6,
+      )
     : const Offset(-24, -40);
 
 void _strokes(Canvas c, List<List<int>> strokes, Paint pen) {

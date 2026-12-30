@@ -96,14 +96,18 @@ def test_linking_a_transistor_keeps_the_pinout_of_the_record():
     found = library.search(None, '2n3904 onsemi', 'Q')['components']
     assert 'onsemi-2n3904' in [c['id'] for c in found]
     q = part('Q1')
-    fields, account = library.link(q, library.get('onsemi-2n3904', None))
+    record = library.get('onsemi-2n3904', None)
+    with pytest.raises(ValueError, match='it lacks hfe'):
+        library.link(q, record)
+    fields, account = library.link(q, record, values={'hfe': 150, 'vbe': .68,
+                                                      'vbe_current': .01, 'vbe_vce': 1})
     linked = Part.model_validate(q.model_dump() | fields)
-    assert linked.pinout == 'cba' and 'generic' in account['simulation']
+    assert linked.pinout == 'cba' and 'model from library numbers' in account['simulation']
     assert package_for(linked)['package_id'] == '2n3904'
     with pytest.raises(ValueError, match='another pinout'):
         package_for(linked, 'p2n2222a')
     with pytest.raises(ValueError, match='for a Q'):
-        library.link(part('R1'), library.get('onsemi-2n3904', None))
+        library.link(part('R1'), record)
 
 
 def test_a_linked_card_simulates():
@@ -296,9 +300,40 @@ def amplifier(card):
 
 def test_some_duals_get_a_model_and_others_say_why():
     assert {'ti-tl072', 'ti-opa2134', 'ti-mc33078', 'ti-lm4562'} <= {i for i, _ in derived()}
-    fields, account = library.link(dual(), library.shipped()['ti-ne5532'])
-    assert account['simulation'].startswith('generic model: the record lacks output_headroom_high')
-    assert 'model' not in fields
+    with pytest.raises(ValueError, match='it lacks output_headroom_high, output_headroom_low'):
+        library.link(dual(), library.shipped()['ti-ne5532'])
+
+
+@pytest.mark.parametrize('record', [
+    r for r in library.shipped().values() if r['kind'] == 'A' and library.summary(r)['missing_values']
+], ids=lambda r: r['id'])
+def test_opamp_link_with_missing_electrical_points(record):
+    fixture = dict(open_loop_gain=5e4, gbw=1e6, output_headroom_high=2., output_headroom_low=3.)
+    values = {key: fixture[key] for key in library.summary(record)['missing_values']}
+    start = follower('single-opamp' if library.channels(record) == 1 else 'dual-opamp').parts[-1]
+    fields, account = library.link(start, record, values=values)
+    assert set(account['copied']) == set(values)
+    assert 'input offset and bias current' in account['not_modelled']
+    q = record['electrical_characteristics']
+    gbw = values.get('gbw') or (q.get('gbw') or q['unity_gain_bw'])['typ']
+    gain = values.get('open_loop_gain') or q['open_loop_gain']['typ']
+    slew = q['slew_rate']['typ']
+    corner = gbw / 11
+    rows = simulate(stage(fields['model'], 11), 'ac', 'out', {
+        'source': 'V3', 'start': corner / 1000, 'stop': corner, 'points_per_decade': 40})['rows']
+    assert rows[0][1] == pytest.approx(11 / (1 + 11 / gain), rel=.01)
+    assert rows[-1][1] == pytest.approx(rows[0][1] / math.sqrt(2), rel=.06)
+    supply = 15 if 'output_headroom_high' in values else 20
+    high, low = (values['output_headroom_high'], values['output_headroom_low']) if supply == 15 else (4, 4)
+    interval = 40 / slew
+    wave = simulate(stage(fields['model'], 1.001, supply=supply, base=1e6), 'tran', 'out', {
+        'source': 'V3', 'waveform': 'square', 'offset': -25, 'amplitude': 50,
+        'frequency': 1 / (12 * interval), 'stop': 24 * interval, 'maxstep': interval / 200})['rows']
+    assert max(r[1] for r in wave) == pytest.approx(supply - high, abs=.35)
+    assert min(r[1] for r in wave) == pytest.approx(low - supply, abs=.35)
+    slopes = [(b[1] - a[1]) / (b[0] - a[0])
+              for a, b in zip(wave, wave[1:]) if b[0] > a[0] and abs(a[1]) < 4]
+    assert max(slopes) == pytest.approx(slew, rel=.15)
 
 
 @pytest.mark.parametrize('name, card', derived())
@@ -355,8 +390,11 @@ def test_a_card_from_another_component_does_not_stay():
     first = dual()
     fields, _ = library.link(first, opa)
     linked_part = Part.model_validate(first.model_dump() | fields)
-    again, account = library.link(linked_part, library.shipped()['ti-ne5532'])
-    assert again['model'] == 'dual-opamp' and account['simulation'].startswith('generic')
+    with pytest.raises(ValueError, match='it lacks output_headroom'):
+        library.link(linked_part, library.shipped()['ti-ne5532'])
+    again, _ = library.link(linked_part, library.shipped()['ti-ne5532'],
+                            values={'output_headroom_high': 3, 'output_headroom_low': 3})
+    assert again['model'] != linked_part.model and again['device'] == 'ti-ne5532'
 
 
 @pytest.mark.parametrize('text', ['opamp(gain=1)', 'opamp(gain=1e5 gbw=1e6 slew=1e6 ohms=1 limit=1 high=1 '
@@ -435,7 +473,7 @@ def test_compatible_search_pages_and_manufacturer_filter():
     rows = [row for page in pages for row in page['components']]
     assert len({row['id'] for row in rows}) == candidates['total']
     assert any(row['id'] == 'onsemi-2n3904' for row in rows)
-    assert all(row['consult_only'] is None and row['subtype'] != 'pnp' for row in rows)
+    assert all((row['consult_only'] is None or row['missing_values']) and row['subtype'] != 'pnp' for row in rows)
     filtered = library.search(None, '2n3904', part=npn, manufacturer='onsemi')
     assert [row['id'] for row in filtered['components']] == ['onsemi-2n3904']
     assert library.search(None, '2n3904', part=part('Q1', model='pnp'))['total'] == 0

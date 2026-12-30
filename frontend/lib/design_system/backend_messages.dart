@@ -17,6 +17,37 @@ String backendText(String locale, String message) {
   return message;
 }
 
+/// Human-readable names for the SI operating points requested by the library.
+String libraryValueText(String locale, String key) {
+  if (locale.startsWith('it')) return backendText(locale, key);
+  return switch (key) {
+    'vf' => 'Forward voltage VF (V)',
+    'if_A' => 'Forward current IF (A)',
+    'breakdown_voltage' => 'Reverse breakdown voltage (V)',
+    'breakdown_current' => 'Reverse test current (A)',
+    'hfe' => 'Current gain hFE',
+    'hfe_current' => 'Collector current for hFE (A)',
+    'hfe_vce' => 'VCE magnitude for hFE (V)',
+    'vbe' => 'Forward-active VBE magnitude (V)',
+    'vbe_current' => 'Collector current for VBE (A)',
+    'vbe_vce' => 'VCE magnitude for VBE (V)',
+    'idss' => 'Zero-gate-bias drain current IDSS (A)',
+    'vgs_off' => 'Cutoff VGS magnitude (V)',
+    'cutoff_current' => 'Drain current at cutoff (A)',
+    'vgs_th' => 'Threshold VGS magnitude at the test current (V)',
+    'output_headroom_high' => 'Output headroom from the positive rail (V)',
+    'output_headroom_low' => 'Output headroom from the negative rail (V)',
+    'open_loop_gain' => 'Open-loop gain (V/V)',
+    'gbw' => 'Gain–bandwidth product (Hz)',
+    'slew_rate' => 'Slew rate (V/s)',
+    'gfs' => 'Transconductance (S)',
+    'gfs_current' => 'Drain current for transconductance (A)',
+    'threshold_current' => 'Drain current for threshold (A)',
+    'vds' => 'Drain–source voltage magnitude (V)',
+    _ => key,
+  };
+}
+
 /// Joined reasons are translated one by one.
 String _each(String reasons, String separator) => [
   for (final reason in reasons.split(separator)) backendText('it', reason),
@@ -26,6 +57,18 @@ String _each(String reasons, String separator) => [
 String _line(String where) => where.replaceFirst(RegExp(r'^Line '), 'Riga ');
 
 final _patterns = <(RegExp, String Function(List<String>))>[
+  (
+    RegExp(r'^Not modelled: (.+)$'),
+    (g) => 'Non modellati: ${_each(g[0], "; ")}',
+  ),
+  (
+    RegExp(r'^Unexpected model values: (.+)$'),
+    (g) => 'Valori non richiesti: ${_each(g[0], ", ")}',
+  ),
+  (
+    RegExp(r'^Invalid model value: (.+)$'),
+    (g) => 'Valore non valido: ${backendText("it", g[0])}',
+  ),
   (
     RegExp(r'^generic model: the record lacks (.+)$'),
     (g) => 'Modello generico: nella scheda mancano ${g[0]}',
@@ -649,7 +692,7 @@ final _patterns = <(RegExp, String Function(List<String>))>[
   ),
   (
     RegExp(r'^This record can only be consulted: it lacks (.+)$', dotAll: true),
-    (g) => 'Questa scheda si può solo consultare: manca ${g[0]}',
+    (g) => 'Questa scheda si può solo consultare: manca ${_each(g[0], ', ')}',
   ),
   (
     RegExp(r'^That valve needs a (\S+) part: choose that tube type first$'),
@@ -1040,6 +1083,8 @@ const _fixed = <String, String>{
       'Modello ricavato dai dati della libreria, non validato su un componente reale',
   'model derived from datasheet typicals, not validated against a real part':
       'Modello ricavato dai valori tipici della scheda tecnica, non validato su un componente reale',
+  'model derived from the record and the values you entered, not validated against a real part':
+      'Modello ricavato dalla scheda e dai valori inseriti, non validato su un componente reale',
   'model derived from the numbers you entered, not validated against a real part':
       'Modello ricavato dai valori inseriti, non validato su un componente reale',
   'generic model: this component has no simulation card':
@@ -1049,10 +1094,66 @@ const _fixed = <String, String>{
   'turns_ratio': 'rapporto di spire',
   'primary_ohms': 'resistenza del primario',
   'secondary_ohms': 'resistenza del secondario',
-  'Link values are only supported for transformers':
-      'I valori durante il collegamento sono disponibili solo per i trasformatori',
-  'Link values require a transformer record':
-      'Per inserire valori serve una scheda di un trasformatore',
+  'Enter known values at the documented test conditions.':
+      'Inserisci valori noti alle condizioni di prova documentate.',
+  'This part uses its saved model. Link the record again to use its values.':
+      'Il componente usa il modello salvato. Collega di nuovo la scheda per applicarne i valori.',
+  'noise': 'rumore',
+  'supply': 'corrente di alimentazione',
+  'ohms': 'impedenza di uscita',
+  'limit': 'limite di corrente di uscita',
+  'load': 'carico di prova',
+  'Link values require a library record':
+      'Per inserire valori serve una scheda di libreria',
+  'vf': 'Tensione diretta VF (V)',
+  'if_A': 'Corrente diretta IF (A)',
+  'breakdown_voltage': 'Tensione di rottura inversa (V)',
+  'breakdown_current': 'Corrente di prova inversa (A)',
+  'hfe': 'Guadagno in corrente hFE',
+  'hfe_current': 'Corrente di collettore per hFE (A)',
+  'hfe_vce': 'Modulo di VCE per hFE (V)',
+  'vbe': 'Modulo di VBE in regione attiva (V)',
+  'vbe_current': 'Corrente di collettore per VBE (A)',
+  'vbe_vce': 'Modulo di VCE per VBE (V)',
+  'idss': 'Corrente IDSS a VGS = 0 (A)',
+  'vgs_off': 'Modulo di VGS di interdizione (V)',
+  'cutoff_current': 'Corrente di drain all’interdizione (A)',
+  'vgs_th': 'Modulo della soglia VGS alla corrente di prova (V)',
+  'output_headroom_high': 'Margine di uscita dal rail positivo (V)',
+  'output_headroom_low': 'Margine di uscita dal rail negativo (V)',
+  'open_loop_gain': 'Guadagno ad anello aperto (V/V)',
+  'gbw': 'Prodotto guadagno-banda (Hz)',
+  'slew_rate': 'Slew rate (V/s)',
+  'gfs': 'Transconduttanza (S)',
+  'gfs_current': 'Corrente di drain per la transconduttanza (A)',
+  'threshold_current': 'Corrente di drain per la soglia (A)',
+  'vds': 'Modulo di VDS (V)',
+  'a model for the complete dual diode':
+      'un modello per il doppio diodo completo',
+  'a model for the Darlington topology':
+      'un modello per la topologia Darlington',
+  'a powered current-feedback amplifier model':
+      'un modello alimentato per amplificatori a retroazione di corrente',
+  'a supported fit to its operating points':
+      'un modello compatibile con i punti di lavoro',
+  'a supported transistor polarity': 'una polarità del transistor supportata',
+  'a figure out of range': 'un valore entro l’intervallo supportato',
+  'headroom uses the guaranteed output swing at the stated supply':
+      'Il margine usa l’escursione di uscita garantita all’alimentazione indicata',
+  'reverse leakage and recovery waveform':
+      'corrente inversa e forma d’onda del recupero',
+  'forward voltage': 'tensione diretta',
+  'avalanche': 'valanga',
+  'base-emitter saturation voltage': 'tensione di saturazione base-emettitore',
+  'collector-emitter saturation voltage':
+      'tensione di saturazione collettore-emettitore',
+  'gate leakage and breakdown': 'corrente di dispersione e rottura del gate',
+  'body effect, breakdown and switching times':
+      'effetto body, rottura e tempi di commutazione',
+  'input offset and bias current':
+      'offset e corrente di polarizzazione in ingresso',
+  'input common-mode range': 'intervallo di modo comune in ingresso',
+  'distortion and 1/f noise': 'distorsione e rumore 1/f',
   'Linear coupled-inductor transformer. Core saturation, hysteresis and core losses are not simulated':
       'Trasformatore lineare a induttori accoppiati. La simulazione non include saturazione, isteresi e perdite del nucleo',
   'Compare two results of the same analysis and probe':

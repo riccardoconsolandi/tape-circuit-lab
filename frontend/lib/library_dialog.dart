@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'design_system/backend_messages.dart';
 import 'design_system/dialog.dart';
 import 'l10n/app_localizations.dart';
 import 'part_types.dart';
@@ -159,6 +160,7 @@ class _LibraryDialogState extends State<LibraryDialog> {
   final pitch = TextEditingController();
   final linkValues = <String, TextEditingController>{};
   String? selectedId, selectedName;
+  Map linkConditions = const {};
   late String shape = ownShapes[kind]?.first ?? '';
   String? pins;
   bool wire = false;
@@ -289,6 +291,7 @@ class _LibraryDialogState extends State<LibraryDialog> {
   void prepareLink(Map record, String name) {
     selectedId = record['id'] as String;
     selectedName = name;
+    linkConditions = record['value_conditions'] as Map? ?? const {};
     message = '';
     for (final key in record['missing_values'] as List) {
       linkValues[key as String] = TextEditingController();
@@ -302,7 +305,10 @@ class _LibraryDialogState extends State<LibraryDialog> {
       final number = double.tryParse(
         entry.value.text.trim().replaceAll(',', '.'),
       );
-      if (number == null || !number.isFinite || number <= 0) {
+      if (number == null ||
+          !number.isFinite ||
+          number < 0 ||
+          (number == 0 && !entry.key.startsWith('output_headroom_'))) {
         setState(
           () => message = l.libraryPositiveNumber(_linkLabel(l, entry.key)),
         );
@@ -318,7 +324,7 @@ class _LibraryDialogState extends State<LibraryDialog> {
     'turns_ratio' => l.libraryTurnsRatio,
     'primary_ohms' => l.libraryPrimaryResistance,
     'secondary_ohms' => l.librarySecondaryResistance,
-    _ => key,
+    _ => libraryValueText(l.localeName, key),
   };
 
   List<String> _sides(AppLocalizations l) => [
@@ -376,12 +382,27 @@ class _LibraryDialogState extends State<LibraryDialog> {
       children: [
         if (message.isNotEmpty) TapeNote(message, tone: TapeTone.error),
         if (filling) ...[
-          TapeNote(l.libraryTransformerValuesHelp),
+          TapeNote(
+            widget.part['id'].toString().startsWith('F')
+                ? l.libraryTransformerValuesHelp
+                : backendText(
+                    l.localeName,
+                    'Enter known values at the documented test conditions.',
+                  ),
+          ),
           for (final entry in linkValues.entries)
             TextField(
               key: ValueKey('library-link-${entry.key}'),
               controller: entry.value,
-              decoration: InputDecoration(labelText: _linkLabel(l, entry.key)),
+              decoration: InputDecoration(
+                labelText: _linkLabel(l, entry.key),
+                helperText: (linkConditions[entry.key] as Map?)?.entries
+                    .map(
+                      (bias) =>
+                          '${_linkLabel(l, bias.key as String)} = ${bias.value}',
+                    )
+                    .join(' · '),
+              ),
             ),
         ] else if (tab == 'search') ...[
           TextField(
@@ -408,10 +429,10 @@ class _LibraryDialogState extends State<LibraryDialog> {
               subtitle: Text(
                 [
                   if (c['origin'] != 'catalog') l.libraryOwn,
-                  c['consult_only'] != null
-                      ? l.libraryConsultOnly
-                      : (c['missing_values'] as List?)?.isNotEmpty == true
+                  (c['missing_values'] as List?)?.isNotEmpty == true
                       ? l.libraryNeedsValues
+                      : c['consult_only'] != null
+                      ? '${l.libraryConsultOnly} · ${backendText(l.localeName, c['consult_only'] as String)}'
                       : c['has_card'] == true
                       ? l.libraryWithModel
                       : l.libraryWithoutModel,
@@ -425,7 +446,10 @@ class _LibraryDialogState extends State<LibraryDialog> {
                       icon: const Icon(Icons.delete_outline),
                       onPressed: () => remove(c['id']),
                     ),
-              onTap: widget.manageOnly || c['consult_only'] != null
+              onTap:
+                  widget.manageOnly ||
+                      (c['consult_only'] != null &&
+                          (c['missing_values'] as List?)?.isNotEmpty != true)
                   ? null
                   : () => choose(c, c['name'] as String),
             ),

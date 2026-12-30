@@ -95,7 +95,11 @@ class _LibraryInspectorState extends State<LibraryInspector> {
       if (!mounted || token != searchToken) return;
       setState(() {
         rows = (result['components'] as List)
-            .where((row) => row['consult_only'] == null)
+            .where(
+              (row) =>
+                  row['consult_only'] == null ||
+                  (row['missing_values'] as List?)?.isNotEmpty == true,
+            )
             .toList();
         total = result['total'] as int;
         available = result['available'] as int;
@@ -227,7 +231,10 @@ class _LibraryInspectorState extends State<LibraryInspector> {
                     if ((row['missing_values'] as List?)?.isNotEmpty == true)
                       l.libraryNeedsValues,
                   ].join(' · '),
-                  onPressed: enabled && linked != row['id']
+                  onPressed:
+                      enabled &&
+                          (linked != row['id'] ||
+                              details?['relink_required'] == true)
                       ? () => widget.choose(row)
                       : null,
                 ),
@@ -326,6 +333,22 @@ class _Specifications extends StatelessWidget {
         for (final source in (record['sources'] as List? ?? const []))
           if (source['url'] case final String url when url.isNotEmpty)
             SelectableText('${source['title'] ?? l.libraryDatasheet}\n$url'),
+        if (data['relink_required'] == true)
+          TapeNote(
+            backendText(
+              l.localeName,
+              'This part uses its saved model. Link the record again to use its values.',
+            ),
+          ),
+        if (data['consult_only'] case final String reason when account == null)
+          TapeNote(
+            [
+              l.libraryConsultOnly,
+              ...reason
+                  .split(', ')
+                  .map((field) => libraryValueText(l.localeName, field)),
+            ].join(' · '),
+          ),
         if (account != null)
           TapeNote(
             [
@@ -336,6 +359,9 @@ class _Specifications extends StatelessWidget {
                   in (account['assumed'] as List? ?? const []))
                 if (assumption is String && assumption.isNotEmpty)
                   backendText(l.localeName, assumption),
+              if (account['not_modelled'] case final List fields
+                  when fields.isNotEmpty)
+                backendText(l.localeName, 'Not modelled: ${fields.join("; ")}'),
               if ((account['estimated'] as List?)?.isNotEmpty == true)
                 '${l.libraryEstimates} · ${(account['estimated'] as List).join(', ')}',
             ].join('\n'),

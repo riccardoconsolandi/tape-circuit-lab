@@ -49,3 +49,27 @@ failure and one skip from the socket restriction. The named-operations MCP fixtu
 relied on default transformer values during that run. It now supplies the required gaps,
 and its targeted rerun passed. The focused final backend run covering the transformer,
 revision-checked API, MCP response and OpenAPI recorded 138 passes.
+
+### Semiconductor library operating points
+
+The numerical fixtures link all 138 automatic cards to schematic parts and solve
+them in ngspice. They compare diode forward and reverse voltages at prescribed
+currents, zener dynamic impedance at its rated bias, junction capacitance,
+and BJT gain and VBE across the recorded forward-active test points. Where the
+card includes the corresponding parameter, they also check VCE(sat), Cob, Cib
+and short-circuit current gain at fT. Three FETs and eight op amps are exercised
+with explicit link-time fixture values. The HTTP regression checks missing
+input, reported test current, revision conflict, stored provenance and unlinking.
+
+These are room-temperature electrical checks of reduced models. They do not
+establish laboratory behavior or any physical mounting suitability. See the
+[family inventory and derivation rules](COMPONENT_LIBRARY.md#datasheet-fits-for-previously-generic-records).
+
+The full backend run recorded 1,505 passes, 17 passing subtests and one skip.
+Its sole failure was the launcher regression at the denied localhost bind.
+Flutter static analysis passed. The same localhost restriction blocked the
+MCP live check, isolated editor and Flutter test runner. The sandbox
+escalation requests failed. No package or fingerprint-bound native check
+was run under this task's build restriction.
+The final focused run covered the subsequent link-report and JFET cutoff
+adjustments and passed 348 tests, including the OpenAPI and MCP guidance checks.

@@ -355,3 +355,43 @@ def test_saved_copies_and_revisions_over_http(tmp_path, monkeypatch):
         assert diff['changed'] == [{'id': 'R1', 'fields': {'value': [10000.0, 20000.0]}}]
         assert call('compare_revisions', a=99).status_code == 422
         assert call('state').json()['revision'] == 1
+
+
+def test_revision_checked_diode_link_with_a_known_forward_voltage(tmp_path, monkeypatch):
+    from app import main
+    from app.persistence import Store
+    monkeypatch.setattr(main, 'store', Store(tmp_path))
+    with TestClient(app, headers={'Authorization': 'Bearer ' + token}) as client:
+        def post(op, **payload):
+            return client.post('/api/' + op, json=payload)
+
+        revision = post('state').json()['revision']
+        added = post('transaction', revision=revision, edits=[{'op': 'add', 'part': {
+            'id': 'D1', 'a': 'probe', 'b': '0', 'value': 1,
+        }}])
+        assert added.status_code == 200, added.text
+        target = dict(revision=added.json()['revision'], id='D1')
+        name = 'onsemi-bas16l'
+        details = post('get_library_component', component=name).json()
+        assert details['consult_only'] == 'vf' and details['missing_values'] == ['vf']
+        assert details['value_conditions'] == {'vf': {'if_A': .001}}
+        found = post('search_library', part=target, query='bas16l').json()['components']
+        assert found[0]['missing_values'] == ['vf']
+        assert post('use_library_component', **target, component=name).status_code == 422
+        assert post('use_library_component', **target, component=name,
+                    values={'vf': .65, 'if_A': .001}).status_code == 422
+        linked = post('use_library_component', **target, component=name, values={'vf': .65})
+        assert linked.status_code == 200, linked.text
+        account = linked.json()['library']
+        assert account['copied']['vf'] == {'value': .65, 'provenance': 'USER_SUPPLIED'}
+        assert post('use_library_component', **target, component=name, values={'vf': .64}).status_code == 409
+        target['revision'] = linked.json()['revision']
+        assert post('get_library_component', component=name, part=target).json()['library'] == account
+        unlinked = post('use_library_component', **target, component=None).json()
+        part = next(p for p in unlinked['circuit']['parts'] if p['id'] == 'D1')
+        assert part['model'] == 'd' and 'link_values' not in part
+        legacy = post('transaction', revision=unlinked['revision'],
+                      edits=[dict(op='update', id='D1', fields={'device': name})]).json()
+        details = post('get_library_component', component=name,
+                       part={'id': 'D1', 'revision': legacy['revision']}).json()
+        assert details['relink_required'] and 'library' not in details

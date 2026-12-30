@@ -213,15 +213,15 @@ Component library (real part numbers, data read from datasheets, not validated):
 search_library* {"query":"2n3904","kind":"Q"}, get_library_component* {"component":ID}, then
 use_library_component {"id":"Q1","component":ID}. It keeps the pinout for boards. Its answer says under
 library.simulation whether a card of that device is used or a generic model: tell the person which.
-An op amp A (single, dual or quad) gets a model derived from its datasheet typicals when the record says enough (gain,
-bandwidth, slew rate, noise, output limits, consumption); library.assumed lists what was supposed.
-Offset, bias current, input range and distortion are not modelled. A record fits only a part with
-as many amplifiers. Comparators, the LM13700, timers, regulators and the TL431 are W parts with built-in
+For D Q J M and voltage-feedback A records, use missing_values and consult_only. A record with
+missing values needs the known SI operating points at link time. Never use a rating or a guess
+as a typical value. library.not_modelled lists omitted effects. An A part must match the channel count.
+Comparators, the LM13700, timers, regulators and the TL431 are W parts with built-in
 models: place the W, then link its record. Instrumentation amplifiers are reference data only.
 Valves with fitted curves and speakers with their parameters link to T H D Y parts. Pickups, microphones,
 cabinets, digital ICs, optocouplers and sensors are for consultation: consult_only says why.
 Transformers link to F parts. Read missing_values from search_library or get_library_component.
-In use_library_component send values with only those keys: value (primary inductance in H), turns_ratio
+For an F part, send only the missing keys in values: value (primary inductance in H), turns_ratio
 (Ns/Np), primary_ohms and secondary_ohms (whole connected side in ohms). Ask the person for known
 values for the connection the ratio describes. Never estimate from bandwidth or power. library.copied
 names the provenance of each value and library.assumed reports calculated winding connections.

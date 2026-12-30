@@ -84,6 +84,8 @@ CATALOG = {
 OPAMP_LIMITS = dict(gain=(10, 1e10), gbw=(1e3, 1e10), slew=(1e3, 1e11), ohms=(.1, 1e5), limit=(1e-4, 10),
                     high=(0, 20), low=(0, 20), noise=(1e-11, 1e-5), supply=(1e-7, 1), load=(50, 1e7))
 
+OPAMP_REQUIRED = frozenset(('gain', 'gbw', 'slew', 'high', 'low'))
+
 
 def opamp_parameters(model):
     """The numbers of an `opamp(gain=... gbw=...)` card (opamp1 and opamp4 for one or four
@@ -93,13 +95,14 @@ def opamp_parameters(model):
     if not (start and text.endswith(')') and len(text) < 400):
         return None
     pairs = [item.split('=') for item in text[len(start):-1].split()]
-    if any(len(pair) != 2 for pair in pairs) or sorted(k for k, _ in pairs) != sorted(OPAMP_LIMITS):
+    if any(len(pair) != 2 for pair in pairs):
         return None
     try:
         found = {k: float(v) for k, v in pairs}
     except ValueError:
         return None
-    if all(low <= found[k] <= high for k, (low, high) in OPAMP_LIMITS.items()):
+    if (len(found) == len(pairs) and OPAMP_REQUIRED <= found.keys() <= OPAMP_LIMITS.keys()
+            and all(OPAMP_LIMITS[k][0] <= v <= OPAMP_LIMITS[k][1] for k, v in found.items())):
         return found
     return None
 
@@ -108,7 +111,8 @@ def opamp(part):
     """An op amp of the library: the TL072 structure with the numbers of its card."""
     d = opamp_parameters(part.model)
     # The datasheet states the headroom into a load, the model aims higher by the drop it will have there.
-    return _dual(part, dict(d, output_ohms=d['ohms']), d['high'], d['low'], 1 + d['ohms'] / d['load'])
+    drop = 1 + d.get('ohms', 0) / d['load'] if 'load' in d else 1
+    return _dual(part, dict(d, output_ohms=d.get('ohms')), d['high'], d['low'], drop)
 
 
 def tl072(part):
@@ -126,10 +130,10 @@ def _dual(part, d, headroom_high, headroom_low, drop=1):
     pole_ohms = 1e6
     farads = d['gain'] / (2 * 3.141592653589793 * d['gbw'] * pole_ohms)
     drive, most = d['gain'] / pole_ohms, d['slew'] * farads
-    noisy = d['noise'] ** 2 / FOUR_KT
+    noisy = d.get('noise', 0) ** 2 / FOUR_KT
     # Holds the clipped node within 20 mV however much current drives it.
     hold = 10 if part.model.strip().lower() == 'tl072' else max(10, float(f'{50 * most:.3g}'))
-    lines = [f'I{ref}supply {high} {low} {len(stages) * d["supply"]:.17g}']
+    lines = [f'I{ref}supply {high} {low} {len(stages) * d["supply"]:.17g}'] if 'supply' in d else []
     lines += [f'R{ref}nc{n} {node} {low} 1T' for n, node in enumerate(spare, 1) if node != low]
     for n, (out, minus, plus) in enumerate(stages, 1):
         for j, node in enumerate((minus, plus), 1):
@@ -140,15 +144,23 @@ def _dual(part, d, headroom_high, headroom_low, drop=1):
                         f'(v({high},{low})/2-{h})*{drop:.17g}'
                         for h in (headroom_high, headroom_low))
         target = f'(v({low})+v({high},{low})/2+v({stage}))'
-        current = (f'{d["limit"]}*tanh(({target}-v({out}))/'
-                   f'{d["output_ohms"] * d["limit"]:.17g})')
-        lines += [f'R{ref}noise{n} {noise} 0 {noisy:.17g}',
-                  f'B{ref}gm{n} 0 {stage} I={most:.17g}*tanh({drive:.17g}*(v({plus},{minus})+v({noise}))'
+        differential = f'v({plus},{minus})'
+        if noisy:
+            lines.append(f'R{ref}noise{n} {noise} 0 {noisy:.17g}')
+            differential += f'+v({noise})'
+        lines += [f'B{ref}gm{n} 0 {stage} I={most:.17g}*tanh({drive:.17g}*({differential})'
                   f'/{most:.17g})',
                   f'R{ref}pole{n} {stage} 0 {pole_ohms:.17g}',
                   f'C{ref}pole{n} {stage} 0 {farads:.17g}',
                   # Keeps the internal node at the rails, so it recovers at once after clipping.
                   f'B{ref}clip{n} {stage} 0 I={hold}*(max(v({stage})-{swing},0)-max(-{floor}-v({stage}),0))']
+        ohms = d['output_ohms']
+        if not ohms:
+            if out not in (low, high):
+                lines.append(f'B{ref}out{n} {out} 0 V={target}')
+            continue
+        current = (f'{d["limit"]}*tanh(({target}-v({out}))/{ohms * d["limit"]:.17g})'
+                   if 'limit' in d else f'({target}-v({out}))/{ohms:.17g}')
         magnitude = f'sqrt(({current})^2+1e-18)'
         # Aiming past the drop must not lift a lightly loaded output beyond its rails.
         if drop != 1 and out not in (low, high):

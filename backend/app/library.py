@@ -14,7 +14,7 @@ from pathlib import Path
 from jsonschema import Draft202012Validator
 
 from . import catalog, derived as derivation
-from . import tubes
+from . import semiconductor_fit, tubes
 from .catalog import LIBRARY, shipped
 from .core import Part
 from .ics import CATALOG, LAYOUTS, OPAMP_LIMITS, amplifiers, opamp_parameters
@@ -112,14 +112,56 @@ def estimated(record):
                    if q['provenance'] in ('ESTIMATED', 'UNKNOWN')})
 
 
+def model_plan(record, given=None):
+    """Card, missing link fields, consultation reason, and model limitations."""
+    kind = record['kind']
+    if record.get('origin') != 'catalog' or any(m.get('card') for m in record.get('models', [])):
+        return None, [], None, []
+    if reason := semiconductor_fit.UNSUPPORTED.get(record.get('subcategory')):
+        return None, [], reason, []
+    if kind == 'A':
+        if op_amp_card(record)[0]:
+            return None, [], None, []
+        card, details = op_amp_card(record, given or {}, strict=True)
+        if card:
+            params = opamp_parameters(card)
+            return card, [], None, [key for key in OPAMP_LIMITS if key not in params] + [
+                'input offset and bias current', 'input common-mode range', 'distortion and 1/f noise']
+        if not channels(record) or details == ['a figure out of range']:
+            return None, [], ', '.join(details), []
+        return None, details, ', '.join(details), []
+    if kind not in ('D', 'Q', 'J', 'M') or record.get('category') != 'semiconductors':
+        return None, [], None, []
+    params, required, reason = semiconductor_fit.fit(record, given)
+    missing = sorted(required.keys() - (given or {}).keys())
+    if reason or missing or not params:
+        return None, missing, reason or ', '.join(missing) or 'a supported fit to its operating points', []
+    limits = semiconductor_fit.unmodelled(kind, params)
+    limits += {'D': ['reverse leakage and recovery waveform'], 'Q': ['avalanche'],
+               'J': ['gate leakage and breakdown'], 'M': ['body effect, breakdown and switching times']}[kind]
+    if kind == 'D' and not {'is', 'n'} & params.keys():
+        limits.append('forward voltage')
+    if kind == 'Q':
+        if 'br' not in params:
+            limits.append('collector-emitter saturation voltage')
+        limits.append('base-emitter saturation voltage')
+    return semiconductor_fit.spice_card(record, params), [], None, limits
+
+
 def summary(record):
     kinds, lacking, cards = derivation.plan(record)
+    model, needed, reason, _ = model_plan(record)
+    value_conditions = {}
+    if needed and record['kind'] in ('D', 'Q', 'J', 'M'):
+        _, required, _ = semiconductor_fit.fit(record)
+        value_conditions = {key: required[key] for key in needed if required[key]}
     return dict(id=record['id'], chip=chip(record), kind='W' if chip(record) else kinds[0], name=record['name'],
                 category=record['category'],
                 origin=record['origin'], manufacturer=record.get('manufacturer', ''),
-                subtype=record.get('subtype', ''), has_card=any(m.get('card') for m in record.get('models', [])) or bool(op_amp_card(record)[0]) or bool(chip(record)) or bool(cards),
-                consult_only=None if chip(record) else lacking,
-                missing_values=missing_values(record, kinds, lacking),
+                subtype=record.get('subtype', ''), has_card=any(m.get('card') for m in record.get('models', [])) or bool(op_amp_card(record)[0]) or bool(chip(record)) or bool(cards) or bool(model),
+                consult_only=None if chip(record) else lacking or reason,
+                missing_values=needed or missing_values(record, kinds, lacking),
+                value_conditions=value_conditions,
                 amplifiers=channels(record),
                 estimated=len(estimated(record)))
 
@@ -137,6 +179,9 @@ def compatible(record, part, kinds, lacking, cards, polarity):
     if kind == 'W':
         return builtin == part.model.lower()
     if builtin or lacking or kind not in kinds:
+        return False
+    _, needed, reason, _ = model_plan(record)
+    if reason and not needed:
         return False
     if kind == 'A':
         return channels(record) == amplifiers(part.model)
@@ -185,7 +230,7 @@ def search(folder, query='', kind=None, limit=20, *, offset=0, manufacturer=None
 
 
 def unlink(part):
-    fields = dict(device=None, device_name=None, pinout=None, footprint=None)
+    fields = dict(device=None, device_name=None, pinout=None, footprint=None, link_values=None)
     if not part.device:
         return fields
     kind = part.id[0]
@@ -229,20 +274,23 @@ def channels(record):
     return None
 
 
-def op_amp_card(record):
+def op_amp_card(record, given=None, *, strict=False):
     """(card, what was assumed) for a voltage-feedback op amp whose record says enough,
     else (None, what it lacks)."""
     count = channels(record)
     if not count or record.get('subtype') not in (None, 'voltage-feedback'):
         return None, ['not a voltage-feedback op amp in a standard pinout']
     data = record.get('electrical_characteristics', {})
+    given = given or {}
     missing, assumed, card = [], [], {}
     for field, names in (('gain', ('open_loop_gain',)), ('gbw', ('gbw', 'unity_gain_bw')), ('slew', ('slew_rate',)),
                          ('noise', ('voltage_noise',)), ('supply', ('supply_current',))):
         found = next((data[n] for n in names if 'typ' in data.get(n, {})), None)
         if found:
             card[field] = found['typ']
-        else:
+        elif strict and names[0] in given:
+            card[field] = given[names[0]]
+        elif not strict or field not in ('supply', 'noise'):
             missing.append(names[0])
     for field, side in (('high', 'output_headroom_high'), ('low', 'output_headroom_low')):
         headroom, swing = data.get(side, {}), data.get('output_swing', {})
@@ -251,7 +299,14 @@ def op_amp_card(record):
             card[field] = value
             if 'typ' not in headroom:
                 assumed.append(f'{side} taken from a limit')
-        elif 5 < swing.get('typ', 0) <= 15:
+        elif strict and (test := re.search(r'VS ±(\d+(?:\.\d+)?) V', swing.get('note', ''))) and (
+                swing_value := swing.get('typ', swing.get('min'))) is not None:
+            card[field] = float(test[1]) - swing_value
+            if 'typ' not in swing:
+                assumed.append('headroom uses the guaranteed output swing at the stated supply')
+        elif strict and side in given:
+            card[field] = given[side]
+        elif not strict and 5 < swing.get('typ', 0) <= 15:
             card[field] = round(15 - swing['typ'], 4)
             if '15' not in swing.get('note', ''):
                 assumed.append(f'{side} from the swing, supposing a 15 V test supply')
@@ -260,17 +315,25 @@ def op_amp_card(record):
     for field, name, default in (('ohms', 'output_impedance', 100), ('limit', 'output_current_sc', .025)):
         if 'typ' in data.get(name, {}):
             card[field] = data[name]['typ']
-        else:
+        elif not strict:
             card[field] = default
             assumed.append(f'{name} not in the record: {default:g} assumed')
     if missing:
         return None, missing
     note = ' '.join(str(data.get(n, {}).get('note', '')) for n in ('output_headroom_high', 'output_swing'))
-    card['load'] = 2000 if '2 kohm' in note else 10000
-    if 'kohm' not in note:
+    if strict:
+        if loads := re.findall(r'(?<![.\d])(\d+(?:\.\d+)?) kohm', note):
+            if len(set(loads)) == 1:
+                card['load'] = float(loads[0]) * 1000
+    else:
+        card['load'] = 2000 if '2 kohm' in note else 10000
+    if strict and 'ohms' not in card:
+        card.pop('limit', None)
+    if not strict and 'kohm' not in note:
         assumed.append('output limits taken to be into 10 kohm')
     start = {1: 'opamp1(', 2: 'opamp(', 4: 'opamp4('}[count]
-    text = start + ' '.join(f'{k}={card[k]:g}' for k in OPAMP_LIMITS) + ')'
+    precision = '.12g' if strict else 'g'
+    text = start + ' '.join(f'{k}={card[k]:{precision}}' for k in OPAMP_LIMITS if k in card) + ')'
     if opamp_parameters(text) is None:
         return None, ['a figure out of range']
     return text, sorted(set(assumed))
@@ -320,7 +383,7 @@ def _link_derived(part, record, card):
         raise ValueError(f'That valve needs a {tubes.base(card)} part: choose that tube type first')
     url = next((s['url'] for s in record.get('sources', []) if s.get('url')), '')
     fields = dict(device=record['id'], device_name=record.get('manufacturer_part_number') or record['name'][:80],
-                  pinout=None, footprint=None, model=card,
+                  pinout=None, footprint=None, model=card, link_values=None,
                   provenance=f'{record["name"]}: model from library numbers, {NOT_VALIDATED}. {url}'[:1024])
     assumed, copied = [], {}
     if kind == 'Y':
@@ -353,7 +416,7 @@ def _link_transformer(part, record, values):
         copied[key] = dict(value=value, provenance='USER_SUPPLIED')
     simulation = 'Linear coupled-inductor transformer. ' + derivation.TRANSFORMER_LIMIT
     fields = dict(device=record['id'], device_name=record.get('manufacturer_part_number') or record['name'],
-                  model='transformer', pinout=None, footprint=footprint(record, None),
+                  model='transformer', pinout=None, footprint=footprint(record, None), link_values=None,
                   provenance=f'{record["name"]}: {simulation}. {NOT_VALIDATED}. ' +
                   ', '.join(f'{key}: {item["provenance"]}' for key, item in copied.items()))
     fields.update({key: item['value'] for key, item in copied.items()})
@@ -366,13 +429,14 @@ def _link_transformer(part, record, values):
 def link(part, record, model=None, values=None):
     """The fields that change on `part`, and an account of what the record could give."""
     kind = part.id[0]
-    if values and (kind != 'F' or record['kind'] != 'F'):
-        raise ValueError('Link values are only supported for transformers')
+    values = values or {}
     if chip(record):
+        if values:
+            raise ValueError('Unexpected model values: ' + ', '.join(sorted(values)))
         if kind != 'W' or part.model.lower() != chip(record):
             raise ValueError(f'That component is the {chip(record)}: place that integrated circuit first')
         fields = dict(device=record['id'], device_name=record.get('manufacturer_part_number') or record['name'],
-                      pinout=None, footprint=None)
+                      pinout=None, footprint=None, link_values=None)
         return fields, dict(component=record['id'], simulation=f'built-in model, {NOT_VALIDATED}',
                             validation=NOT_VALIDATED, copied={}, estimated=estimated(record), pinout=None,
                             body=None, assumed=[CATALOG[chip(record)]['note']])
@@ -384,9 +448,21 @@ def link(part, record, model=None, values=None):
     if kind == 'F':
         return _link_transformer(part, record, values or {})
     if cards:
+        if values:
+            raise ValueError('Unexpected model values: ' + ', '.join(sorted(values)))
         return _link_derived(part, record, cards[kind])
+    _, requested, _, _ = model_plan(record)
+    if extra := sorted(values.keys() - set(requested)):
+        raise ValueError('Unexpected model values: ' + ', '.join(extra))
+    for key, value in values.items():
+        zero_headroom = key.startswith('output_headroom_') and type(value) in (int, float) and value == 0
+        if not zero_headroom and (type(value) not in (int, float) or not 1e-18 <= value <= 1e12):
+            raise ValueError(f'Invalid model value: {key}')
+    fitted, _, reason, limits = model_plan(record, values)
+    if reason:
+        raise ValueError(f'This record can only be consulted: it lacks {reason}')
     order = pinout(record) if kind in 'QJM' else None
-    fields = dict(device=record['id'], device_name=record.get('manufacturer_part_number') or record['name'],
+    fields = dict(link_values=values or None, device=record['id'], device_name=record.get('manufacturer_part_number') or record['name'],
                   pinout=order if order and sorted(order) == ['a', 'b', 'c'] else None)
     fields['footprint'] = footprint(record, fields['pinout'])
     cards = [m for m in record.get('models', []) if m.get('card')]
@@ -403,9 +479,23 @@ def link(part, record, model=None, values=None):
     if kind == 'A' and channels(record) != amplifiers(part.model):
         raise ValueError(f'That component holds {channels(record) or "another number of"} amplifiers: '
                          'choose a part of the same type')
+    if fitted:
+        if model is not None:
+            raise ValueError('That component has no such model')
+        copied = {key: dict(value=value, provenance='USER_SUPPLIED') for key, value in values.items()}
+        if kind == 'A':
+            derived, why = op_amp_card(record, values, strict=True)
+        else:
+            cards = [{'card': fitted}]
+            fields['value'] = 1
     if derived:
         url = next((s['url'] for s in record.get('sources', []) if s.get('url')), '')
-        source = 'datasheet typicals' if record['origin'] == 'catalog' else 'the numbers you entered'
+        if fitted and values:
+            source = 'the record and the values you entered'
+        elif record['origin'] == 'catalog':
+            source = 'datasheet typicals'
+        else:
+            source = 'the numbers you entered'
         fields |= dict(model=derived, provenance=(
             f'Derived from {source} for {record["name"]}, {NOT_VALIDATED}. '
             + ('Assumed: ' + '; '.join(why) + '. ' if why else '') + url)[:1024])
@@ -426,7 +516,8 @@ def link(part, record, model=None, values=None):
         url = next((s['url'] for s in record.get('sources', []) if s.get('url')), '')
         fields |= dict(model=chosen['card'],
                        provenance=f'{record["name"]}: card from library numbers, {NOT_VALIDATED}. {url}'[:1024])
-        simulation = f'library card, {NOT_VALIDATED}'
+        label = 'model from library numbers' if fitted else 'library card'
+        simulation = f'{label}, {NOT_VALIDATED}'
     else:
         wanted = _POLARITY.get(record.get('subtype', '').casefold())
         if wanted and kind in 'QJM':
@@ -447,4 +538,4 @@ def link(part, record, model=None, values=None):
     return fields, dict(component=record['id'], simulation=simulation, validation=NOT_VALIDATED,
                         copied=copied, estimated=estimated(record), pinout=fields['pinout'],
                         body=fields['footprint'],
-                        assumed=assumed)
+                        assumed=assumed, not_modelled=limits)

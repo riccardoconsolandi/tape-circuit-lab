@@ -159,17 +159,11 @@ class LibraryDetails(LibraryName):
     part: OnePart | None = Field(default=None, description='Include linking limits for this linked draft part')
 
 
-class TransformerLinkValues(Request):
-    value: StrictFloat | None = Field(default=None, description='Primary inductance in H')
-    turns_ratio: StrictFloat | None = Field(default=None, description='Secondary turns / primary turns')
-    primary_ohms: StrictFloat | None = Field(default=None, description='Whole primary winding resistance in ohms')
-    secondary_ohms: StrictFloat | None = Field(default=None, description='Whole secondary winding resistance in ohms')
-
-
 class LibraryUse(OnePart):
     component: str | None = Field(pattern=r'^[a-z0-9][a-z0-9._-]{1,79}$')
     model: int | None = Field(default=None, ge=0, le=20)
-    values: TransformerLinkValues | None = Field(default=None, description='Only missing transformer values')
+    values: dict[str, StrictFloat] | None = Field(
+        default=None, max_length=12, description='Only keys in missing_values, in SI units')
 
 
 class LibrarySave(Request):
@@ -638,24 +632,36 @@ async def search_library(service, request):
 @operation('get_library_component', LibraryDetails, 'The whole record of a library component')
 async def get_library_component(service, request):
     record = library.get(request.component, own_components(service))
-    missing = library.summary(record)['missing_values']
+    summary = library.summary(record)
+    missing = summary['missing_values']
     result = dict(record=record, estimated=library.estimated(record), missing_values=missing,
+                  consult_only=summary['consult_only'], value_conditions=summary['value_conditions'],
                   validation=library.NOT_VALIDATED)
     if request.part:
         _, part = service.part(request.part.revision, request.part.id)
         if part.device == request.component:
-            result['library'] = library.link(
-                part, record, values={key: getattr(part, key) for key in missing})[1]
+            values = {key: getattr(part, key) for key in missing} if part.id.startswith('F') else part.link_values
+            alternatives = [m['card'] for m in record.get('models', []) if m.get('card')]
+            model = alternatives.index(part.model) if part.model in alternatives else None
+            try:
+                fields, report = library.link(part, record, model=model, values=values)
+                if fields.get('model', part.model) == part.model:
+                    result['library'] = report
+                else:
+                    result['relink_required'] = True
+            except ValueError:
+                # A project may still carry a link made before these inputs were required.
+                result['relink_required'] = bool(missing)
     return result
 
 
 @operation('use_library_component', LibraryUse, 'Link a part to a library component', writes=True)
 async def use_library_component(service, request):
     _, part = service.part(request.revision, request.id)
-    values = request.values.model_dump(exclude_unset=True) if request.values is not None else None
+    values = request.values
     if request.component is None:
         if values:
-            raise ValueError('Link values require a transformer record')
+            raise ValueError('Link values require a library record')
         return await service.update(request.revision, part.id, **library.unlink(part))
     record = library.get(request.component, own_components(service))
     fields, account = library.link(part, record, request.model, values)

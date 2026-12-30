@@ -14443,14 +14443,19 @@
          "values": {
           "anyOf": [
            {
-            "$ref": "#/components/schemas/TransformerLinkValues"
+            "additionalProperties": {
+             "type": "number"
+            },
+            "maxProperties": 12,
+            "type": "object"
            },
            {
             "type": "null"
            }
           ],
           "default": null,
-          "description": "Only missing transformer values"
+          "description": "Only keys in missing_values, in SI units",
+          "title": "Values"
          }
         },
         "required": [
@@ -15538,6 +15543,22 @@
       "default": null,
       "title": "Pinout"
      },
+     "link_values": {
+      "anyOf": [
+       {
+        "additionalProperties": {
+         "type": "number"
+        },
+        "maxProperties": 12,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Link Values"
+     },
      "footprint": {
       "anyOf": [
        {
@@ -16038,65 +16059,6 @@
      "id"
     ],
     "title": "OnePart",
-    "type": "object"
-   },
-   "TransformerLinkValues": {
-    "additionalProperties": false,
-    "properties": {
-     "value": {
-      "anyOf": [
-       {
-        "type": "number"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "default": null,
-      "description": "Primary inductance in H",
-      "title": "Value"
-     },
-     "turns_ratio": {
-      "anyOf": [
-       {
-        "type": "number"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "default": null,
-      "description": "Secondary turns / primary turns",
-      "title": "Turns Ratio"
-     },
-     "primary_ohms": {
-      "anyOf": [
-       {
-        "type": "number"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "default": null,
-      "description": "Whole primary winding resistance in ohms",
-      "title": "Primary Ohms"
-     },
-     "secondary_ohms": {
-      "anyOf": [
-       {
-        "type": "number"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "default": null,
-      "description": "Whole secondary winding resistance in ohms",
-      "title": "Secondary Ohms"
-     }
-    },
-    "title": "TransformerLinkValues",
     "type": "object"
    }
   }

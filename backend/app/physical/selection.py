@@ -86,7 +86,7 @@ def _rectifier(circuit):
     # A fuse, a switch, a meter, a choke, a small resistor or a doubler's capacitor may sit between.
     spread(volts, 'CLSN', step)
     diodes = [p for p in circuit.parts if p.id[0] == 'D'
-              and not p.model.strip().lower().startswith(('led', 'zener'))]
+              and not p.model.strip().lower().startswith(('led', 'zener', '.model led_library ', '.model zener_library '))]
     fed = {p.id: 2 * max(volts.get(p.a, 0), volts.get(p.b, 0)) for p in diodes}
     fed = {i: v for i, v in fed.items() if v}
     supply, feeding = {}, set()

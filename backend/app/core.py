@@ -6,7 +6,7 @@ from .units import si_value
 from . import chips, tubes
 from .spice_import import outer_pins
 from .ics import opamp_parameters, amplifiers, layout_nets, LAYOUTS
-from pydantic import field_validator, BaseModel, ConfigDict, Field, JsonValue, model_validator
+from pydantic import StrictFloat, field_validator, BaseModel, ConfigDict, Field, JsonValue, model_validator
 
 # Components of one project.
 MAX_PARTS = 500
@@ -49,6 +49,7 @@ class Part(BaseModel):
     device: str | None = Field(default=None, pattern=r'^[a-z0-9][a-z0-9._-]{1,79}$', exclude_if=lambda v: v is None)
     device_name: str | None = Field(default=None, max_length=80, exclude_if=lambda v: v is None)
     pinout: str | None = Field(default=None, pattern=r'^(abc|acb|bac|bca|cab|cba)$', exclude_if=lambda v: v is None)
+    link_values: dict[str, StrictFloat] | None = Field(default=None, max_length=12, exclude_if=lambda v: v is None)
     # A board body made from the record's measurements (physical/packages.py).
     footprint: str | None = Field(default=None, max_length=80, pattern=r'^body:[A-Za-z0-9:.-]+$',
                                   exclude_if=lambda v: v is None)
