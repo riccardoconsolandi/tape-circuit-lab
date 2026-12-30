@@ -16,7 +16,7 @@ from typing import Any, Literal
 from pydantic import BaseModel, ConfigDict, Field, StrictInt, ValidationError
 
 from .areas import around, members
-from . import ics
+from . import ics, library
 from .core import PINS, Area, Part
 from .persistence import Conflict
 from .reliability import part_level
@@ -135,6 +135,25 @@ class ImportModel(OnePart):
     name: str = Field(min_length=1, max_length=80)
     provenance: str | None = Field(default=None, min_length=1, max_length=1024)
     file_name: str = Field(default='', max_length=200)
+
+
+class LibrarySearch(Request):
+    query: str = Field(default='', max_length=80)
+    kind: str | None = Field(default=None, pattern='^[A-Z]$')
+    limit: int = Field(default=20, ge=1, le=50)
+
+
+class LibraryName(Request):
+    component: str = Field(pattern=r'^[a-z0-9][a-z0-9._-]{1,79}$')
+
+
+class LibraryUse(OnePart):
+    component: str | None = Field(pattern=r'^[a-z0-9][a-z0-9._-]{1,79}$')
+    model: int | None = Field(default=None, ge=0, le=20)
+
+
+class LibrarySave(Request):
+    record: dict
 
 
 class ValidateModel(Request):
@@ -580,6 +599,46 @@ async def get_model_provenance(service, request):
             'provenance': part.provenance, 'level': level,
             # A typed or imported card is taken on the word of whoever gave its source.
             'declared_by_user': part.model.strip().startswith('.') and bool(part.provenance)}
+
+
+def own_components(service):
+    return service.store.directory / 'components'
+
+
+@operation('search_library', LibrarySearch, 'Find components in the library and among your own')
+async def search_library(service, request):
+    return await asyncio.to_thread(library.search, own_components(service), request.query,
+                                   request.kind, request.limit)
+
+
+@operation('get_library_component', LibraryName, 'The whole record of a library component')
+async def get_library_component(service, request):
+    record = library.get(request.component, own_components(service))
+    return {'record': record, 'estimated': library.estimated(record),
+            'validation': library.NOT_VALIDATED}
+
+
+@operation('use_library_component', LibraryUse, 'Link a part to a library component', writes=True)
+async def use_library_component(service, request):
+    _, part = service.part(request.revision, request.id)
+    if request.component is None:
+        return await service.update(request.revision, part.id, device=None, device_name=None, pinout=None)
+    record = library.get(request.component, own_components(service))
+    fields, account = library.link(part, record, request.model)
+    return dict(await service.update(request.revision, part.id, **fields), library=account)
+
+
+@operation('save_library_component', LibrarySave, 'Create or change a component of your own', writes=True)
+async def save_library_component(service, request):
+    record = library.save(request.record, own_components(service))
+    return dict(library.summary(record), estimated=library.estimated(record),
+                validation=library.NOT_VALIDATED)
+
+
+@operation('remove_library_component', LibraryName, 'Remove a component of your own', writes=True)
+async def remove_library_component(service, request):
+    library.remove(request.component, own_components(service))
+    return {'removed': request.component}
 
 
 async def checked_models(service, text, file_name):

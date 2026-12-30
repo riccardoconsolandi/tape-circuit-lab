@@ -33,6 +33,7 @@ import 'design_system/themes.dart';
 import 'design_system/tutorial.dart';
 import 'design_system/tutorial_steps.dart';
 import 'electrical_check.dart';
+import 'library_dialog.dart';
 import 'design_system/component_guides.dart';
 import 'design_system/component_info.dart';
 import 'design_system/side_panel.dart';
@@ -2374,6 +2375,23 @@ class _Desk extends ConsumerState<Desk> {
     _ => const [],
   };
 
+  /// Links [p] to a library component chosen or described in the dialog.
+  Future<void> openLibrary(Json p) async {
+    final id = await showDialog<String>(
+      context: context,
+      builder: (_) => LibraryDialog(
+        part: p,
+        post: (op, data) async =>
+            (await ref.read(api).post(op, data: data)).data,
+        error: (e) =>
+            backendText(AppLocalizations.of(context).localeName, errorText(e)),
+      ),
+    );
+    if (id != null && mounted) {
+      await run('use_library_component', {'id': p['id'], 'component': id});
+    }
+  }
+
   Widget inspector(Json p) {
     final l = AppLocalizations.of(context);
     final t = TapeTokens.of(context);
@@ -2517,6 +2535,13 @@ class _Desk extends ConsumerState<Desk> {
                     ],
                   }),
                 ),
+              if ('RCLDQJMF'.contains(kind)) ...[
+                button(l.libraryButton, () => openLibrary(p)),
+                if (p['device'] != null)
+                  TapeNote(
+                    l.libraryLinked('${p['device_name'] ?? p['device']}'),
+                  ),
+              ],
               if (kind == 'C') ...[
                 button(
                   p['polarized'] == true

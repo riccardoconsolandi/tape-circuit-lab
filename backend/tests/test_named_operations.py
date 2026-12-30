@@ -350,6 +350,17 @@ def test_a_real_mcp_client_reaches_every_named_operation(tmp_path, monkeypatch):
             await call('list_revisions')
             await call('get_circuit_revision', target=revision)
             await call('open_project', name='mcp')
+            await call('add_component', part={'id': 'F1', 'a': 'vin', 'b': '0', 'c': 'sec', 'd': '0',
+                                              'value': 1, 'model': 'transformer'})
+            await call('save_library_component', record={
+                'id': 'mio-trasformatore', 'record_type': 'device', 'kind': 'F', 'category': 'magnetics',
+                'name': 'Mio trasformatore', 'origin': 'ai_mcp', 'electrical_characteristics': {
+                    'turns_ratio': {'typ': .05, 'unit': '1', 'provenance': 'USER_MEASURED'}}})
+            await call('search_library', query='mio')
+            await call('get_library_component', component='mio-trasformatore')
+            await call('use_library_component', id='F1', component='mio-trasformatore')
+            await call('remove_library_component', component='mio-trasformatore')
+            await call('remove_component', id='F1')
             await call('list_components', kind='Q')
             await call('search_components', query='2n')
             await call('get_component_definition', name='R')

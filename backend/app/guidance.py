@@ -188,7 +188,19 @@ Rules that avoid most refusals:
 Missing part (a named tube, transistor or chip not listed): say so, use the nearest generic one, or
 `import_spice_model` when the person gives a .model text. Never invent the numbers of a model.
 `search_components` {"query":"zener"} looks up names. Tolerance and ratings are part fields:
-tolerance (0.05), watts, volts, amps.
+tolerance (0.05), watts, volts, amps. A polarized capacitor is a C with polarized true: a is +.
+
+Component library (real part numbers, data read from datasheets, not validated):
+search_library* {"query":"2n3904","kind":"Q"}, get_library_component* {"component":ID}, then
+use_library_component {"id":"Q1","component":ID}. It keeps the pinout for boards. Its answer says under
+library.simulation whether a card of that device is used or a generic model: tell the person which.
+A part the person describes: save_library_component {"record":{"id":"my-transformer",
+"record_type":"device","kind":"F","category":"magnetics","name":"...","origin":"ai_mcp",
+"electrical_characteristics":{"turns_ratio":{"typ":0.05,"unit":"1","provenance":"USER_MEASURED"}}}}
+then use it the same way. Only these six fields are needed. Every number has provenance:
+MANUFACTURER_SPECIFIED (with source and locator), USER_MEASURED, ESTIMATED (with method) or UNKNOWN
+(no number). SI units without prefixes. Never present a guess as data. remove_library_component
+removes one of the person's own.
 '''
 
 GUIDES['analyses'] = '''\
@@ -396,6 +408,8 @@ Modes: op ac tran dc noise fft imd spectrum scope impedance zout power headroom 
 monte sensitivity temperature symbolic hum hum_advice real hum_board audio; options in guide analyses.
 Show the person: set_agent_activity* (working, step, index, total), highlight_component (id), highlight_net (net),
 highlight_signal_path (probe, source), show_operating_point, show_plot (job), open_view (view), show_equations.
+Library: search_library* (query, kind), get_library_component* (component), use_library_component
+(id, component), save_library_component* (record), remove_library_component* (component).
 Files: import_netlist (text), import_spice_model, export, load_audio, simulate_audio, export_audio*.
 
 create_project, open_project, example, import, import_netlist and replace discard the current draft: save

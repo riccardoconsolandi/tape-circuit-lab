@@ -5849,6 +5849,99 @@
     }
    }
   },
+  "/api/v1/get_library_component": {
+   "post": {
+    "operationId": "get_library_component",
+    "tags": [
+     "components"
+    ],
+    "summary": "The whole record of a library component",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "additionalProperties": false,
+        "properties": {
+         "component": {
+          "pattern": "^[a-z0-9][a-z0-9._-]{1,79}$",
+          "title": "Component",
+          "type": "string"
+         }
+        },
+        "required": [
+         "component"
+        ],
+        "title": "LibraryName",
+        "type": "object"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Result",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Missing or revoked credential, or a request with an Origin header",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Operation not allowed in the current external access mode",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "409": {
+      "description": "The draft changed: read the state again",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "413": {
+      "description": "Request too large",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Invalid input or failed simulation",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "/api/v1/get_model_provenance": {
    "post": {
     "operationId": "get_model_provenance",
@@ -10095,6 +10188,99 @@
     }
    }
   },
+  "/api/v1/remove_library_component": {
+   "post": {
+    "operationId": "remove_library_component",
+    "tags": [
+     "components"
+    ],
+    "summary": "Remove a component of your own",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "additionalProperties": false,
+        "properties": {
+         "component": {
+          "pattern": "^[a-z0-9][a-z0-9._-]{1,79}$",
+          "title": "Component",
+          "type": "string"
+         }
+        },
+        "required": [
+         "component"
+        ],
+        "title": "LibraryName",
+        "type": "object"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Result",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Missing or revoked credential, or a request with an Origin header",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Operation not allowed in the current external access mode",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "409": {
+      "description": "The draft changed: read the state again",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "413": {
+      "description": "Request too large",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Invalid input or failed simulation",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "/api/v1/remove_solder": {
    "post": {
     "operationId": "remove_solder",
@@ -11575,6 +11761,99 @@
     }
    }
   },
+  "/api/v1/save_library_component": {
+   "post": {
+    "operationId": "save_library_component",
+    "tags": [
+     "components"
+    ],
+    "summary": "Create or change a component of your own",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "additionalProperties": false,
+        "properties": {
+         "record": {
+          "additionalProperties": true,
+          "title": "Record",
+          "type": "object"
+         }
+        },
+        "required": [
+         "record"
+        ],
+        "title": "LibrarySave",
+        "type": "object"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Result",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Missing or revoked credential, or a request with an Origin header",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Operation not allowed in the current external access mode",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "409": {
+      "description": "The draft changed: read the state again",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "413": {
+      "description": "Request too large",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Invalid input or failed simulation",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "/api/v1/save_project": {
    "post": {
     "operationId": "save_project",
@@ -11797,6 +12076,117 @@
          "query"
         ],
         "title": "Search",
+        "type": "object"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Result",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Missing or revoked credential, or a request with an Origin header",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Operation not allowed in the current external access mode",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "409": {
+      "description": "The draft changed: read the state again",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "413": {
+      "description": "Request too large",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Invalid input or failed simulation",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/search_library": {
+   "post": {
+    "operationId": "search_library",
+    "tags": [
+     "components"
+    ],
+    "summary": "Find components in the library and among your own",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "additionalProperties": false,
+        "properties": {
+         "query": {
+          "default": "",
+          "maxLength": 80,
+          "title": "Query",
+          "type": "string"
+         },
+         "kind": {
+          "anyOf": [
+           {
+            "pattern": "^[A-Z]$",
+            "type": "string"
+           },
+           {
+            "type": "null"
+           }
+          ],
+          "default": null,
+          "title": "Kind"
+         },
+         "limit": {
+          "default": 20,
+          "maximum": 50,
+          "minimum": 1,
+          "title": "Limit",
+          "type": "integer"
+         }
+        },
+        "title": "LibrarySearch",
         "type": "object"
        }
       }
@@ -13908,6 +14298,130 @@
     }
    }
   },
+  "/api/v1/use_library_component": {
+   "post": {
+    "operationId": "use_library_component",
+    "tags": [
+     "components"
+    ],
+    "summary": "Link a part to a library component",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "additionalProperties": false,
+        "properties": {
+         "revision": {
+          "title": "Revision",
+          "type": "integer"
+         },
+         "id": {
+          "title": "Id",
+          "type": "string"
+         },
+         "component": {
+          "anyOf": [
+           {
+            "pattern": "^[a-z0-9][a-z0-9._-]{1,79}$",
+            "type": "string"
+           },
+           {
+            "type": "null"
+           }
+          ],
+          "title": "Component"
+         },
+         "model": {
+          "anyOf": [
+           {
+            "maximum": 20,
+            "minimum": 0,
+            "type": "integer"
+           },
+           {
+            "type": "null"
+           }
+          ],
+          "default": null,
+          "title": "Model"
+         }
+        },
+        "required": [
+         "revision",
+         "id",
+         "component"
+        ],
+        "title": "LibraryUse",
+        "type": "object"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Result",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Missing or revoked credential, or a request with an Origin header",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Operation not allowed in the current external access mode",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "409": {
+      "description": "The draft changed: read the state again",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "413": {
+      "description": "Request too large",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Invalid input or failed simulation",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "/api/v1/validate": {
    "post": {
     "operationId": "validate",
@@ -14857,6 +15371,45 @@
       ],
       "default": null,
       "title": "Polarized"
+     },
+     "device": {
+      "anyOf": [
+       {
+        "pattern": "^[a-z0-9][a-z0-9._-]{1,79}$",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Device"
+     },
+     "device_name": {
+      "anyOf": [
+       {
+        "maxLength": 80,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Device Name"
+     },
+     "pinout": {
+      "anyOf": [
+       {
+        "pattern": "^(abc|acb|bac|bca|cab|cba)$",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Pinout"
      },
      "model": {
       "default": "",

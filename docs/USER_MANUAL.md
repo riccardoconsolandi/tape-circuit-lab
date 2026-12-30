@@ -69,6 +69,10 @@ The palette also holds the TL072, the THAT 2180 voltage controlled amplifier, th
 
 The palette has a polarized (electrolytic) capacitor, drawn with a plus sign. In the right column you can make a capacitor polarized or not, and swap its plus and minus. After an operating point, or in the electrical check, a capacitor biased the wrong way round is reported.
 
+## Component library and your own components
+
+Select a resistor, capacitor, inductor, diode, transistor or transformer and press "Component library…" in the right column. Search by part number and click a result to link it. Under "New, my own" give a name and the numbers you know, and say whether they are estimates. Nothing in the library is validated against a real part.
+
 ## Speakers, microphones and connectors
 
 Pick the part in the palette, then use **Type** in the inspector to choose a model. For a driver or capsule that is not listed, edit Model with the numbers of its datasheet; the formats are in [COMPONENT_LIBRARY.md](COMPONENT_LIBRARY.md).

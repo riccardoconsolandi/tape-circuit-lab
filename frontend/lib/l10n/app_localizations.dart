@@ -4584,6 +4584,114 @@ abstract class AppLocalizations {
   /// **'{parts}: polarized capacitor the wrong way round ({volts} from + to −). Swap + and −.'**
   String ercReversePolarity(String parts, String volts);
 
+  /// No description provided for @libraryButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Component library…'**
+  String get libraryButton;
+
+  /// No description provided for @libraryLinked.
+  ///
+  /// In en, this message translates to:
+  /// **'Library component: {name}. Not validated against a real part.'**
+  String libraryLinked(String name);
+
+  /// No description provided for @libraryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Component library'**
+  String get libraryTitle;
+
+  /// No description provided for @libraryHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Data read from datasheets or entered by you. None is validated against a real part.'**
+  String get libraryHelp;
+
+  /// No description provided for @librarySearchTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get librarySearchTab;
+
+  /// No description provided for @libraryOwnTab.
+  ///
+  /// In en, this message translates to:
+  /// **'New, my own'**
+  String get libraryOwnTab;
+
+  /// No description provided for @librarySave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save and use'**
+  String get librarySave;
+
+  /// No description provided for @libraryQuery.
+  ///
+  /// In en, this message translates to:
+  /// **'Part number, maker or family'**
+  String get libraryQuery;
+
+  /// No description provided for @libraryCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{shown} of {total} shown'**
+  String libraryCount(int shown, int total);
+
+  /// No description provided for @libraryOwn.
+  ///
+  /// In en, this message translates to:
+  /// **'Yours'**
+  String get libraryOwn;
+
+  /// No description provided for @libraryWithModel.
+  ///
+  /// In en, this message translates to:
+  /// **'With its own simulation card'**
+  String get libraryWithModel;
+
+  /// No description provided for @libraryWithoutModel.
+  ///
+  /// In en, this message translates to:
+  /// **'Simulated with a generic model'**
+  String get libraryWithoutModel;
+
+  /// No description provided for @libraryEstimates.
+  ///
+  /// In en, this message translates to:
+  /// **'Has estimated or unknown values'**
+  String get libraryEstimates;
+
+  /// No description provided for @libraryRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from my components'**
+  String get libraryRemove;
+
+  /// No description provided for @libraryName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get libraryName;
+
+  /// No description provided for @libraryEstimated.
+  ///
+  /// In en, this message translates to:
+  /// **'These numbers are estimates'**
+  String get libraryEstimated;
+
+  /// No description provided for @libraryOwnHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Give what you know, in volts, amperes, ohms, henries or farads (for example 2.2e-6). Leave the rest empty.'**
+  String get libraryOwnHelp;
+
+  /// No description provided for @libraryNotNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'{field}: not a number'**
+  String libraryNotNumber(String field);
+
   /// No description provided for @variantComparator.
   ///
   /// In en, this message translates to:

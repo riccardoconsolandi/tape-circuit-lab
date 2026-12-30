@@ -83,6 +83,16 @@ A capacitor with `polarized: true` has its positive terminal in `a` and its nega
 
 The `2n2222` model now gets the PN2222A by default (pins 1, 2, 3 are emitter, base, collector). The onsemi P2N2222A has the mirrored order and can be chosen as package. Check which one you hold before soldering.
 
+## Component records
+
+`library/components` holds records of real part numbers: ratings, characteristics, package drawings and pinouts copied by hand from datasheets, with a link and a page for each source. The format is `library/component.schema.json`. Only records whose datasheet was read and that have a body drawing (and, for transistors and diodes, a documented pinout) are shipped. None is validated against a real part, and the transcription was not checked a second time.
+
+- A linked part keeps its own copy of the pinout, values and simulation card, so the project opens without the library.
+- A few JFET and MOSFET records carry a SPICE card computed from datasheet numbers. The others are simulated with a generic model, and the program says so.
+- A linked transistor is mounted only on a package with the same pin order.
+- Your own components are saved in the data folder, under `projects/components`, with `origin` `user` or `ai_mcp`. Numbers you guess are marked `ESTIMATED`.
+- Not yet done: board bodies drawn from the record's own dimensions, curves and per value tables.
+
 ## Model provenance and import
 
 Blank models select the first standard primitive in each row with ngspice 47

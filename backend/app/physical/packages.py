@@ -88,6 +88,13 @@ def package_for(part, package_id=None):
     kind = part.id[0]
     model = part.model.strip().lower()
     choice = package_id or getattr(part, 'package', None)
+    # A part linked to a library record goes by the record, never by its model text.
+    pinout = getattr(part, 'pinout', None) if kind in 'QJM' else None
+    if not choice and pinout:
+        name = (getattr(part, 'device_name', None) or '').casefold()
+        choice = next((key for key, entry in CATALOG.items()
+                       if kind in entry['kind'] and (entry['commercial_name'] or '').casefold() == name
+                       and entry['pin_order'] == list(pinout)), _DEFAULTS[kind])
     if not choice:
         choice = _DEFAULTS[kind]
         if kind == 'S':
@@ -114,6 +121,8 @@ def package_for(part, package_id=None):
     variants = package.get('variants')
     if variants and (model or {'A':'dual-opamp','S':'spst','K':'ts','F':'transformer','H':'dual-triode'}.get(kind)) not in variants:
         raise ValueError(f'{part.id}: incompatible contact variant for {choice}')
+    if pinout and package['verification_status'] == 'documented' and package['pin_order'] != list(pinout):
+        raise ValueError(f'{part.id}: package {choice} has another pinout than the library component')
     family = package.get('model_family')
     if family:
         from ..models import card

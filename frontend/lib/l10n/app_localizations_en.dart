@@ -2549,6 +2549,68 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get libraryButton => 'Component library…';
+
+  @override
+  String libraryLinked(String name) {
+    return 'Library component: $name. Not validated against a real part.';
+  }
+
+  @override
+  String get libraryTitle => 'Component library';
+
+  @override
+  String get libraryHelp =>
+      'Data read from datasheets or entered by you. None is validated against a real part.';
+
+  @override
+  String get librarySearchTab => 'Search';
+
+  @override
+  String get libraryOwnTab => 'New, my own';
+
+  @override
+  String get librarySave => 'Save and use';
+
+  @override
+  String get libraryQuery => 'Part number, maker or family';
+
+  @override
+  String libraryCount(int shown, int total) {
+    return '$shown of $total shown';
+  }
+
+  @override
+  String get libraryOwn => 'Yours';
+
+  @override
+  String get libraryWithModel => 'With its own simulation card';
+
+  @override
+  String get libraryWithoutModel => 'Simulated with a generic model';
+
+  @override
+  String get libraryEstimates => 'Has estimated or unknown values';
+
+  @override
+  String get libraryRemove => 'Remove from my components';
+
+  @override
+  String get libraryName => 'Name';
+
+  @override
+  String get libraryEstimated => 'These numbers are estimates';
+
+  @override
+  String get libraryOwnHelp =>
+      'Give what you know, in volts, amperes, ohms, henries or farads (for example 2.2e-6). Leave the rest empty.';
+
+  @override
+  String libraryNotNumber(String field) {
+    return '$field: not a number';
+  }
+
+  @override
   String get variantComparator => 'Comparator (dual op amp, open loop)';
 
   @override

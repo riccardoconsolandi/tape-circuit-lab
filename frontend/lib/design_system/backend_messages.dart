@@ -418,6 +418,79 @@ final _patterns = <(RegExp, String Function(List<String>))>[
     (g) => '${g[0]}: serve il trasformatore generico a induttori accoppiati',
   ),
   (
+    RegExp(
+      r'^Component record, (\S+): min, typ and max out of order$',
+      dotAll: true,
+    ),
+    (g) => 'Scheda, ${g[0]}: min, typ e max non sono in ordine',
+  ),
+  (
+    RegExp(r'^Component record, (\S+): unknown source id$', dotAll: true),
+    (g) => 'Scheda, ${g[0]}: fonte non presente nella scheda',
+  ),
+  (
+    RegExp(r'^Component record, (.+?): (.*)$', dotAll: true),
+    (g) => 'Scheda, campo ${g[0]} non valido: ${g[1]}',
+  ),
+  (
+    RegExp(r'^That component is for a (\S+) part$', dotAll: true),
+    (g) => 'Quel componente è per una parte di tipo ${g[0]}',
+  ),
+  (
+    RegExp(
+      r'^(\S+): package (\S+) has another pinout than the library component$',
+      dotAll: true,
+    ),
+    (g) =>
+        '${g[0]}: il contenitore ${g[1]} ha una piedinatura diversa dal componente di libreria',
+  ),
+  (
+    RegExp(
+      r'^A component of your own has origin user or ai_mcp$',
+      dotAll: true,
+    ),
+    (g) => 'Un componente tuo ha origine user o ai_mcp',
+  ),
+  (
+    RegExp(
+      r'^A component record is one JSON object of at most 64000 characters$',
+      dotAll: true,
+    ),
+    (g) => 'Una scheda è un solo oggetto JSON di al massimo 64000 caratteri',
+  ),
+  (
+    RegExp(
+      r'^That id belongs to the shipped library\. Choose another$',
+      dotAll: true,
+    ),
+    (g) =>
+        'Quel nome appartiene alla libreria del programma. Scegline un altro',
+  ),
+  (
+    RegExp(r'^The library of your own components is full$', dotAll: true),
+    (g) => 'La libreria dei tuoi componenti è piena',
+  ),
+  (
+    RegExp(r'^Only a component of your own can be removed$', dotAll: true),
+    (g) => 'Si può rimuovere solo un componente tuo',
+  ),
+  (
+    RegExp(r'^Unknown library component$', dotAll: true),
+    (g) => 'Componente di libreria sconosciuto',
+  ),
+  (
+    RegExp(r'^That component has no such model$', dotAll: true),
+    (g) => 'Quel componente non ha questo modello',
+  ),
+  (
+    RegExp(r'^Component record: a capacitor needs "polarized"$', dotAll: true),
+    (g) => 'Scheda: un condensatore richiede "polarized"',
+  ),
+  (
+    RegExp(r'^Component record: a transistor needs "subtype"$', dotAll: true),
+    (g) => 'Scheda: un transistor richiede "subtype"',
+  ),
+  (
     RegExp(r'^(\S+): only a capacitor can be polarized$', dotAll: true),
     (g) => '${g[0]}: solo un condensatore può essere polarizzato',
   ),

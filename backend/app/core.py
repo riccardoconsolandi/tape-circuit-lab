@@ -41,6 +41,11 @@ class Part(BaseModel):
     reversed: bool = False
     # A capacitor with a positive terminal (a) and a negative one (b).
     polarized: bool | None = Field(default=None, exclude_if=lambda v: not v)
+    # Link to a library record: its id, part number and terminals in pin order, copied
+    # here so the project opens without that record.
+    device: str | None = Field(default=None, pattern=r'^[a-z0-9][a-z0-9._-]{1,79}$', exclude_if=lambda v: v is None)
+    device_name: str | None = Field(default=None, max_length=80, exclude_if=lambda v: v is None)
+    pinout: str | None = Field(default=None, pattern=r'^(abc|acb|bac|bca|cab|cba)$', exclude_if=lambda v: v is None)
     model: str = Field(default='', max_length=4096)
     provenance: str = Field(default='', max_length=1024)
     position: float = Field(default=.5, ge=0, le=1)

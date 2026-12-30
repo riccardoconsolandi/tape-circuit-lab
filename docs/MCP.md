@@ -121,6 +121,10 @@ For long runs call start with the same payload. Pass the returned job identifier
 
 Add `"polarized": true` to a `C` part to make `a` the positive and `b` the negative terminal. The `check` operation reports `reverse_polarity` when the DC bias is the wrong way round.
 
+## Component library
+
+`search_library`, `get_library_component`, `use_library_component`, `save_library_component` and `remove_library_component`. The guide topic `parts` explains them to the AI.
+
 ## Verification
 
 Run `./Start.command --live-check` for a disposable database, ephemeral loopback socket, separate Uvicorn process, official MCP SDK stdio client/server and independent WebSocket subscriber. This path does not use or change the current desktop session. Run `./Start.command --check-rc` for the live desktop demonstration **only after loading the factory RC demo**. It intentionally changes R1 to 20 kΩ. Observe the updated revision and value in Flutter, then rerun AC. The isolated check alone cannot verify the screen.

@@ -17,7 +17,8 @@ _NAMED = {
     'components': ('add_component remove_component replace_component set_component_value '
                    'set_component_parameter add_source add_probe value library list_components '
                    'search_components get_component_definition list_physical_packages '
-                   'get_component_footprint get_component_pinout'),
+                   'get_component_footprint get_component_pinout search_library get_library_component '
+                   'use_library_component save_library_component remove_library_component'),
     'models': ('get_component_model get_model_provenance import_spice_model validate_spice_model '
                'read_models'),
     'nets': ('connect_terminals disconnect_terminals create_net rename_net add_ground '
