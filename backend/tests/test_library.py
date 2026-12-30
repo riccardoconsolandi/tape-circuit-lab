@@ -1,8 +1,12 @@
 """Library records: what is shipped, linking to a part, and components of your own."""
+import json
+import runpy
+
 import pytest
 
 from app import library
 from app.core import Part
+from app.derived import plan
 from app.physical.packages import package_for
 from app.spice import simulate
 from app.core import Circuit
@@ -32,6 +36,52 @@ def test_every_shipped_record_is_well_formed_and_says_so():
         library.check(record)
         assert record['record_type'] != 'generic'
         assert 'VALIDATED' not in record.get('status', [])
+
+
+def test_electromechanical_import_requires_an_official_source_that_was_read():
+    script = library.LIBRARY.parent / 'scripts' / 'import-library.py'
+    incomplete = runpy.run_path(str(script))['incomplete']
+    read = dict(id='maker', access='read', official=True)
+    unread = dict(read, access='not_accessible')
+    mirror = dict(id='mirror', access='read', official=False)
+    assert incomplete({'sources': [read]}, 'electromechanical') is None
+    assert incomplete({'sources': [unread]}, 'electromechanical') == 'datasheet not read'
+    assert incomplete({'sources': [unread, mirror]}, 'electromechanical') == 'unofficial source'
+    assert incomplete({'record_type': 'generic', 'sources': [read]}, 'electromechanical') == 'generic'
+
+
+def test_shipped_electromechanical_records_are_consultation_only():
+    path = library.LIBRARY / 'components' / 'electromechanical.json'
+    records = json.loads(path.read_text(encoding='utf-8'))['records']
+    ids = {r['id'] for r in records}
+    assert {'neutrik-np2x', 'mogami-w2524', 'takachi-cube10-m3'} <= ids
+    assert ids.isdisjoint({'omron-g5v-2', 'belden-8412', 'bourns-mf-r'})
+    reason = 'a verified model in this program'
+    targets = [part(kind + '1') for kind in ('K', 'S', 'R')]
+    for record in records:
+        shipped = library.get(record['id'], None)
+        assert shipped == record
+        assert any(s.get('access') == 'read' and s.get('official') is True for s in record['sources'])
+        assert plan(shipped) == (('none',), reason, {})
+        assert library.summary(shipped)['consult_only'] == reason
+        for target in targets:
+            with pytest.raises(ValueError, match=f'This record can only be consulted: it lacks {reason}'):
+                library.link(target, shipped)
+    assert library.search(None, 'neutrik-np2x')['total'] > 0
+    assert library.search(None, 'neutrik-np2x', kind='K')['total'] == 0
+
+
+def test_consultation_guard_preserves_existing_relay_and_custom_connector(tmp_path):
+    connector = part('K1')
+    existing = library.get('omron-g5v-2', None)
+    assert plan(existing) == (('none',), 'a model in this program', {})
+    custom = dict(id='mio-connettore', record_type='device', kind='K',
+                  category='connectors', name='Connettore mio', origin='user')
+    library.save(custom, tmp_path)
+    record = library.get(custom['id'], tmp_path)
+    assert plan(record) == (('K',), None, {})
+    fields, _ = library.link(connector, record)
+    assert fields['device'] == record['id']
 
 
 def test_every_shipped_card_is_accepted_by_the_simulator_whitelist():

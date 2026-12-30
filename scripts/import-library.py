@@ -17,9 +17,9 @@ sys.path.insert(0, str(ROOT / 'backend'))
 from app import library  # noqa: E402
 
 FAMILIES = ('diodes-bjt', 'jfet-mosfet', 'passive', 'opamps', 'analog-power', 'tubes-transformers',
-            'electroacoustic', 'digital-sensors')
-# Families whose records are shipped even when a number is missing: they can be consulted.
-CONSULTABLE = ('tubes-transformers', 'electroacoustic', 'digital-sensors')
+            'electroacoustic', 'digital-sensors', 'electromechanical')
+# These families can be consulted even when datasheet details are missing.
+CONSULTABLE = ('tubes-transformers', 'electroacoustic', 'digital-sensors', 'electromechanical')
 NUMBERS = ('min', 'typ', 'max')
 
 
@@ -35,8 +35,11 @@ def incomplete(record, family):
     if record.get('record_type') == 'generic':
         return 'generic'
     sources = {s['id']: s for s in record.get('sources', [])}
-    if not any(s.get('access') == 'read' for s in sources.values()):
+    read = [s for s in sources.values() if s.get('access') == 'read']
+    if not read:
         return 'datasheet not read'
+    if family == 'electromechanical':
+        return None if any(s.get('official') is True for s in read) else 'unofficial source'
     numbered = any(any(k in q for k in NUMBERS) for q in quantities(record))
     if family in CONSULTABLE:
         # A maker's own page is not always the only copy: unofficial ones are marked by the collectors.

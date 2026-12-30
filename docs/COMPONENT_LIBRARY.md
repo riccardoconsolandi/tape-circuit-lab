@@ -256,3 +256,6 @@ measured hardware response is implied.
 - Valve and transformer sheets that survive only as archive copies are shipped, and their source says so.
 - Transformers, pickups, microphones, cabinets, digital ICs, optocouplers, sensors, crystals and relays are for
   consultation: something needed to simulate them is missing and it is not estimated.
+- Electromechanical collection records are copied as supplied when an official source was read, even with missing details.
+  The program has no verified models for these connectors, cables, switches and mechanical records, so they are for consultation only and cannot be linked to any part.
+  The December 30 import shipped 108 of 171 records. It excluded 38 with no source read, 14 with only unofficial sources read, 10 generics and one duplicate already in the catalog.

@@ -2,7 +2,7 @@
 
 A record that lacks a number stays for consultation: nothing is guessed for it.
 """
-from . import tubes
+from . import catalog, tubes
 from .audio_parts import SPEAKER
 
 # Parts the program has no model for, though their letter is one it uses for something else.
@@ -32,6 +32,8 @@ def _speaker(record):
 
 def plan(record):
     """(part kinds it fits, what it lacks to be used or None, {kind: card})."""
+    if catalog.electromechanical(record):
+        return ('none',), 'a verified model in this program', {}
     kinds, lacking, cards = _plan(record)
     # A component of the person's own gives what it has and the part keeps the rest, as ever.
     if record.get('origin') != 'catalog' and not cards:

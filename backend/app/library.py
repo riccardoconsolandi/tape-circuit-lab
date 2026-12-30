@@ -13,12 +13,12 @@ from pathlib import Path
 
 from jsonschema import Draft202012Validator
 
-from . import derived as derivation
+from . import catalog, derived as derivation
 from . import tubes
+from .catalog import LIBRARY, shipped
 from .core import Part
 from .ics import CATALOG, LAYOUTS, OPAMP_LIMITS, amplifiers, opamp_parameters
 
-LIBRARY = Path(__file__).resolve().parents[2] / 'library'
 MAX_BYTES, MAX_CUSTOM = 64_000, 500
 NOT_VALIDATED = 'not validated against a real part'
 _QUANTITIES = ('absolute_maximum_ratings', 'recommended_operating_conditions', 'electrical_characteristics',
@@ -28,15 +28,6 @@ _POLARITY = {'npn': 'npn', 'pnp': 'pnp', 'njf': 'njf', 'pjf': 'pjf', 'nmos': 'nm
 _VALUES = {'R': (('value', 'resistance'),), 'C': (('value', 'capacitance'),), 'L': (('value', 'inductance'),),
            'F': (('value', 'inductance_primary'), ('turns_ratio', 'turns_ratio'),
                  ('primary_ohms', 'dcr_primary'), ('secondary_ohms', 'dcr_secondary'))}
-
-
-@lru_cache(maxsize=1)
-def shipped():
-    found = {}
-    for path in sorted((LIBRARY / 'components').glob('*.json')):
-        for record in json.loads(path.read_text(encoding='utf-8'))['records']:
-            found[record['id']] = record
-    return found
 
 
 def custom(folder):
@@ -223,7 +214,9 @@ CHIP_RECORDS = {'LM393': 'lm393', 'LM311': 'lm311', 'LM13700': 'lm13700', 'NE555
 
 def chip(record):
     """The built-in integrated circuit a shipped record can be linked to, or None."""
-    return CHIP_RECORDS.get(record['name']) if record['origin'] == 'catalog' else None
+    if record['origin'] == 'catalog' and not catalog.electromechanical(record):
+        return CHIP_RECORDS.get(record['name'])
+    return None
 
 
 def footprint(record, order):

@@ -1006,6 +1006,8 @@ const _fixed = <String, String>{
       'Quel nodo esiste già. Per unirlo usa connect_terminals',
   'That terminal is not connected to anything':
       'Quel terminale non è collegato a nulla',
+  'This record can only be consulted: it lacks a verified model in this program':
+      'Questa scheda si può solo consultare: il programma non dispone di un modello verificato',
   'The file does not hold exactly one model of that name':
       'Il file non contiene un solo modello con quel nome',
   'The two results do not overlap': 'I due risultati non si sovrappongono',
