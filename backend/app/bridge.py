@@ -4,21 +4,20 @@ from typing import Literal
 
 import httpx
 from mcp.server.fastmcp import FastMCP
+from mcp.types import ToolAnnotations
 
-from .access import read_credentials
+from . import guidance
+from .access import READ_TOOLS, read_credentials
+from .compact import brief, one_schema
 
-server = FastMCP('TAPE Circuit Lab', instructions=(
-    'The user watches the editor while you work and may edit the same draft. Before your first '
-    'operation on a task call circuit set_agent_activity with {"working": true}, and with '
-    '{"working": false} when you have finished or need the user. The editor shows a spinner '
-    'in between.'))
+server = FastMCP('TAPE Circuit Lab', instructions=guidance.INSTRUCTIONS)
 transport = None
 Operation = Literal[
     'state', 'replace', 'create', 'value', 'simulate', 'save', 'open', 'list',
     'example', 'transaction', 'schema', 'validate', 'check', 'netlist', 'start', 'job',
     'cancel', 'history', 'compare_revisions', 'read_models', 'undo', 'redo', 'recover', 'export', 'import', 'health', 'library',
     'attach_audio', 'get_audio', 'clear_audio', 'import_netlist', 'auto_layout', 'apply_layout', 'highlight_component', 'highlight_net',
-    'highlight_signal_path', 'show_equations', 'show_plot', 'show_operating_point',
+    'highlight_signal_path', 'show_equations', 'show_plot', 'show_operating_point', 'open_view',
     'set_presentation_mode', 'get_presentation', 'set_agent_activity',
     'list_areas', 'set_area', 'remove_area',
     # The names of specification §13.2 (agent_api.py).
@@ -46,60 +45,12 @@ def credentials():
     return read_credentials(os.environ['TAPE_EXTERNAL_FILE'])
 
 
-@server.tool()
-async def circuit(operation: Operation, payload: dict) -> dict:
-    """Read state, library, health, schema, list or history with {}. Otherwise include revision
-    from state, except for job/cancel which take job ID only. create clears the draft,
-    replace takes circuit, value takes id and value (SI), transaction takes edits
-    matching schema. save/open/example take name; save refuses a name already used unless
-    overwrite is true. recover takes target revision. compare_revisions takes a and optionally b
-    (default: the current one) and lists parts added, removed, changed (before, after) and moved.
-    read_models takes text and name of a model file and lists its .model and .subckt entries: put
-    model and provenance of a usable one on a part with a transaction.
-    export/import use archive (base64 ZIP). import_netlist takes text: a SPICE netlist
-    (title line, R C L V I D Q J M E, .model) that replaces the draft; the report
-    lists renamed parts and what was left out. auto_layout tidies schematic positions
-    (no net or value changes). highlight_component takes id, highlight_net net,
-    highlight_signal_path probe (and source), set_presentation_mode active;
-    show_equations, show_plot and show_operating_point take nothing. They change
-    what the editor shows, never the project; get_presentation reads it. validate checks topology; check lists
-    every electrical finding with severity. netlist and
-    simulate/start take mode, probe node. Simulation options go under options.
-    attach_audio takes wav (base64 WAV) and options (amplitude, offset, channel,
-    start_frame, frames, remove_dc, source, oversampling 2|4|8, output_rate, source_ohms). get_audio returns WAV and settings;
-    clear_audio removes the current attachment. Audio simulations can reuse
-    the attached WAV by omitting options.wav. These operations require revision.
-    Modes: op/ac/tran/dc/noise/parameter/temperature/monte/current/impedance/audio/
-    fft/imd/symbolic/group_delay/sensitivity/zout/power/energy/headroom/ac_transfer
-    (options.input_node)/spectrum (signal, harmonics and device noise on one
-    axis; options amplitude (peak), frequency, and hum with the options of hum to add the mains lines; ac and
-    noise take the same hum option; figures in noise_report)/scope (one settled period of input
-    and output; options wave sine|square|triangle|note|two_tones, amplitude, frequency, frequency2)/scope_floor
-    (noise record and hum below it)/family (options part, values, analysis)/curves (options part)/hum
-    (options: ground wiring, chassis, cables, mains; docs/API.md). For a circuit fed from the house add
-    grid {region europe|usa, quality ideal|typical|poor}, transformers and pickups for stray fields, and
-    without [effects] to leave some out)/hum_advice (same options as hum: tries each possible correction
-    and the best ones together; together.options repeats them with hum)/real (same options plus trace: the output in time, ideal and real)/hum_board (hum caused by part
-    positions; options kind, mains {source: {rms, phase}}, grid, transformers, search true to look for quieter
-    positions, seconds, grow true lets a turret board get wider). To place parts with little hum:
-    start hum_board with search, poll job, compare now and best (hum_V, worst_V, pairs, moved),
-    then apply_layout with that job ID while the revision is unchanged; undo reverts it.
-    Lock a part first to keep its place.
+# A client may drop the instructions of the server: the first answer of a session repeats them.
+introduced = False
 
-    The named operations of the specification (add_component, connect_terminals, run_ac_analysis,
-    calculate_thd, get_node_voltage, load_audio, compare_audio and the rest) take one object each:
-    read its fields with operation schema, under operations. Poll job after start or run_*. Returns HTTP status and data. Refresh state
-    on 409 before considering another edit. Never silently overwrite changes.
 
-    Areas group the drawing into named blocks (power supply, input stage, ...). set_area takes
-    revision, name, parts (list of ids) or x, y, width, height; color blue|green|violet|pink|amber|
-    red|grey and border thin|thick|dashed are optional, rename_to renames. list_areas takes {} and
-    tells which parts and nets are in each; remove_area takes revision and name. auto_layout keeps
-    the parts of an area together.
-
-    set_agent_activity takes working (true or false) and no revision. Send true when you start a
-    task and false when you finish: the editor shows the user that you are still at work.
-    """
+async def ask(operation, payload, detail='brief'):
+    global introduced
     try:
         port, token = credentials()
     except PermissionError as exc:
@@ -111,7 +62,46 @@ async def circuit(operation: Operation, payload: dict) -> dict:
                 'Authorization': 'Bearer ' + token})
         except httpx.ConnectError:
             return {'status': 503, 'data': {'error': 'TAPE Circuit Lab is not running'}}
-        return {'status': response.status_code, 'data': response.json()}
+        except httpx.TimeoutException:
+            return {'status': 504, 'data': {'error': 'No answer in 120 s. Use start and poll job'}}
+    data = response.json()
+    if response.status_code == 200:
+        if operation == 'schema' and payload.get('name'):
+            try:
+                data = one_schema(data, payload['name'])
+            except ValueError as exc:
+                return {'status': 422, 'data': {'error': str(exc)}}
+        elif detail == 'brief':
+            data = brief(operation, data)
+    answer = {'status': response.status_code, 'data': data}
+    if not introduced and response.status_code == 200:
+        introduced = True
+        answer['instructions'] = guidance.INSTRUCTIONS
+    return answer
+
+
+@server.tool(description=guidance.CIRCUIT_TOOL)
+async def circuit(operation: Operation, payload: dict, detail: Literal['brief', 'full'] = 'brief') -> dict:
+    return await ask(operation, payload, detail)
+
+
+@server.tool(description=guidance.GUIDE_TOOL, annotations=ToolAnnotations(readOnlyHint=True))
+async def guide(topic: Literal[guidance.TOPICS] = 'start') -> str:
+    global introduced
+    if introduced:
+        return guidance.guide(topic)
+    introduced = True
+    return guidance.INSTRUCTIONS + '\n' + guidance.guide(topic)
+
+
+@server.resource('tape://guide/{topic}', mime_type='text/markdown')
+def guide_resource(topic: str) -> str:
+    return guidance.guide(topic)
+
+
+@server.prompt(name='design_circuit', description='Design, build and test a circuit from a request in plain words')
+def design_circuit(request: str) -> str:
+    return guidance.DESIGN_PROMPT.format(request=request)
 
 
 from .tool_fields import describe
@@ -119,9 +109,10 @@ from .workbench import TOOLS
 
 
 def register_tool(name):
-    async def invoke(payload: dict) -> dict:
-        return await circuit(name, payload)
-    server.tool(name=name, description=describe(name))(invoke)
+    async def invoke(payload: dict, detail: Literal['brief', 'full'] = 'brief') -> dict:
+        return await ask(name, payload, detail)
+    server.tool(name=name, description=describe(name),
+                annotations=ToolAnnotations(readOnlyHint=name in READ_TOOLS))(invoke)
 
 
 for tool_name in sorted(TOOLS):

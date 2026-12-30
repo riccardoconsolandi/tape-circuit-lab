@@ -6,7 +6,7 @@ from mcp.client.stdio import stdio_client
 
 async def check(client):
     async def call(op,**payload):
-        result=await client.call_tool('circuit',{'operation':op,'payload':payload})
+        result=await client.call_tool('circuit',{'operation':op,'payload':payload,'detail':'full'})
         if result.isError:
             raise RuntimeError(result.content[0].text)
         response=json.loads(result.content[0].text)

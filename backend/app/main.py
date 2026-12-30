@@ -103,6 +103,10 @@ async def external_access(data):
     return access.view()
 
 
+# The editor acts on these; for every other event the revision is enough.
+EDITOR_EVENTS = ('presentation.updated', 'assistant.updated')
+
+
 def notify(event, job=None, **extra):
     if not listeners:
         return
@@ -114,7 +118,7 @@ def notify(event, job=None, **extra):
             queue.get_nowait()
         queue.put_nowait(dict(event=event, revision=revision, job=job, **extra) if detailed
                          else dict(revision=revision, **(
-                             {'event': event} if event == 'presentation.updated' else {})))
+                             {'event': event} if event in EDITOR_EVENTS else {})))
 
 
 jobs = Jobs(notify)
@@ -281,8 +285,9 @@ async def dispatch(op, data):
     if op in agent_api.OPERATIONS:
         return await agent_api.run(op, data, dispatch, store, jobs)
     if op == 'set_agent_activity':
-        access.declare(data.get('working'))
-        return dict(working=access.declared)
+        if access.declare(data.get('working'), data.get('step'), data.get('index'), data.get('total')):
+            notify('assistant.updated')
+        return dict(working=access.declared, step=access.step)
     if op == 'health':
         return {'engine': FastAPI.__name__, 'ngspice': await asyncio.to_thread(simulator_version)}
     if op == 'library':
@@ -330,7 +335,8 @@ async def dispatch(op, data):
     if op == 'state':
         busy = any((job := jobs.records.get(name)) and job.status == 'running' for name in access.jobs)
         return dict(revision=rev, circuit=circuit.model_dump(),
-                    assistant_working=access.working(busy))
+                    assistant_working=(working := access.working(busy)),
+                    assistant_step=access.step if working else None)
     if op == 'get_presentation':
         return dict(revision=rev, presentation=presentation.command(op, data, circuit)[0])
     if type(data.get('revision')) is not int or data['revision'] != rev:
@@ -404,9 +410,17 @@ async def dispatch(op, data):
             raise
         if job.status != 'done':
             raise ValueError(job.error or 'Cancelled')
-        return job.result
+        return dict(job.result, job=job.id)
     if op in PRESENTATION_COMMANDS:
-        state, changed = presentation.command(op, data, circuit)
+        result = None
+        if op == 'show_plot' and data.get('job') is not None:
+            job = jobs.records.get(data['job'])
+            if not job or job.status != 'done':
+                raise ValueError('Expected a finished job')
+            if job.revision != rev:
+                raise ValueError('The circuit changed after this job: run the analysis again')
+            result = job.result
+        state, changed = presentation.command(op, data, circuit, result)
         if changed:
             notify('presentation.updated')
         return dict(revision=rev, presentation=state)

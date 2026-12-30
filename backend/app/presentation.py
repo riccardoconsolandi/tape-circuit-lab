@@ -2,12 +2,16 @@
 
 The state lives only while the service runs. The editor reads it after a
 `presentation.updated` event and draws it; values shown come from the editor's
-own simulations.
+own simulations, or from the finished job a client names in `show_plot`.
 """
 from .arrange import _supplies
 
 COMMANDS = ('highlight_component', 'highlight_net', 'highlight_signal_path', 'show_equations',
-            'show_plot', 'show_operating_point', 'set_presentation_mode', 'get_presentation')
+            'show_plot', 'show_operating_point', 'open_view', 'set_presentation_mode',
+            'get_presentation')
+VIEWS = ('schematic', 'simulation', 'breadboard', 'perfboard', 'stripboard', 'turretboard', 'assembly')
+# Reports with a window of their own: the results panel has nothing to draw for them.
+NOT_PLOTTED = frozenset(('scope', 'scope_floor', 'symbolic', 'hum', 'hum_advice', 'hum_board'))
 
 
 def _block_edges(edges, first):
@@ -90,7 +94,7 @@ def signal_path(circuit, probe, source=None):
 
 class Presentation:
     def __init__(self):
-        self.state = dict(seq=0, active=False, parts=[], net=None, show=None, last=None)
+        self.state = dict(seq=0, active=False, parts=[], net=None, show=None, job=None, view=None, last=None)
 
     def view(self, circuit):
         """The state, without references to things that no longer exist."""
@@ -103,33 +107,49 @@ class Presentation:
 
         Full screen is left as it is: the person in front of it decides.
         """
-        if not (self.state['parts'] or self.state['net'] or self.state['show']):
+        if not (self.state['parts'] or self.state['net'] or self.state['show'] or self.state['job']):
             return False
-        self.state.update(parts=[], net=None, show=None, seq=self.state['seq']+1, last='clear')
+        self.state.update(parts=[], net=None, show=None, job=None, view=None, seq=self.state['seq']+1, last='clear')
         return True
 
-    def command(self, op, data, circuit):
-        """Apply one command. Returns (state, changed)."""
+    def command(self, op, data, circuit, result=None):
+        """Apply one command. Returns (state, changed).
+
+        `result` is the finished result of the job named in `show_plot`.
+        """
         if op == 'get_presentation':
             return self.view(circuit), False
-        change = {}
+        change = dict(job=None, view=None)
         if op == 'highlight_component':
             if data['id'] not in {p.id for p in circuit.parts}:
                 raise ValueError('Unknown component')
-            change = dict(parts=[data['id']], net=None)
+            change.update(parts=[data['id']], net=None)
         elif op == 'highlight_net':
             if data['net'] not in circuit.nodes():
                 raise ValueError('Unknown net')
-            change = dict(parts=[], net=data['net'])
+            change.update(parts=[], net=data['net'])
         elif op == 'highlight_signal_path':
-            change = dict(parts=signal_path(circuit, data['probe'], data.get('source')), net=None)
+            change.update(parts=signal_path(circuit, data['probe'], data.get('source')), net=None)
         elif op == 'set_presentation_mode':
             if type(data.get('active')) is not bool:
                 raise ValueError('Expected boolean active')
-            change = dict(active=data['active'])
+            change.update(active=data['active'])
             if not data['active']:
                 change.update(parts=[], net=None, show=None)
+        elif op == 'open_view':
+            view = data['view']
+            if view not in VIEWS:
+                raise ValueError('Unknown view. Use one of: ' + ', '.join(VIEWS))
+            if view == 'assembly' and not circuit.layouts:
+                raise ValueError('There is no board yet: make one first')
+            if view not in ('schematic', 'simulation', 'assembly') and view not in circuit.layouts:
+                raise ValueError(f'There is no {view} yet: make one first')
+            change.update(view=view)
         else:
-            change = dict(show=op.removeprefix('show_'))
+            if data.get('job') is not None:
+                if not result or not result.get('rows') or result.get('mode') in NOT_PLOTTED:
+                    raise ValueError('This analysis has no plot for the results panel')
+                change.update(job=data['job'])
+            change.update(show=op.removeprefix('show_'))
         self.state.update(change, seq=self.state['seq']+1, last=op)
         return self.view(circuit), True

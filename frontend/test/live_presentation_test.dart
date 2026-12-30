@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:tape_circuit_lab/design_system/workspace_navigation.dart';
 import 'package:tape_circuit_lab/lab.dart';
 import 'package:tape_circuit_lab/main.dart';
 import 'package:tape_circuit_lab/netlist_dialog.dart';
@@ -119,6 +120,60 @@ void main() {
 
       await ask('show_operating_point');
       await until(() => board().experiment?['mode'] == 'op', 'the OP values');
+
+      // The numbers a client measured are drawn as they are, without a new run.
+      Map? shownPlot() => t
+          .widgetList<PlotPanel>(find.byType(PlotPanel))
+          .map((p) => p.data)
+          .firstOrNull;
+      final measured = await post('simulate', {
+        'revision': await revision(),
+        'mode': 'ac',
+        'probe': 'out',
+        'options': {'source': 'V1', 'start': 10, 'stop': 20000},
+      });
+      await ask('show_plot', {'job': measured['job']});
+      await until(() => shownPlot()?['mode'] == 'ac', 'the measured plot');
+      expect(shownPlot()!['rows'], measured['rows']);
+
+      await ask('open_view', {'view': 'simulation'});
+      await until(
+        () =>
+            t
+                .widget<WorkspaceNavigation>(find.byType(WorkspaceNavigation))
+                .current ==
+            'simulation',
+        'the simulation view',
+      );
+      await ask('open_view', {'view': 'schematic'});
+      await until(
+        () =>
+            t
+                .widget<WorkspaceNavigation>(find.byType(WorkspaceNavigation))
+                .current ==
+            'schematic',
+        'the schematic again',
+      );
+
+      // The step a client declares, once external access is on.
+      await post('external_access', {'action': 'enable', 'mode': 'read'});
+      await post('set_agent_activity', {
+        'working': true,
+        'step': 'Measuring the response',
+        'index': 2,
+        'total': 3,
+      });
+      await until(
+        () => find.text('2/3 · Measuring the response').evaluate().isNotEmpty,
+        'the step',
+      );
+      await post('set_agent_activity', {'working': false});
+      await until(
+        () => find.byKey(const ValueKey('assistant-step')).evaluate().isEmpty,
+        'the step gone',
+      );
+      await post('external_access', {'action': 'disable'});
+
       await ask('show_equations');
       await until(
         () => find.byType(SignalLabDialog).evaluate().isNotEmpty,

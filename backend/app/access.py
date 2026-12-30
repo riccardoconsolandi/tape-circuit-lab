@@ -30,7 +30,7 @@ WRITE_OPS = frozenset(
     'replace create value transaction example save open undo redo recover import '
     'import_netlist auto_layout apply_layout attach_audio clear_audio '
     'highlight_component highlight_net highlight_signal_path show_equations show_plot '
-    'show_operating_point set_presentation_mode'.split()) | AGENT_WRITE
+    'show_operating_point open_view set_presentation_mode'.split()) | AGENT_WRITE
 # Physical and reporting commands that leave the project unchanged.
 READ_TOOLS = frozenset(
     'list_board_types get_board_definition get_board_connectivity get_occupied_board_area '
@@ -51,10 +51,29 @@ NAME = re.compile(r'[A-Za-z0-9_+.-]{1,48}')
 SECRET = re.compile(r'Bearer\s+\S+|[0-9a-fA-F]{32,}|[A-Za-z0-9+/=_-]{40,}')
 QUOTED = re.compile(r'"[^"]*"|\'[^\']*\'')
 SHORT = 120
+STEP = 80
 
 
 def _name(value):
     return value if isinstance(value, str) and NAME.fullmatch(value) else ''
+
+
+def _step(text, index, total):
+    """The step a client says it is on, as the editor writes it beside the indicator."""
+    if text is None:
+        if index is not None or total is not None:
+            raise ValueError('index and total need a step')
+        return None
+    if not isinstance(text, str) or not (line := ' '.join(
+            ''.join(c if c.isprintable() else ' ' for c in text).split())):
+        raise ValueError('step must be a short text')
+    if len(line) > STEP:
+        raise ValueError(f'step is limited to {STEP} characters')
+    if (index is None) != (total is None):
+        raise ValueError('Give index and total together')
+    if index is not None and not (type(index) is int and type(total) is int and 1 <= index <= total <= 99):
+        raise ValueError('index must be from 1 to total, and total at most 99')
+    return dict(text=line, index=index, total=total)
 
 
 def reason(error):
@@ -161,13 +180,18 @@ class ExternalAccess:
     def forget_activity(self):
         self.running = 0  # requests being served now
         self.declared = False
+        self.step = None
         self.until = 0.0
 
-    def declare(self, working):
+    def declare(self, working, step=None, index=None, total=None):
+        """Note the start or end of a task and its current step. Returns whether that changed."""
         if type(working) is not bool:
             raise ValueError('working must be true or false')
-        self.declared = working
+        before = self.declared, self.step
+        shown = _step(step, index, total)
+        self.declared, self.step = working, shown if working else None
         self.until = self.clock() + DECLARED_SECONDS if working else 0.0
+        return before != (self.declared, self.step)
 
     def working(self, job_running=False):
         """Whether an external client is still at work, for the editor's indicator."""

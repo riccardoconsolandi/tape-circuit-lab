@@ -28,6 +28,19 @@ String _line(String where) => where.replaceFirst(RegExp(r'^Line '), 'Riga ');
 final _patterns = <(RegExp, String Function(List<String>))>[
   (RegExp(r'^failed (.+)$'), (g) => 'Non riuscito: ${backendText('it', g[0])}'),
   (
+    RegExp(r'^step is limited to (\S+) characters$'),
+    (g) => 'Il passo può avere al massimo ${g[0]} caratteri',
+  ),
+  (
+    RegExp(r'^There is no (\w+) yet: make one first$'),
+    (g) => 'Non c’è ancora una basetta ${g[0]}: creane prima una',
+  ),
+  (
+    RegExp(r'^Unknown view\. Use one of: (.+)$'),
+    (g) => 'Vista sconosciuta. Usa una tra: ${g[0]}',
+  ),
+  (RegExp(r'^Topics: (.+)$'), (g) => 'Argomenti: ${g[0]}'),
+  (
     RegExp(r'^Expected the job of a (\S+) simulation$'),
     (g) => 'Serve il job di una simulazione ${g[0]}',
   ),
@@ -1272,6 +1285,17 @@ const _fixed = <String, String>{
   'No signal path from the source to this net':
       'Non c’è un percorso del segnale dalla sorgente a questo nodo',
   'Expected boolean active': 'Serve un valore sì o no',
+  'Give index and total together': 'Indica insieme numero e totale dei passi',
+  'index and total need a step': 'Numero e totale richiedono un passo',
+  'index must be from 1 to total, and total at most 99':
+      'Il numero del passo va da 1 al totale, e il totale è al massimo 99',
+  'step must be a short text': 'Il passo deve essere un testo breve',
+  'The circuit changed after this job: run the analysis again':
+      'Il circuito è cambiato dopo questo calcolo: ripeti l’analisi',
+  'There is no board yet: make one first':
+      'Non c’è ancora una basetta: creane prima una',
+  'This analysis has no plot for the results panel':
+      'Questa analisi non ha un grafico per il pannello dei risultati',
   'Confirm intentional topology change':
       'Conferma la modifica dei collegamenti',
 };

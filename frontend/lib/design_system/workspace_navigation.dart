@@ -11,6 +11,7 @@ class WorkspaceNavigation extends StatelessWidget {
     required this.onLab,
     this.onAssistant,
     this.assistantWorking = false,
+    this.assistantStep,
     this.enabled = true,
   });
 
@@ -21,6 +22,9 @@ class WorkspaceNavigation extends StatelessWidget {
 
   /// An assistant is still at work: its tab turns into a spinner.
   final bool assistantWorking;
+
+  /// What the assistant says it is doing now, written beside the spinner.
+  final String? assistantStep;
   final bool enabled;
 
   @override
@@ -105,6 +109,32 @@ class WorkspaceNavigation extends StatelessWidget {
                           )
                         : null,
                   ),
+                if (assistant != null && assistantWorking)
+                  if (assistantStep case final step?)
+                    Tooltip(
+                      message: step,
+                      excludeFromSemantics: true,
+                      child: Container(
+                        constraints: const BoxConstraints(
+                          maxWidth: 320,
+                          minHeight: 40,
+                        ),
+                        padding: const EdgeInsets.only(right: 8),
+                        child: Center(
+                          widthFactor: 1,
+                          child: Semantics(
+                            liveRegion: true,
+                            child: Text(
+                              step,
+                              key: const ValueKey('assistant-step'),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(color: tokens.secondary),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
               ],
             ),
           ),

@@ -301,7 +301,7 @@ def test_a_real_mcp_client_reaches_every_named_operation(tmp_path, monkeypatch):
                 model = agent_api.OPERATIONS.get(op)
                 if model and 'revision' in model.model.model_fields:
                     data = {'revision': revision, **data}
-                made = await client.call_tool('circuit', {'operation': op, 'payload': data})
+                made = await client.call_tool('circuit', {'operation': op, 'payload': data, 'detail': 'full'})
                 reply = json.loads(made.content[0].text)
                 assert reply['status'] == 200, (op, reply)
                 used.add(op)

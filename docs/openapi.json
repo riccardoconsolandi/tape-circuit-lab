@@ -9078,6 +9078,102 @@
     }
    }
   },
+  "/api/v1/open_view": {
+   "post": {
+    "operationId": "open_view",
+    "tags": [
+     "commands"
+    ],
+    "summary": "Open a workspace of the editor",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "properties": {
+         "revision": {
+          "title": "Revision",
+          "type": "integer"
+         },
+         "view": {
+          "title": "View",
+          "type": "string"
+         }
+        },
+        "required": [
+         "revision",
+         "view"
+        ],
+        "title": "OpenView",
+        "type": "object"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Result",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Missing or revoked credential, or a request with an Origin header",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Operation not allowed in the current external access mode",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "409": {
+      "description": "The draft changed: read the state again",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "413": {
+      "description": "Request too large",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Invalid input or failed simulation",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "/api/v1/optimize_board_layout": {
    "post": {
     "operationId": "optimize_board_layout",
@@ -11776,7 +11872,7 @@
     "tags": [
      "commands"
     ],
-    "summary": "Say that an external client starts or ends a task",
+    "summary": "Say that an external client starts or ends a task, and its current step",
     "requestBody": {
      "required": true,
      "content": {
@@ -11786,6 +11882,15 @@
         "properties": {
          "working": {
           "type": "boolean"
+         },
+         "step": {
+          "type": "string"
+         },
+         "index": {
+          "type": "integer"
+         },
+         "total": {
+          "type": "integer"
          }
         },
         "required": [
@@ -12954,7 +13059,7 @@
     "tags": [
      "commands"
     ],
-    "summary": "Show the plot",
+    "summary": "Show the plot of a finished job, or the last one of the editor",
     "requestBody": {
      "required": true,
      "content": {
@@ -12964,12 +13069,24 @@
          "revision": {
           "title": "Revision",
           "type": "integer"
+         },
+         "job": {
+          "anyOf": [
+           {
+            "type": "string"
+           },
+           {
+            "type": "null"
+           }
+          ],
+          "default": null,
+          "title": "Job"
          }
         },
         "required": [
          "revision"
         ],
-        "title": "Command",
+        "title": "ShowPlot",
         "type": "object"
        }
       }

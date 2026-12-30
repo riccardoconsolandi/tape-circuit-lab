@@ -548,6 +548,7 @@ class _Desk extends ConsumerState<Desk> {
           final data = jsonDecode(msg);
           if (data['revision'] > rev) await refresh();
           if (data['event'] == 'presentation.updated') unawaited(showAgent());
+          if (data['event'] == 'assistant.updated') unawaited(refresh());
         }
       } catch (_) {
         /* HTTP polling remains available. */
@@ -567,6 +568,11 @@ class _Desk extends ConsumerState<Desk> {
   Set<String> lit = const {};
   String? litNet;
   int shownSeq = 0;
+
+  /// The step an assistant says it is on, and whether the result in view is the
+  /// one it measured: live analyses then leave it there.
+  String? assistantStep;
+  bool agentResult = false;
   double wireWidth = 1.6, textScale = 1;
   Set<String> group = {};
   // Keeps the shortcuts alive after a panel button that later disappears had the focus.
@@ -612,7 +618,10 @@ class _Desk extends ConsumerState<Desk> {
     if (!mounted) return;
     setState(() {
       externalOn = state['enabled'] == true;
-      if (!externalOn) assistantWorking = false;
+      if (!externalOn) {
+        assistantWorking = false;
+        assistantStep = null;
+      }
       externalEdit = externalOn && state['mode'] == 'edit';
     });
   }
@@ -872,8 +881,21 @@ class _Desk extends ConsumerState<Desk> {
       if (mounted && status == engineGone) setState(() => status = 'Ready');
       if (mounted && library == null) unawaited(checkService());
       final working = d['assistant_working'] == true;
-      if (mounted && working != assistantWorking) {
-        setState(() => assistantWorking = working);
+      final step = switch (d['assistant_step']) {
+        {
+          'text': final String text,
+          'index': final int i,
+          'total': final int n,
+        } =>
+          '$i/$n · $text',
+        {'text': final String text} => text,
+        _ => null,
+      };
+      if (mounted && (working != assistantWorking || step != assistantStep)) {
+        setState(() {
+          assistantWorking = working;
+          assistantStep = step;
+        });
       }
       if (mounted && d['revision'] > rev) {
         // A circuit changed by another window or client is brought into view
@@ -936,6 +958,7 @@ class _Desk extends ConsumerState<Desk> {
           playback?.cancel();
           progress = 0;
           failedRun = null;
+          agentResult = false;
           result = d;
           scopeOpen = false;
           status = 'ngspice  •  ${d['rows'].length} samples';
@@ -1486,11 +1509,28 @@ class _Desk extends ConsumerState<Desk> {
       if (!mounted || state['seq'] == shownSeq) return;
       shownSeq = state['seq'];
       final last = '${state['last']}';
+      if (last == 'open_view') return go('${state['view']}');
+      Json? measured;
+      if (last == 'show_plot' && state['job'] != null) {
+        final reply = await send('job', {'job': state['job']});
+        if (!mounted || state['seq'] != shownSeq) return;
+        measured = reply['result'];
+        // The drawing moved on while the result was on its way.
+        if (measured?['revision'] != rev) return;
+      }
       if (last == 'set_presentation_mode' && state['active'] != presenting) {
         await presentation(tell: false);
         if (!mounted) return;
       }
       setState(() {
+        if (measured != null) {
+          playback?.cancel();
+          progress = 0;
+          agentResult = true;
+          scopeOpen = false;
+          result = named(AppLocalizations.of(context), measured);
+          status = 'ngspice  •  ${measured['rows'].length} samples';
+        }
         lit = Set<String>.from(state['parts']);
         litNet = state['net'];
         if (last.startsWith('highlight_') || last.startsWith('show_')) {
@@ -2059,14 +2099,17 @@ class _Desk extends ConsumerState<Desk> {
       },
     });
     if (result?['part'] != 'real') return;
-    setState(
-      () => result = {
-        ...result!,
-        'part': l.realConditions,
-        'series': [l.realIdeal, l.realReal],
-      },
-    );
+    setState(() => result = named(l, result!));
   }
+
+  /// The two traces of real conditions carry the words of the window.
+  Json named(AppLocalizations l, Json d) => d['part'] != 'real'
+      ? d
+      : {
+          ...d,
+          'part': l.realConditions,
+          'series': [l.realIdeal, l.realReal],
+        };
 
   /// Signal, harmonics and noise; with real conditions also the hum, which on
   /// the frequency response is drawn below the curve.
@@ -3524,6 +3567,7 @@ class _Desk extends ConsumerState<Desk> {
 
   void schedule() {
     cancelLive();
+    agentResult = false;
     result = null;
     dashboard.clear();
     failures.clear();
@@ -3616,7 +3660,7 @@ class _Desk extends ConsumerState<Desk> {
           }
           final fresh = answer;
           setState(() {
-            result = {
+            final live = {
               ...fresh,
               'computed_revision': fresh['revision'],
               'revision': requestedRevision,
@@ -3624,7 +3668,9 @@ class _Desk extends ConsumerState<Desk> {
               'elapsed_ms': elapsed.elapsedMilliseconds,
             };
             failures.remove(name);
-            dashboard[name] = result!;
+            dashboard[name] = live;
+            if (agentResult) return;
+            result = live;
             status =
                 'Live • $name • ${result!['rows'].length} samples'
                 ' • ${cacheHit ? 'cached' : '${elapsed.elapsedMilliseconds} ms'}';
@@ -4489,6 +4535,7 @@ class _Desk extends ConsumerState<Desk> {
                           onLab: openSignalLab,
                           onAssistant: showExternalAccess,
                           assistantWorking: assistantWorking,
+                          assistantStep: assistantStep,
                         ),
                       if (area != 'home' || presenting)
                         HazardBanner(

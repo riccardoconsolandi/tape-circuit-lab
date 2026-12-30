@@ -63,12 +63,14 @@ FIELDS = {
     'highlight_net': ('Show one net in the editor', {'net': STRING}, {}),
     'highlight_signal_path': ('Show the signal path to a node', {'probe': STRING}, {'source': STRING}),
     'show_equations': ('Show the equations', {}, {}),
-    'show_plot': ('Show the plot', {}, {}),
+    'show_plot': ('Show the plot of a finished job, or the last one of the editor', {}, {'job': STRING}),
+    'open_view': ('Open a workspace of the editor', {'view': STRING}, {}),
     'show_operating_point': ('Show the operating point', {}, {}),
     'set_presentation_mode': ('Enter or leave presentation mode', {'active': BOOLEAN}, {}),
     'get_presentation': ('What the editor was asked to show', {}, {}),
-    'set_agent_activity': ('Say that an external client starts or ends a task',
-                           {'working': {'type': 'boolean'}}, {}),
+    'set_agent_activity': ('Say that an external client starts or ends a task, and its current step',
+                           {'working': BOOLEAN},
+                           {'step': STRING, 'index': INTEGER, 'total': INTEGER}),
 }
 ERRORS = {
     '401': 'Missing or revoked credential, or a request with an Origin header',

@@ -5,7 +5,7 @@ import 'package:tape_circuit_lab/l10n/app_localizations.dart';
 
 void main() {
   testWidgets('the access tab spins only while the assistant works', (t) async {
-    Future<void> show(bool working) => t.pumpWidget(
+    Future<void> show(bool working, [String? step]) => t.pumpWidget(
       MaterialApp(
         locale: const Locale('it'),
         localizationsDelegates: [
@@ -20,6 +20,7 @@ void main() {
             onLab: () {},
             onAssistant: () {},
             assistantWorking: working,
+            assistantStep: step,
           ),
         ),
       ),
@@ -30,6 +31,15 @@ void main() {
     await show(false);
     expect(find.byKey(const ValueKey('assistant-working')), findsNothing);
     expect(find.byIcon(Icons.smart_toy_outlined), findsOneWidget);
+    await show(true, '2/5 · Controllo il punto di lavoro');
+    expect(find.text('2/5 · Controllo il punto di lavoro'), findsOneWidget);
+    await show(true, 'passo ' * 13);
+    expect(t.takeException(), isNull);
+    final step = t.getSize(find.byKey(const ValueKey('assistant-step')));
+    expect(step.width, lessThanOrEqualTo(320));
+    // Once the work is over nothing is left of it.
+    await show(false, '2/5 · Controllo il punto di lavoro');
+    expect(find.byKey(const ValueKey('assistant-step')), findsNothing);
   });
   testWidgets('switches editor and opens lab without losing selection', (
     tester,

@@ -49,7 +49,7 @@ def test_mcp(monkeypatch):
     monkeypatch.setattr(bridge,'transport',httpx.ASGITransport(app=app))
     async def exercise(client):
         async def call(op,**kw):
-            result=await client.call_tool('circuit',{'operation':op,'payload':kw})
+            result=await client.call_tool('circuit',{'operation':op,'payload':kw,'detail':'full'})
             result=__import__("json").loads(result.content[0].text)
             assert result['status']==200,result
             return result['data']
@@ -242,7 +242,7 @@ def test_mcp_build_rc_from_blank(tmp_path, monkeypatch):
     async def run():
         async with create_connected_server_and_client_session(bridge.server) as client:
             async def call(op, **kw):
-                result = await client.call_tool('circuit', {'operation':op, 'payload':kw})
+                result = await client.call_tool('circuit', {'operation':op, 'payload':kw, 'detail':'full'})
                 data = json.loads(result.content[0].text)
                 assert data['status'] == 200, data
                 return data['data']

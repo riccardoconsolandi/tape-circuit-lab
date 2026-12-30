@@ -23,7 +23,7 @@ _NAMED = {
     'nets': ('connect_terminals disconnect_terminals create_net rename_net add_ground '
              'highlight_net'),
     'commands': ('transaction undo redo apply_layout highlight_component highlight_signal_path '
-                 'show_equations show_plot show_operating_point set_presentation_mode '
+                 'show_equations show_plot show_operating_point open_view set_presentation_mode '
                  'get_presentation set_agent_activity'),
     'revisions': 'history list_revisions get_circuit_revision recover compare_revisions undo redo',
     'validation': ('validate validate_circuit check validate_physical_layout '

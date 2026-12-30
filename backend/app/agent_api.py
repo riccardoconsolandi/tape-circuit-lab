@@ -671,7 +671,7 @@ async def calculate_fft(service, request):
 @operation('calculate_thd', Run, 'Total harmonic distortion for a sine input')
 async def calculate_thd(service, request):
     result = await solve(service, request, 'fft')
-    return picked(result, 'thd_percent', 'thdn_percent', 'frequency', 'harmonics')
+    return picked(result, 'job', 'thd_percent', 'thdn_percent', 'frequency', 'harmonics')
 
 
 @operation('calculate_impedance', Run, 'Driving-point impedance against frequency')
@@ -687,7 +687,7 @@ async def calculate_transfer_function(service, request):
 @operation('calculate_cutoff_frequency', Run, 'Half-power frequencies within the AC sweep')
 async def calculate_cutoff_frequency(service, request):
     result = await solve(service, request, 'ac')
-    return picked(result, 'frequency_features')
+    return picked(result, 'job', 'frequency_features')
 
 
 @operation('calculate_gain', Gain, 'Small-signal gain at one frequency')
@@ -828,6 +828,14 @@ class HighlightPath(Command):
     source: str | None = None
 
 
+class ShowPlot(Command):
+    job: str | None = None
+
+
+class OpenView(Command):
+    view: str
+
+
 class PresentationMode(Command):
     active: bool
 
@@ -835,12 +843,13 @@ class PresentationMode(Command):
 COMMANDS = {
     'undo': Command, 'redo': Command, 'auto_layout': Command,
     'highlight_component': HighlightComponent, 'highlight_net': HighlightNet,
-    'highlight_signal_path': HighlightPath, 'show_equations': Command, 'show_plot': Command,
-    'show_operating_point': Command, 'set_presentation_mode': PresentationMode}
+    'highlight_signal_path': HighlightPath, 'show_equations': Command, 'show_plot': ShowPlot,
+    'show_operating_point': Command, 'open_view': OpenView, 'set_presentation_mode': PresentationMode}
 # What a field of the wrong type has always been answered with.
 WRONG = {'id': 'Unknown component', 'net': 'Unknown net', 'probe': 'Probe node does not exist',
          'source': 'Add or choose an input source for the signal path',
-         'active': 'Expected boolean active'}
+         'active': 'Expected boolean active', 'job': 'Expected a finished job',
+         'view': 'Unknown view'}
 
 
 def check_command(name, data):

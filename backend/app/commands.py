@@ -18,10 +18,13 @@ class Edit(BaseModel):
     terminal: Literal[tuple(PINS)] = 'a'
 
 
-def free_spot(parts):
-    """Where to draw a part sent without a position: rows from the top left, clear of the others."""
+def free_spot(parts, areas=()):
+    """Where to draw a part sent without a position: rows from the top left, clear of the others.
+
+    With areas on the sheet the rows start below them: a new part never joins an old block."""
     taken = [(p['x'], p['y']) for p in parts]
-    return next((x, y) for y in range(100, 100_000, 140) for x in range(100, 1000, 160)
+    top = max((a.y+a.height for a in areas), default=-60)+160
+    return next((x, y) for y in range(top, top+100_000, 140) for x in range(100, 1000, 160)
                 if all(abs(x - u) >= 120 or abs(y - v) >= 100 for u, v in taken))
 
 
@@ -36,7 +39,7 @@ class Transaction(BaseModel):
                     raise ValueError('Missing or duplicate component')
                 added = change.part.model_dump()
                 if not {'x', 'y'} & change.part.model_fields_set:
-                    added['x'], added['y'] = free_spot(parts.values())
+                    added['x'], added['y'] = free_spot(parts.values(), circuit.areas)
                 parts[change.part.id] = added
                 continue
             if change.op != 'rename' and change.id not in parts:

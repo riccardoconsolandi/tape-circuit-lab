@@ -22,13 +22,15 @@ Read `state` before editing. Include its integer `revision` in **all** operation
 | auto_layout | none | Draft with tidied schematic positions; nets and values unchanged |
 | apply_layout | job (a finished `hum_board` job, same revision) | Draft with the board that job found. One undo step |
 | highlight_component, highlight_net, highlight_signal_path | id, net, or probe with optional source | `presentation`: what the editor should show. The project is not changed |
-| show_equations, show_plot, show_operating_point, set_presentation_mode | active only for the mode | `presentation` |
-| get_presentation | none | `presentation`: seq, active, parts, net, show, last |
+| show_equations, show_plot, show_operating_point, set_presentation_mode | active only for the mode; show_plot also `job`, a finished job of the current revision whose result the editor then draws | `presentation` |
+| open_view | view: schematic, simulation, breadboard, perfboard, stripboard, turretboard or assembly; a board must exist | `presentation` |
+| set_agent_activity | working, optional `step` (80 characters), `index` and `total` | `working`, `step`. No revision needed |
+| get_presentation | none | `presentation`: seq, active, parts, net, show, job, view, last |
 | import_netlist | text (SPICE netlist) | Replaced draft, revision and `report` (title, components, renamed, warnings) |
 | validate | none | Valid flag and connected node names |
 | check | none | `findings`: severity (error, warning, info), code, parts, nets, detail. Never stops at the first problem |
 | netlist | mode, probe, optional options | Generated deck for a single SPICE run |
-| simulate, start | mode, probe, optional options | Result or asynchronous job descriptor |
+| simulate, start | mode, probe, optional options | Result with its `job`, or asynchronous job descriptor |
 
 A successful mutation returns `{"revision":n,"circuit":{...}}`. Save leaves the revision unchanged and refuses a used name with status 422 unless `overwrite` is true, which replaces that saved copy for good. Names use 1–48 letters, digits, underscores or hyphens, excluding `current`. SQLite stores the current draft, snapshots, version history and undo/redo stacks. Restoring any revision creates a new revision. A fresh edit clears redo but preserves old versions. A transaction that fails validation never changes the stored draft. Unfinished drafts may be saved. Use validate for simulation readiness.
 
@@ -142,7 +144,7 @@ unavailable, and ideal or generic amplifier limits are identified. The normal
 OP rows and their netlist remain unchanged. Device region is not inferred by
 this measurement. The small-signal parameters are reported directly by ngspice.
 
-The WebSocket at `ws://127.0.0.1:<port>/events` uses identical headers. It sends an initial revision, coalesced draft changes and ten-second heartbeats. Fetch state after a newer revision or reconnect. The detailed `/ws/events` stream adds event and job fields for the events below; the plain stream is unchanged.
+The WebSocket at `ws://127.0.0.1:<port>/events` uses identical headers. It sends an initial revision, coalesced draft changes and ten-second heartbeats. Fetch state after a newer revision or reconnect. The detailed `/ws/events` stream adds event and job fields for the events below; the plain stream only adds `event` for presentation.updated and assistant.updated.
 
 | Event on `/ws/events` | Sent when | Extra field |
 |---|---|---|
@@ -153,6 +155,7 @@ The WebSocket at `ws://127.0.0.1:<port>/events` uses identical headers. It sends
 | simulation.started, simulation.completed, simulation.failed, simulation.cancelled | a job starts and ends | `job` |
 | analysis.completed | after simulation.completed for a job that derives an analysis: every mode except op, dc, ac, tran, noise, temperature and current | `job` |
 | presentation.updated | the editor is asked to show something else | |
+| assistant.updated | an external client starts or ends a task, or names another step | |
 
  The queue retains 32 recent events for a slow client. Poll job for authoritative final status.
 

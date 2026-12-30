@@ -24,9 +24,25 @@ For Claude, `command` is `/bin/sh` with the same two `args`. The app writes that
 
 While external access is on, the **External access** button shows a spinner as long as a client is at work. The service sees requests, not a client that is thinking between them, so a client should call `set_agent_activity` with `{"working": true}` when it starts a task and `{"working": false}` when it finishes. The adapter tells it so in its MCP instructions. It needs no revision and is allowed in *Read only*.
 
+With `working` true a client can also send `step`, a line of at most 80 characters, and `index` with `total`: the editor writes `2/5 · Checking the bias` beside the spinner until the next step or the end. The text is shown as it is and is never stored nor listed among the requests.
+
 Without the declaration the spinner stays for 45 seconds after the last request, so a longer pause looks like the end. A client that declares the start and disappears is forgotten after 10 minutes without requests. A running job or request always shows. The editor reads the state every 3 seconds.
 
 The spinner is information, not a lock. Both sides can still edit: every edit carries the revision it was based on, and the one that arrives second on the same revision is refused with 409 and has to be made again.
+
+## What the client is told
+
+The adapter gives every client the same English instructions: what the program is, the order of work, how to treat a vague request and mains voltages. They travel in three ways, because clients treat them differently: as the MCP `instructions` on connection, again inside the first successful answer of a session, and through the `guide` tool, which holds the details by topic (start, questions, parts, analyses, view, safety, boards, noise, audio). For a new circuit the client is told to ask the person design questions before building, chosen for that request and each with options and a proposed answer, and to wait: about 10 for a vague request, from general to technical, and only a few technical ones, or none, for a detailed specification; whoever wants none says so in the request. The text is in `backend/app/guidance.py`. It is not a secret: it is only not shown in the window.
+
+Answers are shortened by default: long rows are thinned evenly, netlists and logs are left out, and an edit returns revision, part count and nets. The field `shortened` says what was cut. Pass `"detail": "full"` beside the payload for the complete answer.
+
+## Showing the work to the person
+
+- `highlight_component`, `highlight_net` and `highlight_signal_path` mark the drawing.
+- `show_plot` with the `job` found in the answer of an analysis draws that very result in the results panel, without running it again. The circuit must not have changed since.
+- `open_view` opens a workspace, `show_operating_point` and `show_equations` run the editor's own analysis.
+
+These need *Read and edit*, change no project data and leave the window to the person, who can close or change anything.
 
 ## Tool calls
 

@@ -46,9 +46,9 @@ async def verify(client, ws):
         nonlocal rev
         body = dict(payload, revision=rev)
         if op in PHYSICAL:
-            response = await client.call_tool(op, {'payload': body})
+            response = await client.call_tool(op, {'payload': body, 'detail': 'full'})
         else:
-            response = await client.call_tool('circuit', {'operation': op, 'payload': body})
+            response = await client.call_tool('circuit', {'operation': op, 'payload': body, 'detail': 'full'})
         assert not response.isError, response.content[0].text[:400]
         message = json.loads(response.content[0].text)
         assert message['status'] == 200, str(message)[:400]

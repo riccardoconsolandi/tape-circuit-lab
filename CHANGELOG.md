@@ -10,6 +10,10 @@ Initial local linear circuit core, ngspice batch adapter, SQLite revision store,
 - Two and three terminal symbols have shorter leads.
 - Fixed: when ngspice could not find the operating point it reported an approximate one as if it were right. The program now tries again and otherwise says that there is no result.
 - Fixed: headroom and long analyses no longer run out of time on large circuits, and the signal source is chosen before a supply.
+- An AI client is told how to work with the program: design questions to the person before a new circuit (about 10 for a vague request, few and technical for a detailed one), short instructions on connection, details through the new `guide` tool, shorter answers by default (`detail: "full"` returns everything). See `docs/MCP.md`.
+- `show_plot` accepts the `job` of an analysis and draws in the editor the very result the client measured. `simulate` returns that `job`.
+- `set_agent_activity` accepts the current step, written beside the spinner of **External access**. `open_view` opens a workspace.
+- A part added without a position lands below the existing areas, not inside one.
 
 ## 1.1 (27 December 2026, build 8e708931)
 

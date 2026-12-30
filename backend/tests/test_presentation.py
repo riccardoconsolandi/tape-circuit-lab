@@ -175,3 +175,39 @@ def test_a_new_drawing_drops_the_highlight_and_a_new_value_keeps_it(tmp_path, mo
         call('transaction', revision=revision(), edits=[
             dict(op='add', part=dict(id='R7', a='out', b='0', value=1000))])
         assert shown() == [], 'new wiring is another drawing'
+
+
+def test_a_view_is_opened_only_when_it_exists():
+    shown, circuit = Presentation(), lowpass()
+    assert shown.command('open_view', dict(view='simulation'), circuit)[0]['view'] == 'simulation'
+    for view in ('breadboard', 'assembly'):
+        with pytest.raises(ValueError, match='make one first'):
+            shown.command('open_view', dict(view=view), circuit)
+    with pytest.raises(ValueError, match='Unknown view'):
+        shown.command('open_view', dict(view='settings'), circuit)
+    board = circuit.model_copy(update={'layouts': {'breadboard': {}}})
+    assert shown.command('open_view', dict(view='breadboard'), board)[0]['view'] == 'breadboard'
+    assert shown.command('show_plot', {}, circuit)[0]['view'] is None
+
+
+def test_the_plot_of_a_job_belongs_to_the_current_revision(tmp_path, monkeypatch):
+    from app import main
+    from app.persistence import Store
+    monkeypatch.setattr(main, 'store', Store(tmp_path))
+    monkeypatch.setattr(main, 'presentation', Presentation())
+    with TestClient(app, headers={'Authorization': 'Bearer '+token}) as client:
+        def send(op, **body):
+            return client.post('/api/'+op, json=body)
+        rev = send('state').json()['revision']
+        done = send('simulate', revision=rev, mode='ac', probe='out').json()
+        assert send('job', job=done['job']).json()['result']['rows'] == done['rows']
+        state = send('show_plot', revision=rev, job=done['job']).json()['presentation']
+        assert state['job'] == done['job'] and state['show'] == 'plot'
+        assert send('show_plot', revision=rev).json()['presentation']['job'] is None
+        for wrong in ('0'*32, 7):
+            assert send('show_plot', revision=rev, job=wrong).status_code == 422
+        symbolic = send('simulate', revision=rev, mode='symbolic', probe='out').json()['job']
+        assert send('show_plot', revision=rev, job=symbolic).status_code == 422
+        rev = send('value', revision=rev, id='R1', value=2000).json()['revision']
+        late = send('show_plot', revision=rev, job=done['job'])
+        assert late.status_code == 422 and 'again' in late.json()['error']

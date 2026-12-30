@@ -220,6 +220,37 @@ def test_activity_follows_requests_and_the_declaration(client, monkeypatch):
     assert working(client) is False
 
 
+def test_the_step_is_shown_while_the_client_works(client, monkeypatch):
+    now = [1000.]
+    monkeypatch.setattr(main.access, 'clock', lambda: now[0])
+    _, token = turn_on(client, 'read')
+
+    def say(**data):
+        return post(client, 'set_agent_activity', token=token, **data)
+
+    def step():
+        return post(client, 'state').json()['assistant_step']
+    with client.websocket_connect('/events', headers={'Authorization': 'Bearer '+main.token}) as ws:
+        ws.receive_json()
+        assert say(working=True, step=' Checking\nthe  bias ', index=2, total=5).status_code == 200
+        assert ws.receive_json()['event'] == 'assistant.updated'
+    assert step() == {'text': 'Checking the bias', 'index': 2, 'total': 5}
+    for wrong in (dict(step='x'*81), dict(step=''), dict(step=3), dict(index=1, total=2), dict(step='a', index=1),
+                  dict(step='a', index=3, total=2), dict(step='a', index=True, total=2)):
+        assert say(working=True, **wrong).status_code == 422, wrong
+    assert step()['text'] == 'Checking the bias', 'a refused call changes nothing'
+    # It is free text: it is not copied to the list of requests.
+    assert 'bias' not in str(post(client, 'external_access').json())
+    now[0] += access_module.DECLARED_SECONDS + 1
+    assert step() is None
+    say(working=True, step='Again')
+    say(working=False)
+    assert step() is None
+    say(working=True, step='Again')
+    post(client, 'external_access', action='disable')
+    assert step() is None
+
+
 def test_second_edit_on_one_revision_is_refused_not_overwritten(client):
     _, token = turn_on(client)
     assert post(client, 'value', token=token, revision=0, id='R1', value=20000).status_code == 200
