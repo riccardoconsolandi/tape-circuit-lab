@@ -1,0 +1,101 @@
+"""Copy the complete records of the component collection into library/components.
+
+    python scripts/import-library.py /path/to/tape-circuit-lab-library/data
+
+Run it again whenever the collection changes: the shipped files are rewritten from scratch.
+A record is left out when it is generic, when a number or pinout of it comes from an
+unofficial copy, when its datasheet was not read, or when what its family needs is missing.
+"""
+import json
+import re
+import sys
+from collections import Counter
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'backend'))
+from app import library  # noqa: E402
+
+FAMILIES = ('diodes-bjt', 'jfet-mosfet', 'passive', 'opamps', 'analog-power')
+NUMBERS = ('min', 'typ', 'max')
+
+
+def quantities(record):
+    for group in library._QUANTITIES:
+        yield from record.get(group, {}).values()
+    for package in record.get('packages', []):
+        yield from package.get('ratings', {}).values()
+
+
+def incomplete(record, family):
+    """Why the record stays out, or None."""
+    if record.get('record_type') == 'generic':
+        return 'generic'
+    sources = {s['id']: s for s in record.get('sources', [])}
+    if not any(s.get('access') == 'read' for s in sources.values()):
+        return 'datasheet not read'
+    used = {q.get('source') for q in quantities(record)} | {p.get('source') for p in record.get('packages', [])}
+    if any(sources.get(u, {}).get('official') is False for u in used) or all(
+            s.get('official') is False for s in sources.values()):
+        return 'unofficial source'
+    if not any(any(k in q for k in NUMBERS) for q in quantities(record)):
+        return 'no numbers'
+    bodies = [p for p in record.get('packages', []) if len(p.get('body_mm') or ()) == 3]
+    if not bodies:
+        return 'no body drawing'
+    electrical = record.get('electrical_characteristics', {})
+    if record['kind'] in ('D', 'Q', 'J', 'M'):
+        if not any(p.get('terminal_map') and p.get('pinout_status') == 'documented' for p in record['packages']):
+            return 'no documented pinout'
+    if family in ('opamps', 'analog-power'):
+        if not (record.get('absolute_maximum_ratings') and electrical and any(p.get('pins') for p in bodies)):
+            return 'no limits or pinout'
+    return None
+
+
+def partial_names(folder):
+    """The collectors' own list of records that lack something the datasheet does give. A figure
+    the datasheet never states does not make a record partial, so numbers alone cannot tell."""
+    readme = folder / 'README.md'
+    if not readme.exists() or '## Parziali' not in (text := readme.read_text(encoding='utf-8')):
+        return set()
+    return set(re.findall(r'^- ([\w.-]+):', text.split('## Parziali')[1].split('##')[0], re.MULTILINE))
+
+
+def main(data):
+    data = Path(data)
+    target = ROOT / 'library' / 'components'
+    schema = data.parent / 'schema' / 'component.schema.json'
+    (ROOT / 'library' / 'component.schema.json').write_text(schema.read_text(encoding='utf-8'), encoding='utf-8')
+    library._validator.cache_clear()
+    seen = set()
+    for family in FAMILIES:
+        kept, left = [], Counter()
+        partial = partial_names(data / family)
+        for path in sorted((data / family).glob('*.json')):
+            for record in json.loads(path.read_text(encoding='utf-8')).get('records', []):
+                why = 'listed as partial' if record['name'] in partial else incomplete(record, family)
+                if not why:
+                    try:
+                        library.check(record)
+                    except ValueError as error:
+                        why = f'refused: {error}'
+                if not why and record['id'] in seen:
+                    why = 'duplicate id'
+                if why:
+                    left[why] += 1
+                    continue
+                seen.add(record['id'])
+                kept.append(record)
+        kept.sort(key=lambda r: r['id'])
+        rows = ',\n'.join(json.dumps(r, ensure_ascii=False, separators=(',', ':')) for r in kept)
+        (target / f'{family}.json').write_text(
+            '{"schema_version":"0.2","records":[\n' + rows + '\n]}\n', encoding='utf-8')
+        print(f'{family}: {len(kept)} shipped, left out {dict(left)}')
+    print(f'total {len(seen)}')
+
+
+if __name__ == '__main__':
+    if len(sys.argv) != 2:
+        sys.exit(__doc__)
+    main(sys.argv[1])
