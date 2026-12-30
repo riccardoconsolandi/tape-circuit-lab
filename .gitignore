@@ -60,3 +60,13 @@ docs/datasheets/*.pdf
 /docs/COMPONENT_EXPANSION_PLAN*.md
 /docs/UI_UX_3D_SPECIFICATION.md
 /docs/SMART_PROBE_SPECIFICATION.md
+
+# Secrets and keys
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Local assistant settings
+.claude/
