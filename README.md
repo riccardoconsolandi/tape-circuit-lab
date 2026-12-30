@@ -47,6 +47,7 @@ The interface is in English and Italian, with light and dark themes, a Beginner 
 ### Schematic editor
 
 - Place, move, rotate and wire parts, with supply rails, test points, notes and net labels
+- Up to 500 components in a project; **Arrange** continues a very long schematic on several lines
 - Undo and redo, revision history, autosave and recovery
 - Resistors, capacitors, inductors, potentiometers, transformers, diodes, BJTs, JFETs, MOSFETs, op amps and teaching valve models
 - Loudspeakers, microphones, jacks, XLR, RCA and meters
@@ -76,6 +77,8 @@ The interface is in English and Italian, with light and dark themes, a Beginner 
 ### From schematic to board
 
 - Four board types checked against the schematic, with a 3D view, pinout cards and assembly steps
+- **Generate** takes a larger board when the parts do not fit, up to ten breadboards side by side
+- Perfboards and stripboards are filled as a compact rectangle; capacitors take the datasheet size for their value and voltage
 - 208 packages, 154 of them documented from datasheets
 - Parts that cannot take the circuit's voltage or power are hidden
 - Board size and cut estimate, printable drawings and reports, hazard warnings first when a circuit is dangerous
@@ -105,15 +108,21 @@ Open **Examples → More examples → Tube Screamer, powered op amp**, then foll
 > [!IMPORTANT]
 > This is a teaching variant: the op amp, diodes and transistors are simplified models, so the curves are not a prediction of the real pedal. Automatic layouts are a starting point, wire routes in 3D are indicative, and the app lists the places where a jumper may collide with a part.
 
+### Larger circuits
+
+<p align="center"><img src="docs/images/large-boards.png" alt="3D view of a circuit of more than two hundred parts on breadboards side by side" width="760"></p>
+
+<p align="center"><sub>A 70-section RC ladder, 213 parts, laid out by <b>Generate</b> on breadboards side by side.</sub></p>
+
 ## Valves and high voltage
 
 Triodes, pentodes and output transformers have their own symbols and 3D bodies. A circuit like this one keeps a large warning on screen, gets no breadboard, and offers only parts rated for its voltage.
 
 <p align="center"><img src="docs/images/valve-schematic.png" alt="Two-tube amplifier with its 200 V supply winding and the permanent danger alert" width="800"></p>
 
-<p align="center"><img src="docs/images/valve-3d.png" alt="3D view of an EL34 stage with a 450 V capacitor and the transformer beside the board" width="520"></p>
+<p align="center"><img src="docs/images/valve-3d.png" alt="3D view of the two-tube amplifier on a turret board, with its valves, output transformer and supply capacitor" width="700"></p>
 
-<p align="center"><sub>Above, the two-tube amplifier of the examples. Below, an EL34 stage with the valve at its datasheet size.</sub></p>
+<p align="center"><sub>The two-tube amplifier of the examples: its schematic, then its turret board.</sub></p>
 
 The valve models are generic, not a commercial type, so check currents and power around a valve against its datasheet.
 
