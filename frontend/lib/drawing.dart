@@ -303,7 +303,9 @@ List<String> pins(Json p) => [
 bool multipin(Json p) =>
     p['id'] is String &&
     (p['id'] as String).isNotEmpty &&
-    'ASKHFYGNW'.contains(p['id'][0]);
+    ('ASKHFYGNW'.contains(p['id'][0]) ||
+        // An imported subcircuit with another count of pins is a labelled box.
+        p['id'][0] == 'X' && (p['c'] == null || p['d'] != null));
 double multiHeight(Json p) =>
     math.max(24, ((pins(p).length + 1) ~/ 2) * 10 + 3);
 Offset multiPinOffset(Json p, String key) {

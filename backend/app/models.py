@@ -3,6 +3,7 @@ import math
 import re
 from . import ics
 from .model_text import SCALE, parameters  # noqa: F401
+from . import spice_import
 
 # Numerical DC parameter subsets from E. Hellen's UNCG teaching examples.
 # No third-party model file included. No assertion of vendor validation.
@@ -228,6 +229,10 @@ def subcircuit(part):
     if not part.provenance.strip() or part.value != 1:
         raise ValueError('Provide subcircuit provenance and set value to 1')
     lines = [s.lower().split() for s in part.model.splitlines() if s.strip()]
+    # The plain three terminal macro of R, L, C and E keeps its strict rules; the rest is an imported one.
+    if (lines and len(lines[0]) > 1 and lines[0][0] == '.subckt'
+            and (len(lines[0]) != 5 or any(row[0][0] not in 'rlce.+*' for row in lines[1:-1]))):
+        return spice_import.compile_model(part)
     if not 3 <= len(lines) <= 66 or len(lines[0]) != 5 or lines[0][0] != '.subckt':
         raise ValueError('Expected .subckt name pin1 pin2 pin3 and 1–64 elements')
     _, name, *pins = lines[0]

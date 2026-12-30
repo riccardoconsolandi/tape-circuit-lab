@@ -507,3 +507,18 @@ def test_the_older_commands_have_request_models_and_keep_their_wording(api):
     api.edit('redo')
     assert api.part('R1')['value'] == 22_000
     api.edit('auto_layout')
+
+
+def test_importing_a_subcircuit_gives_the_part_its_pins(api):
+    rc(api)
+    plain = '.subckt div o g i\nr1 o g 1000\nr2 i o 1000\n.ends'
+    api.edit('add_component', part={'id': 'X1', 'a': 'out', 'b': '0', 'c': 'vin', 'value': 1, 'model': plain,
+                                    'provenance': 'made up'})
+    text = '.include "d.inc"\n.subckt four p q r s\nr1 p q 1k\nr2 q r 1k\nd1 r s dm\n.ends\n'
+    files = {'d.inc': '.model dm d(is=1e-14)\n'}
+    api.edit('import_spice_model', id='X1', text=text, name='four', files=files, pins=['s', 'r', 'q', 'p'])
+    part = next(p for p in api('state')['circuit']['parts'] if p['id'] == 'X1')
+    assert [part['a'], part['b'], part['c']] == ['out', '0', 'vin'] and part['d'] == 'nx14'
+    api.edit('import_spice_model', id='X1', text=plain, name='div')
+    part = next(p for p in api('state')['circuit']['parts'] if p['id'] == 'X1')
+    assert part.get('d') is None

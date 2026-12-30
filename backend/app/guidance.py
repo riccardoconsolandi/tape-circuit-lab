@@ -218,6 +218,9 @@ bandwidth, slew rate, noise, output limits, consumption); library.assumed lists 
 Offset, bias current, input range and distortion are not modelled. A record fits only a part with
 as many amplifiers. Comparators, the LM13700, timers, regulators and the TL431 are W parts with built-in
 models: place the W, then link its record. Instrumentation amplifiers are reference data only.
+
+The person's own SPICE files: validate_spice_model, then import_spice_model on a D Q J M part, or on an X part
+for a subcircuit (pins gives the order). Ask for included files; never invent a model.
 A part the person describes: save_library_component {"record":{"id":"my-transformer",
 "record_type":"device","kind":"F","category":"magnetics","name":"...","origin":"ai_mcp",
 "electrical_characteristics":{"turns_ratio":{"typ":0.05,"unit":"1","provenance":"USER_MEASURED"}}}}

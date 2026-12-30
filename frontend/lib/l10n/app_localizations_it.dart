@@ -4063,6 +4063,13 @@ class AppLocalizationsIt extends AppLocalizations {
   String get addDatasheet => 'Aggiungi datasheet';
 
   @override
+  String get modelFileInclude => 'Il file ne include un altro. Sceglilo ora';
+
+  @override
+  String get askPinOrder =>
+      'Ordine dei terminali (ogni pin del modello una volta)';
+
+  @override
   String get modelFileNone =>
       'In questo file non c’è un modello per questo tipo di componente.';
 

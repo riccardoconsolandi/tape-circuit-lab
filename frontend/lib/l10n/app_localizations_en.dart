@@ -4044,6 +4044,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get addDatasheet => 'Add datasheet';
 
   @override
+  String get modelFileInclude => 'The file includes another one. Choose it now';
+
+  @override
+  String get askPinOrder =>
+      'Pin order of the part (each pin of the model once)';
+
+  @override
   String get modelFileNone => 'This file has no model for this kind of part.';
 
   @override

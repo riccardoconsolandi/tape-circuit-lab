@@ -2273,7 +2273,9 @@ class _Desk extends ConsumerState<Desk> {
     });
   }
 
-  static const modelFiles = ['lib', 'mod', 'cir', 'spice', 'sub', 'txt'];
+  static const modelFiles = [
+    'lib', 'mod', 'cir', 'spice', 'sub', 'model', 'spi', 'sp', 'inc', 'txt', //
+  ];
 
   /// Adds the name and hash of a datasheet to the source of an imported model.
   /// The file stays where it is.
@@ -2309,10 +2311,22 @@ class _Desk extends ConsumerState<Desk> {
         return error(l.errModelSize);
       }
       // Old model files are often Latin-1: a comment must not block the import.
-      final found = await send('read_models', {
+      final request = <String, dynamic>{
         'name': file['name'],
         'text': utf8.decode(file['bytes'], allowMalformed: true),
-      });
+      };
+      final files = <String, String>{};
+      var found = await send('read_models', request);
+      // Included files are chosen one by one: none is read from its path.
+      while (mounted && ((found['missing'] as List?)?.isNotEmpty ?? false)) {
+        final wanted = '${(found['missing'] as List).first}';
+        if (await ask(l.modelFileInclude, wanted) == null) break;
+        final more = await native('openNamed', modelFiles);
+        if (more == null || rev != revision) break;
+        files[wanted] = utf8.decode(more['bytes'], allowMalformed: true);
+        request['files'] = files;
+        found = await send('read_models', request);
+      }
       if (!mounted || rev != revision) return;
       final kind = '${p['id']}'[0];
       final same = [
@@ -2337,7 +2351,36 @@ class _Desk extends ConsumerState<Desk> {
               (m) => '${m['name']}',
             );
       if (chosen == null || !mounted) return;
-      final model = '${chosen['model']}';
+      var row = chosen;
+      final fields = <String, dynamic>{};
+      if (kind == 'X') {
+        final name = '${chosen['name']}';
+        final order = await ask(
+          l.askPinOrder,
+          (chosen['pins'] as List).join(' '),
+        );
+        if (order == null || rev != revision) return;
+        // Tried again in this order: a large library is only checked here.
+        final checked = await send('read_models', {
+          ...request,
+          'model': name,
+          'pins': {name: order.split(RegExp(r'[\s,]+'))},
+        });
+        if (!mounted || rev != revision) return;
+        row = (checked['models'] as List).cast<Map>().firstWhere(
+          (m) => m['kind'] == 'X' && m['name'] == name,
+        );
+        if (row['problem'] != '') return error(row['problem']);
+        final count = (row['pins'] as List).length;
+        for (var i = 0; i < 18; i++) {
+          final key = 'abcdefghijklmnopqr'[i];
+          final net = i < count
+              ? p[key] ?? 'n${'${p['id']}'.toLowerCase()}${i + 1}'
+              : null;
+          if (net != p[key]) fields[key] = net;
+        }
+      }
+      final model = '${row['model']}';
       final source = await ask(l.askModelSource, '${found['provenance']}');
       if (source == null || rev != revision) return;
       if (source.isEmpty) {
@@ -2348,7 +2391,7 @@ class _Desk extends ConsumerState<Desk> {
           {
             'op': 'update',
             'id': p['id'],
-            'fields': {'model': model, 'provenance': source},
+            'fields': {...fields, 'model': model, 'provenance': source},
           },
         ],
       });

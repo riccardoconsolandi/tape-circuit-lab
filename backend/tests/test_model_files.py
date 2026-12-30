@@ -31,7 +31,7 @@ def test_models_are_listed_with_the_reason_when_unusable():
     assert rows['testnpn']['problem'] == '' and rows['testnpn']['skipped'] == ['mfg', 'vceo']
     assert rows['testd']['problem'] == '' and rows['testd']['kind'] == 'D'
     assert 'vdmos' in rows['big']['problem'] and 'secret' in rows['odd']['problem']
-    assert rows['rcnet']['problem'] == '' and 'three terminals' in rows['amp']['problem']
+    assert rows['rcnet']['problem'] == '' and rows['amp']['pins'] == ['a', 'b', 'c', 'd', 'e']
     assert {'.include', '.control'} <= set(result['ignored'])
 
 

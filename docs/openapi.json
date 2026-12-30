@@ -7640,6 +7640,53 @@
           "maxLength": 200,
           "title": "File Name",
           "type": "string"
+         },
+         "files": {
+          "anyOf": [
+           {
+            "additionalProperties": {
+             "type": "string"
+            },
+            "type": "object"
+           },
+           {
+            "type": "null"
+           }
+          ],
+          "default": null,
+          "title": "Files"
+         },
+         "pins": {
+          "anyOf": [
+           {
+            "items": {
+             "type": "string"
+            },
+            "maxItems": 18,
+            "type": "array"
+           },
+           {
+            "type": "null"
+           }
+          ],
+          "default": null,
+          "title": "Pins"
+         },
+         "nets": {
+          "anyOf": [
+           {
+            "items": {
+             "type": "string"
+            },
+            "maxItems": 18,
+            "type": "array"
+           },
+           {
+            "type": "null"
+           }
+          ],
+          "default": null,
+          "title": "Nets"
          }
         },
         "required": [
@@ -14717,6 +14764,27 @@
           "maxLength": 200,
           "title": "File Name",
           "type": "string"
+         },
+         "files": {
+          "anyOf": [
+           {
+            "additionalProperties": {
+             "type": "string"
+            },
+            "type": "object"
+           },
+           {
+            "type": "null"
+           }
+          ],
+          "default": null,
+          "title": "Files"
+         },
+         "model": {
+          "default": "",
+          "maxLength": 80,
+          "title": "Model",
+          "type": "string"
          }
         },
         "required": [
@@ -15427,7 +15495,7 @@
      },
      "model": {
       "default": "",
-      "maxLength": 4096,
+      "maxLength": 65536,
       "title": "Model",
       "type": "string"
      },

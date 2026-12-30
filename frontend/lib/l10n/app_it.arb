@@ -2105,6 +2105,8 @@
   "revisionAudio": "Cambia il WAV salvato",
   "revisionSettings": "Cambiano le impostazioni di analisi",
   "addDatasheet": "Aggiungi datasheet",
+  "modelFileInclude": "Il file ne include un altro. Sceglilo ora",
+  "askPinOrder": "Ordine dei terminali (ogni pin del modello una volta)",
   "modelFileNone": "In questo file non c’è un modello per questo tipo di componente.",
   "modelFileChoose": "Scegli un modello",
   "modelFileChooseSome": "Scegli un modello ({count} di questo tipo non sono utilizzabili)",

@@ -128,3 +128,6 @@ Add `"polarized": true` to a `C` part to make `a` the positive and `b` the negat
 ## Verification
 
 Run `./Start.command --live-check` for a disposable database, ephemeral loopback socket, separate Uvicorn process, official MCP SDK stdio client/server and independent WebSocket subscriber. This path does not use or change the current desktop session. Run `./Start.command --check-rc` for the live desktop demonstration **only after loading the factory RC demo**. It intentionally changes R1 to 20 kΩ. Observe the updated revision and value in Flutter, then rerun AC. The isolated check alone cannot verify the screen.
+
+`validate_spice_model` and `import_spice_model` also take `files` (name to text, for `.include`); the import takes
+`pins` (terminal order of a subcircuit) and `nets` (one net per pin). A subcircuit changes the pin count of its X part.

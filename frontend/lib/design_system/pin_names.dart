@@ -49,6 +49,11 @@ List<String> terminalLabels(Map p) {
         ],
         _ => ['OUT1', '−1', '+1', 'V−', '+2', '−2', 'OUT2', 'V+'],
       };
+    case 'X':
+      final names = subcircuitPins(model);
+      return names.isEmpty || names.length == 3
+          ? ['1', '2', '3']
+          : [for (final name in names) name.toUpperCase()];
     case 'C':
       return p['polarized'] == true ? ['+', '−'] : ['a', 'b'];
     case 'F':

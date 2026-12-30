@@ -526,6 +526,94 @@ final _patterns = <(RegExp, String Function(List<String>))>[
     (g) => '${g[0]}: serve un integrato conosciuto, con valore 1',
   ),
   (
+    RegExp(r'^A line reads a file or holds quotes: not accepted$'),
+    (g) => 'Una riga legge un file o contiene virgolette: non è accettata',
+  ),
+  (
+    RegExp(r'^A subcircuit uses itself$'),
+    (g) => 'Un sottocircuito richiama se stesso',
+  ),
+  (
+    RegExp(
+      r'^Expected one self-contained subcircuit: import it from its file$',
+    ),
+    (g) => 'Serve un sottocircuito completo: importalo dal suo file',
+  ),
+  (
+    RegExp(r'^Model file has too many lines$'),
+    (g) => 'Il file del modello ha troppe righe',
+  ),
+  (
+    RegExp(r'^Optional pins and text parameters are not supported$'),
+    (g) => 'Pin opzionali e parametri di testo non sono supportati',
+  ),
+  (RegExp(r'^Subcircuit without pins$'), (g) => 'Sottocircuito senza pin'),
+  (RegExp(r'^Subcircuit without \.ends$'), (g) => 'Sottocircuito senza .ends'),
+  (
+    RegExp(r'^Subcircuits nested too deeply$'),
+    (g) => 'Sottocircuiti annidati troppo in profondità',
+  ),
+  (
+    RegExp(r'^The model and what it uses are too large$'),
+    (g) => 'Il modello con quello che usa è troppo grande',
+  ),
+  (
+    RegExp(r'^This model file is encrypted or protected: it cannot be used$'),
+    (g) => 'Il file è cifrato o protetto: non si può usare',
+  ),
+  (
+    RegExp(r'^Unbalanced parentheses in an expression$'),
+    (g) => 'Parentesi non bilanciate in un’espressione',
+  ),
+  (RegExp(r'^Unreadable TABLE source$'), (g) => 'Generatore TABLE illeggibile'),
+  (
+    RegExp(r'^Unreadable or AKO \.model line$'),
+    (g) => 'Riga .model illeggibile o di tipo AKO',
+  ),
+  (
+    RegExp(r'^A subcircuit needs 1 to (\S+) different pins$', dotAll: true),
+    (g) => 'Un sottocircuito deve avere da 1 a ${g[0]} pin diversi',
+  ),
+  (
+    RegExp(r'^Element not supported: (.+)$', dotAll: true),
+    (g) => 'Elemento non supportato: ${g[0]}',
+  ),
+  (
+    RegExp(r'^Missing \.model for (\S+)$', dotAll: true),
+    (g) => 'Manca il .model di ${g[0]}',
+  ),
+  (
+    RegExp(r'^Missing subcircuit: (.+)$', dotAll: true),
+    (g) => 'Sottocircuito mancante: ${g[0]}',
+  ),
+  (
+    RegExp(r'^The pin order must hold each pin once: (.+)$', dotAll: true),
+    (g) => 'L’ordine deve contenere ogni pin una volta: ${g[0]}',
+  ),
+  (
+    RegExp(
+      r'^This model has (\S+) pins: the part needs as many$',
+      dotAll: true,
+    ),
+    (g) => 'Il modello ha ${g[0]} pin: il componente ne richiede altrettanti',
+  ),
+  (
+    RegExp(r'^Unreadable name: (.+)$', dotAll: true),
+    (g) => 'Nome illeggibile: ${g[0]}',
+  ),
+  (
+    RegExp(r'^Unreadable number: (.+)$', dotAll: true),
+    (g) => 'Numero illeggibile: ${g[0]}',
+  ),
+  (
+    RegExp(r'^(\S+) expects (\S+) arguments$', dotAll: true),
+    (g) => '${g[0]} richiede ${g[1]} argomenti',
+  ),
+  (
+    RegExp(r'^ngspice does not accept it: (.+)$', dotAll: true),
+    (g) => 'ngspice non lo accetta: ${g[0]}',
+  ),
+  (
     RegExp(r'^Choose method random or worst$'),
     (g) => 'Scegli il metodo: casuale o caso peggiore',
   ),

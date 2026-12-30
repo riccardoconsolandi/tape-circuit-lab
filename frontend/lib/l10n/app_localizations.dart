@@ -7242,6 +7242,18 @@ abstract class AppLocalizations {
   /// **'Add datasheet'**
   String get addDatasheet;
 
+  /// No description provided for @modelFileInclude.
+  ///
+  /// In en, this message translates to:
+  /// **'The file includes another one. Choose it now'**
+  String get modelFileInclude;
+
+  /// No description provided for @askPinOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Pin order of the part (each pin of the model once)'**
+  String get askPinOrder;
+
   /// No description provided for @modelFileNone.
   ///
   /// In en, this message translates to:

@@ -135,6 +135,10 @@ class ImportModel(OnePart):
     name: str = Field(min_length=1, max_length=80)
     provenance: str | None = Field(default=None, min_length=1, max_length=1024)
     file_name: str = Field(default='', max_length=200)
+    # Files that the model file includes, and the terminal order wanted for a subcircuit.
+    files: dict[str, str] | None = None
+    pins: list[str] | None = Field(default=None, max_length=18)
+    nets: list[str] | None = Field(default=None, max_length=18)
 
 
 class LibrarySearch(Request):
@@ -159,6 +163,8 @@ class LibrarySave(Request):
 class ValidateModel(Request):
     text: str = Field(max_length=1_000_000)
     file_name: str = Field(default='', max_length=200)
+    files: dict[str, str] | None = None
+    model: str = Field(default='', max_length=80)
 
 
 class Netlist(Revised):
@@ -642,20 +648,22 @@ async def remove_library_component(service, request):
     return {'removed': request.component}
 
 
-async def checked_models(service, text, file_name):
-    return await service.call('read_models', {'text': text, 'name': file_name})
+async def checked_models(service, request, **more):
+    return await service.call('read_models', {'text': request.text, 'name': request.file_name,
+                                              'files': request.files, **more})
 
 
 @operation('validate_spice_model', ValidateModel, 'Check the models of a SPICE model file')
 async def validate_spice_model(service, request):
-    found = await checked_models(service, request.text, request.file_name)
+    found = await checked_models(service, request, model=request.model)
     return dict(found, valid=all(not row['problem'] for row in found['models']))
 
 
 @operation('import_spice_model', ImportModel, 'Put one model of a file on a part', writes=True)
 async def import_spice_model(service, request):
-    _, part = service.part(request.revision, request.id)
-    found = await checked_models(service, request.text, request.file_name)
+    circuit, part = service.part(request.revision, request.id)
+    found = await checked_models(service, request, model=request.name,
+                                 pins={request.name: request.pins} if request.pins else None)
     rows = [row for row in found['models'] if row['name'].lower() == request.name.lower()]
     if len(rows) != 1:
         raise ValueError('The file does not hold exactly one model of that name')
@@ -664,8 +672,17 @@ async def import_spice_model(service, request):
         raise ValueError(row['problem'])
     if row['kind'] != part.id[0]:
         raise ValueError(f'That model is for a {row["kind"]} part')
-    return await service.update(request.revision, part.id, model=row['model'],
-                                provenance=request.provenance or found['provenance'])
+    fields = dict(model=row['model'], provenance=request.provenance or found['provenance'])
+    if row['kind'] == 'X':
+        # One part pin for each pin of the subcircuit: keep the nets that are there, name new ones.
+        nets = request.nets or [*part.pins(), *(None,) * 18]
+        for n, key in enumerate('abcdefghijklmnopqr'):
+            net = None
+            if n < len(row['pins']):
+                net = nets[n] if n < len(nets) and nets[n] else fresh_net(circuit, part.id, n+1)
+            if net != getattr(part, key):
+                fields[key] = net
+    return await service.update(request.revision, part.id, **fields)
 
 
 # Simulation

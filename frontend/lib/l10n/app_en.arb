@@ -2109,6 +2109,8 @@
   "revisionAudio": "Stored WAV changed",
   "revisionSettings": "Analysis settings changed",
   "addDatasheet": "Add datasheet",
+  "modelFileInclude": "The file includes another one. Choose it now",
+  "askPinOrder": "Pin order of the part (each pin of the model once)",
   "modelFileNone": "This file has no model for this kind of part.",
   "modelFileChoose": "Choose a model",
   "modelFileChooseSome": "Choose a model ({count} of this kind cannot be used)",

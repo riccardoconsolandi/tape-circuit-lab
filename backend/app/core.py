@@ -4,6 +4,7 @@ from . import audio_parts
 from .models import FAMILIES, card, DC, SOURCE, subcircuit, SWITCH_POLES, ROTARY, switch_contacts
 from .units import si_value
 from . import chips
+from .spice_import import outer_pins
 from .ics import opamp_parameters, amplifiers, layout_nets, LAYOUTS
 from pydantic import field_validator, BaseModel, ConfigDict, Field, JsonValue, model_validator
 
@@ -51,7 +52,8 @@ class Part(BaseModel):
     # A board body made from the record's measurements (physical/packages.py).
     footprint: str | None = Field(default=None, max_length=80, pattern=r'^body:[A-Za-z0-9:.-]+$',
                                   exclude_if=lambda v: v is None)
-    model: str = Field(default='', max_length=4096)
+    # An imported subcircuit carries everything it uses.
+    model: str = Field(default='', max_length=65536)
     provenance: str = Field(default='', max_length=1024)
     position: float = Field(default=.5, ge=0, le=1)
     law: str = Field(default='linear', pattern='^(linear|log|reverse-log)$')
@@ -134,6 +136,8 @@ class Part(BaseModel):
                 raise ValueError(self.id+': generic pentode requires suppressor tied to cathode')
         else:
             count = 3 if kind in 'QJMPUTX' else 2
+            if kind == 'X':
+                count = len(outer_pins(self.model)) or 3
         if self.pin_keys() != tuple(PINS[:count]):
             raise ValueError(self.id+': incorrect or noncontiguous terminals')
         if kind == 'X':

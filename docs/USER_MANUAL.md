@@ -329,3 +329,13 @@ tolerance. A guaranteed tolerance does not say how parts spread, so the result r
 seed. Through the AI (MCP) several components can vary at once, also BJT gain, JFET IDSS and pinch-off,
 saturation currents (leakage), op amp input offset, temperature, and lists of measured values. Mechanical
 tolerances and tube parameters are not covered.
+
+## Your own SPICE models
+
+"Import model" reads .lib .cir .sub .mod .model .spi .sp .inc and .txt files: `.model` cards for diodes and
+transistors, `.subckt` of up to 18 pins for a subcircuit part (X). Included files are asked for one at a time and
+never read from their path. PSpice VALUE, TABLE, IF, LIMIT, STP and VSWITCH are rewritten for ngspice, and each
+subcircuit is tried in ngspice before it can be used. Encrypted files are refused. Elements that read files or run
+code (code models, .control blocks) never reach the circuit. LTspice-only devices and many vendor features do not
+run in ngspice: the list says why. Imported models stay in your project on this computer; check their license
+before sharing it. An imported model has not been checked against the real component.

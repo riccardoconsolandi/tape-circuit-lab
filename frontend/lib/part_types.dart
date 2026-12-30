@@ -124,7 +124,25 @@ const chipPins = <String, List<String>>{
   'tl431': ['CATHODE', 'ANODE', 'REF'],
 };
 
+/// Pin names on the .subckt line of an imported model; empty without one.
+List<String> subcircuitPins(Object? model) {
+  final words = '$model'
+      .trimLeft()
+      .split('\n')
+      .first
+      .trim()
+      .split(RegExp(r'\s+'));
+  if (words.length < 3 || words.first.toLowerCase() != '.subckt') {
+    return const [];
+  }
+  return words
+      .skip(2)
+      .takeWhile((w) => !w.contains('=') && !w.endsWith(':'))
+      .toList();
+}
+
 int terminalCount(String kind, [Object? model]) => switch (kind) {
+  'X' when subcircuitPins(model).isNotEmpty => subcircuitPins(model).length,
   'A' => amplifiers(model) == 4 ? 14 : 8,
   'H' => 9,
   'W' => chipPins['$model']?.length ?? (model == 'that2180' ? 8 : 18),
