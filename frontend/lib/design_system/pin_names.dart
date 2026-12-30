@@ -42,6 +42,8 @@ List<String> terminalLabels(Map p) {
   switch (p['id'][0]) {
     case 'A':
       return ['OUT1', '−1', '+1', 'V−', '+2', '−2', 'OUT2', 'V+'];
+    case 'C':
+      return p['polarized'] == true ? ['+', '−'] : ['a', 'b'];
     case 'F':
       return ['P1', 'P2', 'S1', 'S2'];
     case 'W':

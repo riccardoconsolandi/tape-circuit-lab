@@ -117,6 +117,10 @@ For long runs call start with the same payload. Pass the returned job identifier
 
 `list_components` gives the terminals of the named parts in the order of the fields `a`, `b`, `c` and so on. Use `W` with model `that2180` or `lm3914` (value 1), `A` with model `tl072`, and `S` with model `rotary4`, `rotary6` or `rotary12`. The ideal op amp `U` has no supply pins and cannot be mounted on a board.
 
+## Polarized capacitors
+
+Add `"polarized": true` to a `C` part to make `a` the positive and `b` the negative terminal. The `check` operation reports `reverse_polarity` when the DC bias is the wrong way round.
+
 ## Verification
 
 Run `./Start.command --live-check` for a disposable database, ephemeral loopback socket, separate Uvicorn process, official MCP SDK stdio client/server and independent WebSocket subscriber. This path does not use or change the current desktop session. Run `./Start.command --check-rc` for the live desktop demonstration **only after loading the factory RC demo**. It intentionally changes R1 to 20 kΩ. Observe the updated revision and value in Flutter, then rerun AC. The isolated check alone cannot verify the screen.

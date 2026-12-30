@@ -4554,6 +4554,36 @@ abstract class AppLocalizations {
   /// **'Rotary selector'**
   String get variantRotary;
 
+  /// No description provided for @variantElectrolytic.
+  ///
+  /// In en, this message translates to:
+  /// **'Polarized capacitor (electrolytic)'**
+  String get variantElectrolytic;
+
+  /// No description provided for @capacitorPolarized.
+  ///
+  /// In en, this message translates to:
+  /// **'Polarized: + and −'**
+  String get capacitorPolarized;
+
+  /// No description provided for @capacitorNonPolar.
+  ///
+  /// In en, this message translates to:
+  /// **'Not polarized'**
+  String get capacitorNonPolar;
+
+  /// No description provided for @capacitorSwap.
+  ///
+  /// In en, this message translates to:
+  /// **'Swap + and −'**
+  String get capacitorSwap;
+
+  /// No description provided for @ercReversePolarity.
+  ///
+  /// In en, this message translates to:
+  /// **'{parts}: polarized capacitor the wrong way round ({volts} from + to −). Swap + and −.'**
+  String ercReversePolarity(String parts, String volts);
+
   /// No description provided for @variantComparator.
   ///
   /// In en, this message translates to:

@@ -27,6 +27,7 @@ String electrical(Json c) => jsonEncode([
         'position',
         'law',
         'model',
+        'polarized',
         'watts',
         'volts',
         'amps',

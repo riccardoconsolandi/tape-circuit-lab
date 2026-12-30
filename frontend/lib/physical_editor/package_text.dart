@@ -202,6 +202,9 @@ const packageItalian = {
   "Coupled windings external fixture": "Avvolgimenti accoppiati esterni",
   "DC feed": "Alimentazione continua",
   "Dual op amp DIP8 footprint": "Doppio operazionale DIP8",
+  "onsemi PN2222A": "onsemi PN2222A",
+  "Style 1, read from a university copy of the onsemi datasheet. The P2N2222A has the mirrored pinout. Reduced 2N2222 model is a proxy only.":
+      "Stile 1, letto da una copia universitaria del datasheet onsemi. Il P2N2222A ha la piedinatura speculare. Il modello ridotto 2N2222 è solo un sostituto.",
   "LM3914 PDIP18": "LM3914 PDIP18",
   "THAT 2180 SIP8": "THAT 2180 SIP8",
   "Rotary selector, 4 positions": "Selettore rotativo, 4 posizioni",

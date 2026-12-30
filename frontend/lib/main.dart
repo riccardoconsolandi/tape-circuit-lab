@@ -2517,6 +2517,35 @@ class _Desk extends ConsumerState<Desk> {
                     ],
                   }),
                 ),
+              if (kind == 'C') ...[
+                button(
+                  p['polarized'] == true
+                      ? l.capacitorPolarized
+                      : l.capacitorNonPolar,
+                  () => run('transaction', {
+                    'edits': [
+                      {
+                        'op': 'update',
+                        'id': p['id'],
+                        'fields': {'polarized': p['polarized'] != true},
+                      },
+                    ],
+                  }),
+                ),
+                if (p['polarized'] == true)
+                  button(
+                    l.capacitorSwap,
+                    () => run('transaction', {
+                      'edits': [
+                        {
+                          'op': 'update',
+                          'id': p['id'],
+                          'fields': {'a': p['b'], 'b': p['a']},
+                        },
+                      ],
+                    }),
+                  ),
+              ],
               if ('DQJMX'.contains(kind))
                 Padding(
                   padding: const EdgeInsets.only(top: 6),

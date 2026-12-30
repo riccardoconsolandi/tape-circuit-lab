@@ -43,6 +43,7 @@ const variants = <String, (String, Map<String, Object>)>{
   'that2180': ('W', {'model': 'that2180'}),
   'rotary': ('S', {'model': 'rotary4', 'position': 0}),
   'rectifier': ('D', {'model': 'rectifier'}),
+  'electrolytic': ('C', {'polarized': true}),
   'varicap': ('D', {'model': 'varicap'}),
   'subwoofer': ('Y', {'model': 'dayton-rss315hf-4', 'watts': 400}),
   'headphone': ('Y', {'model': 'headphone-32', 'watts': .05}),
@@ -57,7 +58,7 @@ const variants = <String, (String, Map<String, Object>)>{
 
 /// Folders of the palette, by what a part is for.
 List<(String, String, List<String>)> paletteGroups(AppLocalizations l) => [
-  ('passive', l.groupPassive, const ['R', 'C', 'L', 'P', 'F']),
+  ('passive', l.groupPassive, const ['R', 'C', 'electrolytic', 'L', 'P', 'F']),
   ('sources', l.groupSources, const ['V', 'I']),
   (
     'diodes',
@@ -163,6 +164,7 @@ String variantName(AppLocalizations l, String key) => switch (key) {
   'tl072' => 'TL072',
   'that2180' => 'THAT 2180 VCA',
   'rotary' => l.variantRotary,
+  'electrolytic' => l.variantElectrolytic,
   _ => l.variantComparator,
 };
 const numericFields = [
@@ -292,6 +294,12 @@ bool _active(Json p) =>
     p['id'] is String &&
     (p['id'] as String).isNotEmpty &&
     'QJMTU'.contains(p['id'][0]);
+
+/// The plus beside the positive plate of a polarized capacitor.
+const _plusMark = [
+  [-17, -11, -9, -11],
+  [-13, -15, -13, -7],
+];
 
 /// Cathode bar of the diode families, and the light arrows of a LED.
 List<List<int>> _diodeBar(Json p) {
@@ -676,6 +684,30 @@ class Board extends CustomPainter {
     return tags;
   }
 
+  /// Polarized capacitors that the last operating point finds the wrong way
+  /// round, with the voltage from + to −.
+  List<(Json, double)> reversedCapacitors() {
+    final d = experiment;
+    if (d?['mode'] != 'op') return const [];
+    final List nodes = d!['nodes'];
+    final List row = d['rows'][0];
+    double? at(Object? node) {
+      if (node == '0') return 0;
+      final i = nodes.indexOf(node);
+      return i < 0 ? null : (row[i + 1] as num).toDouble();
+    }
+
+    return [
+      for (final p in parts)
+        if (p['polarized'] == true)
+          if ((at(p['a']), at(p['b'])) case (
+            final a?,
+            final b?,
+          ) when a - b < -1e-3)
+            (p, a - b),
+    ];
+  }
+
   /// What an instrument shows, taken from the last operating point.
   String? _meterReading(Json p) {
     final d = experiment;
@@ -878,6 +910,16 @@ class Board extends CustomPainter {
       }
       if (kind == 'R') {
         c.drawRect(const Rect.fromLTRB(-24, -8, 24, 8), pen);
+      } else if (kind == 'C' && p['polarized'] == true) {
+        // Straight plate and a plus on the positive side, curved plate after.
+        c.drawLine(const Offset(-5, -16), const Offset(-5, 16), pen);
+        c.drawPath(
+          Path()
+            ..moveTo(10, -16)
+            ..quadraticBezierTo(0, 0, 10, 16),
+          pen,
+        );
+        _strokes(c, _plusMark, pen);
       } else if (kind == 'C') {
         for (final s in [-5.0, 5.0]) {
           c.drawLine(Offset(s, -16), Offset(s, 16), pen);
@@ -946,6 +988,13 @@ class Board extends CustomPainter {
         c.drawRect(loc & Size(8.0 * text.length, 18), Paint()..color = panel);
         label(c, text, loc, amber);
       }
+    }
+    for (final (p, volts) in reversedCapacitors()) {
+      final text = '${p['id']}  ${siValue(volts, 'V', digits: 3)}  !';
+      final loc = center(p) + const Offset(-30, 22);
+      final spot = _words(text, loc).inflate(2);
+      c.drawRect(spot, Paint()..color = panel);
+      label(c, text, loc, const Color(0xffff6b6b));
     }
     for (final (text, spot) in readingTags()) {
       c.drawRect(spot, Paint()..color = panel);
@@ -1673,7 +1722,12 @@ String schematicSvg(
         ? 24
         : 16;
     if (!_active(p)) path('M-40 0 H-$w M40 0 H$w');
-    if (kind == 'C') {
+    if (kind == 'C' && p['polarized'] == true) {
+      path('M-5 -16 v32 M10 -16 Q0 0 10 16');
+      for (final stroke in _plusMark) {
+        path('M${stroke.join(" ")}');
+      }
+    } else if (kind == 'C') {
       path('M-5 -16 v32 M5 -16 v32');
     } else if (kind == 'R') {
       path('M-24 -8 h48 v16 h-48 Z');

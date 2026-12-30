@@ -103,7 +103,7 @@ def package_for(part, package_id=None):
         if kind == 'G' and part.c is None:
             choice = 'electret-capsule'
         if kind == 'Q':
-            choice = {'2n3904': '2n3904', '2n2222': 'p2n2222a'}.get(model, choice)
+            choice = {'2n3904': '2n3904', '2n2222': 'pn2222a'}.get(model, choice)
         if kind == 'D':
             choice = next((name for name in ('bat41','1n4148') if name in model), choice)
     if not isinstance(choice, str) or choice not in CATALOG:
@@ -128,8 +128,9 @@ def package_for(part, package_id=None):
             or values and not any(math.isclose(part.value, v, rel_tol=1e-6) for v in values)
             or limits and not limits[0]*(1-1e-6) <= part.value <= limits[1]*(1+1e-6)):
         raise ValueError(f'{part.id}: value not offered by package {choice}. Choose another package')
-    if kind == 'Q' and choice in ('2n3904', 'p2n2222a'):
-        if model in ('2n3904','2n2222') and choice != {'2n3904':'2n3904','2n2222':'p2n2222a'}[model]:
+    if kind == 'Q' and choice in ('2n3904', 'pn2222a', 'p2n2222a'):
+        own = {'2n3904': ('2n3904',), '2n2222': ('pn2222a', 'p2n2222a')}
+        if model in own and choice not in own[model]:
             raise ValueError(f'{part.id}: package pinout changed, reselect the transistor and reroute')
         if model == 'pnp' or ' pnp' in model:
             raise ValueError(f'{part.id}: PNP model cannot use an NPN device')

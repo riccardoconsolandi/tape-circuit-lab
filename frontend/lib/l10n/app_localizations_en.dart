@@ -2532,6 +2532,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String get variantRotary => 'Rotary selector';
 
   @override
+  String get variantElectrolytic => 'Polarized capacitor (electrolytic)';
+
+  @override
+  String get capacitorPolarized => 'Polarized: + and −';
+
+  @override
+  String get capacitorNonPolar => 'Not polarized';
+
+  @override
+  String get capacitorSwap => 'Swap + and −';
+
+  @override
+  String ercReversePolarity(String parts, String volts) {
+    return '$parts: polarized capacitor the wrong way round ($volts from + to −). Swap + and −.';
+  }
+
+  @override
   String get variantComparator => 'Comparator (dual op amp, open loop)';
 
   @override

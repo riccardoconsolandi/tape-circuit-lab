@@ -242,6 +242,8 @@ def _preference(part, pkg):
     kinds = ('ceramic', 'film', 'electrolytic') if part.id[0] == 'C' and part.value <= 1e-9 else (
         'film', 'ceramic', 'electrolytic') if part.id[0] == 'C' and part.value <= 1e-6 else (
         'electrolytic', 'film', 'ceramic')
+    if part.polarized:
+        kinds = ('electrolytic', 'film', 'ceramic')
     family = kinds.index(pkg['package_type']) if pkg['package_type'] in kinds else 0
     size = [v or 0 for v in pkg['body_mm'] or (0, 0, 0)]
     return (pkg['external'], family, size[0] * size[1] * size[2], pkg['package_id'])

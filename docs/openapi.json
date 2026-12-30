@@ -14846,6 +14846,18 @@
       "title": "Reversed",
       "type": "boolean"
      },
+     "polarized": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Polarized"
+     },
      "model": {
       "default": "",
       "maxLength": 4096,

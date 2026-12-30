@@ -2543,6 +2543,23 @@ class AppLocalizationsIt extends AppLocalizations {
   String get variantRotary => 'Selettore rotativo';
 
   @override
+  String get variantElectrolytic => 'Condensatore polarizzato (elettrolitico)';
+
+  @override
+  String get capacitorPolarized => 'Polarizzato: + e −';
+
+  @override
+  String get capacitorNonPolar => 'Non polarizzato';
+
+  @override
+  String get capacitorSwap => 'Inverti + e −';
+
+  @override
+  String ercReversePolarity(String parts, String volts) {
+    return '$parts: condensatore polarizzato montato al contrario ($volts dal + al −). Inverti + e −.';
+  }
+
+  @override
   String get variantComparator =>
       'Comparatore (doppio operazionale, anello aperto)';
 

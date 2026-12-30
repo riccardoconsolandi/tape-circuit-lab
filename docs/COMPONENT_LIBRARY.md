@@ -77,6 +77,12 @@ These models are written for this program from typical datasheet figures. They a
 - Texas Instruments lists the LM3914 as no longer in production.
 - Sources: [TL07x](https://www.ti.com/lit/gpn/tl072), [THAT 2180](https://thatcorp.com/datashts/THAT_2180-Series_Datasheet.pdf), [LM3914](https://www.ti.com/lit/gpn/lm3914).
 
+## Polarized capacitors
+
+A capacitor with `polarized: true` has its positive terminal in `a` and its negative terminal in `b`. The schematic draws the plus sign and a curved negative plate. The electrical check and the operating point warn when `a` is below `b` in DC. A signal that swings below zero is not checked, and voltage rating and leakage are screened only on a board. Projects without the field are unchanged: their capacitors stay non-polarized until you say otherwise.
+
+The `2n2222` model now gets the PN2222A by default (pins 1, 2, 3 are emitter, base, collector). The onsemi P2N2222A has the mirrored order and can be chosen as package. Check which one you hold before soldering.
+
 ## Model provenance and import
 
 Blank models select the first standard primitive in each row with ngspice 47

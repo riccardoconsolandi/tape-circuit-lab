@@ -10,6 +10,21 @@ from .models import FAMILIES, switch_contacts
 LOW_OHMS = 1.
 
 
+def reversed_capacitors(c: Circuit):
+    """Polarized capacitors that the DC operating point puts the wrong way round.
+
+    Only the bias is checked: a signal swinging below zero is not.
+    """
+    from .spice import simulate
+    try:
+        op = simulate(c, 'op', c.nodes()[0])
+    except (ValueError, RuntimeError, OSError):
+        return []  # The simulation reports its own reason when it is run.
+    volts = dict(zip(op['nodes'], op['rows'][0][1:]), **{'0': 0.})
+    return [(p, volts[p.a]-volts[p.b]) for p in c.parts
+            if p.polarized and volts[p.a]-volts[p.b] < -1e-3]
+
+
 def check(c: Circuit):
     found = []
 
@@ -76,5 +91,8 @@ def check(c: Circuit):
                     f'{abs(source.value)/ohms:.4g} A')
     for finding in findings(c):
         add(*finding)
+    if any(p.polarized for p in c.parts) and not any(f['severity'] == 'error' for f in found):
+        for part, volts in reversed_capacitors(c):
+            add('warning', 'reverse_polarity', [part.id], [part.a, part.b], f'{volts:.3g} V')
     order = {'error': 0, 'warning': 1, 'info': 2}
     return sorted(found, key=lambda f: order[f['severity']])

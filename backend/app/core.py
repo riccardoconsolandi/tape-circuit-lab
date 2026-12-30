@@ -39,6 +39,8 @@ class Part(BaseModel):
     q: str | None = Field(default=None, pattern=NET, exclude_if=lambda v: v is None)
     r: str | None = Field(default=None, pattern=NET, exclude_if=lambda v: v is None)
     reversed: bool = False
+    # A capacitor with a positive terminal (a) and a negative one (b).
+    polarized: bool | None = Field(default=None, exclude_if=lambda v: not v)
     model: str = Field(default='', max_length=4096)
     provenance: str = Field(default='', max_length=1024)
     position: float = Field(default=.5, ge=0, le=1)
@@ -79,6 +81,8 @@ class Part(BaseModel):
     @model_validator(mode='after')
     def check(self):
         kind = self.id[0]
+        if self.polarized and kind != 'C':
+            raise ValueError(self.id+': only a capacitor can be polarized')
         if kind == 'A':
             if self.model.lower() not in ('', 'dual-opamp', 'tl072'):
                 raise ValueError(self.id+': expected dual-opamp or tl072')

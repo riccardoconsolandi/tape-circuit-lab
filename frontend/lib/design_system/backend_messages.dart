@@ -418,6 +418,10 @@ final _patterns = <(RegExp, String Function(List<String>))>[
     (g) => '${g[0]}: serve il trasformatore generico a induttori accoppiati',
   ),
   (
+    RegExp(r'^(\S+): only a capacitor can be polarized$', dotAll: true),
+    (g) => '${g[0]}: solo un condensatore può essere polarizzato',
+  ),
+  (
     RegExp(r'^(\S+): expected dual-opamp or tl072$', dotAll: true),
     (g) => '${g[0]}: il modello deve essere dual-opamp o tl072',
   ),

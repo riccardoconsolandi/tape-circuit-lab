@@ -63,10 +63,10 @@ def test_b():
     next(p for p in c.parts if p.id=='Q1').model='2n2222'
     assert not execute(c,b,'validate_physical_layout',{})['valid']
     other=layout(c)
-    assert other['placements']['Q1']['pin_order']==['a','b','c']
+    assert other['placements']['Q1']['pin_order']==['c','b','a']
     alternative=bias(c)['out']
     assert abs(alternative-modified)>.01
-    print('B. Vcollector, supply A, Vcollector 3k9, P2N proxy', v['out'], current, modified, alternative)
+    print('B. Vcollector, supply A, Vcollector 3k9, PN2222A proxy', v['out'], current, modified, alternative)
 
 
 def test_c():

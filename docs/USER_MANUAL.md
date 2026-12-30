@@ -65,6 +65,10 @@ The parts list is grouped by purpose and has ready-made Zener, red LED, Schottky
 
 The palette also holds the TL072, the THAT 2180 voltage controlled amplifier, the LM3914 LED bar driver and a rotary selector with 4, 6 or 12 ways (choose the number in the right column). Their models follow typical datasheet figures and are approximations; see [the component library](COMPONENT_LIBRARY.md).
 
+## Polarized capacitors
+
+The palette has a polarized (electrolytic) capacitor, drawn with a plus sign. In the right column you can make a capacitor polarized or not, and swap its plus and minus. After an operating point, or in the electrical check, a capacitor biased the wrong way round is reported.
+
 ## Speakers, microphones and connectors
 
 Pick the part in the palette, then use **Type** in the inspector to choose a model. For a driver or capsule that is not listed, edit Model with the numbers of its datasheet; the formats are in [COMPONENT_LIBRARY.md](COMPONENT_LIBRARY.md).

@@ -23,6 +23,7 @@ String findingText(AppLocalizations l, Map f) {
     'phantom_unequal' => l.ercPhantomUnequal(parts),
     'no_bias' => l.ercNoBias(parts, nets),
     'led_unlimited' => l.ercLedUnlimited(parts),
+    'reverse_polarity' => l.ercReversePolarity(parts, '${f['detail']}'),
     _ => '${f['detail'] ?? f['code']}',
   };
 }
