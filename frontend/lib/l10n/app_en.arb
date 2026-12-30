@@ -1447,6 +1447,22 @@
   "libraryName": "Name",
   "libraryEstimated": "These numbers are estimates",
   "libraryOwnHelp": "Give what you know, in volts, amperes, ohms, henries or farads (for example 2.2e-6). Leave the rest empty.",
+  "libraryLink": "Link transformer",
+  "libraryNeedsValues": "Known values needed",
+  "libraryTransformerLimits": "Core saturation, hysteresis and core losses are not simulated.",
+  "libraryTransformerValuesHelp": "Enter known values for the same winding connection as the turns ratio. Use the resistance of each whole connected side.",
+  "libraryPrimaryInductance": "Primary inductance (H)",
+  "libraryTurnsRatio": "Turns ratio (Ns/Np, unitless)",
+  "libraryPrimaryResistance": "Primary winding resistance (Ω)",
+  "librarySecondaryResistance": "Secondary winding resistance (Ω)",
+  "libraryPositiveNumber": "{field} needs a positive number.",
+  "@libraryPositiveNumber": {
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
   "libraryNotNumber": "{field}: not a number",
   "@libraryNotNumber": {"placeholders": {"field": {"type": "String"}}},
   "libraryBodyHelp": "Measurements give this component its own body on the boards and in 3D. Leave them empty to use a standard one.",

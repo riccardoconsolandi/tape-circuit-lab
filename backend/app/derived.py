@@ -1,13 +1,106 @@
 """What a record of speakers, valves, magnetics or digital parts can become in a circuit.
 
-A record that lacks a number stays for consultation: nothing is guessed for it.
+Transformer gaps can be filled explicitly at link time.
 """
+import math
+import re
+
 from . import catalog, tubes
 from .audio_parts import SPEAKER
 
 # Parts the program has no model for, though their letter is one it uses for something else.
 _ONLY_CONSULT = ('quartz-crystal', 'thermistor-ntc', 'relay')
-_TRANSFORMER = ('inductance_primary', 'turns_ratio', 'dcr_primary', 'dcr_secondary')
+TRANSFORMER_FIELDS = {'value': 'inductance_primary', 'turns_ratio': 'turns_ratio',
+                      'primary_ohms': 'dcr_primary', 'secondary_ohms': 'dcr_secondary'}
+TRANSFORMER_LIMIT = 'Core saturation, hysteresis and core losses are not simulated'
+_TURNS = r'\d+(?:[.,]\d+)?'
+_SIDE = rf'(?:\d+x{_TURNS}|{_TURNS}(?:\+{_TURNS})*)'
+_CONNECTION = re.compile(r'(primari[oi]|secondari[oi]) (?:tutto )?in (serie|parallelo)')
+
+
+def _ratio_sections(text):
+    repeated = re.fullmatch(rf'(\d+)x({_TURNS})', text)
+    if repeated:
+        count = int(repeated[1])
+        return (float(repeated[2].replace(',', '.')),) * count if 1 <= count <= 32 else ()
+    return tuple(float(n.replace(',', '.')) for n in text.split('+'))
+
+
+def _has_winding_ends(record, count):
+    expected = [(n, end) for n in range(1, count + 1) for end in ('fine', 'inizio')]
+    for package in record.get('packages', []):
+        if package.get('pinout_status') != 'documented':
+            continue
+        ends = [(int(m[1]), m[2], p['number']) for p in package.get('pins', []) if
+                (m := re.fullmatch(r'avvolgimento (\d+), (inizio|fine)(?: \(\+\))?', p.get('name', '')))]
+        if sorted((n, end) for n, end, _ in ends) == expected and len({pin for _, _, pin in ends}) == len(ends):
+            return True
+    return False
+
+
+def _winding_connections(record, ratio):
+    """Resolve the turns notation against the documented winding ends and numeric ratio."""
+    note = ratio.get('note', '').casefold()
+    match = re.match(rf'^({_SIDE})\s*:\s*({_SIDE})(?=[,; ]|$)', note)
+    if not match or ratio.get('typ') is None or 'secondo il collegamento' in note:
+        return None
+    sections = [_ratio_sections(text) for text in match.groups()]
+    if not all(sections) or not _has_winding_ends(record, sum(map(len, sections))):
+        return None
+
+    # A later clause can describe a different ratio, as on LL1538.
+    first = re.split(r';\s*\d', note[match.end():], maxsplit=1)[0]
+    explicit = {name.startswith('secondari'): mode for name, mode in _CONNECTION.findall(first)}
+
+    def options(index, turns):
+        if len(turns) == 1:
+            return [(turns[0], 'single')]
+        choices = [(sum(turns), 'series')]
+        if len(set(turns)) == 1:
+            choices.append((turns[0], 'parallel'))
+        mode = {'serie': 'series', 'parallelo': 'parallel'}.get(explicit.get(index))
+        return [(n, connection) for n, connection in choices if mode is None or connection == mode]
+
+    matches = [(p, s) for np, p in options(0, sections[0]) for ns, s in options(1, sections[1])
+               if np > 0 and math.isclose(ns / np, ratio['typ'], rel_tol=2e-5)]
+    if not matches:
+        return None
+    return [(len(turns), next(iter(choices)) if len(choices) == 1 else None)
+            for turns, choices in zip(sections, map(set, zip(*matches)))]
+
+
+def transformer_values(record):
+    """Return usable part values with provenance and the calculated connections."""
+    data = record.get('electrical_characteristics', {})
+    connections = _winding_connections(record, data.get('turns_ratio', {}))
+    notes = record.get('notes', '').casefold()
+    copied, assumed = {}, []
+    for field, key in TRANSFORMER_FIELDS.items():
+        quantity = data.get(key, {})
+        value = quantity.get('typ')
+        if value is None:
+            continue
+        provenance = quantity['provenance']
+        if key.startswith('dcr_') and 'singolo avvolgimento' in quantity.get('note', '').casefold():
+            if connections is None:
+                continue
+            count, mode = connections[int(key == 'dcr_secondary')]
+            # The quantity note can defer to a whole-side figure in the record note.
+            if key == 'dcr_primary' and 'dcr_primary: tutto il primario in serie' in notes:
+                if mode != 'series':
+                    continue
+            elif mode == 'series':
+                value *= count
+                provenance = 'CALCULATED'
+            elif mode == 'parallel' and count == 2 and f'{key}: ogni secondario (media)' not in notes:
+                value /= 2
+                provenance = 'CALCULATED'
+            elif mode != 'single':
+                continue
+            if provenance == 'CALCULATED':
+                assumed.append(f'{field}: calculated for {count} windings in {mode}')
+        copied[field] = dict(value=value, provenance=provenance)
+    return copied, assumed
 
 
 def _typ(record, key):
@@ -36,7 +129,7 @@ def plan(record):
         return ('none',), 'a verified model in this program', {}
     kinds, lacking, cards = _plan(record)
     # A component of the person's own gives what it has and the part keeps the rest, as ever.
-    if record.get('origin') != 'catalog' and not cards:
+    if record['kind'] != 'F' and record.get('origin') != 'catalog' and not cards:
         return (record['kind'],), None, {}
     return kinds, lacking, cards
 
@@ -53,14 +146,10 @@ def _plan(record):
         return ('Y',), None, {'Y': 'speaker(' + ' '.join(f'{k}={v:.17g}' for k, v in values.items()) + ')'}
     if category == 'vacuum_tubes':
         return _valve(record)
+    if kind == 'F':
+        return ('F',), None, {}
     if category == 'magnetics':
-        wanted = _TRANSFORMER if kind == 'F' else ('inductance',)
-        lacking = [k for k in wanted if _typ(record, k) is None]
-        # A resistance given for one winding of several does not say what the whole side measures.
-        if any('singolo avvolgimento' in record.get('electrical_characteristics', {}).get(k, {}).get('note', '')
-               for k in ('dcr_primary', 'dcr_secondary')):
-            lacking.append('the resistance of each whole side')
-        return (kind,), ', '.join(lacking) or None, {}
+        return (kind,), 'inductance' if _typ(record, 'inductance') is None else None, {}
     if kind == 'none' and category in ('electroacoustic', 'digital_ic', 'semiconductors', 'sensors',
                                        'electromechanical'):
         return ('none',), 'a model in this program', {}

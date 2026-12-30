@@ -2425,7 +2425,8 @@ class _Desk extends ConsumerState<Desk> {
 
   /// Links [p] to a library component chosen or described in the dialog.
   Future<void> openLibrary(Json p) async {
-    final id = await showDialog<String>(
+    final openedRevision = rev;
+    final selection = await showDialog<LibrarySelection>(
       context: context,
       builder: (_) => LibraryDialog(
         part: p,
@@ -2435,8 +2436,13 @@ class _Desk extends ConsumerState<Desk> {
             backendText(AppLocalizations.of(context).localeName, errorText(e)),
       ),
     );
-    if (id != null && mounted) {
-      await run('use_library_component', {'id': p['id'], 'component': id});
+    if (selection != null && mounted) {
+      await run('use_library_component', {
+        'revision': openedRevision,
+        'id': p['id'],
+        'component': selection.id,
+        if (selection.values.isNotEmpty) 'values': selection.values,
+      });
     }
   }
 

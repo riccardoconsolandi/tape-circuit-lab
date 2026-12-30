@@ -78,13 +78,9 @@ def test_speakers_take_their_own_numbers():
 
 
 def test_what_lacks_numbers_is_only_consulted():
-    records = library.shipped().values()
-    plans = {r['id']: derived.plan(r) for r in records}
-    assert not any(k == ('F',) and not lacking for k, lacking, _ in plans.values())
-    for record, target in (('hammond-125a', part('F1', ('a', '0', 'c', '0'), 10, model='transformer')),
-                           ('orange-ppc108', part('Y1', ('a', '0'), model='visaton-frs8'))):
-        with pytest.raises(ValueError, match='consulted'):
-            library.link(target, library.shipped()[record])
+    target = part('Y1', ('a', '0'), model='visaton-frs8')
+    with pytest.raises(ValueError, match='consulted'):
+        library.link(target, library.shipped()['orange-ppc108'])
     found = library.search(None, 'PPC108')['components'][0]
     assert found['consult_only'] and not found['has_card']
 

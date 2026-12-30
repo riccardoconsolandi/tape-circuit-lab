@@ -79,7 +79,7 @@ def brief(operation, data):
         short = {'revision': data['revision'], 'parts': len(c['parts']), 'nets': nets}
         if c.get('layouts'):
             short['layouts'] = {kind: layout(b) for kind, b in c['layouts'].items()}
-        return short | ({'report': data['report']} if 'report' in data else {})
+        return short | {key: data[key] for key in ('report', 'library') if key in data}
     if isinstance(data.get('result'), dict):
         return dict(data, result=result(data['result']))
     if 'mode' in data:

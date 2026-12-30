@@ -357,8 +357,11 @@ def test_a_real_mcp_client_reaches_every_named_operation(tmp_path, monkeypatch):
                 'name': 'Mio trasformatore', 'origin': 'ai_mcp', 'electrical_characteristics': {
                     'turns_ratio': {'typ': .05, 'unit': '1', 'provenance': 'USER_MEASURED'}}})
             await call('search_library', query='mio')
-            await call('get_library_component', component='mio-trasformatore')
-            await call('use_library_component', id='F1', component='mio-trasformatore')
+            record = await call('get_library_component', component='mio-trasformatore')
+            assert record['missing_values'] == ['value', 'primary_ohms', 'secondary_ohms']
+            linked = await call('use_library_component', id='F1', component='mio-trasformatore',
+                                values={'value': 2, 'primary_ohms': 3, 'secondary_ohms': 4})
+            assert linked['library']['copied']['value'] == {'value': 2, 'provenance': 'USER_SUPPLIED'}
             await call('remove_library_component', component='mio-trasformatore')
             await call('remove_component', id='F1')
             await call('list_components', kind='Q')

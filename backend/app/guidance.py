@@ -219,7 +219,13 @@ Offset, bias current, input range and distortion are not modelled. A record fits
 as many amplifiers. Comparators, the LM13700, timers, regulators and the TL431 are W parts with built-in
 models: place the W, then link its record. Instrumentation amplifiers are reference data only.
 Valves with fitted curves and speakers with their parameters link to T H D Y parts. Pickups, microphones,
-cabinets, transformers, digital ICs, optocouplers and sensors are for consultation: consult_only says why.
+cabinets, digital ICs, optocouplers and sensors are for consultation: consult_only says why.
+Transformers link to F parts. Read missing_values from search_library or get_library_component.
+In use_library_component send values with only those keys: value (primary inductance in H), turns_ratio
+(Ns/Np), primary_ohms and secondary_ohms (whole connected side in ohms). Ask the person for known
+values for the connection the ratio describes. Never estimate from bandwidth or power. library.copied
+names the provenance of each value and library.assumed reports calculated winding connections.
+Core saturation, hysteresis and core losses are not simulated.
 
 The person's own SPICE files: validate_spice_model, then import_spice_model on a D Q J M part, or on an X part
 for a subcircuit (pins gives the order). Ask for included files; never invent a model.
@@ -448,7 +454,7 @@ monte sensitivity temperature symbolic hum hum_advice real hum_board audio; opti
 Show the person: set_agent_activity* (working, step, index, total), highlight_component (id), highlight_net (net),
 highlight_signal_path (probe, source), show_operating_point, show_plot (job), open_view (view), show_equations.
 Library: search_library* (query, kind), get_library_component* (component), use_library_component
-(id, component), save_library_component* (record), remove_library_component* (component).
+(id, component, values), save_library_component* (record), remove_library_component* (component).
 Files: import_netlist (text), import_spice_model, export, load_audio, simulate_audio, export_audio*.
 
 create_project, open_project, example, import, import_netlist and replace discard the current draft: save

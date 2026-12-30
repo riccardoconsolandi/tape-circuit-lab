@@ -25,9 +25,7 @@ _QUANTITIES = ('absolute_maximum_ratings', 'recommended_operating_conditions', '
                'temperature_characteristics', 'thermal_model', 'mechanical_model', 'acoustic_model')
 _POLARITY = {'npn': 'npn', 'pnp': 'pnp', 'njf': 'njf', 'pjf': 'pjf', 'nmos': 'nmos', 'pmos': 'pmos'}
 # Program field, record group entry it comes from.
-_VALUES = {'R': (('value', 'resistance'),), 'C': (('value', 'capacitance'),), 'L': (('value', 'inductance'),),
-           'F': (('value', 'inductance_primary'), ('turns_ratio', 'turns_ratio'),
-                 ('primary_ohms', 'dcr_primary'), ('secondary_ohms', 'dcr_secondary'))}
+_VALUES = {'R': (('value', 'resistance'),), 'C': (('value', 'capacitance'),), 'L': (('value', 'inductance'),)}
 
 
 def custom(folder):
@@ -121,8 +119,16 @@ def summary(record):
                 origin=record['origin'], manufacturer=record.get('manufacturer', ''),
                 subtype=record.get('subtype', ''), has_card=any(m.get('card') for m in record.get('models', [])) or bool(op_amp_card(record)[0]) or bool(chip(record)) or bool(cards),
                 consult_only=None if chip(record) else lacking,
+                missing_values=missing_values(record, kinds, lacking),
                 amplifiers=channels(record),
                 estimated=len(estimated(record)))
+
+
+def missing_values(record, kinds, lacking):
+    if kinds != ('F',) or lacking:
+        return []
+    copied, _ = derivation.transformer_values(record)
+    return [field for field in derivation.TRANSFORMER_FIELDS if field not in copied]
 
 
 def search(folder, query='', kind=None, limit=20):
@@ -268,9 +274,35 @@ def _link_derived(part, record, card):
                         body=None, assumed=assumed)
 
 
-def link(part, record, model=None):
+def _link_transformer(part, record, values):
+    copied, assumed = derivation.transformer_values(record)
+    if extra := sorted(values.keys() - derivation.TRANSFORMER_FIELDS.keys()):
+        raise ValueError('Unknown transformer values: ' + ', '.join(extra))
+    if existing := sorted(values.keys() & copied.keys()):
+        raise ValueError('Transformer values already available from the record: ' + ', '.join(existing))
+    if missing := [key for key in derivation.TRANSFORMER_FIELDS if key not in copied and key not in values]:
+        raise ValueError('Missing transformer values: ' + ', '.join(missing))
+    for key, value in values.items():
+        if type(value) not in (int, float) or not math.isfinite(value) or value <= 0:
+            raise ValueError(f'Transformer value must be a positive finite number: {key}')
+        copied[key] = dict(value=value, provenance='USER_SUPPLIED')
+    simulation = 'Linear coupled-inductor transformer. ' + derivation.TRANSFORMER_LIMIT
+    fields = dict(device=record['id'], device_name=record.get('manufacturer_part_number') or record['name'],
+                  model='transformer', pinout=None, footprint=footprint(record, None),
+                  provenance=f'{record["name"]}: {simulation}. {NOT_VALIDATED}. ' +
+                  ', '.join(f'{key}: {item["provenance"]}' for key, item in copied.items()))
+    fields.update({key: item['value'] for key, item in copied.items()})
+    Part.model_validate(part.model_dump() | fields)
+    return fields, dict(component=record['id'], simulation=simulation, validation=NOT_VALIDATED,
+                        copied=copied, estimated=estimated(record), pinout=None,
+                        body=fields['footprint'], assumed=assumed)
+
+
+def link(part, record, model=None, values=None):
     """The fields that change on `part`, and an account of what the record could give."""
     kind = part.id[0]
+    if values and (kind != 'F' or record['kind'] != 'F'):
+        raise ValueError('Link values are only supported for transformers')
     if chip(record):
         if kind != 'W' or part.model.lower() != chip(record):
             raise ValueError(f'That component is the {chip(record)}: place that integrated circuit first')
@@ -284,6 +316,8 @@ def link(part, record, model=None):
         raise ValueError(f'This record can only be consulted: it lacks {lacking}')
     if kind not in kinds:
         raise ValueError(f'That component is for a {kinds[0]} part')
+    if kind == 'F':
+        return _link_transformer(part, record, values or {})
     if cards:
         return _link_derived(part, record, cards[kind])
     order = pinout(record) if kind in 'QJM' else None
@@ -334,7 +368,7 @@ def link(part, record, model=None):
             from .models import card
             if card(part).split('(', 1)[0] != wanted:
                 fields |= dict(model=wanted, provenance='')
-        simulation = ('the values of the part' if kind in 'RCLF'
+        simulation = ('the values of the part' if kind in 'RCL'
                       else 'generic model: this component has no simulation card')
     for field, key in _VALUES.get(kind, ()):
         found = _value(record, key)

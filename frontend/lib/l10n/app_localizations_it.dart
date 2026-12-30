@@ -2641,6 +2641,39 @@ class AppLocalizationsIt extends AppLocalizations {
       'Inserisci quello che sai, in volt, ampere, ohm, henry o farad (per esempio 2.2e-6). Lascia vuoto il resto.';
 
   @override
+  String get libraryLink => 'Collega trasformatore';
+
+  @override
+  String get libraryNeedsValues => 'Servono valori noti';
+
+  @override
+  String get libraryTransformerLimits =>
+      'La simulazione non include saturazione, isteresi e perdite del nucleo.';
+
+  @override
+  String get libraryTransformerValuesHelp =>
+      'Inserisci valori noti per il collegamento degli avvolgimenti a cui si riferisce il rapporto di spire. Usa la resistenza complessiva di ogni lato collegato.';
+
+  @override
+  String get libraryPrimaryInductance => 'Induttanza primaria (H)';
+
+  @override
+  String get libraryTurnsRatio => 'Rapporto di spire (Ns/Np, adimensionale)';
+
+  @override
+  String get libraryPrimaryResistance =>
+      'Resistenza dell’avvolgimento primario (Ω)';
+
+  @override
+  String get librarySecondaryResistance =>
+      'Resistenza dell’avvolgimento secondario (Ω)';
+
+  @override
+  String libraryPositiveNumber(String field) {
+    return 'Per $field serve un numero positivo.';
+  }
+
+  @override
   String libraryNotNumber(String field) {
     return '$field: non è un numero';
   }

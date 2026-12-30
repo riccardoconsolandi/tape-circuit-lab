@@ -242,3 +242,13 @@ With `phrases: true` the operation returns `{phrases, steps}`, the English sente
 that the export would print, instead of the file. The editor translates them and
 sends them back as `words` ({English: translated}). `words` is refused from an
 external client, which therefore always receives the English text.
+
+## Linking transformer records
+
+`search_library` and `get_library_component` list the required missing part fields under
+`missing_values`. In `use_library_component`, supply those fields as SI numbers under optional
+`values`, along with the usual revision, part ID and record ID. The keys are `value` (primary
+inductance in H), `turns_ratio` (Ns/Np), `primary_ohms` and `secondary_ohms` (whole-side Ω).
+The service rejects a request that leaves a gap or tries to override a value already available
+from the record. The project keeps the resolved numbers. The link account reports each source
+and any winding calculations. See [the catalog guide](COMPONENT_LIBRARY.md#transformers-in-a-circuit).

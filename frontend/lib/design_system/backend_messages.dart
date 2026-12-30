@@ -26,6 +26,29 @@ String _each(String reasons, String separator) => [
 String _line(String where) => where.replaceFirst(RegExp(r'^Line '), 'Riga ');
 
 final _patterns = <(RegExp, String Function(List<String>))>[
+  (
+    RegExp(r'^Missing transformer values: (.+)$'),
+    (g) => 'Mancano valori per il trasformatore: ${_each(g[0], ', ')}',
+  ),
+  (
+    RegExp(r'^Transformer values already available from the record: (.+)$'),
+    (g) => 'Valori già disponibili nella scheda: ${_each(g[0], ', ')}',
+  ),
+  (
+    RegExp(r'^Unknown transformer values: (.+)$'),
+    (g) => 'Valori del trasformatore sconosciuti: ${g[0]}',
+  ),
+  (
+    RegExp(r'^Transformer value must be a positive finite number: (.+)$'),
+    (g) => 'Serve un numero positivo e finito per ${backendText('it', g[0])}',
+  ),
+  (
+    RegExp(
+      r'^(primary_ohms|secondary_ohms): calculated for (\d+) windings in (series|parallel)$',
+    ),
+    (g) =>
+        '${backendText('it', g[0])}: calcolata per ${g[1]} avvolgimenti in ${g[2] == 'series' ? 'serie' : 'parallelo'}',
+  ),
   (RegExp(r'^failed (.+)$'), (g) => 'Non riuscito: ${backendText('it', g[0])}'),
   (
     RegExp(r'^step is limited to (\S+) characters$'),
@@ -998,6 +1021,16 @@ final _patterns = <(RegExp, String Function(List<String>))>[
 ];
 
 const _fixed = <String, String>{
+  'value': 'induttanza primaria',
+  'turns_ratio': 'rapporto di spire',
+  'primary_ohms': 'resistenza del primario',
+  'secondary_ohms': 'resistenza del secondario',
+  'Link values are only supported for transformers':
+      'I valori durante il collegamento sono disponibili solo per i trasformatori',
+  'Link values require a transformer record':
+      'Per inserire valori serve una scheda di un trasformatore',
+  'Linear coupled-inductor transformer. Core saturation, hysteresis and core losses are not simulated':
+      'Trasformatore lineare a induttori accoppiati. La simulazione non include saturazione, isteresi e perdite del nucleo',
   'Compare two results of the same analysis and probe':
       'Confronta due risultati della stessa analisi sullo stesso nodo',
   'Expected a finished job': 'Serve un job terminato',

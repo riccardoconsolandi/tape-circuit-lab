@@ -4734,6 +4734,60 @@ abstract class AppLocalizations {
   /// **'Give what you know, in volts, amperes, ohms, henries or farads (for example 2.2e-6). Leave the rest empty.'**
   String get libraryOwnHelp;
 
+  /// No description provided for @libraryLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Link transformer'**
+  String get libraryLink;
+
+  /// No description provided for @libraryNeedsValues.
+  ///
+  /// In en, this message translates to:
+  /// **'Known values needed'**
+  String get libraryNeedsValues;
+
+  /// No description provided for @libraryTransformerLimits.
+  ///
+  /// In en, this message translates to:
+  /// **'Core saturation, hysteresis and core losses are not simulated.'**
+  String get libraryTransformerLimits;
+
+  /// No description provided for @libraryTransformerValuesHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter known values for the same winding connection as the turns ratio. Use the resistance of each whole connected side.'**
+  String get libraryTransformerValuesHelp;
+
+  /// No description provided for @libraryPrimaryInductance.
+  ///
+  /// In en, this message translates to:
+  /// **'Primary inductance (H)'**
+  String get libraryPrimaryInductance;
+
+  /// No description provided for @libraryTurnsRatio.
+  ///
+  /// In en, this message translates to:
+  /// **'Turns ratio (Ns/Np, unitless)'**
+  String get libraryTurnsRatio;
+
+  /// No description provided for @libraryPrimaryResistance.
+  ///
+  /// In en, this message translates to:
+  /// **'Primary winding resistance (Ω)'**
+  String get libraryPrimaryResistance;
+
+  /// No description provided for @librarySecondaryResistance.
+  ///
+  /// In en, this message translates to:
+  /// **'Secondary winding resistance (Ω)'**
+  String get librarySecondaryResistance;
+
+  /// No description provided for @libraryPositiveNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'{field} needs a positive number.'**
+  String libraryPositiveNumber(String field);
+
   /// No description provided for @libraryNotNumber.
   ///
   /// In en, this message translates to:

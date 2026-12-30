@@ -125,6 +125,13 @@ Add `"polarized": true` to a `C` part to make `a` the positive and `b` the negat
 
 `search_library`, `get_library_component`, `use_library_component`, `save_library_component` and `remove_library_component`. The guide topic `library` explains them to the AI.
 
+For an F part, read `missing_values` from the search result or record lookup. Pass only those
+fields under `values` in the revision-checked `use_library_component` payload. The fields are
+`value` (primary inductance in H), `turns_ratio` (Ns/Np), `primary_ohms` and `secondary_ohms`
+(whole connected side in Ω). For example, a record missing only primary inductance accepts
+`{"revision":7,"id":"F1","component":"jensen-jt-11-dmpc","values":{"value":2}}` if 2 H is known.
+The link returns value provenance, winding assumptions and the model limits in `library`.
+
 ## Verification
 
 Run `./Start.command --live-check` for a disposable database, ephemeral loopback socket, separate Uvicorn process, official MCP SDK stdio client/server and independent WebSocket subscriber. This path does not use or change the current desktop session. Run `./Start.command --check-rc` for the live desktop demonstration **only after loading the factory RC demo**. It intentionally changes R1 to 20 kΩ. Observe the updated revision and value in Flutter, then rerun AC. The isolated check alone cannot verify the screen.

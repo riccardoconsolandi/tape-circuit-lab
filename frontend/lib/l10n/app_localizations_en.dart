@@ -2630,6 +2630,37 @@ class AppLocalizationsEn extends AppLocalizations {
       'Give what you know, in volts, amperes, ohms, henries or farads (for example 2.2e-6). Leave the rest empty.';
 
   @override
+  String get libraryLink => 'Link transformer';
+
+  @override
+  String get libraryNeedsValues => 'Known values needed';
+
+  @override
+  String get libraryTransformerLimits =>
+      'Core saturation, hysteresis and core losses are not simulated.';
+
+  @override
+  String get libraryTransformerValuesHelp =>
+      'Enter known values for the same winding connection as the turns ratio. Use the resistance of each whole connected side.';
+
+  @override
+  String get libraryPrimaryInductance => 'Primary inductance (H)';
+
+  @override
+  String get libraryTurnsRatio => 'Turns ratio (Ns/Np, unitless)';
+
+  @override
+  String get libraryPrimaryResistance => 'Primary winding resistance (Ω)';
+
+  @override
+  String get librarySecondaryResistance => 'Secondary winding resistance (Ω)';
+
+  @override
+  String libraryPositiveNumber(String field) {
+    return '$field needs a positive number.';
+  }
+
+  @override
   String libraryNotNumber(String field) {
     return '$field: not a number';
   }

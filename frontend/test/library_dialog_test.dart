@@ -46,7 +46,7 @@ void main() {
 void dialogTests() {
   testWidgets('the library window lists, searches and saves', (t) async {
     final sent = <String>[];
-    String? chosen;
+    LibrarySelection? chosen;
     await t.pumpWidget(
       MaterialApp(
         theme: TapeTheme.dark,
@@ -54,7 +54,7 @@ void dialogTests() {
         supportedLocales: AppLocalizations.supportedLocales,
         home: Builder(
           builder: (context) => TextButton(
-            onPressed: () async => chosen = await showDialog<String>(
+            onPressed: () async => chosen = await showDialog<LibrarySelection>(
               context: context,
               builder: (_) => LibraryDialog(
                 part: const {'id': 'F1'},
@@ -104,7 +104,69 @@ void dialogTests() {
     await t.tap(find.text('Save and use'));
     await t.pumpAndSettle();
     expect(sent, ['search_library', 'save_library_component']);
-    expect(chosen, 'user-mio');
+    expect(chosen?.id, 'user-mio');
     expect(t.takeException(), isNull);
+  });
+
+  testWidgets('a transformer asks only for its missing values', (t) async {
+    LibrarySelection? chosen;
+    await t.pumpWidget(
+      MaterialApp(
+        theme: TapeTheme.dark,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Builder(
+          builder: (context) => TextButton(
+            onPressed: () async => chosen = await showDialog<LibrarySelection>(
+              context: context,
+              builder: (_) => LibraryDialog(
+                part: const {'id': 'F1'},
+                error: (e) => '$e',
+                post: (op, data) async => {
+                  'total': 1,
+                  'components': [
+                    {
+                      'id': 'lundahl-ll1620',
+                      'name': 'LL1620',
+                      'manufacturer': 'Lundahl',
+                      'origin': 'catalog',
+                      'has_card': false,
+                      'estimated': 0,
+                      'missing_values': ['value', 'secondary_ohms'],
+                    },
+                  ],
+                },
+              ),
+            ),
+            child: const Text('open'),
+          ),
+        ),
+      ),
+    );
+    await t.tap(find.text('open'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('LL1620 · Lundahl'));
+    await t.pumpAndSettle();
+    expect(
+      find.text(
+        'Core saturation, hysteresis and core losses are not simulated.',
+      ),
+      findsOneWidget,
+    );
+    expect(find.byType(TextField), findsNWidgets(2));
+    expect(find.text('Primary inductance (H)'), findsOneWidget);
+    expect(find.text('Secondary winding resistance (Ω)'), findsOneWidget);
+    await t.tap(find.text('Link transformer'));
+    await t.pumpAndSettle();
+    expect(chosen, isNull);
+    await t.enterText(find.byKey(const ValueKey('library-link-value')), '12,5');
+    await t.enterText(
+      find.byKey(const ValueKey('library-link-secondary_ohms')),
+      '0.1',
+    );
+    await t.tap(find.text('Link transformer'));
+    await t.pumpAndSettle();
+    expect(chosen?.id, 'lundahl-ll1620');
+    expect(chosen?.values, {'value': 12.5, 'secondary_ohms': .1});
   });
 }

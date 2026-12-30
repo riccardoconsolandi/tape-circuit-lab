@@ -13,7 +13,7 @@ import math
 import re
 from typing import Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, StrictInt, ValidationError
+from pydantic import BaseModel, ConfigDict, Field, StrictFloat, StrictInt, ValidationError
 
 from .areas import around, members
 from . import ics, library
@@ -151,9 +151,17 @@ class LibraryName(Request):
     component: str = Field(pattern=r'^[a-z0-9][a-z0-9._-]{1,79}$')
 
 
+class TransformerLinkValues(Request):
+    value: StrictFloat | None = Field(default=None, description='Primary inductance in H')
+    turns_ratio: StrictFloat | None = Field(default=None, description='Secondary turns / primary turns')
+    primary_ohms: StrictFloat | None = Field(default=None, description='Whole primary winding resistance in ohms')
+    secondary_ohms: StrictFloat | None = Field(default=None, description='Whole secondary winding resistance in ohms')
+
+
 class LibraryUse(OnePart):
     component: str | None = Field(pattern=r'^[a-z0-9][a-z0-9._-]{1,79}$')
     model: int | None = Field(default=None, ge=0, le=20)
+    values: TransformerLinkValues | None = Field(default=None, description='Only missing transformer values')
 
 
 class LibrarySave(Request):
@@ -621,17 +629,21 @@ async def search_library(service, request):
 async def get_library_component(service, request):
     record = library.get(request.component, own_components(service))
     return {'record': record, 'estimated': library.estimated(record),
+            'missing_values': library.summary(record)['missing_values'],
             'validation': library.NOT_VALIDATED}
 
 
 @operation('use_library_component', LibraryUse, 'Link a part to a library component', writes=True)
 async def use_library_component(service, request):
     _, part = service.part(request.revision, request.id)
+    values = request.values.model_dump(exclude_unset=True) if request.values is not None else None
     if request.component is None:
+        if values:
+            raise ValueError('Link values require a transformer record')
         return await service.update(request.revision, part.id, device=None, device_name=None,
                                     pinout=None, footprint=None)
     record = library.get(request.component, own_components(service))
-    fields, account = library.link(part, record, request.model)
+    fields, account = library.link(part, record, request.model, values)
     return dict(await service.update(request.revision, part.id, **fields), library=account)
 
 

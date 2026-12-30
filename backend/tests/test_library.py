@@ -1,5 +1,6 @@
 """Library records: what is shipped, linking to a part, and components of your own."""
 import json
+import math
 import runpy
 
 import pytest
@@ -120,12 +121,80 @@ def test_a_component_of_your_own_with_partial_data(tmp_path):
     library.save(own(), tmp_path)
     record = library.get('mio-trasformatore', tmp_path)
     assert library.estimated(record) == ['inductance_primary']
-    fields, account = library.link(Part(id='F1', a='p1', b='0', c='s1', d='0', value=1, model='transformer'), record)
+    target = Part(id='F1', a='p1', b='0', c='s1', d='0', value=1, model='transformer')
+    with pytest.raises(ValueError, match='Missing transformer values: primary_ohms, secondary_ohms'):
+        library.link(target, record)
+    fields, account = library.link(target, record, values={'primary_ohms': 3, 'secondary_ohms': 4})
     assert fields['turns_ratio'] == .05 and fields['value'] == 2.0
     assert account['copied']['value']['provenance'] == 'ESTIMATED'
+    assert account['copied']['primary_ohms'] == {'value': 3, 'provenance': 'USER_SUPPLIED'}
     library.remove('mio-trasformatore', tmp_path)
     with pytest.raises(ValueError, match='Unknown'):
         library.get('mio-trasformatore', tmp_path)
+
+
+@pytest.mark.parametrize('name, ohms, assumptions', [
+    ('lundahl-ll1663', (204, .4), ['primary_ohms: calculated for 2 windings in series']),
+    ('lundahl-ll1664', (148, .5), ['primary_ohms: calculated for 2 windings in series']),
+    ('lundahl-ll1682', (210, .2), ['primary_ohms: calculated for 2 windings in series',
+                                  'secondary_ohms: calculated for 2 windings in parallel']),
+])
+def test_linked_transformer_ratio_and_inductive_roll_off(name, ohms, assumptions):
+    record = library.get(name, None)
+    assert library.summary(record)['missing_values'] == []
+    target = part('F1', 1, c='out', d='0', coupling=.999)
+    fields, account = library.link(target, record)
+    assert (fields['primary_ohms'], fields['secondary_ohms']) == ohms
+    assert account['assumed'] == assumptions
+    assert 'Core saturation, hysteresis and core losses are not simulated' in account['simulation']
+    assert account['copied']['primary_ohms']['provenance'] == 'CALCULATED'
+    linked = Part.model_validate(target.model_dump() | fields | {'b': '0'})
+    circuit = Circuit(parts=[
+        Part(id='V1', a='in', b='0', value=1), Part(id='R1', a='in', b='na', value=1000), linked,
+    ])
+    # Open secondary: n*k times the voltage across Lp in the primary RL divider.
+    figures = {'lundahl-ll1663': (35, .041667), 'lundahl-ll1664': (35, .052083),
+               'lundahl-ll1682': (100, .03125)}
+    inductance, ratio = figures[name]
+    corner = (1000 + ohms[0]) / (math.tau * inductance)
+    for hz in (.1 * corner, corner, 1000):
+        _, gain, _ = simulate(circuit, 'ac', options={'start': hz, 'stop': 2 * hz})['rows'][0]
+        x = hz / corner
+        assert gain == pytest.approx(.999 * ratio * x / math.hypot(1, x), rel=5e-6)
+        if hz == 1000:
+            assert gain == pytest.approx(ratio, rel=.002)
+
+
+def test_transformer_ambiguous_connections_and_existing_values():
+    record = library.get('lundahl-ll1530', None)
+    target = part('F1', c='out', d='0')
+    assert library.summary(record)['missing_values'] == ['value', 'primary_ohms', 'secondary_ohms']
+    with pytest.raises(ValueError, match='Missing transformer values: secondary_ohms'):
+        library.link(target, record, values={'value': 4, 'primary_ohms': 84})
+    supplied = {'value': 4, 'primary_ohms': 84, 'secondary_ohms': 1580}
+    fields, account = library.link(target, record, values=supplied)
+    assert fields['turns_ratio'] == 3.5
+    for key, value in supplied.items():
+        assert account['copied'][key] == {'value': value, 'provenance': 'USER_SUPPLIED'}
+    with pytest.raises(ValueError, match='already available from the record: turns_ratio'):
+        library.link(target, record, values=supplied | {'turns_ratio': 7})
+    with pytest.raises(ValueError, match='positive finite number: value'):
+        library.link(target, record, values=supplied | {'value': float('nan')})
+
+
+def test_transformer_ratio_note_pin_agreement_and_record_note_exceptions():
+    from app.derived import transformer_values
+
+    record = library.get('lundahl-ll1538', None)
+    copied, _ = transformer_values(record)
+    assert copied['primary_ohms'] == {'value': 22, 'provenance': 'CALCULATED'}
+    assert copied['secondary_ohms']['value'] == 880
+    assert library.summary(record | {'packages': []})['missing_values'] == [
+        'value', 'primary_ohms', 'secondary_ohms']
+    record = library.get('lundahl-ll1620', None)
+    copied, _ = transformer_values(record)
+    assert copied['primary_ohms'] == {'value': 308, 'provenance': 'MANUFACTURER_SPECIFIED'}
+    assert library.summary(record)['missing_values'] == ['value', 'secondary_ohms']
 
 
 @pytest.mark.parametrize('changes, message', [

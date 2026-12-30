@@ -254,6 +254,19 @@ def test_mcp_build_rc_from_blank(tmp_path, monkeypatch):
             assert (await call('validate', revision=2))['valid']
             rows = (await call('simulate', revision=2, mode='op', probe='out'))['rows']
             assert abs(rows[0][1] - 1) < 1e-9
+            added = await call('transaction', revision=2, edits=[{'op': 'add', 'part': {
+                'id': 'F1', 'a': 'pri', 'b': '0', 'c': 'sec', 'd': '0', 'value': 1,
+            }}])
+            linked = await client.call_tool('circuit', {
+                'operation': 'use_library_component',
+                'payload': {'revision': added['revision'], 'id': 'F1',
+                            'component': 'jensen-jt-11-dmpc', 'values': {'value': 2}},
+            })
+            data = json.loads(linked.content[0].text)
+            assert data['status'] == 200, data
+            account = data['data']['library']
+            assert account['copied']['value']['provenance'] == 'USER_SUPPLIED'
+            assert 'core losses are not simulated' in account['simulation']
     asyncio.run(run())
 
 
@@ -268,6 +281,32 @@ def test_library_and_simulator():
         assert '2N3904' not in catalog['unavailable']
         for name in catalog['examples']:
             demo(name).validate_network()
+
+
+def test_link_transformer_through_revision_checked_api(tmp_path, monkeypatch):
+    from app import main
+    from app.persistence import Store
+    monkeypatch.setattr(main, 'store', Store(tmp_path))
+    with TestClient(app, headers={'Authorization': 'Bearer '+token}) as client:
+        def post(op, **payload):
+            return client.post('/api/'+op, json=payload)
+
+        revision = post('state').json()['revision']
+        added = post('transaction', revision=revision, edits=[{'op': 'add', 'part': {
+            'id': 'F1', 'a': 'pri', 'b': '0', 'c': 'sec', 'd': '0', 'value': 1,
+        }}])
+        assert added.status_code == 200, added.text
+        revision = added.json()['revision']
+        component = 'jensen-jt-11-dmpc'
+        assert post('get_library_component', component=component).json()['missing_values'] == ['value']
+        request = dict(revision=revision, id='F1', component=component)
+        refused = post('use_library_component', **request)
+        assert refused.status_code == 422 and 'Missing transformer values: value' in refused.text
+        assert post('state').json()['revision'] == revision
+        linked = post('use_library_component', **request, values={'value': 2})
+        assert linked.status_code == 200, linked.text
+        assert linked.json()['library']['copied']['value'] == {'value': 2, 'provenance': 'USER_SUPPLIED'}
+        assert post('use_library_component', **request, values={'value': 3}).status_code == 409
 
 
 def test_disconnect_before_body_complete():

@@ -29,3 +29,23 @@ More references are in [NUMERICAL_VALIDATION](NUMERICAL_VALIDATION.md).
   simplifications in [HUM_AND_GROUNDING](HUM_AND_GROUNDING.md).
 - Connectivity checks are not a safety certification. High-voltage and mains circuits are study layouts with a
   permanent warning, never verified assemblies: see [HIGH_VOLTAGE_SUPPORT](HIGH_VOLTAGE_SUPPORT.md).
+
+## Transformer library linking, source-level checks (30 Dec 2026)
+
+The LL1663, LL1664 and LL1682 were linked and simulated in ngspice 47 with a deterministic 1 V AC
+drive, a 1 kΩ source resistor and an open secondary. The tests compared the 1 kHz output against
+the recorded turns ratio within 0.2%. At one tenth of the primary RL corner, at the corner and at
+1 kHz, they compared the gain against the open-secondary expression
+`k × (Ns/Np) × x / sqrt(1 + x²)`, where `x = 2π f Lp / (Rs + Rp)`. The relative tolerance
+was 5 × 10⁻⁶. Tests also cover ambiguous and calculated resistance, protection against overwrites,
+revision checks and value provenance in the default MCP response.
+
+Flutter static analysis passed. The sandbox denied the localhost binds needed by the Flutter
+widget runner, live MCP check and editor check. The new widget test and native flow have no
+observed runtime result for this source change.
+
+The full backend run recorded 1,349 passes and 17 passing subtests. The launcher had one
+failure and one skip from the socket restriction. The named-operations MCP fixture still
+relied on default transformer values during that run. It now supplies the required gaps,
+and its targeted rerun passed. The focused final backend run covering the transformer,
+revision-checked API, MCP response and OpenAPI recorded 138 passes.

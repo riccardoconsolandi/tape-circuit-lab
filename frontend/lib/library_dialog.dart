@@ -123,7 +123,9 @@ Map<String, dynamic> ownRecord(
 }
 
 /// Finds a library component for [part], or saves one the person describes.
-/// Pops with the id of the component to use.
+/// Pops with the record and any missing transformer values entered for the link.
+typedef LibrarySelection = ({String id, Map<String, double> values});
+
 class LibraryDialog extends StatefulWidget {
   const LibraryDialog({
     super.key,
@@ -151,6 +153,8 @@ class _LibraryDialogState extends State<LibraryDialog> {
   };
   final size = [for (var i = 0; i < 3; i++) TextEditingController()];
   final pitch = TextEditingController();
+  final linkValues = <String, TextEditingController>{};
+  String? selectedId, selectedName;
   late String shape = ownShapes[kind]?.first ?? '';
   String? pins;
   bool wire = false;
@@ -172,7 +176,7 @@ class _LibraryDialogState extends State<LibraryDialog> {
     query.dispose();
     name.dispose();
     pitch.dispose();
-    for (final c in [...values.values, ...size]) {
+    for (final c in [...values.values, ...size, ...linkValues.values]) {
       c.dispose();
     }
     super.dispose();
@@ -256,8 +260,51 @@ class _LibraryDialogState extends State<LibraryDialog> {
     final saved = await widget.post('save_library_component', {
       'record': record,
     });
-    if (mounted) Navigator.pop(context, saved['id'] as String);
+    if (mounted) choose(saved, name.text.trim());
   });
+
+  void choose(Map record, String name) {
+    final id = record['id'] as String;
+    final missing = (record['missing_values'] as List?)?.cast<String>() ?? [];
+    if (missing.isEmpty) {
+      Navigator.pop(context, (id: id, values: <String, double>{}));
+      return;
+    }
+    setState(() {
+      selectedId = id;
+      selectedName = name;
+      message = '';
+      for (final key in missing) {
+        linkValues[key] = TextEditingController();
+      }
+    });
+  }
+
+  void link() {
+    final l = AppLocalizations.of(context);
+    final given = <String, double>{};
+    for (final entry in linkValues.entries) {
+      final number = double.tryParse(
+        entry.value.text.trim().replaceAll(',', '.'),
+      );
+      if (number == null || !number.isFinite || number <= 0) {
+        setState(
+          () => message = l.libraryPositiveNumber(_linkLabel(l, entry.key)),
+        );
+        return;
+      }
+      given[entry.key] = number;
+    }
+    Navigator.pop(context, (id: selectedId!, values: given));
+  }
+
+  String _linkLabel(AppLocalizations l, String key) => switch (key) {
+    'value' => l.libraryPrimaryInductance,
+    'turns_ratio' => l.libraryTurnsRatio,
+    'primary_ohms' => l.libraryPrimaryResistance,
+    'secondary_ohms' => l.librarySecondaryResistance,
+    _ => key,
+  };
 
   List<String> _sides(AppLocalizations l) => [
     l.libraryLength,
@@ -274,14 +321,21 @@ class _LibraryDialogState extends State<LibraryDialog> {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final canCreate = ownFields.containsKey(kind);
+    final filling = selectedId != null;
     return TapeDialog(
-      title: l.libraryTitle,
-      description: l.libraryHelp,
+      title: selectedName ?? l.libraryTitle,
+      description: kind == 'F'
+          ? (filling
+                ? l.libraryTransformerLimits
+                : '${l.libraryHelp}\n${l.libraryTransformerLimits}')
+          : l.libraryHelp,
       onClose: () => Navigator.pop(context),
-      tabs: [
-        TapeTab('search', l.librarySearchTab),
-        if (canCreate) TapeTab('own', l.libraryOwnTab),
-      ],
+      tabs: filling
+          ? const []
+          : [
+              TapeTab('search', l.librarySearchTab),
+              if (canCreate) TapeTab('own', l.libraryOwnTab),
+            ],
       tab: tab,
       onTab: (value) => setState(() {
         tab = value;
@@ -292,7 +346,9 @@ class _LibraryDialogState extends State<LibraryDialog> {
           label: l.uiClose,
           onPressed: () => Navigator.pop(context),
         ),
-        if (tab == 'own')
+        if (filling)
+          TapePrimaryButton(label: l.libraryLink, onPressed: link)
+        else if (tab == 'own')
           TapePrimaryButton(
             label: l.librarySave,
             onPressed: name.text.trim().isEmpty ? null : save,
@@ -300,7 +356,15 @@ class _LibraryDialogState extends State<LibraryDialog> {
       ],
       children: [
         if (message.isNotEmpty) TapeNote(message, tone: TapeTone.error),
-        if (tab == 'search') ...[
+        if (filling) ...[
+          TapeNote(l.libraryTransformerValuesHelp),
+          for (final entry in linkValues.entries)
+            TextField(
+              key: ValueKey('library-link-${entry.key}'),
+              controller: entry.value,
+              decoration: InputDecoration(labelText: _linkLabel(l, entry.key)),
+            ),
+        ] else if (tab == 'search') ...[
           TextField(
             key: const ValueKey('library-query'),
             controller: query,
@@ -324,6 +388,8 @@ class _LibraryDialogState extends State<LibraryDialog> {
                   if (c['origin'] != 'catalog') l.libraryOwn,
                   c['consult_only'] != null
                       ? l.libraryConsultOnly
+                      : (c['missing_values'] as List?)?.isNotEmpty == true
+                      ? l.libraryNeedsValues
                       : c['has_card'] == true
                       ? l.libraryWithModel
                       : l.libraryWithoutModel,
@@ -337,7 +403,7 @@ class _LibraryDialogState extends State<LibraryDialog> {
                       icon: const Icon(Icons.delete_outline),
                       onPressed: () => remove(c['id']),
                     ),
-              onTap: () => Navigator.pop(context, c['id'] as String),
+              onTap: () => choose(c, c['name'] as String),
             ),
         ] else ...[
           TextField(

@@ -254,8 +254,37 @@ measured hardware response is implied.
   rectifier, a diode (D). The models are in `backend/app/tubes.py`; the range of each fit is in the record and in
   what the link reports. No grid current, warm-up or spread. A vacuum rectifier on a board is drawn as a diode.
 - Valve and transformer sheets that survive only as archive copies are shipped, and their source says so.
-- Transformers, pickups, microphones, cabinets, digital ICs, optocouplers, sensors, crystals and relays are for
+- Pickups, microphones, cabinets, digital ICs, optocouplers, sensors, crystals and relays are for
   consultation: something needed to simulate them is missing and it is not estimated.
 - Electromechanical collection records are copied as supplied when an official source was read, even with missing details.
   The program has no verified models for these connectors, cables, switches and mechanical records, so they are for consultation only and cannot be linked to any part.
   The December 30 import shipped 108 of 171 records. It excluded 38 with no source read, 14 with only unofficial sources read, 10 generics and one duplicate already in the catalog.
+
+### Transformers in a circuit
+
+Select an F part and open the component library. A link needs primary inductance (H), turns ratio (Ns/Np),
+and the DC resistance of each whole connected side (Ω). The window asks only for values the record cannot
+provide. Enter known values for the same winding connection and transformer variant. The link leaves the
+library record intact and reports supplied values under `library.copied` as `USER_SUPPLIED`.
+
+The backend uses the ratio note, its numeric ratio and the documented winding ends before converting a
+per-winding resistance. It sums series windings or halves the resistance of two equal parallel windings.
+An explicit whole-side exception in the record takes precedence. Calculated values are tagged `CALCULATED`,
+with the connection and winding count in `library.assumed`. An ambiguous hookup or a mean across eight
+parallel windings requires the whole-side resistance. Bandwidth and power ratings are never used to fill gaps.
+
+The model uses linear coupled inductors and series copper resistance and keeps the F part's coupling setting.
+Core saturation, hysteresis and core losses are not simulated. F has four terminals and represents one
+effective winding per side. Linking establishes neither mechanical suitability nor safe operating limits.
+
+| Shipped F records | Count | Records |
+|---|---:|---|
+| Link as shipped | 3 | LL1663, LL1664, LL1682 |
+| Need primary inductance | 7 | JT-11-DMPC, JT-110K-HPC, JT-115K-E, JT-11P-1, JT-DB-E, LL1531, LL1538 |
+| Need turns ratio | 1 | 125FSE |
+| Need both winding resistances | 2 | LL1660, LL1677 |
+| Need primary inductance and secondary resistance | 4 | LL1620, LL1623, LL1627, LL9202 |
+| Need primary inductance and both winding resistances | 10 | LL1517, LL1527A, LL1530, LL1539, LL1540, LL1545A, LL1550, LL1582, LL1585, LL1588 |
+| Need turns ratio and both winding resistances | 7 | 125A–125E, LL1635, LL1689 |
+| Need all four values | 2 | 125H, 125J |
+| Cannot link with supplied values | 0 | |
