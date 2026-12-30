@@ -2,7 +2,7 @@
 
 Initial local linear circuit core, ngspice batch adapter, SQLite revision store, authenticated API, MCP bridge, WebSocket notifications, Flutter desktop editor and reference tests.
 
-## 1.1 (27 December 2026, build e6ceb164)
+## 1.1 (27 December 2026, build 8e708931)
 
 - A project holds up to 500 components (it was 256).
 - **Generate** takes a larger board when the parts do not fit: bigger breadboards and then up to ten side by side, larger perfboards, stripboards and turret boards. A size typed in **Options** is kept; leave it empty for the automatic one.

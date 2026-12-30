@@ -25,7 +25,8 @@ for pair in 'backend/app' 'library' 'backend/.local-packages' 'backend/.venv/lib
 done
 cp scripts/start.py scripts/mcp.py scripts/check_rc.py scripts/python.sh "$runtime/scripts/"
 cp scripts/start-bundled.command "$runtime/Start.command"
-cp LICENSE docs/THIRD_PARTY_LICENSES.md "$app/Contents/Resources/"
+cp LICENSE docs/THIRD_PARTY_LICENSES.md docs/THIRD_PARTY_NOTICES.md "$app/Contents/Resources/"
+/usr/bin/rsync -a --delete --exclude .DS_Store docs/licenses/ "$app/Contents/Resources/licenses/"
 chmod +x "$runtime/Start.command"
 "$python" scripts/bundle_packages.py "$runtime/backend/.packages"
 "$python" scripts/release_source_hash.py > "$runtime/source.sha256"

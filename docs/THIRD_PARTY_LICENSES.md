@@ -23,7 +23,7 @@ legal advice.
 | Apache-2.0 | python-multipart |
 | PSF-2.0 | typing_extensions |
 | MPL-2.0 | certifi |
-| LGPL | libsndfile, the library shipped inside soundfile |
+| LGPL and BSD | libsndfile and its codecs, shipped inside soundfile; see [the notices](THIRD_PARTY_NOTICES.md) |
 
 ## Flutter packages
 
@@ -32,6 +32,6 @@ Apache-2.0 terms.
 
 ## Before distributing a built app
 
-Include `LICENSE`, this file and the license texts of the bundled packages, and
-make the matching source available. The build script does not yet copy the
-first two into the app.
+The build copies `LICENSE`, this file, `THIRD_PARTY_NOTICES.md` and the
+`licenses` folder into the app; the bundled packages keep their own license
+files. Make the matching source available with every distributed build.
