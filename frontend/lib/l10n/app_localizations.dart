@@ -4746,6 +4746,18 @@ abstract class AppLocalizations {
   /// **'Give all three measurements, or none'**
   String get libraryThreeSides;
 
+  /// No description provided for @variantSingleOpAmp.
+  ///
+  /// In en, this message translates to:
+  /// **'Single op amp'**
+  String get variantSingleOpAmp;
+
+  /// No description provided for @variantQuadOpAmp.
+  ///
+  /// In en, this message translates to:
+  /// **'Quad op amp'**
+  String get variantQuadOpAmp;
+
   /// No description provided for @variantComparator.
   ///
   /// In en, this message translates to:

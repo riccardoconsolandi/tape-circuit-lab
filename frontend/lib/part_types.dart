@@ -79,8 +79,16 @@ List<String> terminalRoles(String kind, Object? model) => switch (kind) {
 }
 
 /// Terminals of a newly placed part.
+/// How many op amps the package of an A part holds, as its model says.
+int amplifiers(Object? model) {
+  final name = '${model ?? ''}'.toLowerCase();
+  if (name == 'single-opamp' || name.startsWith('opamp1(')) return 1;
+  if (name == 'quad-opamp' || name.startsWith('opamp4(')) return 4;
+  return 2;
+}
+
 int terminalCount(String kind, [Object? model]) => switch (kind) {
-  'A' => 8,
+  'A' => amplifiers(model) == 4 ? 14 : 8,
   'H' => 9,
   'W' => model == 'that2180' ? 8 : 18,
   'F' => 4,

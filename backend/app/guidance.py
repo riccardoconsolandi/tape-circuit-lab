@@ -165,6 +165,8 @@ unless noted, positive. Set `model` only where a list is given.
 | M | drain, gate, source | 1 | nmos, pmos |
 | U ideal op amp, no supply | + in, - in, out | gain, 100000 | |
 | A dual op amp, DIP-8 order | out1, -in1, +in1, V-, +in2, -in2, out2, V+ | 100000 | tl072, or empty for an ideal one |
+| A single op amp, DIP-8 order | nc, -in, +in, V-, nc, out, V+, nc (nc: a net of its own each) | 100000 | single-opamp |
+| A quad op amp, DIP-14 order | out1, -in1, +in1, V+, +in2, -in2, out2, out3, -in3, +in3, V-, +in4, -in4, out4 | 100000 | quad-opamp |
 | T triode, no heater | plate, grid, cathode | 1 | |
 | H dual triode | p1, g1, k1, h1, h2, p2, g2, k2, heater tap | 1 | dual-triode |
 | H pentode | plate, g1, g2, g3, cathode, h1, h2 (g3 on the same net as cathode) | 1 | pentode |
@@ -194,10 +196,10 @@ Component library (real part numbers, data read from datasheets, not validated):
 search_library* {"query":"2n3904","kind":"Q"}, get_library_component* {"component":ID}, then
 use_library_component {"id":"Q1","component":ID}. It keeps the pinout for boards. Its answer says under
 library.simulation whether a card of that device is used or a generic model: tell the person which.
-A dual op amp A gets a model derived from its datasheet typicals when the record says enough (gain,
+An op amp A (single, dual or quad) gets a model derived from its datasheet typicals when the record says enough (gain,
 bandwidth, slew rate, noise, output limits, consumption); library.assumed lists what was supposed.
-Offset, bias current, input range and distortion are not modelled. Single, quad and instrumentation
-amplifiers and regulators are reference data only.
+Offset, bias current, input range and distortion are not modelled. A record fits only a part with
+as many amplifiers. Instrumentation amplifiers and regulators are reference data only.
 A part the person describes: save_library_component {"record":{"id":"my-transformer",
 "record_type":"device","kind":"F","category":"magnetics","name":"...","origin":"ai_mcp",
 "electrical_characteristics":{"turns_ratio":{"typ":0.05,"unit":"1","provenance":"USER_MEASURED"}}}}

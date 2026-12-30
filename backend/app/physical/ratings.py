@@ -2,6 +2,7 @@
 from functools import lru_cache
 import math
 
+from ..ics import layout
 from .packages import CATALOG
 
 
@@ -98,7 +99,9 @@ def _screen(part_json, packages):
             maximum('terminal current (A)', values.get('peak_terminal_A',0), p.amps)
             maximum('dissipation (W)', abs(values.get('mean_W',0)), p.watts)
         if p.id[0]=='A':
-            supply = terminal_voltages['h']-terminal_voltages['d']
+            found = layout(p)
+            high, low = ('abcdefghijklmn'[found[k]] for k in ('high', 'low'))
+            supply = terminal_voltages[high]-terminal_voltages[low]
             values['supply_V']=supply
             if supply <= 0:
                 errors.append(p.id+': supply polarity reversed or zero')

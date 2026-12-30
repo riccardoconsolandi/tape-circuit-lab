@@ -38,7 +38,7 @@ String partValue(Map? p) {
   final name = model.startsWith('.')
       ? ''
       // A card derived from the library names the device, not its numbers.
-      : model.startsWith('opamp(')
+      : RegExp(r'^opamp\d?\(').hasMatch(model)
       ? '${p['device_name'] ?? ''}'
       : ('YG'.contains(id.isEmpty ? '-' : id[0])
                 ? model.split('(').first

@@ -2639,6 +2639,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get libraryThreeSides => 'Give all three measurements, or none';
 
   @override
+  String get variantSingleOpAmp => 'Single op amp';
+
+  @override
+  String get variantQuadOpAmp => 'Quad op amp';
+
+  @override
   String get variantComparator => 'Comparator (dual op amp, open loop)';
 
   @override

@@ -2362,9 +2362,14 @@ class _Desk extends ConsumerState<Desk> {
       library?['audio']?['microphones']?[model];
 
   /// Types offered by the inspector. Named devices come from the backend.
-  List<String> _types(String kind) => switch (kind) {
+  List<String> _types(String kind, [Object? model]) => switch (kind) {
     'S' => switchTypes,
-    'A' => const ['dual-opamp', 'tl072'],
+    // Another count of amplifiers is another part, with other pins.
+    'A' => switch (amplifiers(model)) {
+      1 => const ['single-opamp'],
+      4 => const ['quad-opamp'],
+      _ => const ['dual-opamp', 'tl072'],
+    },
     'K' => connectorTypes,
     'N' => [...meterTypes.keys],
     'D' => [...?(library?['generic']?['D'] as Map?)?.keys.cast<String>()],
@@ -2473,7 +2478,8 @@ class _Desk extends ConsumerState<Desk> {
             children: [
               for (final k in properties)
                 value(k, fieldName(l, k, '${p['id']}')),
-              if (_types(kind) case final types when types.isNotEmpty)
+              if (_types(kind, p['model']) case final types
+                  when types.isNotEmpty)
                 menu('Type', types, (model) {
                   run('transaction', {
                     'edits': [

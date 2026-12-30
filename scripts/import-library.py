@@ -53,6 +53,31 @@ def incomplete(record, family):
     return None
 
 
+_PINS = {1: ('', 'IN-', 'IN+', 'V-', '', 'OUT', 'V+', ''),
+         4: ('OUT1', 'IN1-', 'IN1+', 'V+', 'IN2+', 'IN2-', 'OUT2', 'OUT3', 'IN3-', 'IN3+', 'V-', 'IN4+', 'IN4-',
+             'OUT4')}
+
+
+def as_amplifier(record):
+    """The collection files singles as ideal U parts and quads with no kind: the program holds both
+    as A parts, with one terminal per pin, when the pins are the standard ones."""
+    if record.get('subtype') != 'voltage-feedback' or record.get('kind') not in ('U', 'none'):
+        return record
+    for count, wanted in _PINS.items():
+        fit = [p for p in record.get('packages', [])
+               if len(p.get('pins', [])) == len(wanted) and p.get('pinout_status') == 'documented' and all(
+                   not name or pin['name'].upper() == name and pin['number'] == n
+                   for n, (pin, name) in enumerate(zip(p['pins'], wanted), 1))]
+        if fit:
+            keys = 'abcdefghijklmn'[:len(wanted)]
+            for package in record['packages']:
+                package.pop('terminal_map', None)
+            for package in fit:
+                package['terminal_map'] = {key: n for n, key in enumerate(keys, 1)}
+            return record | {'kind': 'A'}
+    return record
+
+
 def partial_names(folder):
     """The collectors' own list of records that lack something the datasheet does give. A figure
     the datasheet never states does not make a record partial, so numbers alone cannot tell."""
@@ -74,6 +99,8 @@ def main(data):
         partial = partial_names(data / family)
         for path in sorted((data / family).glob('*.json')):
             for record in json.loads(path.read_text(encoding='utf-8')).get('records', []):
+                if family == 'opamps':
+                    record = as_amplifier(record)
                 why = 'listed as partial' if record['name'] in partial else incomplete(record, family)
                 if not why:
                     try:

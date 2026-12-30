@@ -41,7 +41,14 @@ List<String> terminalLabels(Map p) {
   final model = p['model'] ?? '';
   switch (p['id'][0]) {
     case 'A':
-      return ['OUT1', '−1', '+1', 'V−', '+2', '−2', 'OUT2', 'V+'];
+      return switch (amplifiers(model)) {
+        1 => ['NC', '−IN', '+IN', 'V−', 'NC', 'OUT', 'V+', 'NC'],
+        4 => [
+          'OUT1', '−1', '+1', 'V+', '+2', '−2', 'OUT2', //
+          'OUT3', '−3', '+3', 'V−', '+4', '−4', 'OUT4',
+        ],
+        _ => ['OUT1', '−1', '+1', 'V−', '+2', '−2', 'OUT2', 'V+'],
+      };
     case 'C':
       return p['polarized'] == true ? ['+', '−'] : ['a', 'b'];
     case 'F':

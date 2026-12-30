@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'design_system/dialog.dart';
 import 'l10n/app_localizations.dart';
+import 'part_types.dart';
 
 /// The values one can give for a component of one's own, by kind of part.
 const ownFields = <String, List<(String, String)>>{
@@ -190,13 +191,20 @@ class _LibraryDialogState extends State<LibraryDialog> {
     final d = await widget.post('search_library', {
       'query': asked,
       'kind': kind,
-      'limit': 30,
+      'limit': kind == 'A' ? 50 : 30,
     });
     // A later search may have answered first.
     if (!mounted || asked != query.text) return;
     setState(() {
-      found = d['components'];
-      total = d['total'];
+      final all = d['components'] as List;
+      // An op amp fits only a part with as many amplifiers.
+      found = kind != 'A'
+          ? all
+          : [
+              for (final c in all)
+                if (c['amplifiers'] == amplifiers(widget.part['model'])) c,
+            ];
+      total = d['total'] - (all.length - found.length);
       message = '';
     });
   });

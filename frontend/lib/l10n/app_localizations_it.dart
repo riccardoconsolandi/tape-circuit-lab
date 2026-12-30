@@ -2650,6 +2650,12 @@ class AppLocalizationsIt extends AppLocalizations {
   String get libraryThreeSides => 'Inserisci tutte e tre le misure, o nessuna';
 
   @override
+  String get variantSingleOpAmp => 'Operazionale singolo';
+
+  @override
+  String get variantQuadOpAmp => 'Operazionale quadruplo';
+
+  @override
   String get variantComparator =>
       'Comparatore (doppio operazionale, anello aperto)';
 

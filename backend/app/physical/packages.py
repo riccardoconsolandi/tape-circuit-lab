@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 import math
 import re
+from ..ics import amplifiers
 
 
 _BOARDS = ['breadboard', 'perfboard', 'stripboard']
@@ -172,6 +173,8 @@ def package_for(part, package_id=None):
             choice = 'switch-' + (model or 'spst')
         if kind == 'W':
             choice = {'that2180': 'that2180-sip8'}.get(model, choice)
+        if kind == 'A' and amplifiers(model) != 2:
+            choice = {1: 'single-opamp-dip8', 4: 'quad-opamp-dip14'}[amplifiers(model)]
         if kind == 'A' and model == 'tl072':
             choice = 'tl072-pdip8-footprint'
         if kind == 'H':
@@ -190,8 +193,9 @@ def package_for(part, package_id=None):
     if kind not in package['kind'] or len(package['pin_order']) != len(part.pins()):
         raise ValueError(f'{part.id}: incompatible package {choice}')
     variants = package.get('variants')
-    if kind == 'A' and model.startswith('opamp('):
-        model = 'dual-opamp'  # A library card is a dual op amp like any other on a board.
+    if kind == 'A' and '(' in model:
+        # A library card is an op amp of its count like any other on a board.
+        model = {1: 'single-opamp', 2: 'dual-opamp', 4: 'quad-opamp'}[amplifiers(model)]
     if variants and (model or {'A':'dual-opamp','S':'spst','K':'ts','F':'transformer','H':'dual-triode'}.get(kind)) not in variants:
         raise ValueError(f'{part.id}: incompatible contact variant for {choice}')
     if pinout and package['verification_status'] == 'documented' and package['pin_order'] != list(pinout):

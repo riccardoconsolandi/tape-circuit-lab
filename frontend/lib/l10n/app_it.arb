@@ -1446,6 +1446,8 @@
   "libraryPins": "Piedini 1, 2, 3",
   "libraryWire": "Fuori basetta, collegato con fili",
   "libraryThreeSides": "Inserisci tutte e tre le misure, o nessuna",
+  "variantSingleOpAmp": "Operazionale singolo",
+  "variantQuadOpAmp": "Operazionale quadruplo",
   "variantComparator": "Comparatore (doppio operazionale, anello aperto)",
   "variantGuide": "Modello generico illustrativo. Non descrive un componente commerciale.",
   "labWindow": "Finestra",

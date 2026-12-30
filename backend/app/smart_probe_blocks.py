@@ -4,6 +4,8 @@ from .smart_probe_topology import _check_nodes, _parse_parts
 
 __all__ = ["recognize_block"]
 
+from .ics import LAYOUTS
+
 
 def _result(status, kind, witnesses):
     return {"status": status, "kind": kind, "witnesses": list(witnesses)}
@@ -28,12 +30,15 @@ def _amplifiers(circuit):
     its id in front of a ``#``, which no component id contains.
     """
     for pid, t in circuit:
-        if pid[0] != "A" or not set("abcdefgh") <= set(t):
+        # The number of terminals tells the package: a single has its spare pins too.
+        found = {14: LAYOUTS[4], 8: LAYOUTS[2]}.get(len(t)) if pid[0] == "A" else None
+        if found is None:
             yield pid, t
             continue
-        yield f"U{pid}#1", {"a": t["c"], "b": t["b"], "c": t["a"]}
-        yield f"U{pid}#2", {"a": t["e"], "b": t["f"], "c": t["g"]}
-        yield f"{pid}#supply", {"a": t["d"], "b": t["h"]}
+        keys = "abcdefghijklmn"
+        for n, (out, minus, plus) in enumerate(found["stages"], 1):
+            yield f"U{pid}#{n}", {"a": t[keys[plus]], "b": t[keys[minus]], "c": t[keys[out]]}
+        yield f"{pid}#supply", {"a": t[keys[found["low"]]], "b": t[keys[found["high"]]]}
 
 
 def _touching(circuit, node):

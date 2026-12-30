@@ -147,7 +147,7 @@ def derived():
     """Every dual op amp of the library whose record says enough."""
     found = []
     for record in library.shipped().values():
-        card, _ = library.dual_card(record)
+        card, _ = library.op_amp_card(record)
         if card:
             found.append((record['id'], card))
     return found
@@ -159,8 +159,20 @@ def stage(card, gain, supply=15.0, load=10000, base=1000):
         Part(id='V1', a='vp', b='0', value=supply), Part(id='V2', a='0', b='vn', value=supply),
         Part(id='V3', a='in', b='0', value=0), Part(id='R1', a='m', b='0', value=base),
         Part(id='R2', a='out', b='m', value=base * (gain - 1)), Part(id='R3', a='out', b='0', value=load),
-        Part(id='A1', a='out', b='m', c='in', d='vn', e='out', f='o2', g='o2', h='vp', value=1e5,
-             model=card, provenance='test')])
+        amplifier(card)])
+
+
+def amplifier(card):
+    """The package with its first amplifier in the stage and the others following ground."""
+    from app.ics import LAYOUTS, amplifiers
+    found = LAYOUTS[amplifiers(card)]
+    keys = 'abcdefghijklmn'
+    nets = {keys[i]: f'free{i}' for i in found['spare']}
+    nets |= {keys[found['low']]: 'vn', keys[found['high']]: 'vp'}
+    for n, (out, minus, plus) in enumerate(found['stages']):
+        nets |= ({keys[out]: 'out', keys[minus]: 'm', keys[plus]: 'in'} if n == 0 else
+                 {keys[out]: f'o{n}', keys[minus]: f'o{n}', keys[plus]: '0'})
+    return Part(id='A1', value=1e5, model=card, provenance='test', **nets)
 
 
 def test_some_duals_get_a_model_and_others_say_why():
@@ -233,3 +245,60 @@ def test_a_card_from_another_component_does_not_stay():
 def test_a_broken_card_is_refused(text):
     with pytest.raises(ValueError):
         Part(id='A1', a='a', b='b', c='c', d='d', e='e', f='f', g='g', h='h', value=1, model=text)
+
+
+def follower(model, value=1e5):
+    """Every amplifier of the package as a follower of its own input."""
+    from app.ics import LAYOUTS, amplifiers
+    found = LAYOUTS[amplifiers(model)]
+    keys = 'abcdefghijklmn'
+    nets = {keys[i]: f'free{i}' for i in found['spare']}
+    nets |= {keys[found['low']]: 'vn', keys[found['high']]: 'vp'}
+    parts = [Part(id='V1', a='vp', b='0', value=9), Part(id='V2', a='0', b='vn', value=9)]
+    for n, (out, minus, plus) in enumerate(found['stages'], 1):
+        nets |= {keys[out]: f'out{n}', keys[minus]: f'out{n}', keys[plus]: f'in{n}'}
+        parts += [Part(id=f'V{n + 2}', a=f'in{n}', b='0', value=n / 2),
+                  Part(id=f'R{n}', a=f'out{n}', b='0', value=10000)]
+    extra = {} if '(' not in model else {'provenance': 'test'}
+    return Circuit(parts=[*parts, Part(id='A1', value=value, model=model, **nets, **extra)])
+
+
+def test_singles_and_quads_of_the_library_are_dual_like_parts():
+    from app.erc import check
+    records = library.shipped()
+    assert library.channels(records['ti-tl071']) == 1
+    assert library.channels(records['ti-tl074']) == 4
+    assert library.channels(records['ti-tl072']) == 2
+    modelled = [library.channels(r) for r in records.values() if r['kind'] == 'A' and library.op_amp_card(r)[0]]
+    assert modelled.count(1) > 10 and modelled.count(4) > 5 and modelled.count(2) >= 20
+    for model in ('single-opamp', 'quad-opamp'):
+        assert not [f for f in check(follower(model)) if f['code'] == 'loose_terminal']
+
+
+@pytest.mark.parametrize('name', ['single-opamp', 'quad-opamp', 'ti-tl071', 'ti-tl074', 'ti-opa134'])
+def test_every_amplifier_of_the_package_works(name):
+    from app.spice import simulate
+    model = name if name.endswith('opamp') else library.op_amp_card(library.shipped()[name])[0]
+    circuit = follower(model)
+    op = simulate(circuit, 'op', 'out1')
+    found = dict(zip(op['nodes'], op['rows'][0][1:]))
+    stages = 4 if name in ('quad-opamp', 'ti-tl074') else 1
+    for n in range(1, stages + 1):
+        assert found[f'out{n}'] == pytest.approx(n / 2, abs=.01)
+
+
+@pytest.mark.parametrize('kind', ['breadboard', 'stripboard', 'perfboard'])
+@pytest.mark.parametrize('model, package', [('single-opamp', 'single-opamp-dip8'),
+                                            ('quad-opamp', 'quad-opamp-dip14')])
+def test_singles_and_quads_are_mounted(kind, model, package):
+    from app.physical import execute
+    from app.physical.connectivity import compare_electrical_and_physical_topology as compare
+    circuit = follower(model)
+    layout = execute(circuit, None, f'generate_{kind}_layout', {})
+    assert layout['validation']['valid'] and compare(circuit, layout)['equivalent']
+    assert layout['placements']['A1']['package'] == package
+
+
+def test_a_single_cannot_take_a_dual_record():
+    with pytest.raises(ValueError):
+        library.link(follower('single-opamp').parts[-1], library.shipped()['ti-tl072'])

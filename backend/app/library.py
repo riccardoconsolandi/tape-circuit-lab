@@ -7,13 +7,14 @@ what the part needs into the project, so the project opens anywhere.
 import json
 import math
 import os
+import re
 from functools import lru_cache
 from pathlib import Path
 
 from jsonschema import Draft202012Validator
 
 from .core import Part
-from .ics import OPAMP_LIMITS, opamp_parameters
+from .ics import LAYOUTS, OPAMP_LIMITS, amplifiers, opamp_parameters
 
 LIBRARY = Path(__file__).resolve().parents[2] / 'library'
 MAX_BYTES, MAX_CUSTOM = 64_000, 500
@@ -123,7 +124,8 @@ def estimated(record):
 def summary(record):
     return dict(id=record['id'], kind=record['kind'], name=record['name'], category=record['category'],
                 origin=record['origin'], manufacturer=record.get('manufacturer', ''),
-                subtype=record.get('subtype', ''), has_card=any(m.get('card') for m in record.get('models', [])) or bool(dual_card(record)[0]),
+                subtype=record.get('subtype', ''), has_card=any(m.get('card') for m in record.get('models', [])) or bool(op_amp_card(record)[0]),
+                amplifiers=channels(record),
                 estimated=len(estimated(record)))
 
 
@@ -147,17 +149,25 @@ def pinout(record):
     return orders.pop() if len(orders) == 1 else None
 
 
-_DUAL = 'abcdefgh'
+def channels(record):
+    """1, 2 or 4 for an op amp in the standard pinout for that many amplifiers, else None."""
+    for package in record.get('packages', []):
+        numbers = package.get('terminal_map', {})
+        for count, found in LAYOUTS.items():
+            keys = 'abcdefghijklmn'[:len(found['terminals'])]
+            names = [re.sub(r'[^A-Z0-9+-]', '', str(p.get('name', '')).upper()) for p in package.get('pins', [])]
+            if (''.join(sorted(numbers, key=numbers.get)) == keys and record['kind'] == 'A'
+                    and len(names) == len(keys) and (names[1] == 'IN-') == (count == 1)):
+                return count
+    return None
 
 
-def dual_card(record):
-    """(card, what was assumed) for a dual voltage-feedback op amp whose record says enough,
+def op_amp_card(record):
+    """(card, what was assumed) for a voltage-feedback op amp whose record says enough,
     else (None, what it lacks)."""
-    if record['kind'] != 'A' or record.get('subtype') not in (None, 'voltage-feedback'):
-        return None, ['not a dual voltage-feedback op amp']
-    if not any(''.join(sorted(p.get('terminal_map', {}), key=p.get('terminal_map', {}).get)) == _DUAL
-               for p in record.get('packages', [])):
-        return None, ['pin order']
+    count = channels(record)
+    if not count or record.get('subtype') not in (None, 'voltage-feedback'):
+        return None, ['not a voltage-feedback op amp in a standard pinout']
     data = record.get('electrical_characteristics', {})
     missing, assumed, card = [], [], {}
     for field, names in (('gain', ('open_loop_gain',)), ('gbw', ('gbw', 'unity_gain_bw')), ('slew', ('slew_rate',)),
@@ -192,7 +202,8 @@ def dual_card(record):
     card['load'] = 2000 if '2 kohm' in note else 10000
     if 'kohm' not in note:
         assumed.append('output limits taken to be into 10 kohm')
-    text = 'opamp(' + ' '.join(f'{k}={card[k]:g}' for k in OPAMP_LIMITS) + ')'
+    start = {1: 'opamp1(', 2: 'opamp(', 4: 'opamp4('}[count]
+    text = start + ' '.join(f'{k}={card[k]:g}' for k in OPAMP_LIMITS) + ')'
     if opamp_parameters(text) is None:
         return None, ['a figure out of range']
     return text, sorted(set(assumed))
@@ -234,12 +245,16 @@ def link(part, record, model=None):
     copied, assumed = {}, []
     # A card or derived model left by another component must not pass for this one.
     stale = part.device != record['id'] and part.device and (
-        part.model.startswith('opamp(') or 'card from library numbers' in part.provenance)
+        opamp_parameters(part.model) is not None or 'card from library numbers' in part.provenance)
     if stale:
-        families = {'Q': 'npn', 'J': 'njf', 'M': 'nmos', 'D': 'silicon-signal', 'A': 'dual-opamp'}
+        families = {'Q': 'npn', 'J': 'njf', 'M': 'nmos', 'D': 'silicon-signal',
+                    'A': {1: 'single-opamp', 2: 'dual-opamp', 4: 'quad-opamp'}[amplifiers(part.model)]}
         fields |= dict(model=families.get(kind, ''), provenance='')
         part = Part.model_validate(part.model_dump() | dict(model=fields['model'], provenance=''))
-    derived, why = dual_card(record) if kind == 'A' else (None, [])
+    derived, why = op_amp_card(record) if kind == 'A' else (None, [])
+    if kind == 'A' and channels(record) != amplifiers(part.model):
+        raise ValueError(f'That component holds {channels(record) or "another number of"} amplifiers: '
+                         'choose a part of the same type')
     if derived:
         url = next((s['url'] for s in record.get('sources', []) if s.get('url')), '')
         source = 'datasheet typicals' if record['origin'] == 'catalog' else 'the numbers you entered'
@@ -249,8 +264,9 @@ def link(part, record, model=None):
         assumed = why
         simulation = f'model derived from {source}, {NOT_VALIDATED}'
     elif kind == 'A':
-        if part.model.startswith('opamp('):
-            fields |= dict(model='dual-opamp', provenance='')
+        if opamp_parameters(part.model):
+            count = amplifiers(part.model)
+            fields |= dict(model={1: 'single-opamp', 2: 'dual-opamp', 4: 'quad-opamp'}[count], provenance='')
         simulation = 'generic model: the record lacks ' + ', '.join(why)
     elif cards:
         if model is None:

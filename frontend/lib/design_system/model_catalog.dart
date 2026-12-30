@@ -26,7 +26,7 @@ class ModelCatalogDialog extends StatelessWidget {
     String provenance,
   ) {
     final name = model.trim().toLowerCase();
-    if (name.startsWith('opamp(')) {
+    if (RegExp(r'^opamp\d?\(').hasMatch(name)) {
       return provenance.startsWith('Derived from datasheet')
           ? l.levelDocumented
           : l.levelDeclared;

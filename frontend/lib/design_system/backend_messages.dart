@@ -495,8 +495,20 @@ final _patterns = <(RegExp, String Function(List<String>))>[
     (g) => '${g[0]}: solo un condensatore può essere polarizzato',
   ),
   (
-    RegExp(r'^(\S+): expected dual-opamp or tl072$', dotAll: true),
-    (g) => '${g[0]}: il modello deve essere dual-opamp o tl072',
+    RegExp(
+      r'^(\S+): expected dual-opamp, single-opamp, quad-opamp or tl072$',
+      dotAll: true,
+    ),
+    (g) =>
+        '${g[0]}: il modello deve essere dual-opamp, single-opamp, quad-opamp o tl072',
+  ),
+  (
+    RegExp(
+      r'^That component holds (.+?) amplifiers: choose a part of the same type$',
+      dotAll: true,
+    ),
+    (g) =>
+        'Quel componente contiene ${g[0]} operazionali: scegli una parte dello stesso tipo',
   ),
   (
     RegExp(

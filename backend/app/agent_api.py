@@ -525,7 +525,7 @@ TYPES = {
     'U': ('ideal voltage amplifier', ('+ input', '- input', 'output')),
     'T': ('triode', ('plate', 'grid', 'cathode')), 'X': ('subcircuit', ('first', 'second', 'third')),
     'Y': ('loudspeaker', ('plus', 'minus')), 'N': ('meter', ('plus', 'minus')),
-    'A': ('dual operational amplifier', ()), 'S': ('switch', ()), 'K': ('connector', ()),
+    'A': ('operational amplifier with supply pins: single, dual or quad by model', ()), 'S': ('switch', ()), 'K': ('connector', ()),
     'H': ('tube with heater', ()), 'F': ('transformer', ()), 'G': ('microphone', ()),
     'W': ('integrated circuit', ()),
 }

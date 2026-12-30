@@ -3,7 +3,7 @@ from typing import Literal
 from . import audio_parts
 from .models import FAMILIES, card, DC, SOURCE, subcircuit, SWITCH_POLES, ROTARY, switch_contacts
 from .units import si_value
-from .ics import opamp_parameters
+from .ics import opamp_parameters, amplifiers, layout_nets, LAYOUTS
 from pydantic import field_validator, BaseModel, ConfigDict, Field, JsonValue, model_validator
 
 # Components of one project.
@@ -93,10 +93,13 @@ class Part(BaseModel):
         if self.polarized and kind != 'C':
             raise ValueError(self.id+': only a capacitor can be polarized')
         if kind == 'A':
-            if self.model.lower() not in ('', 'dual-opamp', 'tl072') and opamp_parameters(self.model) is None:
-                raise ValueError(self.id+': expected dual-opamp or tl072')
-            count = 8
-            if self.d is not None and self.h == self.d:
+            if (self.model.lower() not in ('', 'single-opamp', 'dual-opamp', 'quad-opamp', 'tl072')
+                    and opamp_parameters(self.model) is None):
+                raise ValueError(self.id+': expected dual-opamp, single-opamp, quad-opamp or tl072')
+            supplies = LAYOUTS[amplifiers(self.model)]
+            count = len(supplies['terminals'])
+            low, high = (getattr(self, 'abcdefghijklmn'[supplies[k]]) for k in ('low', 'high'))
+            if low is not None and high == low:
                 raise ValueError(self.id+': supply terminals must be distinct')
         elif kind == 'W':
             name = self.model.lower()
@@ -270,7 +273,8 @@ class Circuit(BaseModel):
             elif kind == 'A':
                 # The behavioral input bias paths and output stages are
                 # referenced to the explicit negative supply, with a rail load.
-                edges.extend({net,p.d} for net in p.pins() if net != p.d)
+                low = layout_nets(p)[1]
+                edges.extend({net,low} for net in p.pins() if net != low)
             elif kind == 'W':
                 pins = p.pins()
                 if p.model.lower() == 'that2180':

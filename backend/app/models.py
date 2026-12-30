@@ -102,11 +102,13 @@ def dual_opamp(part):
     The two behavioral current stages source/sink from the actual rails.
     No frequency compensation, current limit, input range, slew or vendor fit.
     '''
-    a,b,c,d,e,f,g,h = part.pins()
+    h, d, stages = ics.layout_nets(part)
     ref = part.id
     gain = f'{part.value:.17g}'
     lines = [f'R{ref}idle {h} {d} 1Meg']
-    for n,(out,minus,plus) in enumerate(((a,b,c),(g,f,e)),1):
+    lines += [f'R{ref}nc{n} {node} {d} 1Gig' for n,node in
+              enumerate((part.pins()[i] for i in ics.layout(part)['spare']),1) if node != d]
+    for n,(out,minus,plus) in enumerate(stages,1):
         for j,node in enumerate((minus,plus),1):
             if node != d:
                 lines.append(f'R{ref}in{n}{j} {node} {d} 1Gig')

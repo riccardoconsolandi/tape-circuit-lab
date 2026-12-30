@@ -202,6 +202,12 @@ const packageItalian = {
   "Coupled windings external fixture": "Avvolgimenti accoppiati esterni",
   "DC feed": "Alimentazione continua",
   "Dual op amp DIP8 footprint": "Doppio operazionale DIP8",
+  "Single op amp DIP8 footprint": "Operazionale singolo DIP8",
+  "Quad op amp DIP14 footprint": "Operazionale quadruplo DIP14",
+  "Standard single op amp pinout. Pins 1, 5 and 8 are offset or compensation pins on some parts: check the datasheet.":
+      "Piedinatura standard dell’operazionale singolo. In alcuni componenti i piedini 1, 5 e 8 servono per offset o compensazione: controlla il datasheet.",
+  "Standard quad op amp pinout. Body size is nominal.":
+      "Piedinatura standard del quadruplo. Ingombro nominale.",
   "Body from library measurements": "Corpo dalle misure della libreria",
   "Dimensions taken from the library record, not validated. Measure the specimen.":
       "Misure prese dalla scheda di libreria, non validate. Misura l’esemplare.",

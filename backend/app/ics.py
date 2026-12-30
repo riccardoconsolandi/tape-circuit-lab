@@ -24,6 +24,33 @@ LM3914_SOURCE = 'https://www.ti.com/lit/gpn/lm3914'
 
 
 _DUAL = ('OUT1', '-IN1', '+IN1', 'V-', '+IN2', '-IN2', 'OUT2', 'V+')
+# The real DIP pinouts: a terminal for every pin, in pin order.
+_SINGLE = ('NC', '-IN', '+IN', 'V-', 'NC2', 'OUT', 'V+', 'NC3')
+_QUAD = ('OUT1', '-IN1', '+IN1', 'V+', '+IN2', '-IN2', 'OUT2', 'OUT3', '-IN3', '+IN3', 'V-', '+IN4', '-IN4', 'OUT4')
+# By the number of amplifiers in the package: indexes of (out, -in, +in), of the supplies, of the unused pins.
+LAYOUTS = {1: dict(terminals=_SINGLE, stages=((5, 1, 2),), low=3, high=6, spare=(0, 4, 7)),
+           2: dict(terminals=_DUAL, stages=((0, 1, 2), (6, 5, 4)), low=3, high=7, spare=()),
+           4: dict(terminals=_QUAD, stages=((0, 1, 2), (6, 5, 4), (7, 8, 9), (13, 12, 11)), low=10, high=3,
+                   spare=())}
+_NAMES = {'single-opamp': 1, 'dual-opamp': 2, 'quad-opamp': 4}
+_CARDS = {'opamp1(': 1, 'opamp(': 2, 'opamp4(': 4}
+
+
+def amplifiers(model):
+    """How many amplifiers the package of an A part holds."""
+    name = model.strip().lower()
+    return _NAMES.get(name) or next((n for start, n in _CARDS.items() if name.startswith(start)), 2)
+
+
+def layout(part):
+    return LAYOUTS[amplifiers(part.model)]
+
+
+def layout_nets(part):
+    """Positive supply, negative supply and the (out, -in, +in) nets of each amplifier."""
+    pins, found = part.pins(), layout(part)
+    return (pins[found['high']], pins[found['low']],
+            [tuple(pins[i] for i in stage) for stage in found['stages']])
 _VCA = ('IN', 'EC+', 'EC-', 'SYM', 'V-', 'GND', 'V+', 'OUT')
 _BAR = ('LED1', 'V-', 'V+', 'RLO', 'SIG', 'RHI', 'REF OUT', 'REF ADJ', 'MODE',
         *(f'LED{k}' for k in range(10, 1, -1)))
@@ -33,6 +60,10 @@ _BAR = ('LED1', 'V-', 'V+', 'RLO', 'SIG', 'RHI', 'REF OUT', 'REF ADJ', 'MODE',
 CATALOG = {
     'dual-opamp': dict(kind='A', terminals=_DUAL, source=TL072_SOURCE, level=1,
                        note='Ideal gain set by value, clipped by the supplies.'),
+    'single-opamp': dict(kind='A', terminals=_SINGLE, source=TL072_SOURCE, level=1,
+                         note='One ideal amplifier in the standard DIP8 pinout. Pins 1, 5 and 8 do nothing.'),
+    'quad-opamp': dict(kind='A', terminals=_QUAD, source=TL072_SOURCE, level=1,
+                       note='Four ideal amplifiers in the standard DIP14 pinout.'),
     'tl072': dict(kind='A', terminals=_DUAL, source=TL072_SOURCE, level=2,
                   note='Typical datasheet figures, own behavioural model.'),
     'that2180': dict(kind='W', terminals=_VCA, source=THAT2180_SOURCE, level=2,
@@ -52,11 +83,13 @@ OPAMP_LIMITS = dict(gain=(10, 1e10), gbw=(1e3, 1e10), slew=(1e3, 1e11), ohms=(.1
 
 
 def opamp_parameters(model):
-    """The numbers of an `opamp(gain=... gbw=...)` card, or None when the text is not one."""
+    """The numbers of an `opamp(gain=... gbw=...)` card (opamp1 and opamp4 for one or four
+    amplifiers), or None when the text is not one."""
     text = model.strip().lower()
-    if not (text.startswith('opamp(') and text.endswith(')') and len(text) < 400):
+    start = next((s for s in _CARDS if text.startswith(s)), None)
+    if not (start and text.endswith(')') and len(text) < 400):
         return None
-    pairs = [item.split('=') for item in text[6:-1].split()]
+    pairs = [item.split('=') for item in text[len(start):-1].split()]
     if any(len(pair) != 2 for pair in pairs) or sorted(k for k, _ in pairs) != sorted(OPAMP_LIMITS):
         return None
     try:
@@ -69,7 +102,7 @@ def opamp_parameters(model):
 
 
 def opamp(part):
-    """A dual op amp of the library: the TL072 structure with the numbers of its card."""
+    """An op amp of the library: the TL072 structure with the numbers of its card."""
     d = opamp_parameters(part.model)
     # The datasheet states the headroom into a load, the model aims higher by the drop it will have there.
     return _dual(part, dict(d, output_ohms=d['ohms']), d['high'], d['low'], 1 + d['ohms'] / d['load'])
@@ -84,7 +117,8 @@ def tl072(part):
 
 
 def _dual(part, d, headroom_high, headroom_low, drop=1):
-    a, b, c, low, e, f, g, high = part.pins()
+    high, low, stages = layout_nets(part)
+    spare = [part.pins()[i] for i in layout(part)['spare']]
     ref = part.id
     pole_ohms = 1e6
     farads = d['gain'] / (2 * 3.141592653589793 * d['gbw'] * pole_ohms)
@@ -92,8 +126,9 @@ def _dual(part, d, headroom_high, headroom_low, drop=1):
     noisy = d['noise'] ** 2 / FOUR_KT
     # Holds the clipped node within 20 mV however much current drives it.
     hold = 10 if part.model.strip().lower() == 'tl072' else max(10, float(f'{50 * most:.3g}'))
-    lines = [f'I{ref}supply {high} {low} {2 * d["supply"]:.17g}']
-    for n, (out, minus, plus) in enumerate(((a, b, c), (g, f, e)), 1):
+    lines = [f'I{ref}supply {high} {low} {len(stages) * d["supply"]:.17g}']
+    lines += [f'R{ref}nc{n} {node} {low} 1T' for n, node in enumerate(spare, 1) if node != low]
+    for n, (out, minus, plus) in enumerate(stages, 1):
         for j, node in enumerate((minus, plus), 1):
             if node != low:
                 lines.append(f'R{ref}in{n}{j} {node} {low} 1T')
