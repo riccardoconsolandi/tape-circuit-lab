@@ -24,6 +24,7 @@ const components = <String, (String, num)>{
   'K': ('Connector', 1),
   'F': ('Transformer • H', 1),
   'H': ('Virtual multisection tube', 1),
+  'W': ('Integrated circuit', 1),
   'Y': ('Loudspeaker', 1),
   'G': ('Microphone • Pa', 1),
   'N': ('Meter • Ω', 1e7),
@@ -38,6 +39,9 @@ const variants = <String, (String, Map<String, Object>)>{
   'pnp': ('Q', {'model': 'pnp'}),
   'ge-pnp': ('Q', {'model': 'germanium-pnp'}),
   'comparator': ('A', {'model': 'dual-opamp'}),
+  'tl072': ('A', {'model': 'tl072'}),
+  'that2180': ('W', {'model': 'that2180'}),
+  'rotary': ('S', {'model': 'rotary4', 'position': 0}),
   'rectifier': ('D', {'model': 'rectifier'}),
   'varicap': ('D', {'model': 'varicap'}),
   'subwoofer': ('Y', {'model': 'dayton-rss315hf-4', 'watts': 400}),
@@ -69,14 +73,18 @@ List<(String, String, List<String>)> paletteGroups(AppLocalizations l) => [
     ],
   ),
   ('transistors', l.groupTransistors, const ['Q', 'pnp', 'ge-pnp', 'J', 'M']),
-  ('amplifiers', l.groupAmplifiers, const ['U', 'A', 'comparator', 'X']),
+  (
+    'amplifiers',
+    l.groupAmplifiers,
+    const ['U', 'A', 'tl072', 'comparator', 'that2180', 'W', 'X'],
+  ),
   ('tubes', l.groupTubes, const ['T', 'H']),
   ('speakers', l.groupSpeakers, const ['Y', 'subwoofer', 'headphone']),
   ('microphones', l.groupMicrophones, const ['G', 'condenser', 'electret']),
   (
     'connections',
     l.groupConnections,
-    const ['K', 'jack-stereo', 'jack-mini', 'xlr', 'S'],
+    const ['K', 'jack-stereo', 'jack-mini', 'xlr', 'S', 'rotary'],
   ),
   ('meters', l.groupMeters, const ['N', 'ammeter', 'vu-meter']),
 ];
@@ -152,6 +160,9 @@ String variantName(AppLocalizations l, String key) => switch (key) {
   'xlr' => l.variantXlr,
   'ammeter' => l.typeAmmeter,
   'vu-meter' => l.typeVu,
+  'tl072' => 'TL072',
+  'that2180' => 'THAT 2180 VCA',
+  'rotary' => l.variantRotary,
   _ => l.variantComparator,
 };
 const numericFields = [
@@ -243,7 +254,7 @@ List<String> pins(Json p) => [
 bool multipin(Json p) =>
     p['id'] is String &&
     (p['id'] as String).isNotEmpty &&
-    'ASKHFYGN'.contains(p['id'][0]);
+    'ASKHFYGNW'.contains(p['id'][0]);
 double multiHeight(Json p) =>
     math.max(24, ((pins(p).length + 1) ~/ 2) * 10 + 3);
 Offset multiPinOffset(Json p, String key) {
@@ -255,19 +266,26 @@ Offset multiPinOffset(Json p, String key) {
   final isLeft = index < left;
   final row = isLeft ? index : keys.length - 1 - index;
   final count = isLeft ? left : right;
-  return Offset(isLeft ? -80 : 80, (row - (count - 1) / 2) * 24);
+  return Offset(isLeft ? -chipReach : chipReach, (row - (count - 1) / 2) * 24);
 }
+
+/// How far a terminal is from the middle of a symbol with two or three leads.
+const leadReach = 40.0;
+
+/// The same for the terminals of the labelled box of a chip or a switch: its
+/// pin names need the room, so these keep their length.
+const chipReach = 80.0;
 
 /// Terminals as in textbook symbols: control on the left, collector, drain or
 /// plate on top, emitter, source or cathode below. The op amp reads from its
 /// inputs on the left to the output on the right.
 Offset _activeOffset(String kind, String k) => switch ((kind, k)) {
-  ('U', 'a') => const Offset(-60, 20),
-  ('U', 'b') => const Offset(-60, -20),
-  ('U', _) => const Offset(60, 0),
-  (_, 'a') => const Offset(0, -60),
-  (_, 'b') => const Offset(-60, 0),
-  _ => const Offset(0, 60),
+  ('U', 'a') => const Offset(-leadReach, 20),
+  ('U', 'b') => const Offset(-leadReach, -20),
+  ('U', _) => const Offset(leadReach, 0),
+  (_, 'a') => const Offset(0, -leadReach),
+  (_, 'b') => const Offset(-leadReach, 0),
+  _ => const Offset(0, leadReach),
 };
 bool _active(Json p) =>
     p['c'] != null &&
@@ -301,9 +319,9 @@ Offset pin(Json p, String k) {
       : _active(p)
       ? _activeOffset(p['id'][0], k)
       : switch (k) {
-          'a' => const Offset(-60, 0),
-          'b' => const Offset(60, 0),
-          _ => const Offset(0, 60),
+          'a' => const Offset(-leadReach, 0),
+          'b' => const Offset(leadReach, 0),
+          _ => const Offset(0, leadReach),
         };
   if (p['vertical'] == true) delta = Offset(-delta.dy, delta.dx);
   return center(p) + (p['reversed'] == true ? -delta : delta);
@@ -397,10 +415,10 @@ List<List<int>> _symbol(Json part) {
   switch (part['id'][0]) {
     case 'Q':
       return [
-        [-60, 0, -8, 0],
+        [-40, 0, -8, 0],
         [-8, -11, -8, 11],
-        [0, -60, 0, -13, -8, -5],
-        [-8, 5, 0, 13, 0, 60],
+        [0, -40, 0, -13, -8, -5],
+        [-8, 5, 0, 13, 0, 40],
         if (model.contains('pnp'))
           [-2, 7, -8, 5, -6, 11]
         else
@@ -408,10 +426,10 @@ List<List<int>> _symbol(Json part) {
       ];
     case 'J':
       return [
-        [-60, 0, -6, 0],
+        [-40, 0, -6, 0],
         [-6, -12, -6, 12],
-        [0, -60, 0, -8, -6, -8],
-        [-6, 8, 0, 8, 0, 60],
+        [0, -40, 0, -8, -6, -8],
+        [-6, 8, 0, 8, 0, 40],
         if (model.contains('pjf'))
           [-8, -4, -14, 0, -8, 4]
         else
@@ -420,13 +438,13 @@ List<List<int>> _symbol(Json part) {
     case 'M':
       // Enhancement device: broken channel, body tied to the source.
       return [
-        [-60, 0, -13, 0],
+        [-40, 0, -13, 0],
         [-13, -10, -13, 10],
         [-8, -13, -8, -6],
         [-8, -3, -8, 3],
         [-8, 6, -8, 13],
-        [0, -60, 0, -9, -8, -9],
-        [-8, 9, 0, 9, 0, 60],
+        [0, -40, 0, -9, -8, -9],
+        [-8, 9, 0, 9, 0, 40],
         [-8, 0, 0, 0, 0, 9],
         if (model.contains('pmos'))
           [-5, -3, 0, 0, -5, 3]
@@ -441,9 +459,9 @@ List<List<int>> _symbol(Json part) {
       ];
     case 'U':
       return [
-        [-60, -20, -20, -20],
-        [-60, 20, -20, 20],
-        [24, 0, 60, 0],
+        [-40, -20, -20, -20],
+        [-40, 20, -20, 20],
+        [24, 0, 40, 0],
         [-20, -30, 24, 0, -20, 30, -20, -30],
         [-15, -14, -8, -14],
         [-15, 13, -8, 13],
@@ -451,13 +469,13 @@ List<List<int>> _symbol(Json part) {
       ];
     case 'T':
       return [
-        [0, -60, 0, -11],
+        [0, -40, 0, -11],
         [-9, -11, 9, -11],
-        [-60, 0, -9, 0],
+        [-40, 0, -9, 0],
         [-6, 0, -1, 0],
         [2, 0, 7, 0],
         [-8, 11, -8, 8, 8, 8, 8, 11],
-        [0, 8, 0, 60],
+        [0, 8, 0, 40],
       ];
     default:
       return [
@@ -586,6 +604,7 @@ class Board extends CustomPainter {
   Set<String> lit = const {};
   double wireWidth = 1.6, textScale = 1;
   List annotations = const [];
+  List areas = const [];
   final int grid = gridStep;
   Board(
     this.parts,
@@ -635,6 +654,10 @@ class Board extends CustomPainter {
         Offset(-width - 7, -36),
         Offset(-width - 7, 6),
         const Offset(5, -58),
+        // Short leads leave less room: further out on either side.
+        const Offset(5, 28),
+        Offset(-width - 7, -58),
+        Offset(-width - 7, 28),
       ];
       final spots = [
         for (final shift in shifts)
@@ -699,6 +722,7 @@ class Board extends CustomPainter {
     final pen = Paint()..color = sheetDot;
     if (!bare) {
       c.drawRect(Offset.zero & size, Paint()..color = ink);
+      paintAreas(c, areas, textScale);
       if (noteBlock(parts, notes) case (final text, final at)) {
         c.save();
         c.translate(at.dx, at.dy);
@@ -735,13 +759,17 @@ class Board extends CustomPainter {
       }
     }
     bool onPath(String net) => (shared[net] ?? 0) > 1;
+    // One colour for each electrical node, on every wire and branch of it.
+    final colours = netColours([
+      for (final p in parts) [for (final k in pins(p)) p[k] as String],
+    ], isSupply: supplyNet.hasMatch);
     Color shade(String net) => net == wire
         ? amber
         : onPath(net)
         ? highlight
         : emphasise && live.containsKey(net)
         ? amber
-        : mint;
+        : colours[net] ?? mint;
     for (final (net, points) in routes.wires) {
       c.drawPath(
         Path()..addPolygon(points, false),
@@ -845,7 +873,7 @@ class Board extends CustomPainter {
           : 16;
       if (!_active(p)) {
         for (final s in [-1.0, 1.0]) {
-          c.drawLine(Offset(s * 60, 0), Offset(s * w, 0), pen);
+          c.drawLine(Offset(s * leadReach, 0), Offset(s * w, 0), pen);
         }
       }
       if (kind == 'R') {
@@ -875,7 +903,7 @@ class Board extends CustomPainter {
         }
         _strokes(c, _symbol(p), pen);
         if (!_active(p)) {
-          c.drawLine(const Offset(0, 16), const Offset(0, 60), pen);
+          c.drawLine(const Offset(0, 16), const Offset(0, leadReach), pen);
         }
         if (kind == 'X') label(c, kind, const Offset(-5, -9), amber);
         for (final k in pins(p)) {
@@ -883,10 +911,10 @@ class Board extends CustomPainter {
           label(c, pinNames[kind]![pins(p).indexOf(k)], switch (k) {
             'a' when _active(p) => const Offset(5, -40),
             'b' when _active(p) => const Offset(-34, 3),
-            _ when _active(p) => const Offset(5, 24),
+            _ when _active(p) => const Offset(-14, 22),
             'a' => const Offset(-38, 3),
             'b' => const Offset(26, 3),
-            _ => const Offset(4, 28),
+            _ => const Offset(-14, 22),
           }, mint);
         }
       } else {
@@ -898,7 +926,7 @@ class Board extends CustomPainter {
     }
     pen
       ..strokeWidth = 1.6
-      ..color = mint;
+      ..color = supplyColour;
     for (final q in supplySymbols(parts)) {
       c.drawLine(q, q + const Offset(0, -22), pen);
       c.drawLine(q + const Offset(-10, -22), q + const Offset(10, -22), pen);
@@ -951,6 +979,7 @@ class Board extends CustomPainter {
       old.wireWidth != wireWidth ||
       old.textScale != textScale ||
       old.annotations != annotations ||
+      old.areas != areas ||
       old.grid != grid ||
       old.wire != wire;
 }
@@ -1444,6 +1473,7 @@ Rect? drawingBounds(
   String note,
   List annotations, [
   double textScale = 1,
+  List areas = const [],
 ]) {
   final points = [
     for (final p in parts)
@@ -1460,6 +1490,9 @@ Rect? drawingBounds(
   }
   for (final a in annotations) {
     box = box.expandToInclude(annotationRect(a, textScale));
+  }
+  for (final a in areas) {
+    box = box.expandToInclude(areaRect(a));
   }
   box = Rect.fromLTRB(
     box.left - 40,
@@ -1481,6 +1514,7 @@ String schematicSvg(
   List annotations = const [],
   double wireWidth = 1.6,
   double textScale = 1,
+  List areas = const [],
 ]) {
   final width = parts.fold(
     2000.0,
@@ -1491,7 +1525,7 @@ String schematicSvg(
     (double extent, p) => math.max(extent, center(p).dy + 400),
   );
   var frame =
-      drawingBounds(parts, '', annotations, textScale) ??
+      drawingBounds(parts, '', annotations, textScale, areas) ??
       Rect.fromLTWH(0, 0, width, height);
   if (notes.isNotEmpty) {
     final lines = notes.split('\n');
@@ -1519,6 +1553,19 @@ String schematicSvg(
     xml.write(
       '<text x="$x" y="$y" font-family="sans-serif" font-size="$size" stroke="none" fill="$color">$safe</text>',
     );
+  }
+
+  for (final a in areas) {
+    final box = areaRect(a);
+    final colour = areaColours[a['color']] ?? areaColours['blue']!;
+    final hex =
+        '#${(colour.toARGB32() & 0xffffff).toRadixString(16).padLeft(6, '0')}';
+    final line = a['border'] == 'thin' ? 1.2 : 3;
+    final dash = a['border'] == 'dashed' ? ' stroke-dasharray="11 7"' : '';
+    xml.write(
+      '<rect x="${box.left}" y="${box.top}" width="${box.width}" height="${box.height}" rx="10" fill="$hex" fill-opacity="0.1" stroke="$hex" stroke-width="$line"$dash/>',
+    );
+    text('${a['name']}', box.left + 8, box.top + 19, hex, 13 * textScale);
   }
 
   for (final (i, line) in notes.split('\n').indexed) {
@@ -1625,7 +1672,7 @@ String schematicSvg(
         : 'RL'.contains(kind)
         ? 24
         : 16;
-    if (!_active(p)) path('M-60 0 H-$w M60 0 H$w');
+    if (!_active(p)) path('M-40 0 H-$w M40 0 H$w');
     if (kind == 'C') {
       path('M-5 -16 v32 M5 -16 v32');
     } else if (kind == 'R') {
@@ -1639,7 +1686,7 @@ String schematicSvg(
       }
     } else if (p['c'] != null) {
       if ('QJMT'.contains(kind)) xml.write('<circle r="20"/>');
-      if (!_active(p)) path('M0 16 V60');
+      if (!_active(p)) path('M0 16 V40');
       for (final stroke in _symbol(p)) {
         path('M${stroke.join(" ")}');
       }
@@ -1650,11 +1697,11 @@ String schematicSvg(
       } else if (_active(p)) {
         text(labels[0], 5, -28, green);
         text(labels[1], -34, 14, green);
-        text(labels[2], 5, 36, green);
+        text(labels[2], -14, 34, green);
       } else {
         text(labels[0], -38, 14, green);
         text(labels[1], 26, 14, green);
-        text(labels[2], 4, 40, green);
+        text(labels[2], -14, 34, green);
       }
     } else {
       xml.write('<circle r="16"/>');

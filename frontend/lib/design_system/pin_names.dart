@@ -14,7 +14,27 @@ const pinNames = {
   'N': ['+', '−'],
 };
 
-const terminalKeys = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i'];
+/// Up to 18 terminals: the DIP packages of the integrated circuits.
+const terminalKeys = [
+  'a',
+  'b',
+  'c',
+  'd',
+  'e',
+  'f',
+  'g',
+  'h',
+  'i',
+  'j',
+  'k',
+  'l',
+  'm',
+  'n',
+  'o',
+  'p',
+  'q',
+  'r',
+];
 
 /// Names of the terminals a, b, c… of a part, as printed on its symbol.
 List<String> terminalLabels(Map p) {
@@ -24,6 +44,30 @@ List<String> terminalLabels(Map p) {
       return ['OUT1', '−1', '+1', 'V−', '+2', '−2', 'OUT2', 'V+'];
     case 'F':
       return ['P1', 'P2', 'S1', 'S2'];
+    case 'W':
+      // In the order of the package pins.
+      return model == 'that2180'
+          ? ['IN', 'EC+', 'EC−', 'SYM', 'V−', 'GND', 'V+', 'OUT']
+          : [
+              'LED1',
+              'V−',
+              'V+',
+              'RLO',
+              'SIG',
+              'RHI',
+              'REF OUT',
+              'REF ADJ',
+              'MODE',
+              'LED10',
+              'LED9',
+              'LED8',
+              'LED7',
+              'LED6',
+              'LED5',
+              'LED4',
+              'LED3',
+              'LED2',
+            ];
     case 'H':
       return model == 'pentode'
           ? ['P', 'G1', 'G2', 'G3', 'K', 'H1', 'H2']
@@ -40,6 +84,10 @@ List<String> terminalLabels(Map p) {
       return isElectret(model) ? ['OUT', 'GND'] : ['1', '2 +', '3 −'];
     case 'S':
       if (model == 'spst' || model == '') return ['COM', 'NO'];
+      if (model.startsWith('rotary')) {
+        final ways = int.parse(model.substring(6));
+        return ['COM', for (var i = 1; i <= ways; i++) '$i'];
+      }
       final poles = terminalKeys.where((k) => p[k] != null).length ~/ 3;
       return [
         for (int i = 1; i <= poles; i++) ...['C$i', '1.$i', '2.$i'],

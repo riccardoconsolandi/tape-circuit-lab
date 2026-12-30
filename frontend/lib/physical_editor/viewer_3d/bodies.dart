@@ -425,6 +425,15 @@ List<(List<Point3>, Color)> partBody(
         (h * .9, .82, _silver),
         (h, .72, _silver),
       ]);
+    case 'sip':
+      // One row of pins under a thin upright case.
+      b.moulded(w, d, h * .25, h, _black);
+      standing([(h, 1, _darkSteel), (h + .05, 1, _darkSteel)], scale: .07);
+      final pins = math.max(2, (w / 2.54).round());
+      for (var i = 0; i < pins; i++) {
+        final x = -w / 2 + (i + .5) * w / pins;
+        b.block(x - .25, x + .25, -.25, .25, 0, h * .25, _darkSteel);
+      }
     case 'to-220':
       b.block(-w / 2, w / 2, -d * .15, d * .15, 0, h, _silver);
       b.block(-w / 2, w / 2, -d / 2, -d * .15, 0, h * .6, _black);

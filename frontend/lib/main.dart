@@ -37,6 +37,7 @@ import 'design_system/component_guides.dart';
 import 'design_system/component_info.dart';
 import 'design_system/side_panel.dart';
 import 'design_system/schematic_wires.dart';
+import 'design_system/sheet_areas.dart';
 import 'design_system/sheet_view.dart';
 import 'design_system/si.dart';
 import 'design_system/ui_text.dart';
@@ -580,7 +581,7 @@ class _Desk extends ConsumerState<Desk> {
   final view = TransformationController();
   String? job;
   Json? reference, library;
-  bool externalOn = false, externalEdit = false;
+  bool externalOn = false, externalEdit = false, assistantWorking = false;
   String? engine;
   bool checking = false;
   Future<void> checkService() async {
@@ -611,6 +612,7 @@ class _Desk extends ConsumerState<Desk> {
     if (!mounted) return;
     setState(() {
       externalOn = state['enabled'] == true;
+      if (!externalOn) assistantWorking = false;
       externalEdit = externalOn && state['mode'] == 'edit';
     });
   }
@@ -869,6 +871,10 @@ class _Desk extends ConsumerState<Desk> {
       final d = await send('state');
       if (mounted && status == engineGone) setState(() => status = 'Ready');
       if (mounted && library == null) unawaited(checkService());
+      final working = d['assistant_working'] == true;
+      if (mounted && working != assistantWorking) {
+        setState(() => assistantWorking = working);
+      }
       if (mounted && d['revision'] > rev) {
         // A circuit changed by another window or client is brought into view
         // unless the user has moved or zoomed this one.
@@ -966,13 +972,120 @@ class _Desk extends ConsumerState<Desk> {
 
   void edit(void Function(List) apply) {
     final d = copy();
+    final before = {
+      for (final p in d['parts']) p['id']: center(p as Map<String, dynamic>),
+    };
     apply(d['parts']);
+    carryAreas(d, before);
     final room = makeRoom(d['parts']);
     for (final a in d['annotations'] as List? ?? const []) {
       a['x'] += room.dx.round();
       a['y'] += room.dy.round();
     }
+    for (final a in d['areas'] as List? ?? const []) {
+      a['x'] += room.dx.round();
+      a['y'] += room.dy.round();
+    }
     unawaited(applyEdit(d, room));
+  }
+
+  /// An area whose parts all move together moves with them.
+  void carryAreas(Json d, Map<dynamic, Offset> before) {
+    final now = {
+      for (final p in d['parts']) p['id']: center(p as Map<String, dynamic>),
+    };
+    for (final a in d['areas'] as List? ?? const []) {
+      final rect = areaRect(a);
+      final shifts = {
+        for (final MapEntry(:key, :value) in before.entries)
+          if (rect.contains(value)) now[key] == null ? null : now[key]! - value,
+      };
+      final by = shifts.length == 1 ? shifts.single : null;
+      if (by == null || by == Offset.zero) continue;
+      a['x'] += by.dx.round();
+      a['y'] += by.dy.round();
+    }
+  }
+
+  List get areas => circuit['areas'] as List? ?? const [];
+
+  Future<void> storeAreas(List list) => run('replace', {
+    'circuit': {...circuit, 'areas': list},
+  });
+
+  Iterable<Offset> get selectedCentres => [
+    for (final p in parts)
+      if (group.contains(p['id']) || p['id'] == selected)
+        center(p as Map<String, dynamic>),
+  ];
+
+  /// A new area around the selection, or new name and style for area [index].
+  Future<void> editArea([int? index]) async {
+    final list = [for (final a in areas) Json.from(a)];
+    if (index == null && selectedCentres.isEmpty) return;
+    final revision = rev;
+    final written = await showDialog<Map<String, dynamic>>(
+      context: context,
+      builder: (_) => AreaDialog(
+        initial: index == null ? areaAround(selectedCentres) : list[index],
+        taken: {
+          for (final (i, a) in list.indexed)
+            if (i != index) '${a['name']}',
+        },
+      ),
+    );
+    if (written == null || !mounted || rev != revision) return;
+    index == null ? list.add(written) : list[index] = written;
+    await storeAreas(list);
+  }
+
+  Widget areaPanel() {
+    final l = AppLocalizations.of(context);
+    final t = TapeTokens.of(context);
+    final some = selectedCentres.isNotEmpty;
+    return SideSection(
+      title: l.areaSection,
+      children: [
+        for (final (i, a) in areas.indexed)
+          SideGroup(
+            caption: '${a['name']}',
+            child: SideActions(
+              children: [
+                SideButton(label: l.areaEdit, onPressed: () => editArea(i)),
+                if (some)
+                  SideButton(
+                    label: l.areaFit,
+                    onPressed: () => storeAreas([
+                      for (final (j, other) in areas.indexed)
+                        j == i
+                            ? {
+                                ...Json.from(other),
+                                ...areaAround(selectedCentres),
+                              }
+                            : other,
+                    ]),
+                  ),
+                SideButton(
+                  label: l.areaDelete,
+                  onPressed: () => storeAreas([...areas]..removeAt(i)),
+                ),
+              ],
+            ),
+          ),
+        if (some)
+          Padding(
+            padding: const EdgeInsets.only(top: TapeSpace.md),
+            child: SideButton(
+              key: const ValueKey('area-new'),
+              label: l.areaNew,
+              icon: Icons.crop_square,
+              onPressed: editArea,
+            ),
+          )
+        else if (areas.isEmpty)
+          Text('—', style: t.description),
+      ],
+    );
   }
 
   /// The sheet starts at zero. What is drawn above or to the left of it moves
@@ -1160,7 +1273,7 @@ class _Desk extends ConsumerState<Desk> {
       return;
     }
     // Ground wins, then a name given by the user over an automatic one.
-    final automatic = RegExp(r'^n[a-z][0-9]+[a-i]$');
+    final automatic = RegExp(r'^n[a-z][0-9]+[a-r]$');
     final target = n == '0'
         ? '0'
         : start != '0' && automatic.hasMatch(start) && !automatic.hasMatch(n)
@@ -1450,6 +1563,7 @@ class _Desk extends ConsumerState<Desk> {
       'value': components[kind]!.$2,
       if (kind == 'A') 'model': 'dual-opamp',
       if (kind == 'S') ...{'model': 'spst', 'position': 0},
+      if (kind == 'W') 'model': 'lm3914',
       if (kind == 'K') 'model': 'ts',
       if (kind == 'F') 'model': 'transformer',
       if (kind == 'Y') ...{'model': 'visaton-frs8', 'watts': 30},
@@ -1678,7 +1792,7 @@ class _Desk extends ConsumerState<Desk> {
               q['a'] is String &&
               q['b'] is String &&
               RegExp(
-                r'^[RCLVIDQJMPUTXASKHFYGN][1-9][0-9]{0,5}$',
+                r'^[RCLVIDQJMPUTXASKHFYGNW][1-9][0-9]{0,5}$',
               ).hasMatch(q['id']))
             Map<String, dynamic>.from(q),
       ];
@@ -2206,6 +2320,7 @@ class _Desk extends ConsumerState<Desk> {
   /// Types offered by the inspector. Named devices come from the backend.
   List<String> _types(String kind) => switch (kind) {
     'S' => switchTypes,
+    'A' => const ['dual-opamp', 'tl072'],
     'K' => connectorTypes,
     'N' => [...meterTypes.keys],
     'D' => [...?(library?['generic']?['D'] as Map?)?.keys.cast<String>()],
@@ -2348,15 +2463,13 @@ class _Desk extends ConsumerState<Desk> {
                 }, boxed: true),
               if (kind == 'S')
                 button(
-                  l.uiSwitch((p['position'] ?? 0) >= .5 ? '1' : '0'),
+                  l.uiSwitch(switchPosition(p).$1),
                   () => run('transaction', {
                     'edits': [
                       {
                         'op': 'update',
                         'id': p['id'],
-                        'fields': {
-                          'position': (p['position'] ?? 0) >= .5 ? 0 : 1,
-                        },
+                        'fields': {'position': switchPosition(p).$2},
                       },
                     ],
                   }),
@@ -2716,7 +2829,9 @@ class _Desk extends ConsumerState<Desk> {
 
   /// Keys of the drawing tools: the letter of the reference, as on the sheet.
   static final toolKeys = {
-    for (final k in components.keys) k: k,
+    // W draws wires: the integrated circuits of that kind have no letter.
+    for (final k in components.keys)
+      if (k != 'W') k: k,
     'Wire': 'W',
     'GND': '0',
   };
@@ -2967,7 +3082,7 @@ class _Desk extends ConsumerState<Desk> {
   /// Scales and centres the view on every part, so a wide circuit fits.
   void fitView() {
     final parts = (circuit['parts'] as List?) ?? const [];
-    final box = drawingBounds(parts, shownNote, annotations, textScale);
+    final box = drawingBounds(parts, shownNote, annotations, textScale, areas);
     if (box == null) {
       fitted = view.value = Matrix4.identity();
       return;
@@ -3088,6 +3203,7 @@ class _Desk extends ConsumerState<Desk> {
                         ..wireWidth = wireWidth
                         ..textScale = textScale
                         ..annotations = annotations
+                        ..areas = areas
                         ..group = group
                         ..picked = ids.isEmpty ? picked : null
                         ..dragging = ids.isNotEmpty
@@ -3307,6 +3423,7 @@ class _Desk extends ConsumerState<Desk> {
                 title: l.sideComponent,
                 children: [Text(l.inspectorHint, style: t.description)],
               ),
+            if (areas.isNotEmpty || selectedCentres.isNotEmpty) areaPanel(),
             SideSection(
               title: l.sideResults,
               children: [
@@ -3611,6 +3728,7 @@ class _Desk extends ConsumerState<Desk> {
           annotations,
           wireWidth,
           textScale,
+          areas,
         ),
         (d) {
           if (d['mode'] == 'audio') heard = d;
@@ -3627,6 +3745,7 @@ class _Desk extends ConsumerState<Desk> {
           shownNote,
           annotations,
           textScale,
+          areas,
         ),
         audioOptions: saved,
         onAudioOptions: (params) => pending = Map<String, dynamic>.from(params),
@@ -4369,6 +4488,7 @@ class _Desk extends ConsumerState<Desk> {
                           onSelect: go,
                           onLab: openSignalLab,
                           onAssistant: showExternalAccess,
+                          assistantWorking: assistantWorking,
                         ),
                       if (area != 'home' || presenting)
                         HazardBanner(

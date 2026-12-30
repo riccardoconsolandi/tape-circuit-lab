@@ -2,6 +2,15 @@
 
 Initial local linear circuit core, ngspice batch adapter, SQLite revision store, authenticated API, MCP bridge, WebSocket notifications, Flutter desktop editor and reference tests.
 
+## Unreleased
+
+- New parts: TL072, the THAT 2180 voltage controlled amplifier, the LM3914 LED driver and a rotary selector with 4, 6 or 12 ways. Their models follow typical datasheet figures; see `docs/COMPONENT_LIBRARY.md`.
+- Every net has its own wire colour, and parts can be grouped in named, coloured areas that **Arrange** keeps together.
+- **External access** shows a spinner while an AI client is at work.
+- Two and three terminal symbols have shorter leads.
+- Fixed: when ngspice could not find the operating point it reported an approximate one as if it were right. The program now tries again and otherwise says that there is no result.
+- Fixed: headroom and long analyses no longer run out of time on large circuits, and the signal source is chosen before a supply.
+
 ## 1.1 (27 December 2026, build 8e708931)
 
 - A project holds up to 500 components (it was 256).

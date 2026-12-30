@@ -107,7 +107,8 @@ def test_tone_lowpass_includes_bias_divider():
 def test_drive_source_can_be_chosen_explicitly():
     c = build()
     c.parts.sort(key=lambda p: p.id != 'V2')          # supply first, the old trap
-    wrong = simulate(c, 'ac', 'out')['rows']
+    assert simulate(c, 'ac', 'out')['rows'] == simulate(c, 'ac', 'out', {'source': 'V1'})['rows']
+    wrong = simulate(c, 'ac', 'out', {'source': 'V2'})['rows']
     right = simulate(c, 'ac', 'out', {'source': 'V1'})['rows']
     assert near(wrong, 1000) < 1e-3 * near(right, 1000)   # supply rejection, not the audio path
     assert near(right, 1000) == pytest.approx(near(curve(build(), 'out'), 1000), rel=1e-6)

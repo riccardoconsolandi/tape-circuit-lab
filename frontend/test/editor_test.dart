@@ -243,9 +243,9 @@ void main() {
     expect(parts.length, 2);
     expect(parts.first['x'], 100);
     await tap('Wire');
-    await tester.tapAt(start + const Offset(160, 100));
+    await tester.tapAt(start + const Offset(140, 100));
     await tester.pump();
-    await tester.tapAt(start + const Offset(240, 100));
+    await tester.tapAt(start + const Offset(260, 100));
     await tester.pumpAndSettle();
     expect(parts.first['b'], parts.last['a']);
     await tap('Select');

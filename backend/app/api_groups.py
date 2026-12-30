@@ -13,7 +13,7 @@ _NAMED = {
     'projects': ('create_project open_project save_project duplicate_circuit get_project '
                  'list_projects list open save create example import'),
     'circuits': ('get_circuit state replace import_netlist auto_layout set_component_position '
-                 'set_component_rotation'),
+                 'set_component_rotation list_areas set_area remove_area'),
     'components': ('add_component remove_component replace_component set_component_value '
                    'set_component_parameter add_source add_probe value library list_components '
                    'search_components get_component_definition list_physical_packages '
@@ -24,7 +24,7 @@ _NAMED = {
              'highlight_net'),
     'commands': ('transaction undo redo apply_layout highlight_component highlight_signal_path '
                  'show_equations show_plot show_operating_point set_presentation_mode '
-                 'get_presentation'),
+                 'get_presentation set_agent_activity'),
     'revisions': 'history list_revisions get_circuit_revision recover compare_revisions undo redo',
     'validation': ('validate validate_circuit check validate_physical_layout '
                    'compare_physical_and_schematic'),

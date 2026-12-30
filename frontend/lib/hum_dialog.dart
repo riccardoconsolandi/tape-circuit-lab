@@ -9,6 +9,7 @@ import 'design_system/dialog.dart';
 import 'design_system/tutorial.dart';
 import 'design_system/error_text.dart';
 import 'design_system/si.dart';
+import 'design_system/signal_sources.dart';
 import 'hum_marks.dart';
 import 'hum_guide.dart';
 import 'hum_text.dart';
@@ -274,7 +275,7 @@ class HumSetup {
   };
 }
 
-const _pins = 'abcdefghi';
+const _pins = 'abcdefghijklmnopqr';
 
 /// Ground terminals as `R1.b`, from left to right on the schematic.
 List<String> groundTerminals(HumMap circuit) {
@@ -620,8 +621,8 @@ class _HumDialogState extends State<HumDialog> {
   }
 
   List<String> get signals => [
-    for (final p in parts)
-      if (RegExp('^[VG]').hasMatch('${p['id']}') &&
+    for (final p in signalFirst(parts))
+      if (!'${p['id']}'.startsWith('I') &&
           (setup.battery || !setup.mains.containsKey(p['id'])))
         '${p['id']}',
   ];

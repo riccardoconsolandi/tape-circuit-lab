@@ -297,6 +297,14 @@ final _patterns = <(RegExp, String Function(List<String>))>[
   ),
   (
     RegExp(
+      r'^(\S+): unavailable or incompatible package (\S+)\. No verified physical package exists for this ideal op amp .*$',
+      dotAll: true,
+    ),
+    (g) =>
+        '${g[0]}: l’operazionale ideale non ha i pin di alimentazione, quindi si può solo simulare. Per montarlo usa il doppio operazionale A con modello TL072',
+  ),
+  (
+    RegExp(
       r'^(\S+): unavailable or incompatible package (\S+)\. No verified physical package exists .*$',
       dotAll: true,
     ),
@@ -318,6 +326,13 @@ final _patterns = <(RegExp, String Function(List<String>))>[
     ),
     (g) =>
         'ngspice non converge. Prova un passo massimo più piccolo e controlla componenti ideali e nodi isolati. ${g[0]}',
+  ),
+  (
+    RegExp(
+      r'^ngspice did not converge on a DC operating point, so no result is shown\. Check ideal parts, feedback loops and floating nodes\.$',
+    ),
+    (g) =>
+        'ngspice non trova il punto di riposo in continua, quindi non viene mostrato alcun risultato. Controlla componenti ideali, anelli di reazione e nodi isolati.',
   ),
   (
     RegExp(r'^Nothing to (\S+)$', dotAll: true),
@@ -390,12 +405,20 @@ final _patterns = <(RegExp, String Function(List<String>))>[
     (g) => '${g[0]}: serve il trasformatore generico a induttori accoppiati',
   ),
   (
-    RegExp(r'^(\S+): expected generic dual-opamp model$', dotAll: true),
-    (g) => '${g[0]}: serve il modello generico di doppio operazionale',
+    RegExp(r'^(\S+): expected dual-opamp or tl072$', dotAll: true),
+    (g) => '${g[0]}: il modello deve essere dual-opamp o tl072',
   ),
   (
-    RegExp(r'^(\S+): expected spst, spdt, dpdt or 3pdt$', dotAll: true),
-    (g) => '${g[0]}: il tipo deve essere SPST, SPDT, DPDT o 3PDT',
+    RegExp(
+      r'^(\S+): expected spst, spdt, dpdt, 3pdt, rotary4, rotary6 or rotary12$',
+      dotAll: true,
+    ),
+    (g) =>
+        '${g[0]}: il tipo deve essere SPST, SPDT, DPDT, 3PDT o un selettore a 4, 6 o 12 posizioni',
+  ),
+  (
+    RegExp(r'^(\S+): expected that2180 or lm3914 with value 1$', dotAll: true),
+    (g) => '${g[0]}: serve il modello that2180 o lm3914 con valore 1',
   ),
   (
     RegExp(
@@ -1076,6 +1099,11 @@ const _fixed = <String, String>{
   'Export folder not configured': 'Cartella di esportazione non impostata',
   'External access is off. Turn it on in TAPE Circuit Lab: External access, in the top bar':
       'L’accesso esterno è spento. Attivalo da «Accesso esterno» nella barra in alto',
+  'Area names must be different': 'Le aree devono avere nomi diversi',
+  'A new area needs parts, or x, y, width and height':
+      'Una nuova area richiede dei componenti, oppure x, y, larghezza e altezza',
+  'Unknown area': 'Area sconosciuta',
+  'working must be true or false': 'working deve essere vero o falso',
   'External access mode must be read or edit':
       'L’accesso esterno può essere in lettura o in modifica',
   'Frequency step below floating-point resolution':

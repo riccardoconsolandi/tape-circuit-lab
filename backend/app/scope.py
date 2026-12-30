@@ -13,7 +13,7 @@ import numpy as np
 
 from .audio_parts import stimulus
 from .engine import deck, run_deck
-from .noise import AUDIO, check_mains, disturbances, drive_of, powered, tone, within
+from .noise import AUDIO, check_mains, disturbances, drive_of, powered, tone, within, silent
 
 WAVES = ('sine', 'square', 'triangle', 'note', 'two_tones')
 # Relative strength of the first harmonics of the note, falling like those of a plucked string.
@@ -118,7 +118,7 @@ def floor(circuit, probe, options, cancel=None):
     band = within(noise['rows'], *AUDIO)
     result = dict(mode='scope_floor', probe=probe, rate=RATE, noise=record.tolist(), rows=noise['rows'],
                   noise_V=float(math.sqrt(np.trapezoid(band[:, 1]**2, band[:, 0]))),
-                  silent=[p.id for p in circuit.parts if p.id[0] in 'UATH'], hum=[], hum_lines=[], warnings=[])
+                  silent=silent(circuit.parts), hum=[], hum_lines=[], warnings=[])
     if hum:
         mains, phasors, _, result['warnings'] = hum
         t = np.arange(400)/400

@@ -10,6 +10,7 @@ class WorkspaceNavigation extends StatelessWidget {
     required this.onSelect,
     required this.onLab,
     this.onAssistant,
+    this.assistantWorking = false,
     this.enabled = true,
   });
 
@@ -17,6 +18,9 @@ class WorkspaceNavigation extends StatelessWidget {
   final ValueChanged<String> onSelect;
   final VoidCallback onLab;
   final VoidCallback? onAssistant;
+
+  /// An assistant is still at work: its tab turns into a spinner.
+  final bool assistantWorking;
   final bool enabled;
 
   @override
@@ -39,15 +43,16 @@ class WorkspaceNavigation extends StatelessWidget {
       String label,
       IconData icon,
       bool selected,
-      VoidCallback action,
-    ) => Padding(
+      VoidCallback action, {
+      Widget? lead,
+    }) => Padding(
       padding: const EdgeInsets.symmetric(horizontal: 2),
       child: Semantics(
         selected: selected,
         child: TextButton.icon(
           key: key,
           onPressed: enabled ? action : null,
-          icon: Icon(icon, size: 18),
+          icon: lead ?? Icon(icon, size: 18),
           label: Text(label),
           style: TextButton.styleFrom(
             padding: const EdgeInsets.symmetric(horizontal: 8),
@@ -82,6 +87,23 @@ class WorkspaceNavigation extends StatelessWidget {
                     Icons.smart_toy_outlined,
                     false,
                     assistant,
+                    lead: assistantWorking
+                        ? Tooltip(
+                            message: l.accessWorking,
+                            child: SizedBox(
+                              key: const ValueKey('assistant-working'),
+                              width: 18,
+                              height: 18,
+                              child: Padding(
+                                padding: const EdgeInsets.all(2),
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  semanticsLabel: l.accessWorking,
+                                ),
+                              ),
+                            ),
+                          )
+                        : null,
                   ),
               ],
             ),

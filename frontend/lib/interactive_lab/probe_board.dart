@@ -5,6 +5,7 @@ import 'dart:ui' show Offset, Size;
 import 'package:flutter/foundation.dart';
 
 import '../design_system/error_text.dart';
+import '../design_system/signal_sources.dart';
 import 'probe_panel.dart';
 
 typedef ProbeSend =
@@ -111,7 +112,7 @@ class ProbeBoard extends ChangeNotifier {
       }
       return null;
     }
-    return sources.firstOrNull;
+    return signalFirst(sources).firstOrNull?.cast<String, dynamic>();
   }
 
   String? _signatureOf(

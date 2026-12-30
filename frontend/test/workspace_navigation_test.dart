@@ -4,6 +4,33 @@ import 'package:tape_circuit_lab/design_system/workspace_navigation.dart';
 import 'package:tape_circuit_lab/l10n/app_localizations.dart';
 
 void main() {
+  testWidgets('the access tab spins only while the assistant works', (t) async {
+    Future<void> show(bool working) => t.pumpWidget(
+      MaterialApp(
+        locale: const Locale('it'),
+        localizationsDelegates: [
+          AppLocalizations.delegate,
+          ...GlobalMaterialLocalizations.delegates,
+        ],
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: WorkspaceNavigation(
+            current: 'schematic',
+            onSelect: (_) {},
+            onLab: () {},
+            onAssistant: () {},
+            assistantWorking: working,
+          ),
+        ),
+      ),
+    );
+    await show(true);
+    expect(find.byKey(const ValueKey('assistant-working')), findsOneWidget);
+    expect(find.byIcon(Icons.smart_toy_outlined), findsNothing);
+    await show(false);
+    expect(find.byKey(const ValueKey('assistant-working')), findsNothing);
+    expect(find.byIcon(Icons.smart_toy_outlined), findsOneWidget);
+  });
   testWidgets('switches editor and opens lab without losing selection', (
     tester,
   ) async {

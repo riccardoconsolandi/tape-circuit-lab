@@ -273,7 +273,7 @@ void main() {
   testWidgets('a terminal dropped on another one is connected', (t) async {
     await start(t, [r('R1', 200, 200, 'in', 'out')]);
     await key(t, LogicalKeyboardKey.keyC);
-    await click(t, 320, 200);
+    await click(t, 280, 200);
     expect(parts[1]['a'], 'out');
     await stop(t);
   });
@@ -288,14 +288,14 @@ void main() {
       r('R4', 500, 300, 'nr4a', 'out'),
     ]);
     await key(t, LogicalKeyboardKey.keyW);
-    await click(t, 260, 100);
-    await click(t, 440, 100);
-    await click(t, 260, 300);
-    await click(t, 440, 300);
+    await click(t, 240, 100);
+    await click(t, 460, 100);
+    await click(t, 240, 300);
+    await click(t, 460, 300);
     expect(parts[0]['b'], parts[1]['a']);
     expect(parts[2]['b'], parts[3]['a']);
     await t.dragFrom(
-      at(t, 560, 100),
+      at(t, 540, 100),
       const Offset(0, 200),
       kind: PointerDeviceKind.mouse,
     );
@@ -305,7 +305,7 @@ void main() {
     expect(parts[3]['b'], 'out');
     // A wire can start from the middle of another one.
     await click(t, 350, 100);
-    await click(t, 140, 300);
+    await click(t, 160, 300);
     expect(parts[2]['a'], parts[0]['b']);
     await stop(t);
   });
@@ -327,7 +327,7 @@ void main() {
 
   testWidgets('a ground connection can be removed on its own', (t) async {
     await start(t, [r('R1', 200, 100, 'a', '0'), r('R2', 500, 100, 'b', '0')]);
-    await click(t, 260, 118);
+    await click(t, 240, 118);
     expect(find.text('Ground connection'), findsOneWidget);
     await key(t, LogicalKeyboardKey.backspace);
     expect(parts[0]['b'], isNot('0'));

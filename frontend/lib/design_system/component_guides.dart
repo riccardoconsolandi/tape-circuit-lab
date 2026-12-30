@@ -14,6 +14,7 @@ String? componentGuide(AppLocalizations l, String kind) => switch (kind) {
   'M' => l.guideM,
   'P' => l.guideP,
   'U' => l.guideU,
+  'W' => l.guideW,
   'A' => l.guideA,
   'S' => l.guideS,
   'K' => l.guideK,

@@ -8,6 +8,8 @@ is a guess from its value, used for placement only.
 from collections import deque
 from math import ceil, sqrt
 
+from .areas import around, holds
+
 COLUMN, ROW = 220, 180
 # A schematic wider than this many columns continues below, like lines of text.
 WIDEST, BAND = 40, 3*180+120
@@ -42,7 +44,45 @@ def _net_distance(parts, start, stop):
 
 
 def arrange(circuit):
-    """Return a copy of the circuit with deterministic, non-overlapping positions."""
+    """Return a copy of the circuit with deterministic, non-overlapping positions.
+
+    With areas, the parts of each are tidied as one block and the area is fitted to
+    it, so nothing strays out. A part in two areas belongs to the smaller one.
+    """
+    if not circuit.areas:
+        return _arrange(circuit)
+    groups = [[] for _ in circuit.areas]
+    loose = []
+    for part in circuit.parts:
+        inside = [i for i, a in enumerate(circuit.areas) if holds(a, part)]
+        if inside:
+            groups[min(inside, key=lambda i: circuit.areas[i].width*circuit.areas[i].height)].append(part)
+        else:
+            loose.append(part)
+    # Left to right and top to bottom, as the user had them.
+    order = sorted(range(len(groups)), key=lambda i: (circuit.areas[i].y//BAND, circuit.areas[i].x))
+    moved, areas = {}, list(circuit.areas)
+    x, y, tallest = 40, 40, 0
+    for index in [*order, None]:
+        parts = loose if index is None else groups[index]
+        if parts:
+            tidy = _arrange(circuit.model_copy(update=dict(parts=parts, areas=[]))).parts
+            box = around(tidy)
+        elif index is not None:
+            tidy, box = [], dict(x=0, y=0, width=areas[index].width, height=areas[index].height)
+        else:
+            continue
+        if x > 40 and x+box['width'] > WIDEST*COLUMN//4:
+            x, y, tallest = 40, y+tallest+60, 0
+        shift = x-box['x'], y-box['y']
+        moved.update({p.id: p.model_copy(update=dict(x=p.x+shift[0], y=p.y+shift[1])) for p in tidy})
+        if index is not None:
+            areas[index] = areas[index].model_copy(update=dict(box, x=x, y=y))
+        x, tallest = x+box['width']+60, max(tallest, box['height'])
+    return circuit.model_copy(update=dict(parts=[moved[p.id] for p in circuit.parts], areas=areas))
+
+
+def _arrange(circuit):
     parts = list(circuit.parts)
     supplies = _supplies(parts)
     rails = {net for p in supplies for net in (p.a, p.b) if net != '0'}

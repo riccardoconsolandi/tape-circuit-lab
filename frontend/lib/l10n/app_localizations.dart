@@ -303,6 +303,12 @@ abstract class AppLocalizations {
   /// **'Potentiometer\nAn adjustable resistive divider. Under load, the output depends on both resistance and the connected circuit.'**
   String get guideP;
 
+  /// No description provided for @guideW.
+  ///
+  /// In en, this message translates to:
+  /// **'LM3914 LED bar driver\nTen LEDs light in equal voltage steps, as a bar or a single dot. TI no longer makes it: check where you can get one.'**
+  String get guideW;
+
   /// No description provided for @guideU.
   ///
   /// In en, this message translates to:
@@ -2586,11 +2592,137 @@ abstract class AppLocalizations {
   /// **'cut plan'**
   String get cutLayer;
 
+  /// No description provided for @areaSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Areas'**
+  String get areaSection;
+
+  /// No description provided for @areaTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Area of the schematic'**
+  String get areaTitle;
+
+  /// No description provided for @areaNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New area'**
+  String get areaNew;
+
+  /// No description provided for @areaEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get areaEdit;
+
+  /// No description provided for @areaDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get areaDelete;
+
+  /// No description provided for @areaFit.
+  ///
+  /// In en, this message translates to:
+  /// **'Fit to selection'**
+  String get areaFit;
+
+  /// No description provided for @areaName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get areaName;
+
+  /// No description provided for @areaColour.
+  ///
+  /// In en, this message translates to:
+  /// **'Colour'**
+  String get areaColour;
+
+  /// No description provided for @areaBorder.
+  ///
+  /// In en, this message translates to:
+  /// **'Border'**
+  String get areaBorder;
+
+  /// No description provided for @areaSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get areaSave;
+
+  /// No description provided for @areaBlue.
+  ///
+  /// In en, this message translates to:
+  /// **'Blue'**
+  String get areaBlue;
+
+  /// No description provided for @areaGreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Green'**
+  String get areaGreen;
+
+  /// No description provided for @areaViolet.
+  ///
+  /// In en, this message translates to:
+  /// **'Violet'**
+  String get areaViolet;
+
+  /// No description provided for @areaPink.
+  ///
+  /// In en, this message translates to:
+  /// **'Pink'**
+  String get areaPink;
+
+  /// No description provided for @areaAmber.
+  ///
+  /// In en, this message translates to:
+  /// **'Amber'**
+  String get areaAmber;
+
+  /// No description provided for @areaRed.
+  ///
+  /// In en, this message translates to:
+  /// **'Red'**
+  String get areaRed;
+
+  /// No description provided for @areaGrey.
+  ///
+  /// In en, this message translates to:
+  /// **'Grey'**
+  String get areaGrey;
+
+  /// No description provided for @areaThin.
+  ///
+  /// In en, this message translates to:
+  /// **'Thin'**
+  String get areaThin;
+
+  /// No description provided for @areaThick.
+  ///
+  /// In en, this message translates to:
+  /// **'Thick'**
+  String get areaThick;
+
+  /// No description provided for @areaDashed.
+  ///
+  /// In en, this message translates to:
+  /// **'Dashed'**
+  String get areaDashed;
+
   /// No description provided for @accessMenu.
   ///
   /// In en, this message translates to:
   /// **'External access'**
   String get accessMenu;
+
+  /// No description provided for @accessWorking.
+  ///
+  /// In en, this message translates to:
+  /// **'The AI is still working'**
+  String get accessWorking;
 
   /// No description provided for @accessTitle.
   ///
@@ -4415,6 +4547,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Generic PNP'**
   String get variantPnp;
+
+  /// No description provided for @variantRotary.
+  ///
+  /// In en, this message translates to:
+  /// **'Rotary selector'**
+  String get variantRotary;
 
   /// No description provided for @variantComparator.
   ///

@@ -80,7 +80,7 @@ CATALOG = _catalog()
 _DEFAULTS = dict(R='axial', C='ceramic', L='inductor', V='power', I='connector',
                  D='diode', Q='to92', J='jfet', M='mosfet', P='pot', T='ecc83s',
                  U='opamp', X='subcircuit', A='dual-opamp-dip8', S='switch-spst', K='connector-ts', F='transformer-4wire', H='ecc83s-full-virtual',
-                 Y='speaker-wires', G='microphone-wires', N='meter-wires')
+                 Y='speaker-wires', G='microphone-wires', N='meter-wires', W='lm3914-pdip18')
 
 
 def package_for(part, package_id=None):
@@ -92,6 +92,10 @@ def package_for(part, package_id=None):
         choice = _DEFAULTS[kind]
         if kind == 'S':
             choice = 'switch-' + (model or 'spst')
+        if kind == 'W':
+            choice = {'that2180': 'that2180-sip8'}.get(model, choice)
+        if kind == 'A' and model == 'tl072':
+            choice = 'tl072-pdip8-footprint'
         if kind == 'H':
             choice = 'pentode-virtual' if model=='pentode' else 'ecc83s-full-virtual'
         if kind == 'K':

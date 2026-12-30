@@ -19,6 +19,12 @@ AUDIO = (20., 20000.)
 SILENT = 'UATH'
 
 
+def silent(parts):
+    """The parts whose model adds no noise. The TL072 and the THAT 2180 carry their own."""
+    return [p.id for p in parts
+            if p.id[0] in SILENT and p.model.lower() != 'tl072' or p.model.lower() == 'lm3914']
+
+
 def level(signal, disturbance):
     return 20*math.log10(signal/disturbance) if signal > 0 and disturbance > 0 else None
 
@@ -112,7 +118,7 @@ def report(circuit, noise, hum, amplitude, frequency, drive, fundamental=None, h
     band = within(noise['rows'], *AUDIO)
     result = dict(source=drive.id, amplitude=amplitude, frequency=frequency,
                   unit='Pa' if drive.id[0] == 'G' else 'V', lines=[],
-                  silent=[p.id for p in circuit.parts if p.id[0] in SILENT])
+                  silent=silent(circuit.parts))
     gains = np.asarray(noise['transfer'])
     signal = None
     if fundamental is not None:

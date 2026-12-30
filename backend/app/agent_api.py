@@ -15,11 +15,13 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, StrictInt, ValidationError
 
-from .core import Part
+from .areas import around, members
+from . import ics
+from .core import PINS, Area, Part
 from .persistence import Conflict
 from .reliability import part_level
 
-PIN = Literal['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i']
+PIN = Literal[tuple(PINS)]
 NET = r'^(0|[a-z][a-z0-9_]{0,30})$'
 PROJECT_NAME = '[a-zA-Z0-9_-]{1,48}'
 
@@ -304,6 +306,69 @@ async def list_revisions(service, request):
     return {'revisions': service.store.history()}
 
 
+# Areas of the drawing
+
+class SetArea(Revised):
+    name: str = Field(min_length=1, max_length=48)
+    parts: list[str] | None = Field(default=None, min_length=1)
+    x: int | None = None
+    y: int | None = None
+    width: int | None = None
+    height: int | None = None
+    color: str | None = None
+    border: str | None = None
+    rename_to: str | None = Field(default=None, min_length=1, max_length=48)
+
+
+class OneArea(Revised):
+    name: str
+
+
+async def keep_areas(service, revision, circuit, areas):
+    return await service.call('replace', {'revision': revision,
+                                          'circuit': dict(circuit.model_dump(), areas=areas)})
+
+
+@operation('list_areas', Nothing, 'Named areas of the drawing, with the parts and nets in each')
+async def list_areas(service, request):
+    rev, circuit = service.store.read()
+    return {'revision': rev, 'areas': members(circuit)}
+
+
+@operation('set_area', SetArea,
+           'Create or change a named area: around the listed parts, or from x, y, width and height',
+           writes=True)
+async def set_area(service, request):
+    circuit = service.current(request.revision)
+    areas = [a.model_dump() for a in circuit.areas]
+    old = next((a for a in areas if a['name'] == request.name), None)
+    given = {k: v for k in ('x', 'y', 'width', 'height', 'color', 'border')
+             if (v := getattr(request, k)) is not None}
+    if request.parts is not None:
+        known = {p.id: p for p in circuit.parts}
+        if not set(request.parts) <= set(known):
+            raise ValueError('Unknown component')
+        given.update(around([known[name] for name in request.parts]))
+    elif old is None and not {'x', 'y', 'width', 'height'} <= set(given):
+        raise ValueError('A new area needs parts, or x, y, width and height')
+    area = Area.model_validate({**(old or {'name': request.name}), **given,
+                                'name': request.rename_to or request.name}).model_dump()
+    if old is None:
+        areas.append(area)
+    else:
+        areas[areas.index(old)] = area
+    return await keep_areas(service, request.revision, circuit, areas)
+
+
+@operation('remove_area', OneArea, 'Remove a named area. Its parts stay', writes=True)
+async def remove_area(service, request):
+    circuit = service.current(request.revision)
+    areas = [a.model_dump() for a in circuit.areas if a.name != request.name]
+    if len(areas) == len(circuit.areas):
+        raise ValueError('Unknown area')
+    return await keep_areas(service, request.revision, circuit, areas)
+
+
 # Circuit design
 
 @operation('add_component', AddComponent, 'Add one part', writes=True)
@@ -337,7 +402,7 @@ async def set_component_value(service, request):
 
 @operation('set_component_parameter', SetParameter, 'Set one other field of a part', writes=True)
 async def set_component_parameter(service, request):
-    if request.name not in Part.model_fields or request.name in ('id', *'abcdefghi'):
+    if request.name not in Part.model_fields or request.name in ('id', *PINS):
         raise ValueError('Unknown parameter. Terminals are changed with connect and disconnect')
     return await service.update(request.revision, request.id, **{request.name: request.value})
 
@@ -443,6 +508,7 @@ TYPES = {
     'Y': ('loudspeaker', ('plus', 'minus')), 'N': ('meter', ('plus', 'minus')),
     'A': ('dual operational amplifier', ()), 'S': ('switch', ()), 'K': ('connector', ()),
     'H': ('tube with heater', ()), 'F': ('transformer', ()), 'G': ('microphone', ()),
+    'W': ('integrated circuit', ()),
 }
 
 
@@ -466,6 +532,10 @@ async def entries(service, kind=None):
         for name, entry in library['audio'][group].items():
             model(name, letter, {k: v for k, v in entry.items() if k != 'source'},
                   entry.get('source') or library['generic_source'])
+    for name, entry in ics.CATALOG.items():
+        found.append(dict(name=name, kind=entry['kind'], category='model', level=levels[name],
+                          terminals=list(entry['terminals']), source=entry['source'],
+                          parameters={'note': entry['note']}))
     return [x for x in found if kind in (None, x['kind'])]
 
 

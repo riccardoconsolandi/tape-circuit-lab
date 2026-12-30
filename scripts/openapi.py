@@ -20,7 +20,7 @@ sys.path[:] = [p for p in sys.path if Path(p or '.').resolve() != ROOT / 'script
 sys.path.insert(0, str(ROOT / 'backend'))
 
 # Operations answered before the revision check.
-NO_REVISION = frozenset({'health', 'schema', 'state', 'history', 'list', 'library', 'job', 'cancel',
+NO_REVISION = frozenset({'list_areas', 'get_presentation', 'set_agent_activity', 'health', 'schema', 'state', 'history', 'list', 'library', 'job', 'cancel',
                          'compare_revisions', 'read_models'})
 STRING, INTEGER, BOOLEAN, OBJECT = ({'type': t} for t in ('string', 'integer', 'boolean', 'object'))
 CIRCUIT = {'$ref': '#/components/schemas/Circuit'}
@@ -67,6 +67,8 @@ FIELDS = {
     'show_operating_point': ('Show the operating point', {}, {}),
     'set_presentation_mode': ('Enter or leave presentation mode', {'active': BOOLEAN}, {}),
     'get_presentation': ('What the editor was asked to show', {}, {}),
+    'set_agent_activity': ('Say that an external client starts or ends a task',
+                           {'working': {'type': 'boolean'}}, {}),
 }
 ERRORS = {
     '401': 'Missing or revoked credential, or a request with an Origin header',

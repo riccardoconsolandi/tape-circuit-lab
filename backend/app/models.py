@@ -1,6 +1,7 @@
 """Whitelisted SPICE cards. Never interpolate untrusted SPICE text into a deck."""
 import math
 import re
+from . import ics
 from .model_text import SCALE, parameters  # noqa: F401
 
 # Numerical DC parameter subsets from E. Hellen's UNCG teaching examples.
@@ -51,6 +52,8 @@ PARAMS = {
     'M': 'vto kp lambda gamma phi rd rs cbd cbs cgso cgdo is pb cgbo cj mj cjsw mjsw js fc kf af',
 }
 SWITCH_POLES = {'spst':1,'spdt':1,'dpdt':2,'3pdt':3}
+# Rotary selectors: one pole, one common (terminal a) and this many positions.
+ROTARY = {'rotary4':4,'rotary6':6,'rotary12':12}
 OPEN_CONTACT_OHMS = 1e12
 PENTODE_PLATE_FARADS = 10e-12
 def card(part):
@@ -73,6 +76,12 @@ def card(part):
 def switch_contacts(part):
     '''Resistive quasi-static contact state. Open paths retain 1 TΩ numerically.'''
     kind = part.model.lower() or 'spst'
+    if kind in ROTARY:
+        # The position runs from 0, the first contact, to 1, the last one.
+        chosen = round(part.position*(ROTARY[kind]-1))
+        common, *ways = part.pins()
+        return [(n+1,common,way,part.value if n==chosen else OPEN_CONTACT_OHMS)
+                for n,way in enumerate(ways)]
     on = part.position >= .5
     terminals = part.pins()
     if kind == 'spst':
@@ -176,7 +185,9 @@ def component(part):
     if k == 'H':
         return heater_tube(part)
     if k == 'A':
-        return dual_opamp(part)
+        return ics.tl072(part) if part.model.strip().lower() == 'tl072' else dual_opamp(part)
+    if k == 'W':
+        return {'that2180': ics.that2180, 'lm3914': ics.lm3914}[part.model.strip().lower()](part)
     if k == 'S':
         return [f'R{i}contact{n} {a} {b} {r:.17g}'
                 for n,a,b,r in switch_contacts(part) if a != b]

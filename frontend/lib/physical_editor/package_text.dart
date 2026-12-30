@@ -202,6 +202,19 @@ const packageItalian = {
   "Coupled windings external fixture": "Avvolgimenti accoppiati esterni",
   "DC feed": "Alimentazione continua",
   "Dual op amp DIP8 footprint": "Doppio operazionale DIP8",
+  "LM3914 PDIP18": "LM3914 PDIP18",
+  "THAT 2180 SIP8": "THAT 2180 SIP8",
+  "Rotary selector, 4 positions": "Selettore rotativo, 4 posizioni",
+  "Rotary selector, 6 positions": "Selettore rotativo, 6 posizioni",
+  "Rotary selector, 12 positions": "Selettore rotativo, 12 posizioni",
+  "TI marks the LM3914 as no longer in production; check the source of a specimen.":
+      "TI indica l’LM3914 come fuori produzione: controlla la provenienza dell’esemplare.",
+  "Pin order from the datasheet. Body dimensions are approximate: measure the specimen.":
+      "Ordine dei pin dal datasheet. Le dimensioni del corpo sono indicative: misura l’esemplare.",
+  "Labelled wire-end allocation, not mounting footprint. Identify common and positions by continuity.":
+      "Assegnazione dei fili, non impronta di montaggio. Individua comune e posizioni con la continuità.",
+  "Generic idealized contacts. Verify physical pinout, ratings and mounting of the exact specimen.":
+      "Contatti generici idealizzati. Verifica piedinatura, portate e montaggio dell’esemplare.",
   "Dual potentiometer section": "Sezione di potenziometro doppio",
   "Fairchild 2N7000 formed leads": "Fairchild 2N7000, terminali piegati",
   "Generic pentode terminal reference":

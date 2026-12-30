@@ -1,7 +1,7 @@
 import json
 from typing import Literal
 from . import audio_parts
-from .models import FAMILIES, card, DC, SOURCE, subcircuit, SWITCH_POLES, switch_contacts
+from .models import FAMILIES, card, DC, SOURCE, subcircuit, SWITCH_POLES, ROTARY, switch_contacts
 from .units import si_value
 from pydantic import field_validator, BaseModel, ConfigDict, Field, JsonValue, model_validator
 
@@ -9,9 +9,17 @@ from pydantic import field_validator, BaseModel, ConfigDict, Field, JsonValue, m
 MAX_PARTS = 500
 
 
+# Terminals of a part, in the order of its pins: nine for tubes and switches, up to 18 for the
+# DIP packages of integrated circuits.
+PINS = 'abcdefghijklmnopqr'
+NET = r'^(0|[a-z][a-z0-9_]{0,30})$'
+# Integrated circuits of kind W and their pin count.
+CHIPS = {'that2180': 8, 'lm3914': 18}
+
+
 class Part(BaseModel):
     model_config = ConfigDict(extra='forbid', allow_inf_nan=False)
-    id: str = Field(pattern=r'^[RCLVIDQJMPUTXASKHFYGN][1-9][0-9]{0,5}$')
+    id: str = Field(pattern=r'^[RCLVIDQJMPUTXASKHFYGNW][1-9][0-9]{0,5}$')
     a: str = Field(pattern=r'^(0|[a-z][a-z0-9_]{0,30})$')
     b: str = Field(pattern=r'^(0|[a-z][a-z0-9_]{0,30})$')
     c: str | None = Field(default=None, pattern=r'^(0|[a-z][a-z0-9_]{0,30})$')
@@ -21,6 +29,15 @@ class Part(BaseModel):
     g: str | None = Field(default=None, pattern=r'^(0|[a-z][a-z0-9_]{0,30})$')
     h: str | None = Field(default=None, pattern=r'^(0|[a-z][a-z0-9_]{0,30})$')
     i: str | None = Field(default=None, pattern=r'^(0|[a-z][a-z0-9_]{0,30})$')
+    j: str | None = Field(default=None, pattern=NET, exclude_if=lambda v: v is None)
+    k: str | None = Field(default=None, pattern=NET, exclude_if=lambda v: v is None)
+    l: str | None = Field(default=None, pattern=NET, exclude_if=lambda v: v is None)
+    m: str | None = Field(default=None, pattern=NET, exclude_if=lambda v: v is None)
+    n: str | None = Field(default=None, pattern=NET, exclude_if=lambda v: v is None)
+    o: str | None = Field(default=None, pattern=NET, exclude_if=lambda v: v is None)
+    p: str | None = Field(default=None, pattern=NET, exclude_if=lambda v: v is None)
+    q: str | None = Field(default=None, pattern=NET, exclude_if=lambda v: v is None)
+    r: str | None = Field(default=None, pattern=NET, exclude_if=lambda v: v is None)
     reversed: bool = False
     model: str = Field(default='', max_length=4096)
     provenance: str = Field(default='', max_length=1024)
@@ -32,7 +49,7 @@ class Part(BaseModel):
     amps: float | None = Field(default=None, gt=0)
     gang: str = Field(default='', max_length=24)
     # Terminals marked as test points on the drawing.
-    probes: str = Field(default='', pattern=r'^[a-i]{0,9}$')
+    probes: str = Field(default='', pattern=r'^[a-r]{0,18}$')
     value: float
     turns_ratio: float = Field(default=1, ge=.001, le=1000)
     coupling: float = Field(default=.99, gt=0, lt=1)
@@ -46,7 +63,7 @@ class Part(BaseModel):
         return si_value(value, info.data.get('id', '?')[0])
 
     def pin_keys(self):
-        return tuple(key for key in 'abcdefghi' if getattr(self,key) is not None)
+        return tuple(key for key in PINS if getattr(self,key) is not None)
 
     def terminal_items(self):
         return tuple((key,getattr(self,key)) for key in self.pin_keys())
@@ -63,16 +80,21 @@ class Part(BaseModel):
     def check(self):
         kind = self.id[0]
         if kind == 'A':
-            if self.model.lower() not in ('', 'dual-opamp'):
-                raise ValueError(self.id+': expected generic dual-opamp model')
+            if self.model.lower() not in ('', 'dual-opamp', 'tl072'):
+                raise ValueError(self.id+': expected dual-opamp or tl072')
             count = 8
             if self.d is not None and self.h == self.d:
                 raise ValueError(self.id+': supply terminals must be distinct')
+        elif kind == 'W':
+            name = self.model.lower()
+            if name not in CHIPS or self.value != 1:
+                raise ValueError(self.id+': expected that2180 or lm3914 with value 1')
+            count = CHIPS[name]
         elif kind == 'S':
             name = self.model.lower() or 'spst'
-            if name not in SWITCH_POLES:
-                raise ValueError(self.id+': expected spst, spdt, dpdt or 3pdt')
-            count = 2 if name=='spst' else SWITCH_POLES[name]*3
+            if name not in SWITCH_POLES and name not in ROTARY:
+                raise ValueError(self.id+': expected spst, spdt, dpdt, 3pdt, rotary4, rotary6 or rotary12')
+            count = 2 if name=='spst' else ROTARY[name]+1 if name in ROTARY else SWITCH_POLES[name]*3
             if not 0 < self.value <= 1e6:
                 raise ValueError(self.id+': contact resistance must be >0 and <=1 Mohm')
         elif kind == 'K':
@@ -95,7 +117,7 @@ class Part(BaseModel):
                 raise ValueError(self.id+': generic pentode requires suppressor tied to cathode')
         else:
             count = 3 if kind in 'QJMPUTX' else 2
-        if self.pin_keys() != tuple('abcdefghi'[:count]):
+        if self.pin_keys() != tuple(PINS[:count]):
             raise ValueError(self.id+': incorrect or noncontiguous terminals')
         if kind == 'X':
             subcircuit(self)
@@ -111,7 +133,7 @@ class Part(BaseModel):
             source = audio_parts.source_of(self)
             if source or self.provenance in audio_parts.SOURCES:
                 self.provenance = source
-        elif self.model and kind not in 'ASKHFN':
+        elif self.model and kind not in 'ASKHFNW':
             raise ValueError('This part does not accept a model')
         if kind not in 'VI' and self.value <= 0:
             raise ValueError('Component values must be positive')
@@ -148,6 +170,18 @@ class Annotation(BaseModel):
     text: str = Field(min_length=1, max_length=200)
 
 
+class Area(BaseModel):
+    """A named rectangle that groups part of the drawing. No electrical meaning."""
+    model_config = ConfigDict(extra='forbid')
+    name: str = Field(min_length=1, max_length=48)
+    x: int = Field(ge=-100000, le=100000)
+    y: int = Field(ge=-100000, le=100000)
+    width: int = Field(ge=20, le=200000)
+    height: int = Field(ge=20, le=200000)
+    color: Literal['blue', 'green', 'violet', 'pink', 'amber', 'red', 'grey'] = 'blue'
+    border: Literal['thin', 'thick', 'dashed'] = 'thick'
+
+
 class Circuit(BaseModel):
     model_config = ConfigDict(extra='forbid')
     version: int = Field(default=1, ge=1, le=1)
@@ -160,6 +194,15 @@ class Circuit(BaseModel):
     analysis_settings: dict[str, dict[str, JsonValue]] = Field(default_factory=dict, max_length=32)
     parts: list[Part] = Field(max_length=MAX_PARTS)
     annotations: list[Annotation] = Field(default_factory=list, max_length=64)
+    # Left out while empty, so projects without areas stay readable by version 1.1.
+    areas: list[Area] = Field(default_factory=list, max_length=32, exclude_if=lambda v: not v)
+
+    @field_validator('areas')
+    @classmethod
+    def distinct_areas(cls, areas):
+        if len({a.name for a in areas}) != len(areas):
+            raise ValueError('Area names must be different')
+        return areas
 
     @field_validator('analysis_settings')
     @classmethod
@@ -215,6 +258,13 @@ class Circuit(BaseModel):
                 # The behavioral input bias paths and output stages are
                 # referenced to the explicit negative supply, with a rail load.
                 edges.extend({net,p.d} for net in p.pins() if net != p.d)
+            elif kind == 'W':
+                pins = p.pins()
+                if p.model.lower() == 'that2180':
+                    # Input and control pins return to the ground pin; OUT only sinks a current.
+                    edges.extend({pins[n],pins[5]} for n in range(4))
+                else:
+                    edges.extend(({pins[8],pins[1]},{pins[4],pins[1]},{pins[3],pins[5]},{pins[6],pins[7]}))
             elif kind == 'S':
                 edges.extend({a,b} for _,a,b,_ in switch_contacts(p))
             elif kind == 'F':

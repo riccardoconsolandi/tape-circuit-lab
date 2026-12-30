@@ -1,6 +1,8 @@
 /// Types a part can take from the inspector, and what each terminal is for.
 library;
 
+import 'design_system/pin_names.dart';
+
 /// Role of each terminal of a connector or microphone, in terminal order.
 /// XLR: 1 shield, 2 hot, 3 cold. Jacks: tip hot, ring cold, sleeve shield.
 const _connectors = <String, List<String>>{
@@ -12,7 +14,15 @@ const _connectors = <String, List<String>>{
   'xlr3': ['shield', 'hot', 'cold'],
   'rca': ['hot', 'shield'],
 };
-const _switches = {'spst': 2, 'spdt': 3, 'dpdt': 6, '3pdt': 9};
+const _switches = {
+  'spst': 2,
+  'spdt': 3,
+  'dpdt': 6,
+  '3pdt': 9,
+  'rotary4': 5,
+  'rotary6': 7,
+  'rotary12': 13,
+};
 const connectorTypes = [
   'ts',
   'trs',
@@ -22,7 +32,15 @@ const connectorTypes = [
   'xlr3',
   'rca',
 ];
-const switchTypes = ['spst', 'spdt', 'dpdt', '3pdt'];
+const switchTypes = [
+  'spst',
+  'spdt',
+  'dpdt',
+  '3pdt',
+  'rotary4',
+  'rotary6',
+  'rotary12',
+];
 
 /// Internal resistance given to a meter when its type is chosen.
 const meterTypes = <String, num>{'voltmeter': 1e7, 'ammeter': .1, 'vu': 7500};
@@ -47,10 +65,24 @@ List<String> terminalRoles(String kind, Object? model) => switch (kind) {
   _ => const ['hot', 'shield'],
 };
 
+/// What a switch shows as its position, and the value that moves it on. A
+/// selector counts its contacts from 1 and goes round.
+(String, num) switchPosition(Map part) {
+  final at = (part['position'] ?? 0) as num;
+  final model = '${part['model'] ?? ''}';
+  if (!model.startsWith('rotary')) {
+    return at >= .5 ? ('1', 0) : ('0', 1);
+  }
+  final ways = int.parse(model.substring(6));
+  final chosen = (at * (ways - 1)).round();
+  return ('${chosen + 1}', ((chosen + 1) % ways) / (ways - 1));
+}
+
 /// Terminals of a newly placed part.
 int terminalCount(String kind, [Object? model]) => switch (kind) {
   'A' => 8,
   'H' => 9,
+  'W' => model == 'that2180' ? 8 : 18,
   'F' => 4,
   'S' => _switches['$model'] ?? 2,
   'K' || 'G' => terminalRoles(kind, model).length,
@@ -71,7 +103,7 @@ Map<String, dynamic> retype(
   if (kind == 'N') fields['value'] = meterTypes[model];
   if (kind == 'Y') fields['watts'] = entry?['watts'];
   if (!'SKG'.contains(kind)) return fields;
-  const keys = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i'];
+  const keys = terminalKeys;
   final prior = [
     for (final key in keys)
       if (part[key] != null) part[key],

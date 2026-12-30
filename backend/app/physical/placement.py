@@ -50,6 +50,10 @@ def refusal(p, pkg, kind):
     """Why this package cannot be mounted, and which verified ones fit the part."""
     if kind == 'turretboard' and pkg['compatible'] and kind not in pkg['compatible']:
         return f'{p.id}: more than three leads do not fit between turrets. Mount this part on a perfboard'
+    if p.id[0] == 'U':
+        return (f"{p.id}: unavailable or incompatible package {pkg['package_id']}. "
+                'No verified physical package exists for this ideal op amp without supply pins, '
+                'so it can only be simulated. To build a board, use the dual op amp A with model tl072.')
     choices = []
     for key in CATALOG:
         try:

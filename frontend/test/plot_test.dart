@@ -91,7 +91,7 @@ void main() {
         },
     ];
     final svg = schematicSvg(parts, '');
-    expect(svg, contains('M0 -60 0 -13 -8 -5'));
+    expect(svg, contains('M0 -40 0 -13 -8 -5'));
     expect(svg, contains('M-20 -30 24 0 -20 30 -20 -30'));
     expect(svg, isNot(contains('NaN')));
   });
@@ -226,14 +226,14 @@ void main() {
     // Collector, drain and plate above; control on the left; emitter below.
     for (final id in ['Q1', 'J1', 'M1', 'T1']) {
       final p = part(id);
-      expect(pin(p, 'a'), const Offset(200, 140), reason: id);
-      expect(pin(p, 'b'), const Offset(140, 200), reason: id);
-      expect(pin(p, 'c'), const Offset(200, 260), reason: id);
+      expect(pin(p, 'a'), const Offset(200, 160), reason: id);
+      expect(pin(p, 'b'), const Offset(160, 200), reason: id);
+      expect(pin(p, 'c'), const Offset(200, 240), reason: id);
     }
     final amp = part('U1');
-    expect(pin(amp, 'a'), const Offset(140, 220)); // non-inverting input
-    expect(pin(amp, 'b'), const Offset(140, 180)); // inverting input
-    expect(pin(amp, 'c'), const Offset(260, 200)); // output
+    expect(pin(amp, 'a'), const Offset(160, 220)); // non-inverting input
+    expect(pin(amp, 'b'), const Offset(160, 180)); // inverting input
+    expect(pin(amp, 'c'), const Offset(240, 200)); // output
     String svg(String id, String model) => schematicSvg([part(id, model)], '');
     // The arrow leaves the emitter of an NPN and enters the emitter of a PNP.
     expect(svg('Q1', '2n3904'), contains('M-6 11 0 13 -2 7'));

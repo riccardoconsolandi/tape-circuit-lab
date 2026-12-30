@@ -11,7 +11,7 @@ from pydantic import BaseModel, ConfigDict, Field, TypeAdapter
 class Panel(BaseModel):
     model_config = ConfigDict(extra='forbid', allow_inf_nan=False)
     component: str = Field(pattern=r'^[A-Z][1-9][0-9]{0,5}$')
-    terminal: str = Field(pattern=r'^[a-i]$')
+    terminal: str = Field(pattern=r'^[a-r]$')
     x: float = Field(ge=0, le=10000)
     y: float = Field(ge=0, le=10000)
     width: float = Field(ge=160, le=640)

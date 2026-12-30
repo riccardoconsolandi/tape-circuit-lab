@@ -61,6 +61,10 @@ Limits: ideal op amps, tubes and transformers make no noise in their models, and
 
 The parts list is grouped by purpose and has ready-made Zener, red LED, Schottky, germanium, rectifier, varicap, PNP and comparator entries. **Type** in the inspector offers the other diode models. Their parameters are illustrative and describe no commercial part. The comparator is the powered dual op amp used without feedback.
 
+## Integrated circuits and selectors
+
+The palette also holds the TL072, the THAT 2180 voltage controlled amplifier, the LM3914 LED bar driver and a rotary selector with 4, 6 or 12 ways (choose the number in the right column). Their models follow typical datasheet figures and are approximations; see [the component library](COMPONENT_LIBRARY.md).
+
 ## Speakers, microphones and connectors
 
 Pick the part in the palette, then use **Type** in the inspector to choose a model. For a driver or capsule that is not listed, edit Model with the numbers of its datasheet; the formats are in [COMPONENT_LIBRARY.md](COMPONENT_LIBRARY.md).
@@ -144,7 +148,7 @@ Open **Signal Lab**. Set sine frequency, peak voltage, offset and settling cycle
 
 For a WAV, **Source resistance** puts a resistor between the signal and the circuit; 0 is an ideal source. **Oversampling** sets how many points are computed for each sample: 2×, 4× or 8×. More points reduce aliasing from distortion and take longer; at 8× a segment holds up to 24,000 samples. **Output sample rate** is the rate of the resulting WAV, filtered against aliasing.
 
-Choose mix, left or right, a starting frame and up to 48,000 frames. The full length takes about 20 seconds of calculation on an Apple Silicon Mac, half of it about 5; the run can be cancelled. **Load & simulate** accepts a WAV up to 5 MB with one or two channels, 8–192 kHz. The peak setting converts a digital full-scale sample to volts. Start with examples/calibration.wav on the rc circuit. The signal replaces the first voltage source. The offline render can take several seconds.
+Choose mix, left or right, a starting frame and up to 48,000 frames. The full length takes about 20 seconds of calculation on an Apple Silicon Mac, half of it about 5; the run can be cancelled. **Load & simulate** accepts a WAV up to 5 MB with one or two channels, 8–192 kHz. The peak setting converts a digital full-scale sample to volts. Start with examples/calibration.wav on the rc circuit. The signal replaces the chosen source; when none is chosen, a microphone, then a source left at 0 V, then one that does not feed a supply rail. The offline render can take several seconds.
 
 A and B start dry and wet playback with a common gain. Begin with low volume. Pause, Resume, Stop, Loop and the slider control the player. Wet WAV is 24-bit listening audio. Remove wet DC applies to the next render. **Raw volts WAV** stores floating-point voltages including DC and can exceed digital full scale. Use it for measurement, never directly for monitoring. CSV and plots retain the electrical values.
 
@@ -194,7 +198,7 @@ Exports normally open the macOS save panel. Two ways avoid it:
 Two more settings choose the simulator. Set them before `./Start.command`:
 
 - `TAPE_NGSPICE`: absolute path of the ngspice to use instead of the first one on `PATH`. A wrong path is reported as "ngspice unavailable"; no other copy is used in its place.
-- `TAPE_NGSPICE_SECONDS`: time limit of each ngspice run, 1 to 3600 seconds. Without it a run stops after 15 seconds, a WAV after 60 seconds for each unit of oversampling.
+- `TAPE_NGSPICE_SECONDS`: time limit of each ngspice run, 1 to 3600 seconds. Without it a run stops after 15 seconds, a WAV after 60 seconds for each unit of oversampling; large circuits get up to eight times longer.
 
 The local service writes one line per change or simulation to `logs/tape.log` in the project folder (`TAPE_DATA`), at most four files of 1 MB. A line holds the operation, its outcome, its duration and identifiers, never a circuit, a netlist, a name you typed or a credential, so the file can be sent with a fault report.
 

@@ -6,6 +6,7 @@ with measurements of the real part, which none of these models has had, so
 nothing here is ever level 3.
 """
 from .audio_parts import LIBRARY
+from .ics import CATALOG
 from .models import DC, GENERIC
 
 
@@ -17,6 +18,7 @@ def catalog_levels():
             documented = entry.get('status') == 'datasheet' and entry.get('source')
             levels[name] = 2 if documented else 1
     levels.update({name: 2 for name in DC})
+    levels.update({name: entry['level'] for name, entry in CATALOG.items()})
     return levels
 
 

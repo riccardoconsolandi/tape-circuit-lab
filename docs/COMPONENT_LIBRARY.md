@@ -62,6 +62,21 @@ positive plate bias and nonpositive grid bias. It omits grid current,
 capacitance, heater effects and reverse operation. Its constants define a
 teaching exercise. No commercial tube is implied.
 
+## Integrated circuits and selectors
+
+These models are written for this program from typical datasheet figures. They are not vendor SPICE models and were not compared with measurements of real parts.
+
+| Name | Part id | Terminals a, b, c, … | What it reproduces | What it leaves out |
+| --- | --- | --- | --- | --- |
+| `tl072` | `A`, value is the gain field of the dual op amp | OUT1, -IN1, +IN1, V-, +IN2, -IN2, OUT2, V+ | gain, 5.25 MHz GBW, 20 V/µs slew, 26 mA limit, output swing, voltage noise, supply current | offset, input current, common mode limits, phase reversal |
+| `that2180` | `W`, value 1 | IN, EC+, EC-, SYM, V-, GND, V+, OUT | 6.1 mV/dB control law, current input and output, 2.4 mA limit, output noise | distortion, symmetry trim (SYM), temperature |
+| `lm3914` | `W`, value 1 | LED1, V-, V+, RLO, SIG, RHI, REF OUT, REF ADJ, MODE, LED10 … LED2 | 1.28 V reference, ten step divider, LED current, bar or dot mode | cascading, overlap between LEDs |
+| `rotary4`, `rotary6`, `rotary12` | `S` | common, then the ways | one closed way, chosen by `position` from 0 to 1 | contact bounce, make before break |
+
+- The THAT 2180 needs at least 4 V on each side of its ground. On a single 9 V supply it needs a virtual ground at half supply, and about 680 Ω in series with V-.
+- Texas Instruments lists the LM3914 as no longer in production.
+- Sources: [TL07x](https://www.ti.com/lit/gpn/tl072), [THAT 2180](https://thatcorp.com/datashts/THAT_2180-Series_Datasheet.pdf), [LM3914](https://www.ti.com/lit/gpn/lm3914).
+
 ## Model provenance and import
 
 Blank models select the first standard primitive in each row with ngspice 47

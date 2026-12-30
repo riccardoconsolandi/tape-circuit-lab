@@ -320,6 +320,9 @@ def test_a_real_mcp_client_reaches_every_named_operation(tmp_path, monkeypatch):
             await call('add_source', id='V1', positive='vin', negative='0', value=1)
             await call('add_component', part={'id': 'R1', 'a': 'vin', 'b': 'out', 'value': '10k'})
             await call('add_component', part={'id': 'C1', 'a': 'out', 'b': '0', 'value': '100n'})
+            await call('set_area', name='Filtro', parts=['R1', 'C1'])
+            await call('list_areas')
+            await call('remove_area', name='Filtro')
             await call('add_component', part={'id': 'D1', 'a': 'out', 'b': '0', 'value': 1})
             await call('replace_component', id='D1', part={'id': 'D2', 'a': 'out', 'b': '0', 'value': 1})
             await call('import_spice_model', id='D2', text='.model prova D(IS=2n)', name='prova',

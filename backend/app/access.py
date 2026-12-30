@@ -25,7 +25,7 @@ from .agent_api import READ as AGENT_READ, WRITE as AGENT_WRITE
 
 READ_OPS = frozenset(
     'health library schema state list history compare_revisions read_models job cancel get_audio validate check netlist '
-    'simulate start export get_presentation'.split()) | AGENT_READ
+    'simulate start export get_presentation set_agent_activity'.split()) | AGENT_READ
 WRITE_OPS = frozenset(
     'replace create value transaction example save open undo redo recover import '
     'import_netlist auto_layout apply_layout attach_audio clear_audio '
@@ -40,6 +40,12 @@ READ_TOOLS = frozenset(
     'get_component_pinout get_power_consumption get_component_dissipation '
     'simulate_physical'.split())
 MODES = ('read', 'edit')
+# The service only sees requests, never a client that is thinking between two of
+# them. A client can say when it starts and ends; without that, a short quiet time
+# after its last request stands in. The long one only guards against a client that
+# vanishes without saying it has finished.
+QUIET_SECONDS = 45
+DECLARED_SECONDS = 600
 # What the activity list may copy from a request: short identifiers, never free text.
 NAME = re.compile(r'[A-Za-z0-9_+.-]{1,48}')
 SECRET = re.compile(r'Bearer\s+\S+|[0-9a-fA-F]{32,}|[A-Za-z0-9+/=_-]{40,}')
@@ -81,6 +87,8 @@ def _changes(before, after):
              + [f'~{k}' for k in new if k in old and new[k] != old[k]])
     found += [k for k, v in after['layouts'].items() if before.layouts.get(k) != v]
     if not found:
+        if [a.model_dump() for a in before.areas] != after.get('areas', []):
+            return 'areas'
         audio = before.audio.digest if before.audio else None
         if audio != (after['audio'] or {}).get('digest'):
             found = ['audio']
@@ -147,6 +155,23 @@ class ExternalAccess:
         self.calls = 0
         self.recent = []
         self.jobs = set()
+        self.clock = time.monotonic
+        self.forget_activity()
+
+    def forget_activity(self):
+        self.running = 0  # requests being served now
+        self.declared = False
+        self.until = 0.0
+
+    def declare(self, working):
+        if type(working) is not bool:
+            raise ValueError('working must be true or false')
+        self.declared = working
+        self.until = self.clock() + DECLARED_SECONDS if working else 0.0
+
+    def working(self, job_running=False):
+        """Whether an external client is still at work, for the editor's indicator."""
+        return self.enabled and (job_running or self.running > 0 or self.clock() < self.until)
 
     @property
     def enabled(self):
@@ -180,6 +205,7 @@ class ExternalAccess:
                 json.dump(dict(port=port, token=token), stream)
         self.token, self.mode = token, mode
         self.calls, self.recent = 0, []
+        self.forget_activity()
 
     def withdraw(self):
         """Revoke first, then remove the published file."""
@@ -196,6 +222,8 @@ class ExternalAccess:
 
     def record(self, op, status, revision, detail=''):
         self.calls += 1
+        if op != 'set_agent_activity':
+            self.until = self.clock() + (DECLARED_SECONDS if self.declared else QUIET_SECONDS)
         self.recent = [dict(operation=op, status=status, revision=revision, detail=detail,
                             time=int(time.time()))] + self.recent[:19]
 

@@ -137,19 +137,19 @@ void main() {
         }
       }
       await tap('GND');
-      await click(100, 240);
+      await click(100, 220);
       await changed();
-      await click(500, 240);
+      await click(500, 220);
       await changed();
       await tap('Wire');
-      await click(100, 120);
-      await click(240, 180);
+      await click(100, 140);
+      await click(260, 180);
       await changed();
-      await click(360, 180);
-      await click(500, 120);
+      await click(340, 180);
+      await click(500, 140);
       await changed();
       await tap('Select');
-      await click(500, 120);
+      await click(500, 140);
       Future<void> measure(double r) async {
         await tap('AC');
         await wait('1201 samples');

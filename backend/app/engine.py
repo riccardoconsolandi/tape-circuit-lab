@@ -7,6 +7,7 @@ import hashlib
 import math
 import os
 import pathlib
+import re
 import shutil
 import subprocess
 import tempfile
@@ -208,6 +209,13 @@ def time_limit(seconds):
     return int(chosen) if chosen.isdecimal() and 1 <= int(chosen) <= 3600 else seconds
 
 
+def patience(source):
+    """How many times the usual limit a deck gets: large circuits are slower, not stuck."""
+    lines = source.split('\n.control', 1)[0].splitlines()[1:]
+    elements = sum(1 for line in lines if line[:1].isalpha())
+    return min(8, max(1, elements//40))
+
+
 def run_deck(source, cancel=None, seconds=15, row_limit=250000):
     """Run one generated deck and record how it ended, without its content."""
     begin, outcome, rows = time.monotonic(), 'failed', []
@@ -225,9 +233,52 @@ def run_deck(source, cancel=None, seconds=15, row_limit=250000):
             deck=hashlib.sha256(source.encode()).hexdigest()[:16])
 
 
+# Solver aids tried, in this order, when ngspice cannot solve the DC operating point directly.
+# They add 0.1 nS across the junctions and, last, 1 TOhm from every node to ground.
+SOLVER_AIDS = ('gmin=1e-10', 'rshunt=1e12', 'gmin=1e-9 rshunt=1e11')
+
+
 def _run_deck(source, cancel, seconds, row_limit):
+    """Run a deck, and never hand back a bias point that ngspice only approximated.
+
+    When every DC method fails ngspice 47 starts a short "transient op" and reports
+    wherever it stopped: capacitors still charging, a result that looks valid and is not.
+    """
+    try:
+        rows, log = _solve(source, cancel, seconds, row_limit)
+        failure = None
+    except ValueError as error:
+        if not str(error).startswith('ngspice did not converge'):
+            raise
+        failure = error
+    if failure is None and 'transient op' not in log.lower():
+        return rows, log
+    title, _, rest = source.partition('\n')
+    # A transient starts from that point and then settles by itself; anything else would be wrong.
+    timed = bool(re.search(r'^tran ', source, re.M))
+    settling = (rows, log) if timed and failure is None else None
+    for aid in SOLVER_AIDS:
+        try:
+            helped = _solve(f'{title}\n.options {aid}\n{rest}', cancel, seconds, row_limit)
+        except ValueError as error:
+            if not str(error).startswith('ngspice did not converge'):
+                raise
+            continue
+        if 'transient op' not in helped[1].lower():
+            return helped
+        if timed and settling is None:
+            settling = helped
+    if settling is not None:
+        return settling
+    if failure is not None:
+        raise failure
+    raise ValueError('ngspice did not converge on a DC operating point, so no result is shown. '
+                     'Check ideal parts, feedback loops and floating nodes.')
+
+
+def _solve(source, cancel, seconds, row_limit):
     check_cancel(cancel)
-    seconds = time_limit(seconds)
+    seconds = time_limit(seconds*patience(source))
     binary = simulator()
     if not binary:
         raise ValueError('ngspice unavailable')

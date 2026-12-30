@@ -9,6 +9,7 @@ import 'design_system/backend_messages.dart';
 import 'design_system/dialog.dart';
 import 'design_system/error_text.dart';
 import 'design_system/si.dart';
+import 'design_system/signal_sources.dart';
 import 'l10n/app_localizations.dart';
 import 'signal_preview.dart';
 
@@ -128,8 +129,8 @@ class SignalLabDialog extends StatefulWidget {
 
 class _SignalLabDialogState extends State<SignalLabDialog> {
   late final sources = [
-    for (final p in widget.circuit['parts'])
-      if (p['id'].startsWith('V') || p['id'].startsWith('G')) p['id'] as String,
+    for (final p in signalFirst(widget.circuit['parts']))
+      if (!'${p['id']}'.startsWith('I')) p['id'] as String,
   ];
   late String? source = sources.contains(widget.audioOptions?['source'])
       ? widget.audioOptions!['source']

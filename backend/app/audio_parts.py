@@ -5,6 +5,7 @@ numbers of the named devices come from the source recorded in audio.json.
 """
 import json
 import math
+import re
 from pathlib import Path
 
 LIBRARY = json.loads(Path(__file__).with_name('audio.json').read_text())
@@ -115,10 +116,23 @@ def rest(part):
     return 0. if part.id[0] == 'G' else part.value
 
 
+SUPPLY_NETS = re.compile(r'(vcc|vdd|vee|vss|vbat|vbb|bplus|hv|[+-]?\d+v\d*)', re.IGNORECASE)
+
+
 def default_drive(parts):
-    """The sound at a microphone, otherwise the first source of the list."""
+    """The source that carries the signal when none is chosen.
+
+    The sound at a microphone first, then a source left at 0 V, then one that does
+    not feed a supply rail, and only then the first of the list.
+    """
     sources = [p for p in parts if p.id[0] in 'VIG']
-    return next((p for p in sources if p.id[0] == 'G'), sources[0] if sources else None)
+    for wanted in (lambda p: p.id[0] == 'G',
+                   lambda p: p.value == 0,
+                   lambda p: not any(SUPPLY_NETS.fullmatch(net) for net in (p.a, p.b))):
+        found = next((p for p in sources if wanted(p)), None)
+        if found is not None:
+            return found
+    return sources[0] if sources else None
 
 
 def component(part):

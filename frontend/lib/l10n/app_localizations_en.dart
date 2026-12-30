@@ -123,6 +123,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Potentiometer\nAn adjustable resistive divider. Under load, the output depends on both resistance and the connected circuit.';
 
   @override
+  String get guideW =>
+      'LM3914 LED bar driver\nTen LEDs light in equal voltage steps, as a bar or a single dot. TI no longer makes it: check where you can get one.';
+
+  @override
   String get guideU =>
       'Operational amplifier\nAmplifies differential input voltage, often with feedback. Ideal models omit limitations such as supply rails, bandwidth and output current.';
 
@@ -1394,7 +1398,70 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cutLayer => 'cut plan';
 
   @override
+  String get areaSection => 'Areas';
+
+  @override
+  String get areaTitle => 'Area of the schematic';
+
+  @override
+  String get areaNew => 'New area';
+
+  @override
+  String get areaEdit => 'Edit';
+
+  @override
+  String get areaDelete => 'Delete';
+
+  @override
+  String get areaFit => 'Fit to selection';
+
+  @override
+  String get areaName => 'Name';
+
+  @override
+  String get areaColour => 'Colour';
+
+  @override
+  String get areaBorder => 'Border';
+
+  @override
+  String get areaSave => 'Save';
+
+  @override
+  String get areaBlue => 'Blue';
+
+  @override
+  String get areaGreen => 'Green';
+
+  @override
+  String get areaViolet => 'Violet';
+
+  @override
+  String get areaPink => 'Pink';
+
+  @override
+  String get areaAmber => 'Amber';
+
+  @override
+  String get areaRed => 'Red';
+
+  @override
+  String get areaGrey => 'Grey';
+
+  @override
+  String get areaThin => 'Thin';
+
+  @override
+  String get areaThick => 'Thick';
+
+  @override
+  String get areaDashed => 'Dashed';
+
+  @override
   String get accessMenu => 'External access';
+
+  @override
+  String get accessWorking => 'The AI is still working';
 
   @override
   String get accessTitle => 'External access for AI and MCP clients';
@@ -2460,6 +2527,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get variantPnp => 'Generic PNP';
+
+  @override
+  String get variantRotary => 'Rotary selector';
 
   @override
   String get variantComparator => 'Comparator (dual op amp, open loop)';

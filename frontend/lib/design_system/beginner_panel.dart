@@ -1,3 +1,4 @@
+import 'pin_names.dart';
 import 'package:material_ui/material_ui.dart';
 import '../l10n/app_localizations.dart';
 import 'component_guides.dart';
@@ -65,7 +66,7 @@ class BeginnerPanel extends StatelessWidget {
 
   Widget _connections(AppLocalizations l) {
     final children = <Widget>[];
-    const keys = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i'];
+    const keys = terminalKeys;
     for (final key in keys) {
       final node = part![key];
       if (node == null) continue;

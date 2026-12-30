@@ -1,7 +1,7 @@
 """Atomic edits shared between local UI and MCP. No SPICE text execution."""
 from typing import Literal
 from pydantic import StrictFloat, BaseModel, ConfigDict, Field
-from .core import Circuit, Part
+from .core import PINS, Circuit, Part
 
 
 class Edit(BaseModel):
@@ -13,9 +13,9 @@ class Edit(BaseModel):
     value: StrictFloat | str | None = None
     old: str | None = None
     new: str | None = None
-    pin: Literal['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i'] = 'a'
+    pin: Literal[tuple(PINS)] = 'a'
     other: str | None = None
-    terminal: Literal['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i'] = 'a'
+    terminal: Literal[tuple(PINS)] = 'a'
 
 
 def free_spot(parts):
@@ -60,7 +60,7 @@ class Transaction(BaseModel):
                     raise ValueError('Invalid net or terminal')
                 found = False
                 for part in parts.values():
-                    for pin in 'abcdefghi':
+                    for pin in PINS:
                         if part.get(pin) == old:
                             part[pin] = new
                             found = True

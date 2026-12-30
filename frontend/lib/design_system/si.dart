@@ -47,7 +47,7 @@ String partValue(Map? p) {
       if (value is num && value != 1) '×${siValue(value, '')}',
     ].join(' ');
   }
-  if (name.isNotEmpty && 'ASKHFYGN'.contains(id.isEmpty ? '-' : id[0])) {
+  if (name.isNotEmpty && 'ASKHFYGNW'.contains(id.isEmpty ? '-' : id[0])) {
     return name;
   }
   return siValue(value, unitOf(id));

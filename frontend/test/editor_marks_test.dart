@@ -97,7 +97,7 @@ void main() {
       r('R2', 400, 300, 'n1', '0'),
     ]);
     await take(t, 'VCC');
-    await click(t, 140, 200);
+    await click(t, 160, 200);
     expect(circuit['parts'][0]['a'], 'vcc');
     expect(circuit['parts'][1]['a'], 'vcc');
     await click(t, 460, 300);
@@ -110,11 +110,11 @@ void main() {
   ) async {
     await start(t, [r('R1', 200, 200, 'n1', 'n2')]);
     await take(t, 'TP');
-    await click(t, 140, 200);
+    await click(t, 160, 200);
     expect(circuit['parts'][0]['probes'], 'a');
-    await click(t, 260, 200);
+    await click(t, 240, 200);
     expect(circuit['parts'][0]['probes'], 'ab');
-    await click(t, 140, 200);
+    await click(t, 160, 200);
     expect(circuit['parts'][0]['probes'], 'b');
     await stop(t);
   });
@@ -221,14 +221,14 @@ void main() {
     final parts = [
       {...r('R1', 200, 200, 'vcc', 'out'), 'probes': 'b'},
     ];
-    expect(supplySymbols(parts), [const Offset(140, 200)]);
-    expect(testPoints(parts), [('TP1', const Offset(260, 200))]);
+    expect(supplySymbols(parts), [const Offset(160, 200)]);
+    expect(testPoints(parts), [('TP1', const Offset(240, 200))]);
     final svg = schematicSvg(parts, '', [
       {'x': 100, 'y': 300, 'text': 'Bias <point>'},
     ]);
     expect(svg, contains('TP1'));
     expect(svg, contains('Bias &lt;point&gt;'));
-    expect(svg, contains('M140.0 200.0 v-22'));
+    expect(svg, contains('M160.0 200.0 v-22'));
   });
 
   test('the exported drawing is cut to the circuit and keeps sheet sizes', () {

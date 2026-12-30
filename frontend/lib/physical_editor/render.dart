@@ -648,7 +648,7 @@ class PhysicalPainter extends CustomPainter {
         Rect.fromLTRB(-half * .73, half * .37, half * .73, half * .75),
         paint..color = const Color(0xff505864),
       );
-    } else if (type == 'to-220' || type == 'dip') {
+    } else if (type == 'to-220' || type == 'dip' || type == 'sip') {
       box(black);
       if (type == 'to-220') {
         c.drawRect(

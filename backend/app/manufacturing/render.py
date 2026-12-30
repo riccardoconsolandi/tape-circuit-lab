@@ -76,7 +76,7 @@ def scene(b, layer, words=Words()):
                           'end' if not mirrored else 'start'))
     # Names are drawn last, so wires and solder never hide them.
     # All chips go under all names, so a chip never hides the neighbouring name.
-    chips, labels = [], []
+    chips, labels, wire_ends, taken = [], [], [], []
     if layer in ('components', 'solder'):
         for ref, pl in sorted(b['placements'].items()):
             ordered = [(pin, at(pl['pins'][pin])) for pin in pl['pin_order']
@@ -98,14 +98,13 @@ def scene(b, layer, words=Words()):
             for index,(pin,(x,y)) in enumerate(ordered,1):
                 prims.append(('circle', x, y, pitch * .24, BASE['pin'] if layer == 'components'
                               else BASE['solder'], BASE['ink'], .15))
-                if layer == 'components' and (pl['external'] or len(ordered)>3):
-                    # External footprints mark per-terminal wire ends only. DIP
-                    # pin numbering conveys orientation even after rotation.
-                    external=pl['external']
-                    label=f'{ref}.{index}' if external else str(index)
-                    labels.append(('text', x+pitch*.28, y+pitch*.38, label, 1.3,
-                                  BASE['paper'] if external else BASE['ink'], 'start'))
-                    if not external and index==1:
+                if layer == 'components' and pl['external']:
+                    # External footprints mark per-terminal wire ends only.
+                    wire_ends.append((f'{ref}.{index}', x, y))
+                elif layer == 'components' and len(ordered)>3:
+                    # DIP pin numbering conveys orientation even after rotation.
+                    labels.append(('text', x+pitch*.28, y+pitch*.38, str(index), 1.3, BASE['ink'], 'start'))
+                    if index==1:
                         prims.append(('circle',x,y,pitch*.11,BASE['ink'],None,0))
                 elif layer == 'components' and (name := lead_name(ref, pl, pin)):
                     # Beside the body: the part name covers its middle lead.
@@ -134,6 +133,14 @@ def scene(b, layer, words=Words()):
                       ('line', cx - r, cy + r, cx + r, cy - r, BASE['cut'], .6)]
             if layer == 'cuts':
                 prims.append(('text', cx + r + .6, cy + .6, f'{a}|{z}', 1.6, BASE['paper'], 'start'))
+    # Placed after every body and terminal is known, so no name covers another.
+    for p in prims:
+        if p[0] == 'rect' and p[5] == BASE['body']:
+            taken.append((p[1], p[2], p[1] + p[3], p[2] + p[4]))
+        elif p[0] == 'circle' and p[4] == BASE['pin']:
+            taken.append((p[1] - p[3], p[2] - p[3], p[1] + p[3], p[2] + p[3]))
+    for text, x, y in wire_ends:
+        labels.append(free_label(text, x, y, pitch, taken, width + 2 * margin))
     prims += chips + labels
     if mirrored:
         prims.append(('text', margin, margin + height + 4.5, words('VIEWED FROM THE COPPER SIDE (MIRRORED)'), 1.9,
@@ -141,6 +148,26 @@ def scene(b, layer, words=Words()):
     bar_y = margin + height + 9
     prims += scale_bar(margin, bar_y, words('10 mm bar, pitch {pitch} mm', pitch=f'{pitch:g}'))
     return max(width + 2 * margin, 60.0), height + 2 * margin + 12, prims
+
+
+def free_label(text, x, y, pitch, taken, limit):
+    """The name of a wire end beside its hole, on the first spot nothing else uses."""
+    size = 1.3
+    wide = len(text) * 1.02  # the pixel letters of the PNG are the widest of the three formats
+    right, left = x + pitch * .28, x - pitch * .28 - wide
+    near = [y + pitch * .38, y - pitch * .3]
+    far = [y + pitch * (step + .38) for step in (1, -1, 2, -2, 3, -3, 4, -4)]
+    spots = [(cx, base) for base in near + far for cx in (right, left, x - wide / 2)]
+    for cx, base in spots:
+        area = (cx, base - size, cx + wide, base + .1)
+        if cx >= 0 and cx + wide <= limit and area[1] >= 0 and not any(
+                area[0] < o[2] and o[0] < area[2] and area[1] < o[3] and o[1] < area[3] for o in taken):
+            break
+    else:
+        cx, base = spots[0]
+        area = (cx, base - size, cx + wide, base + .1)
+    taken.append(area)
+    return ('text', cx, base, text, size, BASE['paper'], 'start')
 
 
 def lead_name(ref, placement, terminal):

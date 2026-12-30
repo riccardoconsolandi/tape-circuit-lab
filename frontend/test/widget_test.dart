@@ -6,9 +6,9 @@ import 'package:tape_circuit_lab/main.dart';
 void main() {
   test('terminal rotation', () {
     final p = {'x': 120, 'y': 100, 'vertical': false};
-    expect(pin(p, 'a'), const Offset(60, 100));
+    expect(pin(p, 'a'), const Offset(80, 100));
     p['vertical'] = true;
-    expect(pin(p, 'a'), const Offset(120, 40));
+    expect(pin(p, 'a'), const Offset(120, 60));
   });
 
   test(
@@ -22,10 +22,10 @@ void main() {
         'c': 'out',
       };
       for (final (i, expected) in [
-        const Offset(120, 160),
-        const Offset(60, 100),
-        const Offset(120, 40),
-        const Offset(180, 100),
+        const Offset(120, 140),
+        const Offset(80, 100),
+        const Offset(120, 60),
+        const Offset(160, 100),
       ].indexed) {
         p['vertical'] = i.isOdd;
         p['reversed'] = i >= 2;

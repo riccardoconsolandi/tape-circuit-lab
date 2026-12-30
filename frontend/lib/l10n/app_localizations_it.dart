@@ -123,6 +123,10 @@ class AppLocalizationsIt extends AppLocalizations {
       'Potenziometro\nUn partitore resistivo regolabile. Con un carico collegato, l’uscita dipende sia dalla resistenza sia dal circuito.';
 
   @override
+  String get guideW =>
+      'LM3914, pilota per barra di LED\nDieci LED si accendono a passi uguali di tensione, a barra o a punto singolo. TI non lo produce più: controlla dove trovarlo.';
+
+  @override
   String get guideU =>
       'Amplificatore operazionale\nAmplifica la differenza tra gli ingressi, spesso con retroazione. I modelli ideali trascurano limiti come alimentazione, banda e corrente d’uscita.';
 
@@ -1402,7 +1406,70 @@ class AppLocalizationsIt extends AppLocalizations {
   String get cutLayer => 'piano di taglio';
 
   @override
+  String get areaSection => 'Aree';
+
+  @override
+  String get areaTitle => 'Area dello schema';
+
+  @override
+  String get areaNew => 'Nuova area';
+
+  @override
+  String get areaEdit => 'Modifica';
+
+  @override
+  String get areaDelete => 'Elimina';
+
+  @override
+  String get areaFit => 'Adatta alla selezione';
+
+  @override
+  String get areaName => 'Nome';
+
+  @override
+  String get areaColour => 'Colore';
+
+  @override
+  String get areaBorder => 'Bordo';
+
+  @override
+  String get areaSave => 'Salva';
+
+  @override
+  String get areaBlue => 'Blu';
+
+  @override
+  String get areaGreen => 'Verde';
+
+  @override
+  String get areaViolet => 'Viola';
+
+  @override
+  String get areaPink => 'Rosa';
+
+  @override
+  String get areaAmber => 'Ambra';
+
+  @override
+  String get areaRed => 'Rosso';
+
+  @override
+  String get areaGrey => 'Grigio';
+
+  @override
+  String get areaThin => 'Sottile';
+
+  @override
+  String get areaThick => 'Spesso';
+
+  @override
+  String get areaDashed => 'Tratteggiato';
+
+  @override
   String get accessMenu => 'Accesso esterno';
+
+  @override
+  String get accessWorking => 'L’AI sta ancora lavorando';
 
   @override
   String get accessTitle => 'Accesso esterno per client AI e MCP';
@@ -2471,6 +2538,9 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get variantPnp => 'PNP generico';
+
+  @override
+  String get variantRotary => 'Selettore rotativo';
 
   @override
   String get variantComparator =>

@@ -149,7 +149,16 @@
            "f",
            "g",
            "h",
-           "i"
+           "i",
+           "j",
+           "k",
+           "l",
+           "m",
+           "n",
+           "o",
+           "p",
+           "q",
+           "r"
           ],
           "title": "Pin",
           "type": "string"
@@ -352,7 +361,16 @@
            "f",
            "g",
            "h",
-           "i"
+           "i",
+           "j",
+           "k",
+           "l",
+           "m",
+           "n",
+           "o",
+           "p",
+           "q",
+           "r"
           ],
           "title": "Pin",
           "type": "string"
@@ -2784,7 +2802,16 @@
            "f",
            "g",
            "h",
-           "i"
+           "i",
+           "j",
+           "k",
+           "l",
+           "m",
+           "n",
+           "o",
+           "p",
+           "q",
+           "r"
           ],
           "title": "Pin",
           "type": "string"
@@ -2803,7 +2830,16 @@
            "f",
            "g",
            "h",
-           "i"
+           "i",
+           "j",
+           "k",
+           "l",
+           "m",
+           "n",
+           "o",
+           "p",
+           "q",
+           "r"
           ],
           "title": "Terminal",
           "type": "string"
@@ -3309,7 +3345,16 @@
            "f",
            "g",
            "h",
-           "i"
+           "i",
+           "j",
+           "k",
+           "l",
+           "m",
+           "n",
+           "o",
+           "p",
+           "q",
+           "r"
           ],
           "title": "Pin",
           "type": "string"
@@ -6192,14 +6237,7 @@
       "application/json": {
        "schema": {
         "type": "object",
-        "properties": {
-         "revision": {
-          "type": "integer"
-         }
-        },
-        "required": [
-         "revision"
-        ]
+        "properties": {}
        }
       }
      }
@@ -7772,6 +7810,90 @@
        "schema": {
         "type": "object",
         "properties": {}
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Result",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Missing or revoked credential, or a request with an Origin header",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Operation not allowed in the current external access mode",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "409": {
+      "description": "The draft changed: read the state again",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "413": {
+      "description": "Request too large",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Invalid input or failed simulation",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/list_areas": {
+   "post": {
+    "operationId": "list_areas",
+    "tags": [
+     "circuits"
+    ],
+    "summary": "Named areas of the drawing, with the parts and nets in each",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "additionalProperties": false,
+        "properties": {},
+        "title": "Nothing",
+        "type": "object"
        }
       }
      }
@@ -9434,6 +9556,103 @@
          "revision"
         ],
         "title": "Command",
+        "type": "object"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Result",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Missing or revoked credential, or a request with an Origin header",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Operation not allowed in the current external access mode",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "409": {
+      "description": "The draft changed: read the state again",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "413": {
+      "description": "Request too large",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Invalid input or failed simulation",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/remove_area": {
+   "post": {
+    "operationId": "remove_area",
+    "tags": [
+     "circuits"
+    ],
+    "summary": "Remove a named area. Its parts stay",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "additionalProperties": false,
+        "properties": {
+         "revision": {
+          "title": "Revision",
+          "type": "integer"
+         },
+         "name": {
+          "title": "Name",
+          "type": "string"
+         }
+        },
+        "required": [
+         "revision",
+         "name"
+        ],
+        "title": "OneArea",
         "type": "object"
        }
       }
@@ -11482,6 +11701,296 @@
          "query"
         ],
         "title": "Search",
+        "type": "object"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Result",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Missing or revoked credential, or a request with an Origin header",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Operation not allowed in the current external access mode",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "409": {
+      "description": "The draft changed: read the state again",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "413": {
+      "description": "Request too large",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Invalid input or failed simulation",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/set_agent_activity": {
+   "post": {
+    "operationId": "set_agent_activity",
+    "tags": [
+     "commands"
+    ],
+    "summary": "Say that an external client starts or ends a task",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "working": {
+          "type": "boolean"
+         }
+        },
+        "required": [
+         "working"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Result",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Missing or revoked credential, or a request with an Origin header",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Operation not allowed in the current external access mode",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "409": {
+      "description": "The draft changed: read the state again",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "413": {
+      "description": "Request too large",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Invalid input or failed simulation",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/set_area": {
+   "post": {
+    "operationId": "set_area",
+    "tags": [
+     "circuits"
+    ],
+    "summary": "Create or change a named area: around the listed parts, or from x, y, width and height",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "additionalProperties": false,
+        "properties": {
+         "revision": {
+          "title": "Revision",
+          "type": "integer"
+         },
+         "name": {
+          "maxLength": 48,
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+         },
+         "parts": {
+          "anyOf": [
+           {
+            "items": {
+             "type": "string"
+            },
+            "minItems": 1,
+            "type": "array"
+           },
+           {
+            "type": "null"
+           }
+          ],
+          "default": null,
+          "title": "Parts"
+         },
+         "x": {
+          "anyOf": [
+           {
+            "type": "integer"
+           },
+           {
+            "type": "null"
+           }
+          ],
+          "default": null,
+          "title": "X"
+         },
+         "y": {
+          "anyOf": [
+           {
+            "type": "integer"
+           },
+           {
+            "type": "null"
+           }
+          ],
+          "default": null,
+          "title": "Y"
+         },
+         "width": {
+          "anyOf": [
+           {
+            "type": "integer"
+           },
+           {
+            "type": "null"
+           }
+          ],
+          "default": null,
+          "title": "Width"
+         },
+         "height": {
+          "anyOf": [
+           {
+            "type": "integer"
+           },
+           {
+            "type": "null"
+           }
+          ],
+          "default": null,
+          "title": "Height"
+         },
+         "color": {
+          "anyOf": [
+           {
+            "type": "string"
+           },
+           {
+            "type": "null"
+           }
+          ],
+          "default": null,
+          "title": "Color"
+         },
+         "border": {
+          "anyOf": [
+           {
+            "type": "string"
+           },
+           {
+            "type": "null"
+           }
+          ],
+          "default": null,
+          "title": "Border"
+         },
+         "rename_to": {
+          "anyOf": [
+           {
+            "maxLength": 48,
+            "minLength": 1,
+            "type": "string"
+           },
+           {
+            "type": "null"
+           }
+          ],
+          "default": null,
+          "title": "Rename To"
+         }
+        },
+        "required": [
+         "revision",
+         "name"
+        ],
+        "title": "SetArea",
         "type": "object"
        }
       }
@@ -13803,6 +14312,75 @@
     "title": "Annotation",
     "type": "object"
    },
+   "Area": {
+    "additionalProperties": false,
+    "description": "A named rectangle that groups part of the drawing. No electrical meaning.",
+    "properties": {
+     "name": {
+      "maxLength": 48,
+      "minLength": 1,
+      "title": "Name",
+      "type": "string"
+     },
+     "x": {
+      "maximum": 100000,
+      "minimum": -100000,
+      "title": "X",
+      "type": "integer"
+     },
+     "y": {
+      "maximum": 100000,
+      "minimum": -100000,
+      "title": "Y",
+      "type": "integer"
+     },
+     "width": {
+      "maximum": 200000,
+      "minimum": 20,
+      "title": "Width",
+      "type": "integer"
+     },
+     "height": {
+      "maximum": 200000,
+      "minimum": 20,
+      "title": "Height",
+      "type": "integer"
+     },
+     "color": {
+      "default": "blue",
+      "enum": [
+       "blue",
+       "green",
+       "violet",
+       "pink",
+       "amber",
+       "red",
+       "grey"
+      ],
+      "title": "Color",
+      "type": "string"
+     },
+     "border": {
+      "default": "thick",
+      "enum": [
+       "thin",
+       "thick",
+       "dashed"
+      ],
+      "title": "Border",
+      "type": "string"
+     }
+    },
+    "required": [
+     "name",
+     "x",
+     "y",
+     "width",
+     "height"
+    ],
+    "title": "Area",
+    "type": "object"
+   },
    "AudioAttachment": {
     "additionalProperties": false,
     "properties": {
@@ -13924,7 +14502,7 @@
     "additionalProperties": false,
     "properties": {
      "id": {
-      "pattern": "^[RCLVIDQJMPUTXASKHFYGN][1-9][0-9]{0,5}$",
+      "pattern": "^[RCLVIDQJMPUTXASKHFYGNW][1-9][0-9]{0,5}$",
       "title": "Id",
       "type": "string"
      },
@@ -14029,6 +14607,123 @@
       "default": null,
       "title": "I"
      },
+     "j": {
+      "anyOf": [
+       {
+        "pattern": "^(0|[a-z][a-z0-9_]{0,30})$",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "J"
+     },
+     "k": {
+      "anyOf": [
+       {
+        "pattern": "^(0|[a-z][a-z0-9_]{0,30})$",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "K"
+     },
+     "l": {
+      "anyOf": [
+       {
+        "pattern": "^(0|[a-z][a-z0-9_]{0,30})$",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "L"
+     },
+     "m": {
+      "anyOf": [
+       {
+        "pattern": "^(0|[a-z][a-z0-9_]{0,30})$",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "M"
+     },
+     "n": {
+      "anyOf": [
+       {
+        "pattern": "^(0|[a-z][a-z0-9_]{0,30})$",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "N"
+     },
+     "o": {
+      "anyOf": [
+       {
+        "pattern": "^(0|[a-z][a-z0-9_]{0,30})$",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "O"
+     },
+     "p": {
+      "anyOf": [
+       {
+        "pattern": "^(0|[a-z][a-z0-9_]{0,30})$",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "P"
+     },
+     "q": {
+      "anyOf": [
+       {
+        "pattern": "^(0|[a-z][a-z0-9_]{0,30})$",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Q"
+     },
+     "r": {
+      "anyOf": [
+       {
+        "pattern": "^(0|[a-z][a-z0-9_]{0,30})$",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "R"
+     },
      "reversed": {
       "default": false,
       "title": "Reversed",
@@ -14113,7 +14808,7 @@
      },
      "probes": {
       "default": "",
-      "pattern": "^[a-i]{0,9}$",
+      "pattern": "^[a-r]{0,18}$",
       "title": "Probes",
       "type": "string"
      },
@@ -14270,6 +14965,14 @@
       "maxItems": 64,
       "title": "Annotations",
       "type": "array"
+     },
+     "areas": {
+      "items": {
+       "$ref": "#/components/schemas/Area"
+      },
+      "maxItems": 32,
+      "title": "Areas",
+      "type": "array"
      }
     },
     "required": [
@@ -14380,7 +15083,16 @@
        "f",
        "g",
        "h",
-       "i"
+       "i",
+       "j",
+       "k",
+       "l",
+       "m",
+       "n",
+       "o",
+       "p",
+       "q",
+       "r"
       ],
       "title": "Pin",
       "type": "string"
@@ -14408,7 +15120,16 @@
        "f",
        "g",
        "h",
-       "i"
+       "i",
+       "j",
+       "k",
+       "l",
+       "m",
+       "n",
+       "o",
+       "p",
+       "q",
+       "r"
       ],
       "title": "Terminal",
       "type": "string"
@@ -14455,7 +15176,16 @@
        "f",
        "g",
        "h",
-       "i"
+       "i",
+       "j",
+       "k",
+       "l",
+       "m",
+       "n",
+       "o",
+       "p",
+       "q",
+       "r"
       ],
       "title": "Pin",
       "type": "string"

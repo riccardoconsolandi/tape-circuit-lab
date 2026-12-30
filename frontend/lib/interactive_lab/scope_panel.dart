@@ -11,6 +11,7 @@ import '../design_system/si.dart';
 import '../design_system/tokens.dart';
 import '../design_system/error_text.dart';
 import '../design_system/backend_messages.dart';
+import '../design_system/signal_sources.dart';
 import '../l10n/app_localizations.dart';
 
 typedef ScopeSend =
@@ -89,13 +90,13 @@ class _ScopePanelState extends State<ScopePanel>
   double drawn = -1;
 
   List<Map> get sources => [
-    for (final p in widget.parts)
-      if (RegExp('^[VG]').hasMatch('${p['id']}') &&
+    for (final p in signalFirst(widget.parts))
+      if (!'${p['id']}'.startsWith('I') &&
           !(widget.hum?['mains'] as Map? ?? const {}).containsKey(p['id']))
-        p as Map,
+        p,
   ];
 
-  /// Like the other analyses: a microphone first, then the first source.
+  /// Like the other analyses: see [signalFirst].
   String? get drive {
     final ids = [for (final p in sources) '${p['id']}'];
     if (ids.contains(source)) return source;

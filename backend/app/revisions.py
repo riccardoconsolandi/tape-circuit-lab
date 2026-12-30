@@ -1,6 +1,6 @@
 """What differs between two stored revisions of the open circuit."""
 PLACE = ('x', 'y', 'vertical', 'reversed')
-SECTIONS = ('notes', 'annotations', 'layouts', 'audio', 'analysis_settings', 'live', 'mains')
+SECTIONS = ('notes', 'annotations', 'areas', 'layouts', 'audio', 'analysis_settings', 'live', 'mains')
 
 
 def compare(before, after):

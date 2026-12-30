@@ -20,6 +20,14 @@ For Claude, `command` is `/bin/sh` with the same two `args`. The app writes that
 - Limit: a process running as the same macOS user can read that user's files and process environment. The switch separates and revokes capabilities. It is not a sandbox against other software of the same user.
 - `--headless` serves a client without the desktop, and there one session credential is used.
 
+## Activity indicator
+
+While external access is on, the **External access** button shows a spinner as long as a client is at work. The service sees requests, not a client that is thinking between them, so a client should call `set_agent_activity` with `{"working": true}` when it starts a task and `{"working": false}` when it finishes. The adapter tells it so in its MCP instructions. It needs no revision and is allowed in *Read only*.
+
+Without the declaration the spinner stays for 45 seconds after the last request, so a longer pause looks like the end. A client that declares the start and disappears is forgotten after 10 minutes without requests. A running job or request always shows. The editor reads the state every 3 seconds.
+
+The spinner is information, not a lock. Both sides can still edit: every edit carries the revision it was based on, and the one that arrives second on the same revision is refused with 409 and has to be made again.
+
 ## Tool calls
 
 The single tool `circuit` receives operation and payload, returning status and data. A successful tool transport may carry a non-200 HTTP status. Check it. Read state to obtain revision, schema to inspect valid parts and transaction edits, and history for recovery.
@@ -88,6 +96,10 @@ Poll `job` with the returned identifier. Compare `now` and `best`: `hum_V` is th
 `undo` restores the previous positions. To keep a part in place, lock it first with the tool `lock_component_position`. To judge positions the client chose with the placement tools, run `hum_board` with `search` false. The search needs *Read only* access, applying it needs *Read and edit*.
 
 For long runs call start with the same payload. Pass the returned job identifier to job or cancel. Simulation responses can be large. On 409 read state again before deciding whether the edit still applies. Flutter receives changes by WebSocket and also refreshes by polling. Every accepted transaction is one undo step.
+
+## Wiring integrated circuits and switches
+
+`list_components` gives the terminals of the named parts in the order of the fields `a`, `b`, `c` and so on. Use `W` with model `that2180` or `lm3914` (value 1), `A` with model `tl072`, and `S` with model `rotary4`, `rotary6` or `rotary12`. The ideal op amp `U` has no supply pins and cannot be mounted on a board.
 
 ## Verification
 

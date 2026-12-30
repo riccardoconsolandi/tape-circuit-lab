@@ -219,3 +219,14 @@ def test_assembly_text_has_no_repeated_hole_or_double_full_stop():
         assert '..' not in step['text']
         if step['kind'] == 'continuity' and len(set(step['holes'])) > 1:
             assert len(step['holes']) == len(set(step['holes']))
+
+
+def test_names_of_neighbouring_wire_ends_do_not_cover_each_other():
+    from app.manufacturing.render import free_label
+    taken, pitch = [], 2.54
+    for text, x, y in [('V1.1', 10., 10.), ('V1.2', 12.54, 10.), ('V2.1', 10., 12.54), ('V2.2', 12.54, 12.54)]:
+        free_label(text, x, y, pitch, taken, 60.)
+    assert len(taken) == 4
+    for i, a in enumerate(taken):
+        for b in taken[i+1:]:
+            assert not (a[0] < b[2] and b[0] < a[2] and a[1] < b[3] and b[1] < a[3]), (a, b)

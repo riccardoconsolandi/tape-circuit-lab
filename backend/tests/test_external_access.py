@@ -187,3 +187,52 @@ def test_client_settings_are_the_same_on_every_mac(client, tmp_path, monkeypatch
     assert launcher.stat().st_mode & 0o777 == 0o700
     assert token not in text and main.token not in text
     assert shlex.split(text.splitlines()[-1]) == ['exec', "/Some Place/It's here/Start.command", '--mcp']
+
+
+def working(client):
+    return post(client, 'state').json()['assistant_working']
+
+
+def test_activity_follows_requests_and_the_declaration(client, monkeypatch):
+    now = [1000.]
+    monkeypatch.setattr(main.access, 'clock', lambda: now[0])
+    _, token = turn_on(client, 'read')
+    assert working(client) is False
+    # A request alone holds the indicator for the quiet time.
+    post(client, 'state', token=token)
+    now[0] += access_module.QUIET_SECONDS - 1
+    assert working(client) is True
+    now[0] += 2
+    assert working(client) is False
+    # A declared task survives a long pause, until the client says it is done.
+    assert post(client, 'set_agent_activity', token=token, working=True).status_code == 200
+    now[0] += access_module.DECLARED_SECONDS - 1
+    assert working(client) is True
+    assert post(client, 'set_agent_activity', token=token, working=False).status_code == 200
+    assert working(client) is False
+    assert post(client, 'set_agent_activity', token=token, working='yes').status_code == 422
+    # A client that vanishes is forgotten, and switching access off clears it at once.
+    post(client, 'set_agent_activity', token=token, working=True)
+    now[0] += access_module.DECLARED_SECONDS + 1
+    assert working(client) is False
+    post(client, 'set_agent_activity', token=token, working=True)
+    post(client, 'external_access', action='disable')
+    assert working(client) is False
+
+
+def test_second_edit_on_one_revision_is_refused_not_overwritten(client):
+    _, token = turn_on(client)
+    assert post(client, 'value', token=token, revision=0, id='R1', value=20000).status_code == 200
+    assert post(client, 'value', revision=0, id='C1', value=1e-6).status_code == 409
+    parts = {p['id']: p['value'] for p in post(client, 'state').json()['circuit']['parts']}
+    assert parts['R1'] == 20000 and parts['C1'] == 1e-7
+
+
+def test_presentation_is_read_without_a_revision(client):
+    _, token = turn_on(client, 'read')
+    assert post(client, 'get_presentation', token=token).status_code == 200
+
+
+def test_every_board_tool_says_what_it_accepts():
+    from app.tool_fields import FIELDS
+    assert set(FIELDS) == set(main.TOOLS)

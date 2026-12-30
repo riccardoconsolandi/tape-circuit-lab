@@ -280,6 +280,9 @@ async def check_draft():
 async def dispatch(op, data):
     if op in agent_api.OPERATIONS:
         return await agent_api.run(op, data, dispatch, store, jobs)
+    if op == 'set_agent_activity':
+        access.declare(data.get('working'))
+        return dict(working=access.declared)
     if op == 'health':
         return {'engine': FastAPI.__name__, 'ngspice': await asyncio.to_thread(simulator_version)}
     if op == 'library':
@@ -325,7 +328,11 @@ async def dispatch(op, data):
     rev, circuit = store.read()
     previous = circuit
     if op == 'state':
-        return dict(revision=rev, circuit=circuit.model_dump())
+        busy = any((job := jobs.records.get(name)) and job.status == 'running' for name in access.jobs)
+        return dict(revision=rev, circuit=circuit.model_dump(),
+                    assistant_working=access.working(busy))
+    if op == 'get_presentation':
+        return dict(revision=rev, presentation=presentation.command(op, data, circuit)[0])
     if type(data.get('revision')) is not int or data['revision'] != rev:
         raise Conflict('Revision conflict. Refresh and retry.')
     agent_api.check_command(op, data)
@@ -508,7 +515,11 @@ async def respond(request, who, op, headers):
         return await answer(request, op, headers)
     seen = {}
     if access.permitted(op):
-        response = await answer(request, op, headers, credential=access.token, seen=seen)
+        access.running += 1
+        try:
+            response = await answer(request, op, headers, credential=access.token, seen=seen)
+        finally:
+            access.running = max(0, access.running - 1)
     else:
         seen['error'] = ('External access is read-only' if access.known(op)
                          else 'Operation not available to external clients')

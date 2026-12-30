@@ -9,6 +9,62 @@ class WireObstacle {
   final List<(Offset, Offset)> leads;
 }
 
+/// Wire colours that read on the dark sheet. None is close to the amber of a
+/// selection, the blue of what an assistant shows or the white of the symbols.
+const netPalette = [
+  Color(0xff78deba), // green
+  Color(0xfff2e05a), // yellow
+  Color(0xffb79cff), // violet
+  Color(0xffff8fc7), // pink
+  Color(0xff6f8dff), // blue
+  Color(0xffa6e35a), // lime
+  Color(0xffd9a27e), // tan
+  Color(0xff2fbfc4), // teal
+];
+const groundColour = Color(0xff9aa5b1), supplyColour = Color(0xffff6464);
+
+/// A colour for every net. [nets] holds the nets of each part, in drawing order.
+///
+/// The name of a net chooses its colour, so it stays while the circuit is
+/// edited. A net takes the next colour that no other net has; once all are in
+/// use, one that no net on the same parts has. Later parts never recolour the
+/// nets drawn before them. Ground and supplies always have their own.
+Map<String, Color> netColours(
+  List<List<String>> nets, {
+  bool Function(String)? isSupply,
+}) {
+  final near = <String, Set<String>>{};
+  for (final part in nets) {
+    for (final net in part) {
+      near.putIfAbsent(net, () => {}).addAll(part);
+    }
+  }
+  final found = <String, Color>{};
+  for (final MapEntry(key: net, value: others) in near.entries) {
+    if (net == '0') {
+      found[net] = groundColour;
+    } else if (isSupply?.call(net) ?? false) {
+      found[net] = supplyColour;
+    } else {
+      final first = net.codeUnits.fold(0, (h, c) => (h * 31 + c) & 0xffffff);
+      final turn = [
+        for (var i = 0; i < netPalette.length; i++)
+          netPalette[(first + i) % netPalette.length],
+      ];
+      final used = found.values.toSet();
+      final beside = {for (final other in others) ?found[other]};
+      found[net] = turn.firstWhere(
+        (c) => !used.contains(c),
+        orElse: () => turn.firstWhere(
+          (c) => !beside.contains(c),
+          orElse: () => turn.first,
+        ),
+      );
+    }
+  }
+  return found;
+}
+
 /// Drawn wires. Purely visual: connectivity always comes from the net names.
 class WireRoutes {
   const WireRoutes(this.wires, this.junctions);

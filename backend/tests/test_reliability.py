@@ -1,4 +1,5 @@
 from app.audio_parts import LIBRARY
+from app.ics import CATALOG
 from app.models import DC, GENERIC
 from app.reliability import catalog_levels
 
@@ -6,7 +7,7 @@ from app.reliability import catalog_levels
 def test_every_named_model_has_a_level_and_none_claims_measurements():
     levels = catalog_levels()
     names = [name for entries in GENERIC.values() for name in entries]
-    names += [*DC, *LIBRARY['speakers'], *LIBRARY['microphones']]
+    names += [*DC, *LIBRARY['speakers'], *LIBRARY['microphones'], *CATALOG]
     assert sorted(levels) == sorted(names)  # One flat list: no name is used twice.
     assert set(levels.values()) == {1, 2}
 

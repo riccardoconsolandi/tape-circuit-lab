@@ -7,7 +7,11 @@ from mcp.server.fastmcp import FastMCP
 
 from .access import read_credentials
 
-server = FastMCP('TAPE Circuit Lab')
+server = FastMCP('TAPE Circuit Lab', instructions=(
+    'The user watches the editor while you work and may edit the same draft. Before your first '
+    'operation on a task call circuit set_agent_activity with {"working": true}, and with '
+    '{"working": false} when you have finished or need the user. The editor shows a spinner '
+    'in between.'))
 transport = None
 Operation = Literal[
     'state', 'replace', 'create', 'value', 'simulate', 'save', 'open', 'list',
@@ -15,7 +19,8 @@ Operation = Literal[
     'cancel', 'history', 'compare_revisions', 'read_models', 'undo', 'redo', 'recover', 'export', 'import', 'health', 'library',
     'attach_audio', 'get_audio', 'clear_audio', 'import_netlist', 'auto_layout', 'apply_layout', 'highlight_component', 'highlight_net',
     'highlight_signal_path', 'show_equations', 'show_plot', 'show_operating_point',
-    'set_presentation_mode', 'get_presentation',
+    'set_presentation_mode', 'get_presentation', 'set_agent_activity',
+    'list_areas', 'set_area', 'remove_area',
     # The names of specification §13.2 (agent_api.py).
     'create_project', 'open_project', 'save_project', 'get_project', 'list_projects', 'get_circuit',
     'get_circuit_revision', 'list_revisions', 'duplicate_circuit', 'add_component',
@@ -85,6 +90,15 @@ async def circuit(operation: Operation, payload: dict) -> dict:
     calculate_thd, get_node_voltage, load_audio, compare_audio and the rest) take one object each:
     read its fields with operation schema, under operations. Poll job after start or run_*. Returns HTTP status and data. Refresh state
     on 409 before considering another edit. Never silently overwrite changes.
+
+    Areas group the drawing into named blocks (power supply, input stage, ...). set_area takes
+    revision, name, parts (list of ids) or x, y, width, height; color blue|green|violet|pink|amber|
+    red|grey and border thin|thick|dashed are optional, rename_to renames. list_areas takes {} and
+    tells which parts and nets are in each; remove_area takes revision and name. auto_layout keeps
+    the parts of an area together.
+
+    set_agent_activity takes working (true or false) and no revision. Send true when you start a
+    task and false when you finish: the editor shows the user that you are still at work.
     """
     try:
         port, token = credentials()
@@ -100,13 +114,14 @@ async def circuit(operation: Operation, payload: dict) -> dict:
         return {'status': response.status_code, 'data': response.json()}
 
 
+from .tool_fields import describe
 from .workbench import TOOLS
 
 
 def register_tool(name):
     async def invoke(payload: dict) -> dict:
         return await circuit(name, payload)
-    server.tool(name=name,description=f"{name}. Supply payload with current revision, kind (breadboard, perfboard, stripboard or turretboard), and operation fields. Refresh on conflict. Validate before assembly.")(invoke)
+    server.tool(name=name, description=describe(name))(invoke)
 
 
 for tool_name in sorted(TOOLS):
