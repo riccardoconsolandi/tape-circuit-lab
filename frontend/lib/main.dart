@@ -34,6 +34,7 @@ import 'design_system/tutorial.dart';
 import 'design_system/tutorial_steps.dart';
 import 'electrical_check.dart';
 import 'library_dialog.dart';
+import 'library_inspector.dart';
 import 'design_system/component_guides.dart';
 import 'design_system/component_info.dart';
 import 'design_system/side_panel.dart';
@@ -2423,27 +2424,40 @@ class _Desk extends ConsumerState<Desk> {
     _ => const [],
   };
 
-  /// Links [p] to a library component chosen or described in the dialog.
-  Future<void> openLibrary(Json p) async {
+  Future<dynamic> libraryPost(String op, Json data) async =>
+      (await ref.read(api).post(op, data: data)).data;
+
+  Future<void> chooseLibrary(
+    Json part, {
+    Map? record,
+    bool manage = false,
+  }) async {
     final openedRevision = rev;
-    final selection = await showDialog<LibrarySelection>(
-      context: context,
-      builder: (_) => LibraryDialog(
-        part: p,
-        post: (op, data) async =>
-            (await ref.read(api).post(op, data: data)).data,
-        error: (e) =>
-            backendText(AppLocalizations.of(context).localeName, errorText(e)),
-      ),
-    );
-    if (selection != null && mounted) {
-      await run('use_library_component', {
-        'revision': openedRevision,
-        'id': p['id'],
-        'component': selection.id,
-        if (selection.values.isNotEmpty) 'values': selection.values,
-      });
+    LibrarySelection? selection;
+    if (manage || (record?['missing_values'] as List?)?.isNotEmpty == true) {
+      selection = await showDialog<LibrarySelection>(
+        context: context,
+        builder: (_) => LibraryDialog(
+          part: part,
+          post: libraryPost,
+          error: (e) => backendText(
+            AppLocalizations.of(context).localeName,
+            errorText(e),
+          ),
+          manageOnly: manage,
+          initialRecord: record,
+        ),
+      );
+      if (selection == null) return;
     }
+    if (!mounted) return;
+    await run('use_library_component', {
+      'revision': openedRevision,
+      'id': part['id'],
+      'component': selection?.id ?? record?['id'],
+      if (selection != null && selection.values.isNotEmpty)
+        'values': selection.values,
+    });
   }
 
   Widget inspector(Json p) {
@@ -2551,6 +2565,7 @@ class _Desk extends ConsumerState<Desk> {
                 ) async {
                   // A card of the library already is one of the two types.
                   if (isPentode(p['model']) == (model == 'pentode')) return;
+                  final openedRevision = rev;
                   final l = AppLocalizations.of(context);
                   final confirm = await tapeConfirm(
                     context,
@@ -2562,6 +2577,11 @@ class _Desk extends ConsumerState<Desk> {
                   final fields = <String, dynamic>{
                     'model': model,
                     'heater_ohms': null,
+                    'device': null,
+                    'device_name': null,
+                    'pinout': null,
+                    'footprint': null,
+                    'provenance': '',
                   };
                   final count = model == 'pentode' ? 7 : 9;
                   for (final (i, key) in terminalKeys.indexed) {
@@ -2573,6 +2593,7 @@ class _Desk extends ConsumerState<Desk> {
                   }
                   if (model == 'pentode') fields['d'] = fields['e'];
                   await run('transaction', {
+                    'revision': openedRevision,
                     'edits': [
                       {'op': 'update', 'id': p['id'], 'fields': fields},
                     ],
@@ -2591,13 +2612,19 @@ class _Desk extends ConsumerState<Desk> {
                     ],
                   }),
                 ),
-              if ('RCLDQJMFAWTHY'.contains(kind)) ...[
-                button(l.libraryButton, () => openLibrary(p)),
-                if (p['device'] != null)
-                  TapeNote(
-                    l.libraryLinked('${p['device_name'] ?? p['device']}'),
-                  ),
-              ],
+              if ('RCLDQJMFAWTHY'.contains(kind))
+                LibraryInspector(
+                  key: ValueKey(('library-inspector', p['id'])),
+                  part: p,
+                  revision: rev,
+                  disabled: busy,
+                  post: libraryPost,
+                  choose: (record) => chooseLibrary(p, record: record),
+                  error: (e) => backendText(l.localeName, errorText(e)),
+                  manage: ownFields.containsKey(kind)
+                      ? () => chooseLibrary(p, manage: true)
+                      : null,
+                ),
               if (kind == 'C') ...[
                 button(
                   p['polarized'] == true

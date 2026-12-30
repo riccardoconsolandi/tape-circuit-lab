@@ -48,8 +48,11 @@ void main() {
     final listed = [
       for (final (_, _, items) in paletteGroups(AppLocalizationsEn())) ...items,
     ];
-    expect(listed.toSet(), {...components.keys, ...variants.keys});
-    expect(listed, hasLength(components.length + variants.length));
+    // Single models are chosen in the inspector, not in the palette.
+    final generic = {...components.keys, ...variants.keys}
+      ..removeAll(const ['tl072', 'subwoofer']);
+    expect(listed.toSet(), generic);
+    expect(listed, hasLength(generic.length));
   });
 
   test('names and readings are short and readable', () {

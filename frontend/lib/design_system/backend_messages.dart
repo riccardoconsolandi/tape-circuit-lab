@@ -27,6 +27,17 @@ String _line(String where) => where.replaceFirst(RegExp(r'^Line '), 'Riga ');
 
 final _patterns = <(RegExp, String Function(List<String>))>[
   (
+    RegExp(r'^generic model: the record lacks (.+)$'),
+    (g) => 'Modello generico: nella scheda mancano ${g[0]}',
+  ),
+  (
+    RegExp(
+      r'^Fitted to curves read from the datasheet graph; verified only for (.*)$',
+    ),
+    (g) =>
+        'Adattato alle curve del grafico della scheda tecnica. Intervallo verificato: ${g[0]}',
+  ),
+  (
     RegExp(r'^Missing transformer values: (.+)$'),
     (g) => 'Mancano valori per il trasformatore: ${_each(g[0], ', ')}',
   ),
@@ -1021,6 +1032,19 @@ final _patterns = <(RegExp, String Function(List<String>))>[
 ];
 
 const _fixed = <String, String>{
+  'built-in model, not validated against a real part':
+      'Modello incluso, non validato su un componente reale',
+  'library card, not validated against a real part':
+      'Scheda di simulazione della libreria, non validata su un componente reale',
+  'model from library numbers, not validated against a real part':
+      'Modello ricavato dai dati della libreria, non validato su un componente reale',
+  'model derived from datasheet typicals, not validated against a real part':
+      'Modello ricavato dai valori tipici della scheda tecnica, non validato su un componente reale',
+  'model derived from the numbers you entered, not validated against a real part':
+      'Modello ricavato dai valori inseriti, non validato su un componente reale',
+  'generic model: this component has no simulation card':
+      'Modello generico: il componente non ha una scheda di simulazione',
+  'the values of the part': 'Valori del componente',
   'value': 'induttanza primaria',
   'turns_ratio': 'rapporto di spire',
   'primary_ohms': 'resistenza del primario',

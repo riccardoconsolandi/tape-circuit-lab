@@ -307,6 +307,20 @@ def test_link_transformer_through_revision_checked_api(tmp_path, monkeypatch):
         assert linked.status_code == 200, linked.text
         assert linked.json()['library']['copied']['value'] == {'value': 2, 'provenance': 'USER_SUPPLIED'}
         assert post('use_library_component', **request, values={'value': 3}).status_code == 409
+        target = dict(id='F1', revision=linked.json()['revision'])
+        found = post('search_library', part=target, query='jt-11-dmpc', limit=1)
+        assert found.status_code == 200, found.text
+        assert found.json()['components'][0]['id'] == component
+        assert found.json()['components'][0]['missing_values'] == ['value']
+        assert post('search_library', part=target, query='jt-11-dmpc', offset=1).json()['components'] == []
+        details = post('get_library_component', part=target, component=component)
+        assert details.status_code == 200, details.text
+        assert details.json()['library'] == linked.json()['library']
+        assert post('search_library', part=dict(target, revision=revision)).status_code == 409
+        generic = post('use_library_component', **target, component=None)
+        assert generic.status_code == 200, generic.text
+        part = next(p for p in generic.json()['circuit']['parts'] if p['id'] == 'F1')
+        assert part.get('device') is None and part['value'] == 2
 
 
 def test_disconnect_before_body_complete():

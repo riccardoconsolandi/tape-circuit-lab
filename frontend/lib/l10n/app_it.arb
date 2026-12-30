@@ -1426,6 +1426,31 @@
   "capacitorNonPolar": "Non polarizzato",
   "capacitorSwap": "Inverti + e −",
   "ercReversePolarity": "{parts}: condensatore polarizzato montato al contrario ({volts} dal + al −). Inverti + e −.",
+  "libraryGeneric": "Componente generico",
+  "libraryGenericAction": "Torna al generico",
+  "libraryCurrent": "Componente attuale · {name}",
+  "libraryManufacturer": "Produttore",
+  "libraryAllManufacturers": "Tutti i produttori",
+  "libraryManage": "I miei componenti",
+  "libraryPrevious": "Modelli precedenti",
+  "libraryNext": "Modelli successivi",
+  "libraryNoMatches": "Nessun modello corrispondente",
+  "libraryRetry": "Riprova la ricerca",
+  "libraryCharacteristics": "Caratteristiche elettriche",
+  "libraryOperatingConditions": "Condizioni di funzionamento raccomandate",
+  "libraryRatings": "Limiti massimi assoluti",
+  "libraryMinimum": "min",
+  "libraryTypical": "tip",
+  "libraryMaximum": "max",
+  "libraryDatasheet": "Scheda tecnica",
+  "helpLibraryModels": "Scegli un tipo generico dalla palette a sinistra. Seleziona il componente posizionato e usa Libreria componenti nel pannello a destra per filtrare per produttore o cercare un modello compatibile. Torna al generico rimuove il collegamento. In I miei componenti puoi creare o rimuovere le tue schede.",
+  "@libraryCurrent": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "libraryButton": "Libreria componenti…",
   "libraryLinked": "Componente di libreria: {name}. Non validato su un pezzo reale.",
   "libraryTitle": "Libreria componenti",

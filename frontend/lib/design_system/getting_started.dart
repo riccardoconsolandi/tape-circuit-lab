@@ -85,7 +85,7 @@ class _GettingStartedState extends State<GettingStarted> {
       (l.helpFindTitle, l.helpFindBody),
       (l.helpEditTitle, l.helpEditBody),
       (l.helpNodesTitle, l.helpNodesBody),
-      (l.helpValuesTitle, l.helpValuesBody),
+      (l.helpValuesTitle, '${l.helpValuesBody}\n${l.helpLibraryModels}'),
       (l.helpSimulationTitle, l.helpSimulationBody),
       (l.helpFrequencyTitle, l.helpFrequencyBody),
       (l.helpWavesTitle, l.helpWavesBody),

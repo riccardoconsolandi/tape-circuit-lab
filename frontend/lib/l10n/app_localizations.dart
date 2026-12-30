@@ -4626,6 +4626,114 @@ abstract class AppLocalizations {
   /// **'{parts}: polarized capacitor the wrong way round ({volts} from + to −). Swap + and −.'**
   String ercReversePolarity(String parts, String volts);
 
+  /// No description provided for @libraryGeneric.
+  ///
+  /// In en, this message translates to:
+  /// **'Generic component'**
+  String get libraryGeneric;
+
+  /// No description provided for @libraryGenericAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to generic'**
+  String get libraryGenericAction;
+
+  /// No description provided for @libraryCurrent.
+  ///
+  /// In en, this message translates to:
+  /// **'Current component · {name}'**
+  String libraryCurrent(String name);
+
+  /// No description provided for @libraryManufacturer.
+  ///
+  /// In en, this message translates to:
+  /// **'Manufacturer'**
+  String get libraryManufacturer;
+
+  /// No description provided for @libraryAllManufacturers.
+  ///
+  /// In en, this message translates to:
+  /// **'All manufacturers'**
+  String get libraryAllManufacturers;
+
+  /// No description provided for @libraryManage.
+  ///
+  /// In en, this message translates to:
+  /// **'My components'**
+  String get libraryManage;
+
+  /// No description provided for @libraryPrevious.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous models'**
+  String get libraryPrevious;
+
+  /// No description provided for @libraryNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next models'**
+  String get libraryNext;
+
+  /// No description provided for @libraryNoMatches.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching models'**
+  String get libraryNoMatches;
+
+  /// No description provided for @libraryRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry search'**
+  String get libraryRetry;
+
+  /// No description provided for @libraryCharacteristics.
+  ///
+  /// In en, this message translates to:
+  /// **'Electrical characteristics'**
+  String get libraryCharacteristics;
+
+  /// No description provided for @libraryOperatingConditions.
+  ///
+  /// In en, this message translates to:
+  /// **'Recommended operating conditions'**
+  String get libraryOperatingConditions;
+
+  /// No description provided for @libraryRatings.
+  ///
+  /// In en, this message translates to:
+  /// **'Absolute maximum ratings'**
+  String get libraryRatings;
+
+  /// No description provided for @libraryMinimum.
+  ///
+  /// In en, this message translates to:
+  /// **'min'**
+  String get libraryMinimum;
+
+  /// No description provided for @libraryTypical.
+  ///
+  /// In en, this message translates to:
+  /// **'typ'**
+  String get libraryTypical;
+
+  /// No description provided for @libraryMaximum.
+  ///
+  /// In en, this message translates to:
+  /// **'max'**
+  String get libraryMaximum;
+
+  /// No description provided for @libraryDatasheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Datasheet'**
+  String get libraryDatasheet;
+
+  /// No description provided for @helpLibraryModels.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a generic part type from the left palette. Select the placed part and use Component library in the right inspector to filter by manufacturer or search for a compatible model. Back to generic removes the link. My components lets you create or remove your own records.'**
+  String get helpLibraryModels;
+
   /// No description provided for @libraryButton.
   ///
   /// In en, this message translates to:

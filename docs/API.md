@@ -245,6 +245,13 @@ external client, which therefore always receives the English text.
 
 ## Linking transformer records
 
+`search_library` accepts `offset` (default 0), `limit` (1–50), an exact
+`manufacturer`, and `own_only` for personal records. With `part: {id, revision}`
+it limits the results to records the selected draft part can use. The response
+includes the filtered `total`, the count before query and manufacturer filters
+(`available`), and the available `manufacturers`. Pass the same part reference to
+`get_library_component` to see the linking limitations for its currently linked record.
+
 `search_library` and `get_library_component` list the required missing part fields under
 `missing_values`. In `use_library_component`, supply those fields as SI numbers under optional
 `values`, along with the usual revision, part ID and record ID. The keys are `value` (primary

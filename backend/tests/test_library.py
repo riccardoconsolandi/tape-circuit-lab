@@ -421,3 +421,43 @@ def test_singles_and_quads_are_mounted(kind, model, package):
 def test_a_single_cannot_take_a_dual_record():
     with pytest.raises(ValueError):
         library.link(follower('single-opamp').parts[-1], library.shipped()['ti-tl072'])
+
+
+def test_compatible_search_pages_and_manufacturer_filter():
+    npn = part('Q1', model='npn')
+    all_rows = library.search(None, kind='Q', limit=50)
+    candidates = library.search(None, part=npn, limit=1)
+    assert 'onsemi' in candidates['manufacturers']
+    assert candidates['total'] > 1
+    assert candidates['total'] < all_rows['total']
+    pages = [library.search(None, part=npn, limit=3, offset=i)
+             for i in range(0, candidates['total'], 3)]
+    rows = [row for page in pages for row in page['components']]
+    assert len({row['id'] for row in rows}) == candidates['total']
+    assert any(row['id'] == 'onsemi-2n3904' for row in rows)
+    assert all(row['consult_only'] is None and row['subtype'] != 'pnp' for row in rows)
+    filtered = library.search(None, '2n3904', part=npn, manufacturer='onsemi')
+    assert [row['id'] for row in filtered['components']] == ['onsemi-2n3904']
+    assert library.search(None, '2n3904', part=part('Q1', model='pnp'))['total'] == 0
+
+
+def test_compatible_search_checks_terminal_layout_and_builtin_chip():
+    single = Part(id='A1', value=1e5, model='single-opamp',
+                  **{k: 'n' + k for k in 'abcdefgh'})
+    assert library.search(None, part=single)['components']
+    assert all(row['amplifiers'] == 1 for row in library.search(None, part=single)['components'])
+    assert all(row['amplifiers'] == 2 for row in library.search(None, part=dual())['components'])
+    timer = Part(id='W1', model='ne555', value=1, **{k: 'n' + k for k in 'abcdefgh'})
+    assert {row['chip'] for row in library.search(None, part=timer)['components']} == {'ne555'}
+    triode = Part(id='H1', model='dual-triode', value=1,
+                  **{k: 'n' + k for k in 'abcdefghi'})
+    assert library.search(None, 'el34', part=triode)['total'] == 0
+    pentode = Part(id='H1', model='pentode', value=1, a='a', b='b', c='c', d='e', e='e', f='f', g='g')
+    assert 'tube-el34' in {row['id'] for row in library.search(None, 'el34', part=pentode)['components']}
+
+
+def test_a_speaker_goes_back_to_the_generic_one():
+    start = Part(id='Y1', a='a', b='0', value=1, model='visaton-frs8', watts=30)
+    fields, _ = library.link(start, library.shipped()['eminence-820h'])
+    back = library.unlink(Part.model_validate(start.model_dump() | fields))
+    assert Part.model_validate(start.model_dump() | fields | back).model == 'visaton-frs8'

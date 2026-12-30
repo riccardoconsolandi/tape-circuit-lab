@@ -145,10 +145,18 @@ class LibrarySearch(Request):
     query: str = Field(default='', max_length=80)
     kind: str | None = Field(default=None, pattern='^[A-Z]$')
     limit: int = Field(default=20, ge=1, le=50)
+    offset: int = Field(default=0, ge=0)
+    manufacturer: str | None = None
+    part: OnePart | None = Field(default=None, description='Only records compatible with this draft part')
+    own_only: bool = False
 
 
 class LibraryName(Request):
     component: str = Field(pattern=r'^[a-z0-9][a-z0-9._-]{1,79}$')
+
+
+class LibraryDetails(LibraryName):
+    part: OnePart | None = Field(default=None, description='Include linking limits for this linked draft part')
 
 
 class TransformerLinkValues(Request):
@@ -621,16 +629,24 @@ def own_components(service):
 
 @operation('search_library', LibrarySearch, 'Find components in the library and among your own')
 async def search_library(service, request):
+    part = service.part(request.part.revision, request.part.id)[1] if request.part else None
     return await asyncio.to_thread(library.search, own_components(service), request.query,
-                                   request.kind, request.limit)
+                                   request.kind, request.limit, offset=request.offset,
+                                   manufacturer=request.manufacturer, part=part, own_only=request.own_only)
 
 
-@operation('get_library_component', LibraryName, 'The whole record of a library component')
+@operation('get_library_component', LibraryDetails, 'The whole record of a library component')
 async def get_library_component(service, request):
     record = library.get(request.component, own_components(service))
-    return {'record': record, 'estimated': library.estimated(record),
-            'missing_values': library.summary(record)['missing_values'],
-            'validation': library.NOT_VALIDATED}
+    missing = library.summary(record)['missing_values']
+    result = dict(record=record, estimated=library.estimated(record), missing_values=missing,
+                  validation=library.NOT_VALIDATED)
+    if request.part:
+        _, part = service.part(request.part.revision, request.part.id)
+        if part.device == request.component:
+            result['library'] = library.link(
+                part, record, values={key: getattr(part, key) for key in missing})[1]
+    return result
 
 
 @operation('use_library_component', LibraryUse, 'Link a part to a library component', writes=True)
@@ -640,8 +656,7 @@ async def use_library_component(service, request):
     if request.component is None:
         if values:
             raise ValueError('Link values require a transformer record')
-        return await service.update(request.revision, part.id, device=None, device_name=None,
-                                    pinout=None, footprint=None)
+        return await service.update(request.revision, part.id, **library.unlink(part))
     record = library.get(request.component, own_components(service))
     fields, account = library.link(part, record, request.model, values)
     return dict(await service.update(request.revision, part.id, **fields), library=account)

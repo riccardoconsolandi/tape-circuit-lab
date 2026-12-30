@@ -2570,6 +2570,63 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get libraryGeneric => 'Generic component';
+
+  @override
+  String get libraryGenericAction => 'Back to generic';
+
+  @override
+  String libraryCurrent(String name) {
+    return 'Current component · $name';
+  }
+
+  @override
+  String get libraryManufacturer => 'Manufacturer';
+
+  @override
+  String get libraryAllManufacturers => 'All manufacturers';
+
+  @override
+  String get libraryManage => 'My components';
+
+  @override
+  String get libraryPrevious => 'Previous models';
+
+  @override
+  String get libraryNext => 'Next models';
+
+  @override
+  String get libraryNoMatches => 'No matching models';
+
+  @override
+  String get libraryRetry => 'Retry search';
+
+  @override
+  String get libraryCharacteristics => 'Electrical characteristics';
+
+  @override
+  String get libraryOperatingConditions => 'Recommended operating conditions';
+
+  @override
+  String get libraryRatings => 'Absolute maximum ratings';
+
+  @override
+  String get libraryMinimum => 'min';
+
+  @override
+  String get libraryTypical => 'typ';
+
+  @override
+  String get libraryMaximum => 'max';
+
+  @override
+  String get libraryDatasheet => 'Datasheet';
+
+  @override
+  String get helpLibraryModels =>
+      'Choose a generic part type from the left palette. Select the placed part and use Component library in the right inspector to filter by manufacturer or search for a compatible model. Back to generic removes the link. My components lets you create or remove your own records.';
+
+  @override
   String get libraryButton => 'Component library…';
 
   @override

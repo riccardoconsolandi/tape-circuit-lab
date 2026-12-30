@@ -131,16 +131,81 @@ def missing_values(record, kinds, lacking):
     return [field for field in derivation.TRANSFORMER_FIELDS if field not in copied]
 
 
-def search(folder, query='', kind=None, limit=20):
+def compatible(record, part, kinds, lacking, cards, polarity):
+    kind = part.id[0]
+    builtin = chip(record)
+    if kind == 'W':
+        return builtin == part.model.lower()
+    if builtin or lacking or kind not in kinds:
+        return False
+    if kind == 'A':
+        return channels(record) == amplifiers(part.model)
+    if kind == 'H':
+        return 'H' in cards and tubes.base(cards['H']) == tubes.base(part.model or 'dual-triode')
+    if polarity:
+        # A supplied card takes precedence over the subtype when linking.
+        supplied = [m['card'] for m in record.get('models', []) if m.get('card')]
+        if supplied:
+            chosen = next((m for m in supplied if m.split()[1].lower().endswith('mid')), supplied[0])
+            match = re.match(r'\.model\s+\S+\s+([a-z]+)', chosen.strip().lower())
+            return bool(match and match[1] == polarity)
+        return record.get('subtype', '').casefold() == polarity
+    return True
+
+
+def search(folder, query='', kind=None, limit=20, *, offset=0, manufacturer=None,
+           part=None, own_only=False):
+    from .models import card
+
     words = query.casefold().split()
+    polarity = card(part).split('(', 1)[0] if part and part.id[0] in 'QJM' else None
+    available = 0
+    makers = set()
     found = []
-    for record in [*custom(folder).values(), *shipped().values()]:
+    own = custom(folder)
+    for record in [*own.values(), *([] if own_only else shipped().values())]:
+        kinds, lacking, cards = derivation.plan(record)
+        if kind is not None and kind not in (('W',) if chip(record) else kinds):
+            continue
+        if part is not None and not compatible(record, part, kinds, lacking, cards, polarity):
+            continue
+        available += 1
+        maker = record.get('manufacturer', '')
+        if maker:
+            makers.add(maker)
+        if manufacturer is not None and maker != manufacturer:
+            continue
         text = ' '.join(str(record.get(k, '')) for k in (
             'id', 'name', 'manufacturer', 'manufacturer_part_number', 'family', 'subcategory',
             'subtype', 'description_en', 'description_it', 'aliases')).casefold()
-        if (kind is None or kind in (('W',) if chip(record) else derivation.plan(record)[0])) and all(word in text for word in words):
+        if all(word in text for word in words):
             found.append(record)
-    return dict(total=len(found), components=[summary(r) for r in found[:limit]])
+    return dict(total=len(found), available=available, manufacturers=sorted(makers, key=str.casefold),
+                components=[summary(r) for r in found[offset:offset + limit]])
+
+
+def unlink(part):
+    fields = dict(device=None, device_name=None, pinout=None, footprint=None)
+    if not part.device:
+        return fields
+    kind = part.id[0]
+    if kind == 'H' and tubes.family(part.model) and (not tubes.is_pentode(part.model) or part.d == part.e):
+        fields.update(model=tubes.base(part.model), heater_ohms=None, provenance='')
+    elif kind == 'T' and tubes.family(part.model):
+        fields.update(model='', provenance='')
+    elif kind == 'A' and opamp_parameters(part.model) and 'Derived from ' in part.provenance:
+        fields.update(model={1: 'single-opamp', 2: 'dual-opamp', 4: 'quad-opamp'}[amplifiers(part.model)],
+                      provenance='')
+    elif 'card from library numbers' in part.provenance and kind in 'DQJM':
+        from .models import card
+        fields.update(model=card(part).split('(', 1)[0], provenance='')
+    elif kind == 'D' and tubes.family(part.model) == 'tubediode':
+        fields.update(model='d', provenance='')
+    elif kind == 'Y' and part.model.startswith('speaker('):
+        fields.update(model='visaton-frs8', watts=30, provenance='')
+    elif kind == 'F':
+        fields.update(provenance='')
+    return fields
 
 
 def pinout(record):

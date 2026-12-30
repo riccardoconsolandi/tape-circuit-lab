@@ -100,7 +100,6 @@ List<(String, String, List<String>)> paletteGroups(AppLocalizations l) => [
       'single-opamp',
       'A',
       'quad-opamp',
-      'tl072',
       'comparator',
       'that2180',
       'W',
@@ -124,7 +123,7 @@ List<(String, String, List<String>)> paletteGroups(AppLocalizations l) => [
     ],
   ),
   ('tubes', l.groupTubes, const ['T', 'H']),
-  ('speakers', l.groupSpeakers, const ['Y', 'subwoofer', 'headphone']),
+  ('speakers', l.groupSpeakers, const ['Y', 'headphone']),
   ('microphones', l.groupMicrophones, const ['G', 'condenser', 'electret']),
   (
     'connections',

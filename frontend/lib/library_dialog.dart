@@ -132,8 +132,12 @@ class LibraryDialog extends StatefulWidget {
     required this.part,
     required this.post,
     required this.error,
+    this.manageOnly = false,
+    this.initialRecord,
   });
   final Map part;
+  final bool manageOnly;
+  final Map? initialRecord;
 
   /// One operation of the service, without the revision of the project.
   final Future<dynamic> Function(String op, Map<String, dynamic> data) post;
@@ -159,7 +163,7 @@ class _LibraryDialogState extends State<LibraryDialog> {
   String? pins;
   bool wire = false;
   List found = const [];
-  int total = 0;
+  int total = 0, offset = 0, request = 0;
   String tab = 'search', message = '';
   bool estimated = false;
 
@@ -168,7 +172,12 @@ class _LibraryDialogState extends State<LibraryDialog> {
   @override
   void initState() {
     super.initState();
-    search();
+    final record = widget.initialRecord;
+    if (record == null) {
+      search();
+    } else {
+      prepareLink(record, record['name'] as String);
+    }
   }
 
   @override
@@ -191,19 +200,23 @@ class _LibraryDialogState extends State<LibraryDialog> {
   }
 
   Future<void> search() => attempt(() async {
-    final asked = query.text;
+    final token = ++request;
     final d = await widget.post('search_library', {
-      'query': asked,
-      'kind': kind,
-      'limit': 'AW'.contains(kind) ? 50 : 30,
+      'query': query.text,
+      if (!widget.manageOnly) 'kind': kind,
+      'limit': widget.manageOnly ? 10 : ('AW'.contains(kind) ? 50 : 30),
+      'offset': offset,
+      if (widget.manageOnly) 'own_only': true,
     });
     // A later search may have answered first.
-    if (!mounted || asked != query.text) return;
+    if (!mounted || token != request) return;
     setState(() {
       final all = d['components'] as List;
       // An op amp fits only a part with as many amplifiers.
       // An integrated circuit record stands for one built-in model.
-      found = kind == 'W'
+      found = widget.manageOnly
+          ? all
+          : kind == 'W'
           ? [
               for (final c in all)
                 if (c['chip'] == widget.part['model']) c,
@@ -270,14 +283,16 @@ class _LibraryDialogState extends State<LibraryDialog> {
       Navigator.pop(context, (id: id, values: <String, double>{}));
       return;
     }
-    setState(() {
-      selectedId = id;
-      selectedName = name;
-      message = '';
-      for (final key in missing) {
-        linkValues[key] = TextEditingController();
-      }
-    });
+    setState(() => prepareLink(record, name));
+  }
+
+  void prepareLink(Map record, String name) {
+    selectedId = record['id'] as String;
+    selectedName = name;
+    message = '';
+    for (final key in record['missing_values'] as List) {
+      linkValues[key as String] = TextEditingController();
+    }
   }
 
   void link() {
@@ -314,6 +329,7 @@ class _LibraryDialogState extends State<LibraryDialog> {
 
   Future<void> remove(String id) => attempt(() async {
     await widget.post('remove_library_component', {'component': id});
+    if (found.length == 1 && offset > 0) offset -= 10;
     await search();
   });
 
@@ -333,7 +349,10 @@ class _LibraryDialogState extends State<LibraryDialog> {
       tabs: filling
           ? const []
           : [
-              TapeTab('search', l.librarySearchTab),
+              TapeTab(
+                'search',
+                widget.manageOnly ? l.libraryManage : l.librarySearchTab,
+              ),
               if (canCreate) TapeTab('own', l.libraryOwnTab),
             ],
       tab: tab,
@@ -370,7 +389,10 @@ class _LibraryDialogState extends State<LibraryDialog> {
             controller: query,
             autofocus: true,
             decoration: InputDecoration(labelText: l.libraryQuery),
-            onChanged: (_) => search(),
+            onChanged: (_) {
+              offset = 0;
+              search();
+            },
           ),
           TapeNote(l.libraryCount(found.length, total)),
           for (final c in found)
@@ -403,7 +425,30 @@ class _LibraryDialogState extends State<LibraryDialog> {
                       icon: const Icon(Icons.delete_outline),
                       onPressed: () => remove(c['id']),
                     ),
-              onTap: () => choose(c, c['name'] as String),
+              onTap: widget.manageOnly || c['consult_only'] != null
+                  ? null
+                  : () => choose(c, c['name'] as String),
+            ),
+          if (widget.manageOnly)
+            Wrap(
+              children: [
+                if (offset > 0)
+                  TapeSecondaryButton(
+                    label: l.libraryPrevious,
+                    onPressed: () {
+                      offset -= 10;
+                      search();
+                    },
+                  ),
+                if (offset + found.length < total)
+                  TapeSecondaryButton(
+                    label: l.libraryNext,
+                    onPressed: () {
+                      offset += 10;
+                      search();
+                    },
+                  ),
+              ],
             ),
         ] else ...[
           TextField(

@@ -63,7 +63,7 @@ The parts list is grouped by purpose and has ready-made Zener, red LED, Schottky
 
 ## Integrated circuits and selectors
 
-The palette also holds the TL072, the THAT 2180 voltage controlled amplifier, the LM3914 LED bar driver and a rotary selector with 4, 6 or 12 ways (choose the number in the right column). Their models follow typical datasheet figures and are approximations; see [the component library](COMPONENT_LIBRARY.md).
+The palette also holds the THAT 2180 voltage controlled amplifier, the LM3914 LED bar driver and a rotary selector with 4, 6 or 12 ways (choose the number in the right column). Their models follow typical datasheet figures and are approximations; see [the component library](COMPONENT_LIBRARY.md).
 
 ## Polarized capacitors
 
@@ -71,7 +71,11 @@ The palette has a polarized (electrolytic) capacitor, drawn with a plus sign. In
 
 ## Component library and your own components
 
-Select a resistor, capacitor, inductor, diode, transistor or transformer and press "Component library…" in the right column. Search by part number and click a result to link it. Under "New, my own" give a name and the numbers you know, and say whether they are estimates. The amplifiers group also holds comparators, the LM13700, 555 timers, regulators and the TL431, with their real pins. Op amps with their supply pins (A: single, dual and quad) can be linked too; where the datasheet says enough it is simulated with its own numbers. With shape and measurements in millimetres the part gets its own body on the boards and in 3D. Nothing in the library is validated against a real part.
+Place a generic part and select it. In the right inspector, **Component library** shows the currently linked component and lets you filter by manufacturer or search by part number. Use **Next models** and **Previous models** to browse the results. Only compatible, linkable records appear. Match the transistor polarity, amplifier count, built-in IC or tube type when placing the part. To use a different H tube type, change the tube type in the inspector and confirm the terminal-map change first.
+
+Choose a result to link it. The inspector shows the manufacturer, recorded specifications and units, datasheet reference when available, and limits of the simulation model. Linking uses any applicable model, pinout and board body from the record. **Back to generic** removes the library link. Part values, including known transformer winding values, remain editable. Library data and simulations do not validate a physical component.
+
+Open **My components** to remove a personal record or select **New, my own**. Enter the values you know and mark estimates as such. If you enter the shape and all three dimensions in millimetres, the component can have its own body on boards and in 3D.
 
 ## Speakers, microphones and connectors
 

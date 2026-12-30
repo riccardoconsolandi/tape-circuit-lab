@@ -5867,12 +5867,24 @@
           "pattern": "^[a-z0-9][a-z0-9._-]{1,79}$",
           "title": "Component",
           "type": "string"
+         },
+         "part": {
+          "anyOf": [
+           {
+            "$ref": "#/components/schemas/OnePart"
+           },
+           {
+            "type": "null"
+           }
+          ],
+          "default": null,
+          "description": "Include linking limits for this linked draft part"
          }
         },
         "required": [
          "component"
         ],
-        "title": "LibraryName",
+        "title": "LibraryDetails",
         "type": "object"
        }
       }
@@ -12231,6 +12243,41 @@
           "minimum": 1,
           "title": "Limit",
           "type": "integer"
+         },
+         "offset": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Offset",
+          "type": "integer"
+         },
+         "manufacturer": {
+          "anyOf": [
+           {
+            "type": "string"
+           },
+           {
+            "type": "null"
+           }
+          ],
+          "default": null,
+          "title": "Manufacturer"
+         },
+         "part": {
+          "anyOf": [
+           {
+            "$ref": "#/components/schemas/OnePart"
+           },
+           {
+            "type": "null"
+           }
+          ],
+          "default": null,
+          "description": "Only records compatible with this draft part"
+         },
+         "own_only": {
+          "default": false,
+          "title": "Own Only",
+          "type": "boolean"
          }
         },
         "title": "LibrarySearch",
@@ -15972,6 +16019,25 @@
      "pin"
     ],
     "title": "End",
+    "type": "object"
+   },
+   "OnePart": {
+    "additionalProperties": false,
+    "properties": {
+     "revision": {
+      "title": "Revision",
+      "type": "integer"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     }
+    },
+    "required": [
+     "revision",
+     "id"
+    ],
+    "title": "OnePart",
     "type": "object"
    },
    "TransformerLinkValues": {

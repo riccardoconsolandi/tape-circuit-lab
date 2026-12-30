@@ -2581,6 +2581,64 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String get libraryGeneric => 'Componente generico';
+
+  @override
+  String get libraryGenericAction => 'Torna al generico';
+
+  @override
+  String libraryCurrent(String name) {
+    return 'Componente attuale · $name';
+  }
+
+  @override
+  String get libraryManufacturer => 'Produttore';
+
+  @override
+  String get libraryAllManufacturers => 'Tutti i produttori';
+
+  @override
+  String get libraryManage => 'I miei componenti';
+
+  @override
+  String get libraryPrevious => 'Modelli precedenti';
+
+  @override
+  String get libraryNext => 'Modelli successivi';
+
+  @override
+  String get libraryNoMatches => 'Nessun modello corrispondente';
+
+  @override
+  String get libraryRetry => 'Riprova la ricerca';
+
+  @override
+  String get libraryCharacteristics => 'Caratteristiche elettriche';
+
+  @override
+  String get libraryOperatingConditions =>
+      'Condizioni di funzionamento raccomandate';
+
+  @override
+  String get libraryRatings => 'Limiti massimi assoluti';
+
+  @override
+  String get libraryMinimum => 'min';
+
+  @override
+  String get libraryTypical => 'tip';
+
+  @override
+  String get libraryMaximum => 'max';
+
+  @override
+  String get libraryDatasheet => 'Scheda tecnica';
+
+  @override
+  String get helpLibraryModels =>
+      'Scegli un tipo generico dalla palette a sinistra. Seleziona il componente posizionato e usa Libreria componenti nel pannello a destra per filtrare per produttore o cercare un modello compatibile. Torna al generico rimuove il collegamento. In I miei componenti puoi creare o rimuovere le tue schede.';
+
+  @override
   String get libraryButton => 'Libreria componenti…';
 
   @override
