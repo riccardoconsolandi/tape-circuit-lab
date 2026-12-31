@@ -982,7 +982,8 @@ class _Transfer3dPainter extends CustomPainter {
       final place = at(1, b, 0).translate(5, 0);
       if (written.any((other) => (other - place).distance < 24)) continue;
       written.add(place);
-      _axisText(canvas, _tick(hz), place);
+      // The ends of a logarithmic sweep are not round numbers.
+      _axisText(canvas, _tick(double.parse(hz.toStringAsPrecision(4))), place);
     }
     canvas.drawLine(at(0, 0, 0), at(0, 0, 1), grid);
     _axisTitle(canvas, '${labels.$2} · dBV RMS', const Offset(12, 8));

@@ -75,6 +75,10 @@ The interface is in English and Italian, with light and dark themes, a Beginner 
 - **Smart Probe** panels on any net, in frequency or in time
 - Analyses are saved with the project, and boards and plots can be exported as images
 
+<p align="center"><img src="docs/images/compression-3d.png" alt="3D compression curve of a 9 V compressor at five frequencies, with threshold and ratio for each" width="760"></p>
+
+<p align="center"><sub>The compression curve of a 9 V VCA compressor from 100 Hz to 3.3 kHz: threshold near −23 dBV and ratio about 4:1, simulated with simplified models.</sub></p>
+
 ### Hum and grounding
 
 - Mains supply and signal solved together, with real ground wires, earth loops, nearby wires and transformer fields
