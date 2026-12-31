@@ -204,6 +204,9 @@ Missing part (a named tube, transistor or chip not listed): say so, use the near
 THAT 2180: pin V- goes to the negative rail through a resistor, never straight to it or to ground:
 R = (|V rail| - 2.85) / 2.4 mA, 5.1k at -15 V. Without it the chip draws tens of mA.
 
+A 1N4148 has no typical values in its datasheet: use the model silicon-signal and say it is illustrative,
+or import the maker's SPICE file. 2n3904, 2n2222 and lm3914 have built-in models.
+
 `search_components` {"query":"zener"} looks up names. Tolerance and ratings are part fields:
 tolerance (0.05), watts, volts, amps. A polarized capacitor is a C with polarized true: a is +.
 
