@@ -133,6 +133,7 @@ void main() {
   testWidgets('real conditions add the hum to the spectrum', (t) async {
     await start(t);
     await press(t, 'tut-run-spectrum');
+    await press(t, 'analysis-run');
     final plain = sent.lastWhere((e) => e.$1 == 'start').$2;
     expect(plain['mode'], 'spectrum');
     expect((plain['options'] as Map).containsKey('hum'), isFalse);
@@ -142,6 +143,7 @@ void main() {
     await start(t);
     await press(t, 'real-conditions');
     await press(t, 'tut-run-spectrum');
+    await press(t, 'analysis-run');
     final real = sent.lastWhere((e) => e.$1 == 'start').$2;
     // The settings of the hum window, without its own signal.
     expect((real['options'] as Map)['hum'], mains);

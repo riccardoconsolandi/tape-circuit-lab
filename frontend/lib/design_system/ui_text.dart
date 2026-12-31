@@ -57,6 +57,51 @@ final _unit = RegExp(r'^(.*?),? (V rms|V RMS|V|A|W|J|Hz|%|dB|s)$');
   );
 }
 
+/// Every analysis of the side column, with the short name on its square.
+const analysisTiles = [
+  ('op', 'OP'),
+  ('ac', 'AC'),
+  ('tran', 'TRAN'),
+  ('spectrum', 'FFT'),
+  ('op_details', 'OP+'),
+  ('dynamic_transfer', 'COMP'),
+  ('dc', 'DC'),
+  ('noise', 'NOISE'),
+  ('parameter', 'PARAM'),
+  ('temperature', 'TEMP'),
+  ('monte', 'MC'),
+  ('impedance', 'IMP'),
+  ('current', 'CURR'),
+  ('group_delay', 'DELAY'),
+  ('sensitivity', 'SENS'),
+  ('zout', 'ZOUT'),
+  ('family', 'FAM'),
+  ('curves', 'CURVE'),
+];
+
+/// One sentence on what an analysis does, shown over its square.
+String analysisTip(AppLocalizations l, String mode) => switch (mode) {
+  'op' => l.tipOp,
+  'ac' => l.tipAc,
+  'tran' => l.tipTran,
+  'spectrum' => l.tipSpectrum,
+  'op_details' => l.tipOpDetails,
+  'dynamic_transfer' => l.tipCompression,
+  'dc' => l.tipDc,
+  'noise' => l.tipNoise,
+  'parameter' => l.tipParameter,
+  'temperature' => l.tipTemperature,
+  'monte' => l.tipMonte,
+  'impedance' => l.tipImpedance,
+  'current' => l.tipCurrent,
+  'group_delay' => l.tipDelay,
+  'sensitivity' => l.tipSensitivity,
+  'zout' => l.tipZout,
+  'family' => l.tipFamily,
+  'curves' => l.tipCurves,
+  _ => analysisName(l, mode),
+};
+
 /// Name of an analysis; the engine's own mode key when it has none.
 String analysisName(AppLocalizations l, String mode) => switch (mode) {
   'dynamic_transfer' => dynamicTransferName(l),

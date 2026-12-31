@@ -316,6 +316,8 @@ void main() {
     expect(title('Ideal and real together'), findsOneWidget);
     await t.tapAt(t.getCenter(hole));
     await settle(t);
+    await t.tap(key('analysis-run'));
+    await settle(t);
     await settle(t);
     expect(mode, 'real');
     expect(title('Read the difference'), findsOneWidget);
