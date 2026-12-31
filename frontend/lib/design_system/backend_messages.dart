@@ -597,6 +597,20 @@ final _patterns = <(RegExp, String Function(List<String>))>[
   ),
   (
     RegExp(
+      r'^(\S+): expected a cable length between 0 and 1000 metres$',
+      dotAll: true,
+    ),
+    (g) => '${g[0]}: serve una lunghezza del cavo tra 0 e 1000 metri',
+  ),
+  (
+    RegExp(
+      r'^(\S+): expected a temperature between -55 and 150 degrees$',
+      dotAll: true,
+    ),
+    (g) => '${g[0]}: serve una temperatura tra -55 e 150 gradi',
+  ),
+  (
+    RegExp(
       r'^(\S+): expected a known integrated circuit with value 1$',
       dotAll: true,
     ),

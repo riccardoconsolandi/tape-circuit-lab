@@ -2262,6 +2262,8 @@ class _Desk extends ConsumerState<Desk> {
       numericFields.contains(k) && !const ['value', 'position'].contains(k)
           ? fieldName(l, k)
           : switch (k) {
+              'value' when chipValueName(l, p['model']) != null =>
+                chipValueName(l, p['model'])!,
               'value' =>
                 countsDevices('${p['id']}') ? l.fieldParallel : l.askValue,
               'position' => l.askPosition,
@@ -2426,6 +2428,10 @@ class _Desk extends ConsumerState<Desk> {
     },
     'K' => connectorTypes,
     'N' => [...meterTypes.keys],
+    'W' => [
+      for (final family in chipFamilies)
+        if (family.contains('$model')) ...family,
+    ],
     'D' => [...?(library?['generic']?['D'] as Map?)?.keys.cast<String>()],
     'Y' => [...?(library?['audio']?['speakers'] as Map?)?.keys.cast<String>()],
     'G' => [
@@ -2531,8 +2537,13 @@ class _Desk extends ConsumerState<Desk> {
             style: t.description,
           ),
         const SizedBox(height: TapeSpace.md),
-        if (!'KY'.contains(kind)) ...[
-          value('value', fieldName(l, 'value', '${p['id']}')),
+        // The value of a circuit means something only for a cable or a sensor.
+        if (!'KY'.contains(kind) &&
+            (kind != 'W' || chipValueName(l, p['model']) != null)) ...[
+          value(
+            'value',
+            chipValueName(l, p['model']) ?? fieldName(l, 'value', '${p['id']}'),
+          ),
           const SizedBox(height: TapeSpace.xs),
         ],
         Tooltip(
@@ -2757,7 +2768,7 @@ class _Desk extends ConsumerState<Desk> {
         PopupMenuItem(
           value: s,
           child: Text(
-            '${audioEntry(s)?['label'] ?? uiLabel(AppLocalizations.of(context), s)}',
+            '${audioEntry(s)?['label'] ?? (chipPins.containsKey(s) ? s.toUpperCase() : uiLabel(AppLocalizations.of(context), s))}',
           ),
         ),
     ],

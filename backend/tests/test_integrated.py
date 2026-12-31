@@ -105,8 +105,8 @@ def test_555_reset_holds_the_output_low():
 def test_records_are_linked_to_their_model():
     records = library.shipped()
     linked = {library.chip(r) for r in records.values()} - {None}
-    assert linked == set(library.CHIP_RECORDS.values())
-    found = library.search(None, '', 'W', 50)['components']
+    assert linked == set(library.CHIP_RECORDS.values()) | {'cable'}
+    found = library.search(None, '', 'W', 200)['components']
     assert {c['chip'] for c in found} == linked
     regulator = chip('7805', 'in', '0', 'out')
     fields, account = library.link(regulator, records['ti-ua7805'])

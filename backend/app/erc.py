@@ -72,7 +72,7 @@ def check(c: Circuit):
         kept.append(p)
     # Pins that a package has and the chip does not use are meant to be left open.
     spare = {p.pins()[i] for p in c.parts if p.id[0] == 'A' for i in layout(p)['spare']}
-    spare |= {p.pins()[i] for p in c.parts if p.id[0] == 'W' for i in chips.CATALOG.get(p.model.lower(), {}).get('spare', ())}
+    spare |= {p.pins()[i] for p in c.parts if p.id[0] == 'W' for i in chips.CATALOG.get(chips.base(p.model), {}).get('spare', ())}
     for net, parts in sorted(pins.items()):
         if net != '0' and len(parts) == 1 and net not in spare:
             add('warning', 'loose_terminal', parts, [net])

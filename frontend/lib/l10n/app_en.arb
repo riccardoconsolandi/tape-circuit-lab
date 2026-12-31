@@ -2290,5 +2290,13 @@
   "barEngineHelp": "The program that solves the circuit",
   "libraryIncompleteTitle": "Need more values",
   "libraryMissing": "Missing: {values}",
-  "@libraryMissing": {"placeholders": {"values": {"type": "String"}}}
+  "@libraryMissing": {"placeholders": {"values": {"type": "String"}}},
+  "groupDigital": "Logic and sensors",
+  "variantLogic": "Logic circuit",
+  "variantAnalogSwitch": "Analog switch",
+  "variantOptocoupler": "Optocoupler",
+  "variantTemperatureSensor": "Temperature sensor",
+  "variantCable": "Cable",
+  "fieldCableMetres": "Length (m)",
+  "fieldTemperature": "Temperature (°C)"
 }

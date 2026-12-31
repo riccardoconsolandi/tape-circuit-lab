@@ -2274,5 +2274,13 @@
   "barEngine": "Simulatore",
   "barEngineHelp": "Il programma che risolve il circuito",
   "libraryIncompleteTitle": "Servono altri valori",
-  "libraryMissing": "Manca: {values}"
+  "libraryMissing": "Manca: {values}",
+  "groupDigital": "Logica e sensori",
+  "variantLogic": "Circuito logico",
+  "variantAnalogSwitch": "Interruttore analogico",
+  "variantOptocoupler": "Optoaccoppiatore",
+  "variantTemperatureSensor": "Sensore di temperatura",
+  "variantCable": "Cavo",
+  "fieldCableMetres": "Lunghezza (m)",
+  "fieldTemperature": "Temperatura (°C)"
 }

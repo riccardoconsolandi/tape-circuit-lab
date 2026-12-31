@@ -8129,6 +8129,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Missing: {values}'**
   String libraryMissing(String values);
+
+  /// No description provided for @groupDigital.
+  ///
+  /// In en, this message translates to:
+  /// **'Logic and sensors'**
+  String get groupDigital;
+
+  /// No description provided for @variantLogic.
+  ///
+  /// In en, this message translates to:
+  /// **'Logic circuit'**
+  String get variantLogic;
+
+  /// No description provided for @variantAnalogSwitch.
+  ///
+  /// In en, this message translates to:
+  /// **'Analog switch'**
+  String get variantAnalogSwitch;
+
+  /// No description provided for @variantOptocoupler.
+  ///
+  /// In en, this message translates to:
+  /// **'Optocoupler'**
+  String get variantOptocoupler;
+
+  /// No description provided for @variantTemperatureSensor.
+  ///
+  /// In en, this message translates to:
+  /// **'Temperature sensor'**
+  String get variantTemperatureSensor;
+
+  /// No description provided for @variantCable.
+  ///
+  /// In en, this message translates to:
+  /// **'Cable'**
+  String get variantCable;
+
+  /// No description provided for @fieldCableMetres.
+  ///
+  /// In en, this message translates to:
+  /// **'Length (m)'**
+  String get fieldCableMetres;
+
+  /// No description provided for @fieldTemperature.
+  ///
+  /// In en, this message translates to:
+  /// **'Temperature (°C)'**
+  String get fieldTemperature;
 }
 
 class _AppLocalizationsDelegate

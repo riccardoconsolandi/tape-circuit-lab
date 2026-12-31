@@ -63,6 +63,8 @@ def test_shipped_electromechanical_records_are_consultation_only():
         shipped = library.get(record['id'], None)
         assert shipped == record
         assert any(s.get('access') == 'read' and s.get('official') is True for s in record['sources'])
+        if library.cable_model(shipped):
+            continue  # A cable with a stated resistance is simulated: test_devices.
         assert plan(shipped) == (('none',), reason, {})
         assert library.summary(shipped)['consult_only'] == reason
         for target in targets:
@@ -486,7 +488,8 @@ def test_compatible_search_checks_terminal_layout_and_builtin_chip():
     assert all(row['amplifiers'] == 1 for row in library.search(None, part=single)['components'])
     assert all(row['amplifiers'] == 2 for row in library.search(None, part=dual())['components'])
     timer = Part(id='W1', model='ne555', value=1, **{k: 'n' + k for k in 'abcdefgh'})
-    assert {row['chip'] for row in library.search(None, part=timer)['components']} == {'ne555'}
+    # The two timers take the same wires.
+    assert {row['chip'] for row in library.search(None, part=timer)['components']} == {'ne555', 'tlc555'}
     triode = Part(id='H1', model='dual-triode', value=1,
                   **{k: 'n' + k for k in 'abcdefghi'})
     assert library.search(None, 'el34', part=triode)['total'] == 0

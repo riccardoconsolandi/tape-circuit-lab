@@ -5,7 +5,7 @@ from pathlib import Path
 import math
 import re
 from ..ics import amplifiers
-from .. import tubes
+from .. import chips, tubes
 
 
 _BOARDS = ['breadboard', 'perfboard', 'stripboard']
@@ -173,7 +173,8 @@ def package_for(part, package_id=None):
         if kind == 'S':
             choice = 'switch-' + (model or 'spst')
         if kind == 'W':
-            choice = {'that2180': 'that2180-sip8'}.get(model, f'chip-{model}' if f'chip-{model}' in CATALOG else choice)
+            name = chips.base(model)
+            choice = {'that2180': 'that2180-sip8'}.get(name, f'chip-{name}' if f'chip-{name}' in CATALOG else choice)
         if kind == 'A' and amplifiers(model) != 2:
             choice = {1: 'single-opamp-dip8', 4: 'quad-opamp-dip14'}[amplifiers(model)]
         if kind == 'A' and model == 'tl072':
@@ -193,6 +194,8 @@ def package_for(part, package_id=None):
     package = CATALOG[choice]
     if kind not in package['kind'] or len(package['pin_order']) != len(part.pins()):
         raise ValueError(f'{part.id}: incompatible package {choice}')
+    if kind == 'W':
+        model = chips.base(model)
     variants = package.get('variants')
     if kind == 'A' and '(' in model:
         # A library card is an op amp of its count like any other on a board.

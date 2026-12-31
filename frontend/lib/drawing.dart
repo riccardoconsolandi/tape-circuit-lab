@@ -59,6 +59,11 @@ const variants = <String, (String, Map<String, Object>)>{
   'lm317': ('W', {'model': 'lm317'}),
   'lm337': ('W', {'model': 'lm337'}),
   'tl431': ('W', {'model': 'tl431'}),
+  'logic-ic': ('W', {'model': 'cd4011b'}),
+  'analog-switch': ('W', {'model': 'cd4066b'}),
+  'optocoupler': ('W', {'model': '4n35'}),
+  'temperature-sensor': ('W', {'model': 'lm35', 'value': 25}),
+  'cable': ('W', {'model': 'cable', 'value': 3}),
   'rotary': ('S', {'model': 'rotary4', 'position': 0}),
   'rectifier': ('D', {'model': 'rectifier'}),
   'electrolytic': ('C', {'polarized': true}),
@@ -122,13 +127,18 @@ List<(String, String, List<String>)> paletteGroups(AppLocalizations l) => [
       'tl431',
     ],
   ),
+  (
+    'digital',
+    l.groupDigital,
+    const ['logic-ic', 'analog-switch', 'optocoupler', 'temperature-sensor'],
+  ),
   ('tubes', l.groupTubes, const ['T', 'H']),
   ('speakers', l.groupSpeakers, const ['Y', 'headphone']),
   ('microphones', l.groupMicrophones, const ['G', 'condenser', 'electret']),
   (
     'connections',
     l.groupConnections,
-    const ['K', 'jack-stereo', 'jack-mini', 'xlr', 'S', 'rotary'],
+    const ['K', 'jack-stereo', 'jack-mini', 'xlr', 'S', 'rotary', 'cable'],
   ),
   ('meters', l.groupMeters, const ['N', 'ammeter', 'vu-meter']),
 ];
@@ -208,6 +218,11 @@ String variantName(AppLocalizations l, String key) => switch (key) {
   'single-opamp' => l.variantSingleOpAmp,
   'quad-opamp' => l.variantQuadOpAmp,
   'that2180' => 'THAT 2180 VCA',
+  'logic-ic' => l.variantLogic,
+  'analog-switch' => l.variantAnalogSwitch,
+  'optocoupler' => l.variantOptocoupler,
+  'temperature-sensor' => l.variantTemperatureSensor,
+  'cable' => l.variantCable,
   _ when chipPins.containsKey(key) => key.toUpperCase(),
   'rotary' => l.variantRotary,
   'electrolytic' => l.variantElectrolytic,
@@ -222,6 +237,14 @@ const numericFields = [
   'secondary_ohms',
   'heater_ohms',
 ];
+
+/// What the value of an integrated circuit stands for, or null when nothing.
+String? chipValueName(AppLocalizations l, Object? model) {
+  final name = chipBase(model);
+  if (name == 'cable') return l.fieldCableMetres;
+  return temperatureSensors.contains(name) ? l.fieldTemperature : null;
+}
+
 String fieldName(AppLocalizations l, String key, [String id = '']) =>
     switch (key) {
       'value' => countsDevices(id) ? l.fieldParallel : l.fieldValue,

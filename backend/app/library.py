@@ -13,7 +13,7 @@ from pathlib import Path
 
 from jsonschema import Draft202012Validator
 
-from . import catalog, derived as derivation
+from . import catalog, chips, devices, derived as derivation
 from . import semiconductor_fit, tubes
 from .catalog import LIBRARY, shipped
 from .core import Part
@@ -177,7 +177,7 @@ def compatible(record, part, kinds, lacking, cards, polarity):
     kind = part.id[0]
     builtin = chip(record)
     if kind == 'W':
-        return builtin == part.model.lower()
+        return bool(builtin) and same_pins(part.model, builtin)
     if builtin or lacking or kind not in kinds:
         return False
     _, needed, reason, _ = model_plan(record)
@@ -239,7 +239,9 @@ def unlink(part):
     if not part.device:
         return fields
     kind = part.id[0]
-    if kind == 'H' and tubes.family(part.model) and (not tubes.is_pentode(part.model) or part.d == part.e):
+    if kind == 'W' and part.model.startswith('cable('):
+        fields.update(model='cable')
+    elif kind == 'H' and tubes.family(part.model) and (not tubes.is_pentode(part.model) or part.d == part.e):
         fields.update(model=tubes.base(part.model), heater_ohms=None, provenance='')
     elif kind == 'T' and tubes.family(part.model):
         fields.update(model='', provenance='')
@@ -348,11 +350,40 @@ def op_amp_card(record, given=None, *, strict=False):
 CHIP_RECORDS = {'LM393': 'lm393', 'LM311': 'lm311', 'LM13700': 'lm13700', 'NE555': 'ne555', 'TLC555': 'tlc555',
                 'uA7805': '7805', 'uA7812': '7812', 'uA7815': '7815', 'uA7824': '7824', 'UA78L05': '78l05',
                 'LM7905': '7905', 'LM7912': '7912', 'LM7915': '7915', 'LM317': 'lm317', 'LM337': 'lm337',
-                'TL431': 'tl431'}
+                'TL431': 'tl431',
+                # Records named as their model: logic, sensors and optocouplers.
+                **{name.upper(): name for name in devices.CATALOG if name != 'cable'}}
+
+
+def cable_model(record):
+    """The cable(...) figures a shipped cable gives, or None without its resistance."""
+    if record.get('category') != 'cables':
+        return None
+    data = record.get('electrical_characteristics', {})
+    words = []
+    for key, names in (('r', ('resistance_conductor_per_m',)), ('rs', ('resistance_shield_per_m',)),
+                       ('c', ('capacitance_per_m', 'capacitance_conductor_conductor_per_m')),
+                       ('l', ('inductance_per_m',))):
+        for name in names:
+            quantity = data.get(name, {})
+            value = quantity.get('typ', quantity.get('max'))
+            if value is not None:
+                words.append(f'{key}={value:.12g}')
+                break
+    text = 'cable(' + ' '.join(words) + ')'
+    return text if devices.cable_numbers(text) else None
+
+
+def same_pins(model, other):
+    """Whether two built-in circuits take the same wires, so that one can replace the other."""
+    names = [CATALOG[chips.base(m)]['terminals'] if chips.base(m) in CATALOG else None for m in (model, other)]
+    return names[0] is not None and names[0] == names[1]
 
 
 def chip(record):
     """The built-in integrated circuit a shipped record can be linked to, or None."""
+    if record['origin'] == 'catalog' and cable_model(record):
+        return 'cable'
     if record['origin'] == 'catalog' and not catalog.electromechanical(record):
         return CHIP_RECORDS.get(record['name'])
     return None
@@ -438,10 +469,12 @@ def link(part, record, model=None, values=None):
     if chip(record):
         if values:
             raise ValueError('Unexpected model values: ' + ', '.join(sorted(values)))
-        if kind != 'W' or part.model.lower() != chip(record):
+        if kind != 'W' or not same_pins(part.model, chip(record)):
             raise ValueError(f'That component is the {chip(record)}: place that integrated circuit first')
         fields = dict(device=record['id'], device_name=record.get('manufacturer_part_number') or record['name'],
-                      pinout=None, footprint=None, link_values=None)
+                      pinout=None, footprint=None, link_values=None,
+                      model=cable_model(record) if chip(record) == 'cable' else chip(record))
+        Part.model_validate(part.model_dump() | fields)
         return fields, dict(component=record['id'], simulation=f'built-in model, {NOT_VALIDATED}',
                             validation=NOT_VALIDATED, copied={}, estimated=estimated(record), pinout=None,
                             body=None, assumed=[CATALOG[chip(record)]['note']])

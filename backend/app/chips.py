@@ -5,6 +5,8 @@ vendor model. Each chip states what it leaves out and what it supposes where the
 collected give nothing. They add no noise of their own.
 """
 
+from . import devices
+
 _SMOOTH = 1e-3  # Volts over which a comparison flips: smooth enough to solve.
 
 
@@ -180,12 +182,23 @@ def _tl431(ref, p):
             f'B{ref}sense {reference} {anode} I=2u*tanh(max(v({reference},{anode}),0))']
 
 
+CATALOG.update(devices.CATALOG)
+
+
+def base(model):
+    """The catalog name of a part's model: a cable carries its figures after it."""
+    text = model.strip().lower()
+    return 'cable' if devices.cable_numbers(text) else text
+
+
 def netlist(part):
-    name = part.model.strip().lower()
+    name = base(part.model)
     pins, chip, ref = part.pins(), CATALOG[name], part.id
     low = pins[chip['ground']]
     # Every pin keeps a DC path back to the chip.
     lines = [f'R{ref}pin{n} {node} {low} 1G' for n, node in enumerate(pins, 1) if node != low]
+    if name in devices.CATALOG:
+        return lines + devices.netlist(name, ref, pins, part.value, part.model)
     if name in _FIXED:
         return lines + _fixed(ref, pins, name)
     if name in ('ne555', 'tlc555'):

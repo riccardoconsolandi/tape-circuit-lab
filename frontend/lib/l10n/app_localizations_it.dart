@@ -4565,4 +4565,28 @@ class AppLocalizationsIt extends AppLocalizations {
   String libraryMissing(String values) {
     return 'Manca: $values';
   }
+
+  @override
+  String get groupDigital => 'Logica e sensori';
+
+  @override
+  String get variantLogic => 'Circuito logico';
+
+  @override
+  String get variantAnalogSwitch => 'Interruttore analogico';
+
+  @override
+  String get variantOptocoupler => 'Optoaccoppiatore';
+
+  @override
+  String get variantTemperatureSensor => 'Sensore di temperatura';
+
+  @override
+  String get variantCable => 'Cavo';
+
+  @override
+  String get fieldCableMetres => 'Lunghezza (m)';
+
+  @override
+  String get fieldTemperature => 'Temperatura (°C)';
 }

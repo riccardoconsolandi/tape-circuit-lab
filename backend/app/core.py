@@ -3,7 +3,7 @@ from typing import Literal
 from . import audio_parts
 from .models import FAMILIES, card, DC, SOURCE, subcircuit, SWITCH_POLES, ROTARY, switch_contacts
 from .units import si_value
-from . import chips, tubes
+from . import chips, devices, tubes
 from .spice_import import outer_pins
 from .ics import opamp_parameters, amplifiers, layout_nets, LAYOUTS
 from pydantic import StrictFloat, field_validator, BaseModel, ConfigDict, Field, JsonValue, model_validator
@@ -106,8 +106,14 @@ class Part(BaseModel):
             if low is not None and high == low:
                 raise ValueError(self.id+': supply terminals must be distinct')
         elif kind == 'W':
-            name = self.model.lower()
-            if name not in CHIPS or self.value != 1:
+            name = chips.base(self.model)
+            if name == 'cable':
+                if not 0 < self.value <= 1000:
+                    raise ValueError(self.id+': expected a cable length between 0 and 1000 metres')
+            elif name in devices.SENSORS:
+                if not -55 <= self.value <= 150:
+                    raise ValueError(self.id+': expected a temperature between -55 and 150 degrees')
+            elif name not in CHIPS or self.value != 1:
                 raise ValueError(self.id+': expected a known integrated circuit with value 1')
             count = CHIPS[name]
         elif kind == 'S':
@@ -161,7 +167,7 @@ class Part(BaseModel):
                 self.provenance = source
         elif self.model and kind not in 'ASKHFNW' and not (kind == 'T' and tubes.family(self.model) == 'koren'):
             raise ValueError('This part does not accept a model')
-        if kind not in 'VI' and self.value <= 0:
+        if kind not in 'VI' and self.value <= 0 and not (kind == 'W' and chips.base(self.model) in devices.SENSORS):
             raise ValueError('Component values must be positive')
         return self
 
@@ -287,8 +293,8 @@ class Circuit(BaseModel):
                 edges.extend({net,low} for net in p.pins() if net != low)
             elif kind == 'W':
                 pins = p.pins()
-                if p.model.lower() in chips.CATALOG:
-                    ground = pins[chips.CATALOG[p.model.lower()]['ground']]
+                if chips.base(p.model) in chips.CATALOG:
+                    ground = pins[chips.CATALOG[chips.base(p.model)]['ground']]
                     edges.extend({net, ground} for net in pins if net != ground)
                 elif p.model.lower() == 'that2180':
                     # Input and control pins return to the ground pin; OUT only sinks a current.

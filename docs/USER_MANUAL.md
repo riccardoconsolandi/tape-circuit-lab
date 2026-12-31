@@ -65,6 +65,10 @@ The parts list is grouped by purpose and has ready-made Zener, red LED, Schottky
 
 The palette also holds the THAT 2180 voltage controlled amplifier, the LM3914 LED bar driver and a rotary selector with 4, 6 or 12 ways (choose the number in the right column). Their models follow typical datasheet figures and are approximations; see [the component library](COMPONENT_LIBRARY.md).
 
+Under **Logic and sensors** the palette has a logic circuit, an analog switch, an optocoupler and a temperature sensor, and under **Connections** a cable. Place one and choose the exact part with **Type** in the right column; connections follow the pin names. The logic covers CD4000 and 74HC gates, buffers, decoders, a multiplexer, flip-flops, counters and shift registers with up to 16 pins. A sensor asks for the temperature in degrees, a cable for its length in metres; link a cable of the library to use its resistance, capacitance and inductance per metre.
+
+These are analogue approximations. Logic inputs switch at half the supply and outputs are a resistance to a rail; supply current is not modelled. Counters and flip-flops have no defined start unless you reset them, and very fast or long runs of them may take long to solve. A Schmitt trigger is given a push at 1 µs so that an oscillator starts. Optocouplers have a constant transfer ratio. A cable has no reflections or skin effect.
+
 ## Polarized capacitors
 
 The palette has a polarized (electrolytic) capacitor, drawn with a plus sign. In the right column you can make a capacitor polarized or not, and swap its plus and minus. After an operating point, or in the electrical check, a capacitor biased the wrong way round is reported.
@@ -225,6 +229,8 @@ On the schematic: **Shift+click** adds or removes a part, a drag on empty space 
 ## Smart Probe
 
 Select a component on the schematic and press **Probe** for one of its terminals. The panel compares that node with the source: the frequency view shows gain and phase computed by ngspice, the time view shows both voltages from the same transient. Move a panel by its title and resize it from its corner. Up to six stay open, and each is measured again when the circuit changes.
+
+Both views have round values on every axis, with one vertical line per decade of frequency. **Compared with** at the top of the panel sets the node the probed one is compared with: the source, any node of the list, or a node you click on the schematic. The source still drives the circuit, and the choice is saved with the probe.
 
 Below the node names the panel may suggest a block, such as "Possible RC low-pass (R1, C1)". The suggestion comes from the connections only and proves nothing about behaviour; no text means that the block was not recognised or that more than one fits. The frequency view assumes small signals and cannot show clipping, so use the time view for diode clippers and fuzz stages.
 
