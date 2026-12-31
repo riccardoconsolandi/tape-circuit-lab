@@ -68,6 +68,10 @@ def result(data, first=1):
     for key in ('rows', 'input', 'output', 'hum'):
         if isinstance(out.get(key), list) and len(out[key]) > ROWS:
             cut.append(key)
+            if key == 'rows':
+                # Peaks fall between the rows that are kept: give them from all of the run.
+                columns = [[v for v in column if isinstance(v, (int, float))] for column in zip(*out[key])]
+                out['column_range'] = [[min(c), max(c)] if c else None for c in columns]
             out[key] = thin(out[key])
     if 'operating_point_details' in out:
         out['operating_point_details'] = {'components': page(
@@ -78,7 +82,8 @@ def result(data, first=1):
     if isinstance(out.get('components'), dict):
         out['components'] = page(out['components'], first, out, 'components')
     if cut:
-        out['shortened'] = f'{", ".join(cut)}: reduced. detail "full" returns all'
+        out['shortened'] = (f'{", ".join(cut)}: reduced. Do not work out amplitudes or distortion from '
+                            'these rows. detail "full" returns all')
     return out
 
 

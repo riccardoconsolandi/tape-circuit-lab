@@ -35,7 +35,7 @@ themselves in the window; show_plot only enlarges a plot.
 Models are generic or simplified. Say so when it matters, above all for tubes and named parts that \
 are missing.
 
-Guide topics: start, questions, parts, analyses, view, safety, boards, noise, audio.
+Guide topics: start, questions, parts, analyses, templates, view, safety, boards, noise, audio.
 '''
 
 GUIDES = {}
@@ -201,6 +201,9 @@ Rules that avoid most refusals:
 
 Missing part (a named tube, transistor or chip not listed): say so, use the nearest generic one, or
 `import_spice_model` when the person gives a .model text. Never invent the numbers of a model.
+THAT 2180: pin V- goes to the negative rail through a resistor, never straight to it or to ground:
+R = (|V rail| - 2.85) / 2.4 mA, 5.1k at -15 V. Without it the chip draws tens of mA.
+
 `search_components` {"query":"zener"} looks up names. Tolerance and ratings are part fields:
 tolerance (0.05), watts, volts, amps. A polarized capacitor is a C with polarized true: a is +.
 
@@ -298,8 +301,35 @@ Reading the numbers:
 
 run_dynamic_transfer is a job: follow it with job until done. A point marked unsettled or no_convergence is
 a gap, not a value: raise max_settle_s. Report not_determinable as such.
+Choose levels for the source, in dBV RMS: microphone -70 to -20, guitar pickup -40 to 0, line -30 to +10,
+step 2 to 5. threshold is the input level where the gain starts to fall, knee the width of the bend,
+ratio the input change over the output change above the knee (4 means 4:1). They are not determinable
+when the sweep does not reach well past the threshold, or the output never settles: say so, widen the range.
+The shape of each circuit type to test: guide topic templates.
 
 After a change repeat the tests it can affect. compare_simulations takes two finished jobs a and b.
+'''
+
+GUIDES['templates'] = '''\
+# Analysis templates
+
+Run op first, then these in order. Report measured numbers with level, frequency and load.
+
+Preamplifier: ac 10 Hz to 100 kHz (gain, -3 dB points); impedance (input) and zout; calculate_thd at the
+nominal level and 6 dB above; headroom; spectrum for noise and signal to noise. Test each gain setting.
+
+Compressor or limiter: ac below threshold; run_dynamic_transfer (threshold, knee, ratio) at each setting;
+tran with a stepped amplitude (points) for attack and release; calculate_thd above and below threshold;
+spectrum for noise; power.
+
+Filter or equaliser: ac with stop at least ten times the highest corner; calculate_cutoff_frequency;
+family over each control at minimum, middle, maximum; monte on the parts that set the corner.
+
+Distortion or overdrive: ac; tran to see the waveform at guitar levels (peak 0.05, 0.1, 0.3 V); fft for the
+harmonics at those levels; dc for the clipping curve; imd when asked; power.
+
+Power supply: op with details; power; tran long enough to settle, to read ripple on each rail at full load;
+a load step with points; temperature; check the ratings and dissipation of regulators and capacitors.
 '''
 
 GUIDES['view'] = '''\
@@ -439,7 +469,7 @@ GUIDE_TOOL = ('How to use TAPE Circuit Lab. Read topic start before the first ed
               'circuit (what to ask the person), then only what the '
               'task needs: parts (terminals and models of every component), library (real part numbers and '
               'components of the person), analyses (which test answers '
-              'which question, with options), view (what the person sees), safety (mains, tubes, more '
+              'which question, with options), templates (test plans per circuit type), view (what the person sees), safety (mains, tubes, more '
               'than 24 V), boards, noise, audio.')
 
 CIRCUIT_TOOL = '''\

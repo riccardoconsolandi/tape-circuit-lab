@@ -433,6 +433,11 @@ final _patterns = <(RegExp, String Function(List<String>))>[
         'ngspice non trova il punto di riposo in continua, quindi non viene mostrato alcun risultato. Controlla componenti ideali, anelli di reazione e nodi isolati.${g[0].isEmpty ? '' : ' Un oscillatore, per esempio un 555 astabile, non ha un punto di riposo: usa l’analisi nel tempo.'}',
   ),
   (
+    RegExp(r'^ngspice could not run this circuit: (.*)$', dotAll: true),
+    (g) =>
+        'ngspice non riesce a eseguire questo circuito. Dettaglio tecnico: ${g[0].replaceFirst('Trouble at node', 'Problema al nodo')}',
+  ),
+  (
     RegExp(r'^Nothing to (\S+)$', dotAll: true),
     (g) => g[0] == 'undo' ? 'Nulla da annullare' : 'Nulla da ripetere',
   ),
@@ -1740,8 +1745,8 @@ const _fixed = <String, String>{
       'La soluzione simbolica non coincide con l’analisi AC',
   'Temperature must be within -200..500 °C':
       'La temperatura deve essere tra −200 e 500 °C',
-  'Tones must be within 64 times their common spacing':
-      'I toni devono stare entro 64 volte la loro distanza comune',
+  'Tones must be within 1024 times their common spacing':
+      'I toni devono stare entro 1024 volte la loro distanza comune',
   'Too many exports with the same name':
       'Troppi file esportati con lo stesso nome',
   'Transformer secondary inductance exceeds numerical range':

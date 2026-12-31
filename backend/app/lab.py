@@ -158,8 +158,10 @@ def intermodulation(samples, f1, f2, spacing):
         raise ValueError('Tones below 1 pV')
     imd = 100*math.sqrt(sum(v['amplitude']**2 for v in found.values()))/ref
     return dict(tones=[dict(frequency=k, amplitude=v) for k, v in tones.items()], products=found,
-                imd_percent=imd, resolution_hz=spacing/16, sample_rate_hz=512*spacing,
-                rows=[[i*spacing/16, float(a)] for i, a in enumerate(amps)], window='periodic Hann')
+                imd_percent=imd, resolution_hz=spacing/16, sample_rate_hz=n*spacing/16,
+                # A wide pair is listed up to just past its highest product.
+                rows=[[i*spacing/16, float(a)] for i, a in enumerate(amps if n == 8192 else
+                      amps[:round(16*(2*f2+f1+spacing)/spacing)])], window='periodic Hann')
 
 
 def encode(samples, rate):
@@ -244,18 +246,21 @@ def analyze(c, mode, probe, options=None, cancel=None):
         if type(f1) is not int or type(f2) is not int or not 10 <= f1 < f2 <= 100000:
             raise ValueError('Use integer tones 10 Hz <= f1 < f2 <= 100 kHz')
         spacing = math.gcd(f1, f2)
-        if f2 // spacing > 64:
-            raise ValueError('Tones must be within 64 times their common spacing')
+        if f2 // spacing > 1024:
+            raise ValueError('Tones must be within 1024 times their common spacing')
+        # 512 samples in each period of the spacing, more when the upper tone needs 8 per cycle:
+        # the SMPTE pair, 60 Hz and 7 kHz, has a spacing of 20 Hz.
+        per_period = max(512, 1 << math.ceil(math.log2(8*f2/spacing)))
         amplitude2 = float(options.get('amplitude2', amplitude))
         if not 0 < amplitude2 <= 100:
             raise ValueError('Use 0–100 V peak')
         if 'imd_mid' in c.nodes():
             raise ValueError('Reserved net imd_mid')
-        warmup = options.get('warmup_cycles', 12)
+        warmup = options.get('warmup_cycles', 12 if per_period == 512 else min(12, max(2, math.ceil(.2*spacing))))
         if type(warmup) is not int or not 1 <= warmup <= 96:
             raise ValueError('Use 1–96 settling cycles of the tone spacing')
         waveform = f'SIN(0 {amplitude} {f1})'
-        dt, stop = 1/(512*spacing), (warmup+16)/spacing
+        dt, stop = 1/(per_period*spacing), (warmup+16)/spacing
     elif mode == 'audio':
         dry, rate, samples = load_audio(options)
         factor = options.get('oversampling', 2)
@@ -288,6 +293,8 @@ def analyze(c, mode, probe, options=None, cancel=None):
     # A WAV of 48000 samples has 96000 input points, each a breakpoint for ngspice:
     # it needs more time and rows than the other experiments. It can be cancelled.
     limits = dict(seconds=60*factor, row_limit=500000*factor) if mode == 'audio' else {}
+    if mode == 'imd' and per_period > 512:
+        limits = dict(seconds=120, row_limit=int(stop/step*1.5)+1000)
     rows, log = run_deck(source, cancel, **limits)
     t, voltage = np.asarray(rows).T
     if t[-1] < stop*(1-1e-9) or np.any(np.diff(t) <= 0):
@@ -327,7 +334,7 @@ def analyze(c, mode, probe, options=None, cancel=None):
                           for i,a in enumerate(amps)],
                     harmonics=harmonics, thd_percent=thd, thdn_percent=thdn, frequency=freq)
     if mode == 'imd':
-        x = np.interp((warmup*512+np.arange(8192))*dt, t, voltage)
+        x = np.interp((warmup*per_period+np.arange(16*per_period))*dt, t, voltage)
         return dict(result, warmup_cycles=warmup, **intermodulation(x, f1, f2, spacing))
     from scipy.signal import resample_poly
     uniform = np.interp(np.arange(len(samples))*dt, t, voltage)

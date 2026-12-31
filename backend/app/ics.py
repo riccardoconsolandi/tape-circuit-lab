@@ -64,7 +64,7 @@ CATALOG = {
     'tl072': dict(kind='A', terminals=_DUAL, source=TL072_SOURCE, level=2,
                   note='Typical datasheet figures, own behavioural model.'),
     'that2180': dict(kind='W', terminals=_VCA, source=THAT2180_SOURCE, level=2,
-                     note='Current in, current out, 6.1 mV/dB. Needs at least 4 V on each side of GND. value is 1.'),
+                     note='Current in, current out, 6.1 mV/dB. Needs 4 V each side of GND and a resistor on V- (5.1k at -15 V). value is 1.'),
     'lm3914': dict(kind='W', terminals=_BAR, source=LM3914_SOURCE, level=2,
                    note='Ten LED sinks. No longer in production at TI. value is 1.'),
     **chips.CATALOG,

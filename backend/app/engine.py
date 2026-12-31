@@ -366,7 +366,10 @@ def _solve(source, cancel, seconds, row_limit):
             if any(x in log.lower() for x in ('timestep too small', 'no convergence', 'singular matrix')):
                 raise ValueError('ngspice did not converge. Try a smaller maximum step, check ideal parts '
                                  'and floating nodes.'+trouble(log))
-            raise ValueError(log[-1500:] or 'ngspice failed')
+            # One sentence, not the whole log: what ngspice said first and where.
+            reason = next((line.strip() for line in said.split('\n') if 'error' in line or 'unknown' in line),
+                          'no reason given')
+            raise ValueError(f'ngspice could not run this circuit: {reason[:200].rstrip(".")}.'+trouble(log))
         rows = []
         with (path/'data').open() as stream:
             for line in stream:

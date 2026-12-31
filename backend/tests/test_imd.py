@@ -37,7 +37,7 @@ def test_imd_grows_with_level():
 
 
 @pytest.mark.parametrize('opts', [dict(frequency1=1000, frequency2=900), dict(frequency1=1.5, frequency2=1000),
-                                  dict(frequency1=10, frequency2=1009)])
+                                  dict(frequency1=10, frequency2=1029)])
 def test_rejects_unusable_tones(opts):
     with pytest.raises(ValueError):
         analyze(lowpass(), 'imd', 'out', opts)
