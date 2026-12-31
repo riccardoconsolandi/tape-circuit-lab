@@ -514,6 +514,35 @@ class AppLocalizationsIt extends AppLocalizations {
   String get probeFrequencyView => 'Vista in frequenza';
 
   @override
+  String probeReference(String node) {
+    return 'Rispetto a: $node ▾';
+  }
+
+  @override
+  String probeReferenceSource(String node) {
+    return 'sorgente ($node)';
+  }
+
+  @override
+  String get probeReferenceHelp =>
+      'Nodo con cui si confronta l\'uscita. A pilotare il circuito resta la sorgente.';
+
+  @override
+  String get probeReferencePick => 'Clicca nello schema…';
+
+  @override
+  String get probeReferencePicking => 'Clicca un nodo nello schema';
+
+  @override
+  String probeReferenceFlat(String node) {
+    return 'Il nodo $node non ha quasi segnale: scegline un altro.';
+  }
+
+  @override
+  String get probeReferenceGone =>
+      'Quel nodo non esiste più: scegline un altro.';
+
+  @override
   String get probeGround => 'La massa non può essere misurata';
 
   @override

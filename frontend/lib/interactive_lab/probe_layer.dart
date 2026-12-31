@@ -15,8 +15,14 @@ class ProbeLayer extends StatelessWidget {
     required this.view,
     required this.anchor,
     this.title,
+    this.onPick,
+    this.picking,
     required this.child,
   });
+
+  /// Asks for the reference of a probe to be clicked on the schematic.
+  final void Function(int id)? onPick;
+  final int? picking;
 
   final ProbeBoard board;
   final TransformationController view;
@@ -76,6 +82,12 @@ class ProbeLayer extends StatelessWidget {
                     size: entry.size,
                     timeView: entry.timeView,
                     onToggleView: () => board.toggleView(entry.id),
+                    nodes: board.nodes,
+                    reference: entry.reference,
+                    source: board.sourceFor(entry)?['a'] as String?,
+                    onReference: (node) => board.setReference(entry.id, node),
+                    onPick: onPick == null ? null : () => onPick!(entry.id),
+                    picking: picking == entry.id,
                     onClose: () => board.close(entry.id),
                     onMove: (delta) => board.move(
                       entry.id,

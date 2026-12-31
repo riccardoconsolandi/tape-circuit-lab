@@ -1023,6 +1023,48 @@ abstract class AppLocalizations {
   /// **'Frequency view'**
   String get probeFrequencyView;
 
+  /// No description provided for @probeReference.
+  ///
+  /// In en, this message translates to:
+  /// **'Compared with: {node} ▾'**
+  String probeReference(String node);
+
+  /// No description provided for @probeReferenceSource.
+  ///
+  /// In en, this message translates to:
+  /// **'source ({node})'**
+  String probeReferenceSource(String node);
+
+  /// No description provided for @probeReferenceHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Node the output is compared with. The source still drives the circuit.'**
+  String get probeReferenceHelp;
+
+  /// No description provided for @probeReferencePick.
+  ///
+  /// In en, this message translates to:
+  /// **'Click on the schematic…'**
+  String get probeReferencePick;
+
+  /// No description provided for @probeReferencePicking.
+  ///
+  /// In en, this message translates to:
+  /// **'Click a node on the schematic'**
+  String get probeReferencePicking;
+
+  /// No description provided for @probeReferenceFlat.
+  ///
+  /// In en, this message translates to:
+  /// **'Node {node} carries almost no signal: choose another one.'**
+  String probeReferenceFlat(String node);
+
+  /// No description provided for @probeReferenceGone.
+  ///
+  /// In en, this message translates to:
+  /// **'That node no longer exists: choose another one.'**
+  String get probeReferenceGone;
+
   /// No description provided for @probeGround.
   ///
   /// In en, this message translates to:

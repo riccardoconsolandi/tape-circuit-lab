@@ -512,6 +512,35 @@ class AppLocalizationsEn extends AppLocalizations {
   String get probeFrequencyView => 'Frequency view';
 
   @override
+  String probeReference(String node) {
+    return 'Compared with: $node ▾';
+  }
+
+  @override
+  String probeReferenceSource(String node) {
+    return 'source ($node)';
+  }
+
+  @override
+  String get probeReferenceHelp =>
+      'Node the output is compared with. The source still drives the circuit.';
+
+  @override
+  String get probeReferencePick => 'Click on the schematic…';
+
+  @override
+  String get probeReferencePicking => 'Click a node on the schematic';
+
+  @override
+  String probeReferenceFlat(String node) {
+    return 'Node $node carries almost no signal: choose another one.';
+  }
+
+  @override
+  String get probeReferenceGone =>
+      'That node no longer exists: choose another one.';
+
+  @override
   String get probeGround => 'Ground cannot be measured';
 
   @override

@@ -25,3 +25,9 @@ def test_invalid_layout_is_rejected_and_keeps_the_saved_one(tmp_path, bad):
 def test_damaged_file_is_ignored(tmp_path):
     (tmp_path / probe_layout.NAME).write_text('{not json')
     assert probe_layout.read(tmp_path) == []
+
+
+def test_a_reference_node_is_kept(tmp_path):
+    chosen = dict(PANEL, reference='base')
+    probe_layout.write(tmp_path, [chosen])
+    assert probe_layout.read(tmp_path) == [chosen]

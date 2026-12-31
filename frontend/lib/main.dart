@@ -1228,7 +1228,17 @@ class _Desk extends ConsumerState<Desk> {
   /// two clicks must not turn a double click into two single ones.
   Duration pressTime = Duration.zero;
   Duration? lastTap;
+
+  /// Probe waiting for its reference node to be clicked.
+  int? pickingReference;
   void tap(Offset at) {
+    if (pickingReference case final id?) {
+      // A click away from any node, or on ground, only ends the choice.
+      final node = netAt(at)?.$1;
+      if (node != null && node != '0') probes.setReference(id, node);
+      setState(() => pickingReference = null);
+      return;
+    }
     if (busy) {
       if (storing && tool != 'Select') waiting.add((tool, at));
       return;
@@ -3217,6 +3227,8 @@ class _Desk extends ConsumerState<Desk> {
     ProbeLayer(
       board: probes,
       view: view,
+      picking: pickingReference,
+      onPick: (id) => setState(() => pickingReference = id),
       title: (entry) {
         final part = parts.where((p) => p['id'] == entry.component).firstOrNull;
         final at = part == null ? -1 : pins(part).indexOf(entry.terminal);

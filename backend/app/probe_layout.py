@@ -17,6 +17,8 @@ class Panel(BaseModel):
     width: float = Field(ge=160, le=640)
     height: float = Field(ge=110, le=480)
     time: bool = False
+    # Node the output is compared with; absent compares with the source's node.
+    reference: str | None = Field(default=None, min_length=1, max_length=64)
 
 
 PANELS = TypeAdapter(list[Panel])
@@ -26,7 +28,7 @@ NAME = 'probe-layout.json'
 def _checked(panels):
     if not isinstance(panels, list) or len(panels) > 6:
         raise ValueError('Expected at most six probe panels')
-    return [p.model_dump() for p in PANELS.validate_python(panels)]
+    return [p.model_dump(exclude_none=True) for p in PANELS.validate_python(panels)]
 
 
 def read(directory):

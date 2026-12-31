@@ -6,6 +6,7 @@ import '../design_system/backend_messages.dart';
 import '../design_system/themes.dart';
 import '../l10n/app_localizations.dart';
 import '../l10n/app_localizations_en.dart';
+import 'axis_ticks.dart';
 import 'probe_time_plot.dart';
 
 export 'probe_time_plot.dart' show probeLabel;
@@ -109,7 +110,21 @@ class ProbePanel extends StatelessWidget {
     required this.onResize,
     this.timeView = false,
     this.onToggleView,
+    this.nodes = const [],
+    this.reference,
+    this.source,
+    this.onReference,
+    this.onPick,
+    this.picking = false,
   });
+
+  /// Nodes the comparison can start from; [reference] null means the source's.
+  final List<String> nodes;
+  final String? reference;
+  final String? source;
+  final ValueChanged<String?>? onReference;
+  final VoidCallback? onPick;
+  final bool picking;
 
   /// Shows the simultaneous transient instead of the frequency response.
   final bool timeView;
@@ -147,6 +162,7 @@ class ProbePanel extends StatelessWidget {
                 child: Column(
                   children: [
                     _buildHeader(l),
+                    if (onReference != null) _buildReference(l),
                     Expanded(child: _buildBody(l)),
                   ],
                 ),
@@ -217,6 +233,45 @@ class ProbePanel extends StatelessWidget {
     );
   }
 
+  Widget _buildReference(AppLocalizations l) {
+    // Menu values: '' is the source, ':pick' a click on the schematic.
+    final current = reference ?? l.probeReferenceSource(source ?? '?');
+    return SizedBox(
+      height: 20,
+      child: PopupMenuButton<String>(
+        key: const ValueKey('probe-reference'),
+        tooltip: l.probeReferenceHelp,
+        padding: EdgeInsets.zero,
+        onSelected: (value) => value == ':pick'
+            ? onPick?.call()
+            : onReference!(value.isEmpty ? null : value),
+        itemBuilder: (_) => [
+          PopupMenuItem(
+            value: '',
+            child: Text(l.probeReferenceSource(source ?? '?')),
+          ),
+          if (onPick != null)
+            PopupMenuItem(value: ':pick', child: Text(l.probeReferencePick)),
+          for (final node in nodes)
+            PopupMenuItem(value: node, child: Text(node)),
+        ],
+        child: Center(
+          child: Text(
+            picking ? l.probeReferencePicking : l.probeReference(current),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontSize: 11,
+              color: picking ? TapeTheme.warning : Colors.white,
+              decoration: TextDecoration.underline,
+              decorationColor: Colors.white38,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget _buildBody(AppLocalizations l) {
     switch (status) {
       case ProbeStatus.pending:
@@ -238,6 +293,7 @@ class ProbePanel extends StatelessWidget {
                 l.probeSourceUnavailable,
               'Differential source input is not supported' =>
                 l.probeDifferentialUnsupported,
+              'Reference node no longer exists' => l.probeReferenceGone,
               null => l.probeFailed,
               final other => backendText(l.localeName, other),
             },
@@ -273,7 +329,11 @@ class ProbePanel extends StatelessWidget {
     if (series.measured == 0) {
       return Center(
         child: Text(
-          series.silent ? l.probeNoSignal : l.probeNoInput,
+          series.silent
+              ? l.probeNoSignal
+              : reference != null
+              ? l.probeReferenceFlat(reference!)
+              : l.probeNoInput,
           style: const TextStyle(fontSize: 11, color: Colors.white54),
           textAlign: TextAlign.center,
         ),
@@ -366,71 +426,102 @@ class _ProbePainter extends CustomPainter {
         .cast<double>()
         .toList();
 
-    final leftPad = 36.0;
-    final rightPad = 34.0;
-    final topPad = 14.0;
-    final bottomPad = 18.0;
-
-    final plotW = size.width - leftPad - rightPad;
-    final plotH = size.height - topPad - bottomPad;
-    if (plotW <= 0 || plotH <= 0) return;
-
-    final originX = leftPad;
-    final originY = topPad;
-
-    double fx(double logF) {
-      if (fRange.abs() < 1e-12) return originX + plotW / 2;
-      return originX + (logF - minF) / fRange * plotW;
-    }
-
-    // Gain axis
-    double gainMin = gainVals.isEmpty
-        ? -60.0
-        : gainVals.reduce((a, b) => a < b ? a : b);
-    double gainMax = gainVals.isEmpty
-        ? 0.0
-        : gainVals.reduce((a, b) => a > b ? a : b);
+    // The vertical ranges are those of the data, never narrower than readable.
+    var gainMin = gainVals.isEmpty ? -60.0 : gainVals.reduce(math.min);
+    var gainMax = gainVals.isEmpty ? 0.0 : gainVals.reduce(math.max);
     if (gainMax - gainMin < 1.0) {
       gainMin -= 5;
       gainMax += 5;
     }
-    final gainRange = gainMax - gainMin;
-
-    double gy(double gain) {
-      if (gainRange.abs() < 1e-12) return originY + plotH / 2;
-      return originY + (1.0 - (gain - gainMin) / gainRange) * plotH;
-    }
-
-    // Phase axis
-    double phaseMin = phaseVals.isEmpty
-        ? -180.0
-        : phaseVals.reduce((a, b) => a < b ? a : b);
-    double phaseMax = phaseVals.isEmpty
-        ? 0.0
-        : phaseVals.reduce((a, b) => a > b ? a : b);
+    var phaseMin = phaseVals.isEmpty ? -180.0 : phaseVals.reduce(math.min);
+    var phaseMax = phaseVals.isEmpty ? 0.0 : phaseVals.reduce(math.max);
     if (phaseMax - phaseMin < 1.0) {
       phaseMin -= 10;
       phaseMax += 10;
     }
-    final phaseRange = phaseMax - phaseMin;
 
-    double py(double phase) {
-      if (phaseRange.abs() < 1e-12) return originY + plotH / 2;
-      return originY + (1.0 - (phase - phaseMin) / phaseRange) * plotH;
-    }
+    TextPainter label(String value, Color color) => TextPainter(
+      text: TextSpan(
+        text: value,
+        style: TextStyle(fontSize: 9, color: color),
+      ),
+      textDirection: TextDirection.ltr,
+    )..layout();
 
-    // Grid lines
+    const topPad = 8.0, bottomPad = 18.0;
+    final plotH = size.height - topPad - bottomPad;
+    if (plotH <= 0) return;
+    // One labelled line about every 24 logical pixels.
+    final lines = (plotH / 24).floor().clamp(1, 6);
+    // Round bounds, so that every line has a readable value and the trace fits.
+    // Two intervals at least, or a round bound could not differ from the data.
+    final steps = math.max(2, lines);
+    final gains = enclosingTicks(gainMin, gainMax, steps);
+    final phases = enclosingTicks(phaseMin, phaseMax, steps, degrees: true);
+    final gainLabels = [
+      for (final v in gains) label(probeLabel(v, 'dB'), TapeTheme.accent),
+    ];
+    final phaseLabels = [
+      if (phaseVals.isNotEmpty)
+        for (final v in phases) label(probeLabel(v, '°'), TapeTheme.warning),
+    ];
+    // The margins follow the widest label, so that no label meets a trace.
+    final leftPad = gainLabels.map((t) => t.width).fold(0.0, math.max) + 6;
+    final rightPad = phaseLabels.map((t) => t.width).fold(12.0, math.max) + 6;
+    final plotW = size.width - leftPad - rightPad;
+    if (plotW <= 0) return;
+    final bottom = topPad + plotH;
+
+    double fx(double logF) => fRange.abs() < 1e-12
+        ? leftPad + plotW / 2
+        : leftPad + (logF - minF) / fRange * plotW;
+    double gy(double gain) =>
+        bottom - (gain - gains.first) / (gains.last - gains.first) * plotH;
+    double py(double phase) =>
+        bottom - (phase - phases.first) / (phases.last - phases.first) * plotH;
+
     final gridPaint = Paint()
       ..color = Colors.white10
       ..strokeWidth = 0.5;
-
-    for (int i = 0; i <= 4; i++) {
-      final y = originY + plotH * i / 4;
+    for (var i = 0; i < gains.length; i++) {
+      final y = gy(gains[i]);
       canvas.drawLine(
-        Offset(originX, y),
-        Offset(originX + plotW, y),
+        Offset(leftPad, y),
+        Offset(leftPad + plotW, y),
         gridPaint,
       );
+      gainLabels[i].paint(
+        canvas,
+        Offset(leftPad - 3 - gainLabels[i].width, y - gainLabels[i].height / 2),
+      );
+    }
+    for (var i = 0; i < phaseLabels.length; i++) {
+      final y = py(phases[i]);
+      phaseLabels[i].paint(
+        canvas,
+        Offset(leftPad + plotW + 3, y - phaseLabels[i].height / 2),
+      );
+    }
+
+    // One vertical line per decade, labelled where it does not touch another;
+    // the end of the sweep is placed first so that it is always named.
+    final decades = decadeTicks(minF, maxF);
+    final taken = <(double, double)>[];
+    for (final decade in [
+      if (decades.isNotEmpty) decades.last,
+      if (decades.length > 1) ...decades.sublist(0, decades.length - 1),
+    ]) {
+      final x = fx(decade);
+      canvas.drawLine(Offset(x, topPad), Offset(x, bottom), gridPaint);
+      final text = label(
+        probeLabel(math.pow(10, decade).toDouble(), 'Hz'),
+        Colors.white54,
+      );
+      final at = (x - text.width / 2).clamp(0.0, size.width - 18 - text.width);
+      if (taken.every((t) => at >= t.$2 + 4 || at + text.width + 4 <= t.$1)) {
+        text.paint(canvas, Offset(at, bottom + 3));
+        taken.add((at, at + text.width));
+      }
     }
 
     // Gain trace
@@ -467,43 +558,6 @@ class _ProbePainter extends CustomPainter {
         canvas.drawCircle(Offset(fx(logFreqs[0]), gy(g)), 3, dotPaint);
       }
     }
-
-    // Labels: dB on the left, degrees on the right, Hz below.
-    void text(
-      String value,
-      Color color,
-      double x,
-      double y, {
-      bool right = false,
-    }) {
-      final tp = TextPainter(
-        text: TextSpan(
-          text: value,
-          style: TextStyle(fontSize: 9, color: color),
-        ),
-        textDirection: TextDirection.ltr,
-      )..layout();
-      tp.paint(canvas, Offset(right ? x - tp.width : x, y));
-    }
-
-    final bottom = originY + plotH;
-    text(probeLabel(gainMax, 'dB'), TapeTheme.accent, 2, originY - 6);
-    text(probeLabel(gainMin, 'dB'), TapeTheme.accent, 2, bottom - 6);
-    if (phaseVals.isNotEmpty) {
-      final x = originX + plotW + 3;
-      text(probeLabel(phaseMax, '°'), TapeTheme.warning, x, originY - 6);
-      text(probeLabel(phaseMin, '°'), TapeTheme.warning, x, bottom - 6);
-    }
-    final first = series.frequency[validIndices.first];
-    final last = series.frequency[validIndices.last];
-    text(probeLabel(first, 'Hz'), Colors.white54, originX, bottom + 2);
-    text(
-      probeLabel(last, 'Hz'),
-      Colors.white54,
-      originX + plotW,
-      bottom + 2,
-      right: true,
-    );
   }
 
   /// A null sample breaks the line; so does a jump larger than [wrap] (phase wrap).

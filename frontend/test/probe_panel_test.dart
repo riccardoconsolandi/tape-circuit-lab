@@ -201,7 +201,8 @@ void main() {
     expect(bounds, hasLength(2));
     for (final b in bounds) {
       expect(b.left, greaterThanOrEqualTo(30));
-      expect(b.width, greaterThan(width * 0.7));
+      // Margins follow the labels, and the test font is far wider than the real one.
+      expect(b.width, greaterThan(width * 0.6));
       expect(b.right, lessThanOrEqualTo(width));
     }
   });

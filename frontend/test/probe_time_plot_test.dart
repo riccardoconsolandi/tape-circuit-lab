@@ -100,7 +100,8 @@ void main() {
     expect(b[1].height / b[0].height, closeTo(0.5, 0.02));
     expect(b[1].center.dy, closeTo(b[0].center.dy, 0.5));
     for (final r in b) {
-      expect(r.width, greaterThan(width * 0.7));
+      // Margins follow the labels, and the test font is far wider than the real one.
+      expect(r.width, greaterThan(width * 0.6));
       expect(r.left, greaterThanOrEqualTo(20));
       expect(r.right, lessThanOrEqualTo(width));
     }

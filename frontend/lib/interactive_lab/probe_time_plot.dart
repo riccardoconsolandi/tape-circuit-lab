@@ -1,7 +1,10 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 import '../design_system/themes.dart';
 import '../l10n/app_localizations.dart';
 import '../l10n/app_localizations_en.dart';
+import 'axis_ticks.dart';
 
 class ProbeTimeSeries {
   final List<String> nodes;
@@ -62,16 +65,12 @@ class _ProbeTimePainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    // The right margin keeps the end label clear of the resize handle.
-    final left = 36.0, right = 18.0, top = 6.0, bottom = 14.0;
-    final plotW = size.width - left - right;
+    const top = 6.0, bottom = 14.0, right = 18.0;
     final plotH = size.height - top - bottom;
-    if (plotW <= 0 || plotH <= 0) return;
-
     final t = series.time;
     final v = series.voltages;
     final n = t.length;
-    if (n < 1) return;
+    if (n < 1 || plotH <= 0) return;
 
     final tMin = t.first, tMax = t.last;
     final tRange = tMax > tMin ? tMax - tMin : 1.0;
@@ -87,18 +86,53 @@ class _ProbeTimePainter extends CustomPainter {
       vMin -= 1.0;
       vMax += 1.0;
     }
-    final vRange = vMax - vMin;
+    final values = enclosingTicks(vMin, vMax, (plotH / 24).floor().clamp(2, 6));
+    vMin = values.first;
+    vMax = values.last;
+
+    TextPainter label(String value) => TextPainter(
+      text: TextSpan(
+        text: value,
+        style: const TextStyle(color: Colors.white70, fontSize: 9),
+      ),
+      textDirection: TextDirection.ltr,
+    )..layout();
+    final labels = [for (final at in values) label(probeLabel(at, 'V'))];
+    final left = labels.map((p) => p.width).fold(0.0, math.max) + 6;
+    final plotW = size.width - left - right;
+    if (plotW <= 0) return;
 
     double tx(double time) => left + (time - tMin) / tRange * plotW;
-    double ty(double val) => top + (vMax - val) / vRange * plotH;
+    double ty(double val) => top + (vMax - val) / (vMax - vMin) * plotH;
 
-    // Grid lines
     final gridPaint = Paint()
       ..color = Colors.white.withValues(alpha: 0.1)
       ..strokeWidth = 0.5;
-    for (int i = 0; i <= 4; i++) {
-      final y = top + plotH * i / 4;
+    for (var i = 0; i < values.length; i++) {
+      final y = ty(values[i]);
       canvas.drawLine(Offset(left, y), Offset(left + plotW, y), gridPaint);
+      labels[i].paint(
+        canvas,
+        Offset(left - 3 - labels[i].width, y - labels[i].height / 2),
+      );
+    }
+    var free = 0.0;
+    for (final ms in niceTicks(
+      tMin * 1000,
+      (tMin + tRange) * 1000,
+      (plotW / 56).floor().clamp(1, 8),
+    )) {
+      final x = tx(ms / 1000);
+      canvas.drawLine(Offset(x, top), Offset(x, top + plotH), gridPaint);
+      final text = label(probeLabel(ms, 'ms'));
+      final at = (x - text.width / 2).clamp(
+        0.0,
+        size.width - right - text.width,
+      );
+      if (at >= free) {
+        text.paint(canvas, Offset(at, top + plotH + 2));
+        free = at + text.width + 4;
+      }
     }
 
     // Traces
@@ -120,37 +154,6 @@ class _ProbeTimePainter extends CustomPainter {
       }
       canvas.drawPath(path, paint);
     }
-
-    // Labels
-    final tp = TextPainter(textDirection: TextDirection.ltr);
-
-    tp.text = TextSpan(
-      text: probeLabel(vMax, 'V'),
-      style: const TextStyle(color: Colors.white70, fontSize: 9),
-    );
-    tp.layout();
-    tp.paint(canvas, Offset(2, top - tp.height / 2));
-
-    tp.text = TextSpan(
-      text: probeLabel(vMin, 'V'),
-      style: const TextStyle(color: Colors.white70, fontSize: 9),
-    );
-    tp.layout();
-    tp.paint(canvas, Offset(2, top + plotH - tp.height / 2));
-
-    tp.text = TextSpan(
-      text: probeLabel(tMin * 1000, 'ms'),
-      style: const TextStyle(color: Colors.white70, fontSize: 9),
-    );
-    tp.layout();
-    tp.paint(canvas, Offset(left, top + plotH + 2));
-
-    tp.text = TextSpan(
-      text: probeLabel(tMax * 1000, 'ms'),
-      style: const TextStyle(color: Colors.white70, fontSize: 9),
-    );
-    tp.layout();
-    tp.paint(canvas, Offset(left + plotW - tp.width, top + plotH + 2));
   }
 
   @override

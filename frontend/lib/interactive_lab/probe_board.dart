@@ -54,6 +54,9 @@ class ProbeEntry {
   /// Time view measures a transient, frequency view the AC transfer.
   bool timeView = false;
 
+  /// Node the output is compared with; null compares with the source's node.
+  String? reference;
+
   int generation = 0;
   String? signature;
   String? jobId;
@@ -115,11 +118,38 @@ class ProbeBoard extends ChangeNotifier {
     return signalFirst(sources).firstOrNull?.cast<String, dynamic>();
   }
 
+  /// Every node of the circuit but ground.
+  List<String> get nodes {
+    final circuit = _circuit;
+    if (circuit == null) return const [];
+    final found = <String>{
+      for (final part in _partsOf(circuit))
+        for (final key in 'abcdefghijklmnopqr'.split(''))
+          if (part[key] case final String node when node != '0') node,
+    };
+    return found.toList()..sort();
+  }
+
+  /// The source driving [entry], whose node is the default reference.
+  Map<String, dynamic>? sourceFor(ProbeEntry entry) =>
+      _circuit == null ? null : _sourceOf(_circuit!, entry.timeView);
+
+  void setReference(int id, String? node) {
+    final entry = _entry(id);
+    if (entry == null || entry.reference == node) return;
+    entry.reference = node;
+    _cancelJob(entry);
+    _evaluate(entry);
+    _notify();
+    _requestPump();
+  }
+
   String? _signatureOf(
     String node,
     String? sourceId,
-    Map<String, dynamic> circuit,
-  ) {
+    Map<String, dynamic> circuit, [
+    String? reference,
+  ]) {
     final settings = circuit['analysis_settings'];
     final ac = settings is Map ? settings['ac'] : null;
     final tran = settings is Map ? settings['tran'] : null;
@@ -133,6 +163,7 @@ class ProbeBoard extends ChangeNotifier {
     try {
       return jsonEncode(<dynamic>[
         node,
+        reference,
         sourceId,
         ac,
         tran,
@@ -203,7 +234,7 @@ class ProbeBoard extends ChangeNotifier {
     entry.result = null;
     entry.error = null;
     entry.signature = node is String
-        ? _signatureOf(node, sourceId, circuit)
+        ? _signatureOf(node, sourceId, circuit, entry.reference)
         : null;
 
     if (node == '0') {
@@ -230,6 +261,11 @@ class ProbeBoard extends ChangeNotifier {
       entry.error = 'Differential source input is not supported';
       return;
     }
+    if (entry.reference != null && !nodes.contains(entry.reference)) {
+      entry.status = ProbeStatus.failed;
+      entry.error = 'Reference node no longer exists';
+      return;
+    }
     entry.status = ProbeStatus.pending;
   }
 
@@ -254,6 +290,7 @@ class ProbeBoard extends ChangeNotifier {
               node,
               _sourceOf(circuit, entry.timeView)?['id'] as String?,
               circuit,
+              entry.reference,
             )
           : null;
       if ((entry.status == ProbeStatus.ready ||
@@ -332,8 +369,9 @@ class ProbeBoard extends ChangeNotifier {
     Map<String, dynamic> saved,
     String node,
     Map<String, dynamic> source,
+    String? reference,
   ) {
-    final input = source['a'] as String;
+    final input = reference ?? source['a'] as String;
     final frequency = (saved['frequency'] as num?)?.toDouble() ?? 1000.0;
     final stop = (saved['stop'] as num?)?.toDouble() ?? 4 / frequency;
     return <String, dynamic>{
@@ -359,6 +397,7 @@ class ProbeBoard extends ChangeNotifier {
         'width': entry.size.width,
         'height': entry.size.height,
         'time': entry.timeView,
+        if (entry.reference != null) 'reference': entry.reference,
       },
   ];
 
@@ -380,13 +419,18 @@ class ProbeBoard extends ChangeNotifier {
       }
       double number(String key, double fallback) =>
           (item[key] as num?)?.toDouble() ?? fallback;
-      final entry = ProbeEntry(
-        id: ++_nextId,
-        component: component,
-        terminal: terminal,
-        position: Offset(number('x', 16), number('y', 16)),
-        size: Size(number('width', 280), number('height', 200)),
-      )..timeView = item['time'] == true;
+      final entry =
+          ProbeEntry(
+              id: ++_nextId,
+              component: component,
+              terminal: terminal,
+              position: Offset(number('x', 16), number('y', 16)),
+              size: Size(number('width', 280), number('height', 200)),
+            )
+            ..timeView = item['time'] == true
+            ..reference = item['reference'] is String
+                ? item['reference'] as String
+                : null;
       _entries.add(entry);
       _evaluate(entry);
     }
@@ -455,6 +499,7 @@ class ProbeBoard extends ChangeNotifier {
     final source = _sourceOf(circuit, entry.timeView);
     final settings = circuit['analysis_settings'];
     final timeView = entry.timeView;
+    final reference = entry.reference;
     final saved = _asMap(
       settings is Map ? settings[timeView ? 'tran' : 'ac'] : null,
     );
@@ -466,10 +511,10 @@ class ProbeBoard extends ChangeNotifier {
           'mode': timeView ? 'tran' : 'ac_transfer',
           'probe': node,
           'options': timeView
-              ? _transientOptions(saved, node as String, source!)
+              ? _transientOptions(saved, node as String, source!, reference)
               : <String, dynamic>{
                   ...saved,
-                  'input_node': source?['a'],
+                  'input_node': reference ?? source?['a'],
                   'source': source?['id'],
                 },
         }),

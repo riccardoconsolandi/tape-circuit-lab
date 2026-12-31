@@ -78,6 +78,33 @@ Future<void> settle() => Future<void>.delayed(const Duration(milliseconds: 25));
 void main() {
   late Backend backend;
   late ProbeBoard board;
+
+  test(
+    'a chosen reference node replaces the source as input and is saved',
+    () async {
+      final backend = Backend();
+      final board = ProbeBoard(
+        send: backend.send,
+        poll: const Duration(milliseconds: 5),
+      )..update(1, circuit());
+      addTearDown(board.dispose);
+      final entry = board.add('C1', 'a')!;
+      await settle();
+      expect(backend.starts.last['options']['input_node'], 'vin');
+      expect(board.nodes, ['out', 'vin']);
+
+      board.setReference(entry.id, 'out');
+      await settle();
+      expect(backend.starts.last['options']['input_node'], 'out');
+      expect(backend.starts.last['options']['source'], 'V1');
+      expect(board.layout().single['reference'], 'out');
+
+      board.setReference(entry.id, null);
+      expect(board.layout().single.containsKey('reference'), isFalse);
+      board.setReference(entry.id, 'gone');
+      expect(entry.error, 'Reference node no longer exists');
+    },
+  );
   var notified = 0;
 
   setUp(() {
