@@ -1,8 +1,10 @@
-"""Circuits of up to 500 parts: project limit, growing boards, analyses and drawing."""
+"""Circuits of up to 1000 parts: project limit, growing boards, analyses and drawing."""
+import json
 from time import perf_counter
 
 import pytest
 
+from app import compact
 from app.analysis import measure, operating_point_details
 from app.arrange import arrange
 from app.core import MAX_PARTS, Circuit, Part
@@ -31,9 +33,9 @@ def pedals(copies):
         for p, k, name in parts])
 
 
-def test_a_project_holds_500_parts_and_no_more():
+def test_a_project_holds_1000_parts_and_no_more():
     parts = [Part(id=f'R{i}', a='x', b='0', value=1) for i in range(1, MAX_PARTS+2)]
-    assert MAX_PARTS == 500 and len(Circuit(parts=parts[:-1]).parts) == 500
+    assert MAX_PARTS == 1000 and len(Circuit(parts=parts[:-1]).parts) == 1000
     with pytest.raises(ValueError):
         Circuit(parts=parts)
 
@@ -55,7 +57,7 @@ def test_500_parts_fit_by_growing_the_board(kind):
     start = perf_counter()
     board = execute(circuit, {}, f'generate_{kind}_layout', {})
     assert perf_counter()-start < 60
-    assert board['validation']['valid'] and len(board['placements']) == MAX_PARTS
+    assert board['validation']['valid'] and len(board['placements']) == 500
     assert (board['copies'] > 1) == (kind == 'breadboard')
 
 
@@ -90,7 +92,7 @@ def test_every_larger_board_is_allowed_and_really_larger():
 
 def test_currents_and_power_of_500_parts():
     circuit = Circuit(parts=[Part(id='V1', a='x', b='0', value=5)]
-                      + [Part(id=f'R{i}', a='x', b='0', value=1000) for i in range(1, MAX_PARTS)])
+                      + [Part(id=f'R{i}', a='x', b='0', value=1000) for i in range(1, 500)])
     details = operating_point_details(circuit, 'x', {})['components']
     assert details['R499']['terminal_A']['a'] == pytest.approx(.005, rel=1e-6)
     options = dict(waveform='sine', amplitude=0, offset=5, stop=1e-4, maxstep=1e-5)
@@ -100,8 +102,40 @@ def test_currents_and_power_of_500_parts():
         measure(circuit, 'power', 'x', dict(options, stop=1, maxstep=1e-5))
 
 
+def test_a_client_reads_a_large_circuit_in_pages():
+    state = dict(revision=1, circuit=rc_ladder(499).model_dump())
+    total, seen, first = len(state['circuit']['parts']), [], 1
+    while first <= total:
+        answer = compact.brief('state', state, first)
+        assert len(json.dumps(answer)) < 40_000 and f'of {total}' in answer['shortened']
+        seen += [p['id'] for p in answer['circuit']['parts']]
+        first += compact.PAGE
+    assert seen == [p['id'] for p in state['circuit']['parts']]
+
+
+def test_a_client_reads_the_currents_of_a_large_circuit_in_pages():
+    answer = dict(mode='op', rows=[[0, 1]], nodes=['x'], operating_point_details=dict(
+        components={f'R{i}': {'absorbed_W': 0} for i in range(1, 601)}))
+    last = compact.brief('simulate', answer, 501)
+    assert list(last['operating_point_details']['components']) == [f'R{i}' for i in range(501, 601)]
+    assert last['pages']['components'].startswith('501-600 of 600')
+
+
 def test_a_long_schematic_continues_below():
     tidy = arrange(rc_ladder(249))
     spots = {(p.x, p.y) for p in tidy.parts}
     assert len(spots) == len(tidy.parts) and arrange(tidy) == tidy
     assert max(x for x, _ in spots) < 12000 and max(y for _, y in spots) < 12000
+
+
+def test_one_part_too_many_is_said_plainly():
+    with pytest.raises(ValueError, match='A project holds at most 1000 components'):
+        Circuit(parts=[dict(id=f'R{i}', a='x', b='0', value=1) for i in range(1, MAX_PARTS+2)])
+
+
+def test_1000_parts_get_a_board_of_every_kind_but_breadboard():
+    # Breadboards also fit (17 of them) but take over a minute: measured in docs/AUTO_PLACEMENT.md.
+    circuit = Circuit(parts=[*rc_ladder(499).parts, Part(id='R500', a='n499', b='0', value=1000)])
+    for kind in ('perfboard', 'turretboard'):
+        board = execute(circuit, {}, f'generate_{kind}_layout', {})
+        assert board['validation']['valid'] and len(board['placements']) == MAX_PARTS

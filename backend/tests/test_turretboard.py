@@ -189,7 +189,7 @@ def test_locked_parts_stay_and_changed_geometry_is_rejected():
 
 
 @pytest.mark.parametrize('bad', [dict(pitch_mm=4), dict(turret_mm=11), dict(pitch_mm=5, turret_mm=5),
-                                 dict(gap=0), dict(rows=41), dict(copies=2), dict(pitch_mm=float('nan'))])
+                                 dict(gap=0), dict(rows=81), dict(copies=2), dict(pitch_mm=float('nan'))])
 def test_impossible_boards(bad):
     with pytest.raises(ValueError):
         execute(demo('rc'), {}, 'create_physical_layout', dict(kind=KIND, **bad))

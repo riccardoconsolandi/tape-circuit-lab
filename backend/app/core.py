@@ -9,7 +9,7 @@ from .ics import opamp_parameters, amplifiers, layout_nets, LAYOUTS
 from pydantic import StrictFloat, field_validator, BaseModel, ConfigDict, Field, JsonValue, model_validator
 
 # Components of one project.
-MAX_PARTS = 500
+MAX_PARTS = 1000
 
 
 # Terminals of a part, in the order of its pins: nine for tubes and switches, up to 18 for the
@@ -232,6 +232,13 @@ class Circuit(BaseModel):
     annotations: list[Annotation] = Field(default_factory=list, max_length=64)
     # Left out while empty, so projects without areas stay readable by version 1.1.
     areas: list[Area] = Field(default_factory=list, max_length=32, exclude_if=lambda v: not v)
+
+    @field_validator('parts', mode='before')
+    @classmethod
+    def room(cls, parts):
+        if isinstance(parts, list) and len(parts) > MAX_PARTS:
+            raise ValueError(f'A project holds at most {MAX_PARTS} components')
+        return parts
 
     @field_validator('areas')
     @classmethod

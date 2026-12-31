@@ -323,7 +323,7 @@ component, and negative absorbed power indicates delivered power. BJT results
 also include VBE, VCE and ngspice's gm, gpi and go in siemens. These values come from a second operating-point solve
 with ideal zero-volt current sensors. The editor checks its node voltages against
 the uninstrumented solve. Generic ideal amplifiers and connectors have stated
-model limits, and this calculation covers a whole project, up to 500 components.
+model limits, and this calculation covers a whole project, up to 1000 components.
 
 When exports are sent directly to a configured folder, an existing filename is
 preserved and a numbered name is chosen for the new file. The editor reports

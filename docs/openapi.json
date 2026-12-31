@@ -15989,7 +15989,7 @@
       "items": {
        "$ref": "#/components/schemas/Part"
       },
-      "maxItems": 500,
+      "maxItems": 1000,
       "title": "Parts",
       "type": "array"
      },

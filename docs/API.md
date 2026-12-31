@@ -135,7 +135,7 @@ passband or an assumed DC gain. `interior_peak` indicates a sampled interior
 maximum above both endpoints; it does not prove a physical resonance.
 
 For `op`, `options.details: true` requests a second instrumented DC solve,
-for up to 500 parts. `operating_point_details` contains signed current entering
+for up to 1000 parts. `operating_point_details` contains signed current entering
 each measured terminal, signed absorbed power, BJT VBE and VCE, and ngspice's
 BJT `gm`, `gpi` and `go` in siemens. It includes
 the actual instrumented netlist, its SHA-256 and solver log. Voltage consistency

@@ -4,6 +4,10 @@ are left out, evenly, and the answer says so."""
 from .core import Part
 
 ROWS = 120
+PAGE = 250   # parts in one brief answer: about 25,000 characters
+STATE = ('state', 'get_circuit', 'get_project', 'open', 'open_project', 'example', 'undo', 'redo',
+         'recover', 'import', 'import_netlist')
+PAGED = STATE + ('simulate',)   # answers that list one row per part
 DEFAULTS = {name: field.default for name, field in Part.model_fields.items() if not field.is_required()}
 # Kept by the program for reproducibility, of no use while designing. detail "full" returns them.
 DROPPED = {'netlist', 'log', 'sha256', 'trial_hashes', 'trial_values', 'group_delay_s', 'group_delay_method',
@@ -29,15 +33,25 @@ def layout(board):
         'placed': len(board.get('placements') or {})}
 
 
-def circuit(c):
+def circuit(c, first=1):
     kept = {k: v for k, v in c.items() if v not in ({}, [], '', None) and k not in ('version', 'debounce')}
-    kept['parts'] = [part(p) for p in c['parts']]
+    kept['parts'] = [part(p) for p in c['parts'][first-1:first-1+PAGE]]
     if c.get('layouts'):
         kept['layouts'] = {kind: layout(b) for kind, b in c['layouts'].items()}
     return kept
 
 
-def result(data):
+def page(table, first, out, name):
+    """One page of a table with a row for each part."""
+    if len(table) <= PAGE:
+        return table
+    kept = dict(list(table.items())[first-1:first-1+PAGE])
+    out.setdefault('pages', {})[name] = (f'{first}-{first-1+len(kept)} of {len(table)}; '
+                                         f'send {{"first_part": {first+PAGE}}} with the same request for more')
+    return kept
+
+
+def result(data, first=1):
     out = {k: v for k, v in data.items() if k not in DROPPED}
     cut = []
     if data.get('mode') == 'dynamic_transfer':
@@ -56,16 +70,19 @@ def result(data):
             cut.append(key)
             out[key] = thin(out[key])
     if 'operating_point_details' in out:
-        out['operating_point_details'] = {'components': out['operating_point_details']['components']}
+        out['operating_point_details'] = {'components': page(
+            out['operating_point_details']['components'], first, out, 'components')}
         nodes = data.get('nodes') or []
         out['node_volts'] = dict(zip(nodes, data['rows'][0][1:]))
         out.pop('rows', None)
+    if isinstance(out.get('components'), dict):
+        out['components'] = page(out['components'], first, out, 'components')
     if cut:
         out['shortened'] = f'{", ".join(cut)}: reduced. detail "full" returns all'
     return out
 
 
-def brief(operation, data):
+def brief(operation, data, first=1):
     """The answer of one operation, short enough to read."""
     if not isinstance(data, dict):
         return data
@@ -78,9 +95,16 @@ def brief(operation, data):
         return {k: v for k, v in data.items() if k != 'packages'} | {
             'packages': sorted(data['packages'])}
     if 'circuit' in data and 'revision' in data:
-        if operation in ('state', 'get_circuit', 'get_project', 'open', 'open_project', 'example', 'undo', 'redo',
-                         'recover', 'import', 'import_netlist'):
-            return dict(data, circuit=circuit(data['circuit']))
+        if operation in STATE:
+            answer = dict(data, circuit=circuit(data['circuit'], first))
+            total = len(data['circuit']['parts'])
+            if total > PAGE:
+                last = first-1+len(answer['circuit']['parts'])
+                answer['shortened'] = (
+                    f'parts {first}-{last} of {total}. Send {{"first_part": {last+1}}} to read on'
+                    if last < total else f'parts {first}-{last} of {total}, the last ones')
+                answer['shortened'] += ', or detail "full" for all'
+            return answer
         # An edit: the client knows what it sent.
         c = data['circuit']
         nets = sorted({p[k] for p in c['parts'] for k in 'abcdefghijklmnopqr' if p.get(k)})
@@ -89,9 +113,9 @@ def brief(operation, data):
             short['layouts'] = {kind: layout(b) for kind, b in c['layouts'].items()}
         return short | {key: data[key] for key in ('report', 'library') if key in data}
     if isinstance(data.get('result'), dict):
-        return dict(data, result=result(data['result']))
+        return dict(data, result=result(data['result'], first))
     if 'mode' in data:
-        return result(data)
+        return result(data, first)
     return data
 
 

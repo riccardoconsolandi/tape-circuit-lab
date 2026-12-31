@@ -93,7 +93,8 @@ and edit; 409 read state and redo the edit on the new revision; 422 the message 
 503 the app is closed. Do not try to work around 401 or 403.
 
 Large answers are shortened: rows are thinned, netlists and logs left out. Pass detail "full" to the
-tool only if you need them.
+tool only if you need them. A circuit of more than 250 parts is listed 250 at a time: read on with
+state {"first_part": 251}, and so on.
 '''
 
 GUIDES['questions'] = '''\
