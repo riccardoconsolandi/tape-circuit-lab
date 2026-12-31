@@ -42,6 +42,7 @@ class Job:
     task: asyncio.Task | None = None
 
     progress: tuple[int, int] | None = None
+    project: int = 0
 
     def advance(self, completed, total):
         self.progress = completed, total
@@ -142,7 +143,7 @@ class Jobs:
             job.status = 'done'
             if self.on_done is not None and job.result is not None and not job.stop.is_set():
                 try:
-                    self.on_done(circuit, job.result)
+                    self.on_done(circuit, job)
                 except Exception as exc:  # A finished analysis stays finished if it cannot be filed.
                     log.warning('analysis not kept: %s', type(exc).__name__)
         except asyncio.CancelledError:

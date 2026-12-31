@@ -48,6 +48,8 @@ class Store:
     def __init__(self, directory):
         directory.mkdir(exist_ok=True, parents=True)
         self.directory = directory
+        # Counts the times another project took the place of the draft.
+        self.project = 0
         self.db = sqlite3.connect(directory / 'state.sqlite', isolation_level=None,
                                   check_same_thread=False)
         self.db.executescript("""
@@ -142,6 +144,7 @@ class Store:
 
     def change(self, rev, op, data, circuit, *, media=None, checked=None, analyses=()):
         """`checked` pairs the stored circuit seen before the write with its refreshed copy."""
+        other = op in ('open', 'create', 'example', 'import', 'import_netlist')
         with self.write():
             current_revision, previous = self.read()
             if current_revision != rev:
@@ -199,6 +202,8 @@ class Store:
             self.db.execute('INSERT INTO versions VALUES(?,?)', (rev+1, body))
             self.db.execute("UPDATE projects SET rev=?,body=? WHERE name='current'",
                             (rev+1, body))
+            if other:
+                self.project += 1
         return rev+1, circuit
 
 

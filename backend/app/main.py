@@ -134,7 +134,15 @@ def notify(event, job=None, **extra):
 
 
 jobs = Jobs(notify)
-jobs.on_done = lambda circuit, result: record.keep(store, circuit, result)
+
+
+def keep_result(circuit, job):
+    # A long run that ends after another project was opened does not belong to that one.
+    if job.project == store.project:
+        record.keep(store, circuit, job.result)
+
+
+jobs.on_done = keep_result
 
 
 async def follow_owner(pid):
@@ -419,6 +427,8 @@ async def dispatch(op, data, *, on_analysis_job=None):
         if op == 'simulate' and data['mode'] == 'dynamic_transfer':
             raise ValueError('Start dynamic transfer as a background job')
         job = jobs.start(rev, circuit, data['mode'], data['probe'], options)
+        # The job has not run yet: it is filed only if the same project is still open when it ends.
+        job.project = store.project
         if on_analysis_job is not None:
             on_analysis_job(job)
         if op == 'start':

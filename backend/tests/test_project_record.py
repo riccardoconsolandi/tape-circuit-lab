@@ -58,3 +58,22 @@ def test_analyses_and_images_travel_with_the_project(tmp_path, monkeypatch):
             refused = client.post('/api/v1/export',
                                   json=dict(revision=fresh['revision'], images=images))
             assert refused.status_code == 422, refused.text
+
+
+def test_a_run_that_ends_after_another_project_opened_is_not_filed(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+
+    from app import main, record
+    from app.core import lowpass
+    from app.persistence import Store
+    store = Store(tmp_path)
+    monkeypatch.setattr(main, 'store', store)
+    job = SimpleNamespace(project=store.project, result={'mode': 'op', 'rows': []})
+    main.keep_result(lowpass(), job)
+    assert set(record.analyses(store, lowpass())) == {'op'}
+
+    # An edit keeps the same project; a new one takes its place.
+    revision = store.read()[0]
+    store.change(revision, 'create', {}, lowpass())
+    main.keep_result(lowpass(), job)
+    assert record.analyses(store, lowpass()) == {}
