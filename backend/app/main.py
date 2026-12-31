@@ -409,6 +409,8 @@ async def dispatch(op, data, *, on_analysis_job=None):
             raise ValueError('Expected options object')
         if data['mode'] == 'audio' and 'wav' not in options:
             options = {**store.audio_options(circuit), **options}
+        if op == 'simulate' and data['mode'] == 'dynamic_transfer':
+            raise ValueError('Start dynamic transfer as a background job')
         job = jobs.start(rev, circuit, data['mode'], data['probe'], options)
         if on_analysis_job is not None:
             on_analysis_job(job)

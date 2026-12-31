@@ -56,7 +56,7 @@ class _ExternalAnalysisPanelState extends State<_ExternalAnalysisPanel> {
             for (final r in rows) [r[0], r[5], r[7]],
           ],
         };
-      case 'op' || 'symbolic':
+      case 'op' || 'symbolic' || 'dynamic_transfer':
         return null;
       default:
         return rows == null || rows.isEmpty ? null : d;
@@ -105,15 +105,24 @@ class _ExternalAnalysisPanelState extends State<_ExternalAnalysisPanel> {
       _ => null,
     };
     final warnings = d?['warnings'] as List? ?? const [];
-    final details = <String, dynamic>{
-      if (d != null && (chart == null || hum != null) && mode != 'symbolic')
-        ...reportDetails(d),
-      if (d?['operating_point_details'] case final Map op)
-        'components': op['components'],
-      for (final field in ['components', 'products', 'noise_report', 'lines'])
-        if (d?[field] != null) field: d![field],
-      if (measurement != null) ...reportDetails(measurement),
-    };
+    final details = mode == 'dynamic_transfer'
+        ? <String, dynamic>{}
+        : <String, dynamic>{
+            if (d != null &&
+                (chart == null || hum != null) &&
+                mode != 'symbolic')
+              ...reportDetails(d),
+            if (d?['operating_point_details'] case final Map op)
+              'components': op['components'],
+            for (final field in [
+              'components',
+              'products',
+              'noise_report',
+              'lines',
+            ])
+              if (d?[field] != null) field: d![field],
+            if (measurement != null) ...reportDetails(measurement),
+          };
 
     return Material(
       color: TapeTheme.surfaceOf(context),
@@ -211,6 +220,11 @@ class _ExternalAnalysisPanelState extends State<_ExternalAnalysisPanel> {
                           ],
                         ),
                       ],
+                      if (mode == 'dynamic_transfer')
+                        SizedBox(
+                          height: 320,
+                          child: DynamicTransferResult(result: d!),
+                        ),
                       if (chart != null)
                         SizedBox(
                           height: 224,

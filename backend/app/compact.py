@@ -40,6 +40,14 @@ def circuit(c):
 def result(data):
     out = {k: v for k, v in data.items() if k not in DROPPED}
     cut = []
+    if data.get('mode') == 'dynamic_transfer':
+        # Keep every measured frequency and its conclusions in brief output.
+        # Full output retains all points, including individual failure diagnostics.
+        out['curves'] = [{k: v for k, v in curve.items() if k != 'points'} | {
+            'point_status_counts': {status: sum(p['status'] == status for p in curve['points'])
+                                    for status in sorted({p['status'] for p in curve['points']})},
+        } for curve in data['curves']]
+        cut.append('curves.points')
     if data.get('mode') in SPECTRA:
         out.pop('rows', None)
         cut.append('rows')

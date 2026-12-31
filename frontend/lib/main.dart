@@ -29,6 +29,7 @@ import 'design_system/backend_messages.dart';
 import 'design_system/beginner_panel.dart';
 import 'design_system/workspace_navigation.dart';
 import 'analysis_options.dart';
+import 'dynamic_transfer.dart';
 import 'design_system/themes.dart';
 import 'design_system/tutorial.dart';
 import 'design_system/tutorial_steps.dart';
@@ -767,14 +768,18 @@ class _Desk extends ConsumerState<Desk> {
   bool plotFull = false;
   bool get plotExpanded => plotFull && result != null && area != 'home';
   final plotPanelKey = GlobalKey();
-  Widget resultsPlot() => TapeTheme.instrument(
-    PlotPanel(
-      key: plotPanelKey,
-      data: result!,
-      reference: reference,
-      repaintKey: plotKey,
-    ),
-  );
+  Json? transferOptions;
+  Json? transferProgress;
+  Widget resultsPlot() => result?['mode'] == 'dynamic_transfer'
+      ? DynamicTransferResult(result: result!)
+      : TapeTheme.instrument(
+          PlotPanel(
+            key: plotPanelKey,
+            data: result!,
+            reference: reference,
+            repaintKey: plotKey,
+          ),
+        );
   double progress = 0;
   Timer? playback;
   bool libraryVisible = true, inspectorVisible = true;
@@ -1004,7 +1009,14 @@ class _Desk extends ConsumerState<Desk> {
           await Future<void>.delayed(const Duration(milliseconds: 120));
           if (!mounted) return;
           final reply = await send('job', {'job': job});
-          if (reply['status'] == 'running') continue;
+          if (reply['status'] == 'running') {
+            final next = reply['progress'] as Json?;
+            if (next != null &&
+                transferProgress?['completed'] != next['completed']) {
+              setState(() => transferProgress = next);
+            }
+            continue;
+          }
           if (reply['status'] != 'done') {
             throw StateError(reply['error'] ?? reply['status']);
           }
@@ -1054,6 +1066,7 @@ class _Desk extends ConsumerState<Desk> {
       if (mounted) {
         setState(() {
           job = null;
+          transferProgress = null;
           busy = false;
         });
       }
@@ -2245,7 +2258,29 @@ class _Desk extends ConsumerState<Desk> {
     });
   }
 
+  Future<void> runDynamicTransfer() async {
+    if (busy) return;
+    final revision = rev;
+    final selection = await showDialog<Json>(
+      context: context,
+      builder: (_) => DynamicTransferDialog(
+        parts: parts.cast<Json>(),
+        nodes: ['0', ...nodes.where((node) => node != '0')],
+        probe: probe,
+        previous: transferOptions,
+      ),
+    );
+    if (!mounted || selection == null || rev != revision) return;
+    transferOptions = selection;
+    await run('simulate', {
+      'mode': 'dynamic_transfer',
+      'probe': selection['probe'],
+      'options': {...selection}..remove('probe'),
+    });
+  }
+
   Future<void> analyze(String kind) async {
+    if (kind == 'dynamic_transfer') return runDynamicTransfer();
     if (probe.isEmpty) return;
     if (kind == 'tran' && realConditions) return analyzeReal();
     if (kind == 'spectrum' ||
@@ -2271,6 +2306,8 @@ class _Desk extends ConsumerState<Desk> {
   }
 
   Future<void> configure([String? analysis]) async {
+    if ((analysis ?? this.mode) == 'dynamic_transfer')
+      return runDynamicTransfer();
     final mode = analysis ?? (this.mode == 'op_details' ? 'op' : this.mode);
     try {
       final configured = await showDialog<Json>(
@@ -3613,6 +3650,7 @@ class _Desk extends ConsumerState<Desk> {
                     items: [
                       for (final m in const [
                         'op_details',
+                        'dynamic_transfer',
                         'dc',
                         'noise',
                         'parameter',
@@ -3636,7 +3674,9 @@ class _Desk extends ConsumerState<Desk> {
                       button('Options', configure, icon: Icons.tune),
                       button(
                         'Run',
-                        probe.isEmpty ? null : () => analyze(mode),
+                        probe.isEmpty && mode != 'dynamic_transfer'
+                            ? null
+                            : () => analyze(mode),
                         icon: Icons.play_arrow,
                         strong: true,
                       ),
@@ -3644,6 +3684,13 @@ class _Desk extends ConsumerState<Desk> {
                   ),
                 ],
                 if (job != null) ...[
+                  if (transferProgress case {
+                    'completed': final int done,
+                    'total': final int total,
+                  }) ...[
+                    LinearProgressIndicator(value: done / total),
+                    Text('$done / $total'),
+                  ],
                   const SizedBox(height: TapeSpace.sm),
                   SideButton(
                     label: l.uiStop,

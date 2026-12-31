@@ -611,8 +611,22 @@ class PreviewCamera {
 
   /// The projection of one frame. Its angles are resolved once, because a frame
   /// projects thousands of points.
-  CameraView view(PreviewScene scene, Size size) =>
-      CameraView._(this, scene, size);
+  CameraView view(PreviewScene scene, Size size) => viewBounds(
+    size,
+    centerX: scene.centerX,
+    centerY: scene.centerY,
+    span: scene.span,
+    radius: scene.cameraRadius,
+  );
+
+  /// The same orbit projection for non-board geometries with their own bounds.
+  CameraView viewBounds(
+    Size size, {
+    required double centerX,
+    required double centerY,
+    required double span,
+    double radius = 1,
+  }) => CameraView._(this, size, centerX, centerY, span, radius);
 
   Color lit(List<Point3> face, Color color) =>
       _Lamp(this).lit(normalOf(face), color);
@@ -664,12 +678,15 @@ class CameraView extends _Lamp {
   final Offset _middle;
   final bool _perspective;
 
-  CameraView._(super.camera, PreviewScene scene, Size size)
-    : _centerX = scene.centerX,
-      _centerY = scene.centerY,
-      _scale =
-          math.min(size.width, size.height) / scene.span * .68 * camera.zoom,
-      _focal = scene.cameraRadius * 3,
+  CameraView._(
+    super.camera,
+    Size size,
+    this._centerX,
+    this._centerY,
+    double span,
+    double radius,
+  ) : _scale = math.min(size.width, size.height) / span * .68 * camera.zoom,
+      _focal = radius * 3,
       _middle = Offset(size.width / 2, size.height / 2) + camera.pan,
       _perspective = camera.perspective;
 

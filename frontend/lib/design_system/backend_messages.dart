@@ -234,6 +234,10 @@ final _patterns = <(RegExp, String Function(List<String>))>[
     (g) => 'Non è un terminale di massa: ${g[0]}',
   ),
   (
+    RegExp(r'^(\S+) must be a number in (\S+?)\.\.(\S+)$'),
+    (v) => '${v[0]} deve essere un numero tra ${v[1]} e ${v[2]}',
+  ),
+  (
     RegExp(r'^Choose a ground point for: (.+)$'),
     (g) => 'Scegli un punto di massa per: ${g[0]}',
   ),
@@ -1330,6 +1334,24 @@ const _fixed = <String, String>{
   'Select a voltage drive source': 'Scegli un generatore di tensione',
   'Unknown voltage drive source': 'Generatore di tensione sconosciuto',
   'Choose an output node': 'Scegli un nodo di uscita',
+  'Choose 2–121 input levels': 'Scegli da 2 a 121 livelli di ingresso',
+  'Choose a connected voltage source':
+      'Scegli un generatore di tensione collegato',
+  'Choose a wider frequency range':
+      'Scegli un intervallo di frequenze più ampio',
+  'Choose an increasing frequency range and 2–24 frequencies':
+      'Scegli un intervallo di frequenze crescente e da 2 a 24 frequenze',
+  'Choose single, overlay or 3d transfer view':
+      'Scegli la vista singola, sovrapposta o 3D',
+  'Choose up to five distinct frequencies':
+      'Scegli al massimo cinque frequenze diverse',
+  'No connected voltage source': 'Nessun generatore di tensione collegato',
+  'Settling limit must permit two checkpoints and at least 32 periods':
+      'Il limite di assestamento deve permettere due controlli e almeno 32 periodi',
+  'ngspice did not converge to the requested stop time':
+      'ngspice non è arrivato al tempo richiesto',
+  'Start dynamic transfer as a background job':
+      'Avvia la curva di compressione come calcolo in background',
   'Choose a component to vary': 'Scegli un componente da variare',
   'Invalid probe': 'Nodo di misura non valido',
   'harmonics go from 2 to 20': 'Le armoniche vanno da 2 a 20',

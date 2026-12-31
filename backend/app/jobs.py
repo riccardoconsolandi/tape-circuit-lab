@@ -41,8 +41,16 @@ class Job:
     error: str | None = None
     task: asyncio.Task | None = None
 
+    progress: tuple[int, int] | None = None
+
+    def advance(self, completed, total):
+        self.progress = completed, total
+
     def view(self):
         data = dict(job=self.id, status=self.status, revision=self.revision)
+        if self.progress is not None:
+            completed, total = self.progress
+            data['progress'] = dict(completed=completed, total=total)
         if self.error:
             data['error'] = self.error
         if self.result is not None:
@@ -105,6 +113,11 @@ class Jobs:
 
                 def runner(circuit, _, probe, options, stop):
                     return analyze_board(circuit, probe, options, stop)
+            if mode == 'dynamic_transfer':
+                from .dynamics import measure as transfer
+
+                def runner(circuit, _, probe, options, stop):
+                    return transfer(circuit, probe, options, stop, job.advance)
             if mode == 'ac_transfer':
                 from .smart_probe_ac import simulate_ac_transfer
                 input_node = options.get('input_node')

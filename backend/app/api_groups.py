@@ -31,7 +31,7 @@ _NAMED = {
                    'compare_physical_and_schematic'),
     'netlists': 'netlist generate_netlist extract_physical_netlist',
     'simulations': ('simulate start job cancel run_dc_operating_point run_dc_sweep run_ac_analysis '
-                    'run_transient_analysis run_noise_analysis run_parameter_sweep '
+                    'run_dynamic_transfer run_transient_analysis run_noise_analysis run_parameter_sweep '
                     'run_temperature_sweep run_monte_carlo get_simulation_status '
                     'get_simulation_results cancel_simulation simulate_physical'),
     'analysis': ('calculate_fft calculate_thd calculate_impedance calculate_transfer_function '

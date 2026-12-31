@@ -29,7 +29,7 @@ Operation = Literal[
     'validate_circuit', 'search_components', 'list_components', 'get_component_definition',
     'search_library', 'get_library_component', 'use_library_component', 'save_library_component',
     'remove_library_component', 'get_component_model', 'import_spice_model', 'validate_spice_model', 'get_model_provenance',
-    'generate_netlist', 'run_dc_operating_point', 'run_dc_sweep', 'run_ac_analysis',
+    'run_dynamic_transfer', 'generate_netlist', 'run_dc_operating_point', 'run_dc_sweep', 'run_ac_analysis',
     'run_transient_analysis', 'run_noise_analysis', 'run_parameter_sweep', 'run_temperature_sweep',
     'run_monte_carlo', 'get_simulation_status', 'cancel_simulation', 'get_simulation_results',
     'calculate_fft', 'calculate_thd', 'calculate_impedance', 'calculate_transfer_function',

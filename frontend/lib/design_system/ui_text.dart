@@ -1,3 +1,4 @@
+import '../dynamic_transfer.dart' show dynamicTransferName;
 import '../analysis_options.dart' show optionChoice;
 import 'si.dart';
 import '../l10n/app_localizations.dart';
@@ -58,6 +59,7 @@ final _unit = RegExp(r'^(.*?),? (V rms|V RMS|V|A|W|J|Hz|%|dB|s)$');
 
 /// Name of an analysis; the engine's own mode key when it has none.
 String analysisName(AppLocalizations l, String mode) => switch (mode) {
+  'dynamic_transfer' => dynamicTransferName(l),
   'op' || 'op_details' => l.anOp,
   'ac' => l.optFamilyAc,
   'tran' => l.optFamilyTran,

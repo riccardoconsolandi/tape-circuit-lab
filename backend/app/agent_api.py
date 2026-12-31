@@ -734,6 +734,7 @@ def run_operation(name, mode, summary):
 
 for _name, _mode, _summary in (
         ('run_dc_operating_point', 'op', 'Start a DC operating point'),
+        ('run_dynamic_transfer', 'dynamic_transfer', 'Start a steady-state single-sine level sweep'),
         ('run_dc_sweep', 'dc', 'Start a DC sweep'),
         ('run_ac_analysis', 'ac', 'Start an AC analysis'),
         ('run_transient_analysis', 'tran', 'Start a transient analysis'),

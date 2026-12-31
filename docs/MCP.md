@@ -127,6 +127,11 @@ Poll `job` with the returned identifier. Compare `now` and `best`: `hum_V` is th
 
 For long runs call start with the same payload. Pass the returned job identifier to job or cancel. Simulation responses can be large. On 409 read state again before deciding whether the edit still applies. Flutter receives changes by WebSocket and also refreshes by polling. Every accepted transaction is one undo step.
 
+## Compression curve
+
+`run_dynamic_transfer` starts a background job that measures the steady output level for each input level of a
+single sine. The options and the limits of the measurement are in [DYNAMIC_TRANSFER.md](DYNAMIC_TRANSFER.md).
+
 ## Wiring integrated circuits and switches
 
 `list_components` gives the terminals of the named parts in the order of the fields `a`, `b`, `c` and so on. Use `W` with model `that2180` or `lm3914` (value 1), `A` with model `tl072`, and `S` with model `rotary4`, `rotary6` or `rotary12`. The ideal op amp `U` has no supply pins and cannot be mounted on a board.

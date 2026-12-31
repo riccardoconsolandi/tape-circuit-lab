@@ -267,6 +267,7 @@ Always pass "source": the V or G that carries the signal. Without it the program
 | Intermodulation | imd | frequency1, frequency2 (whole Hz), amplitude |
 | Noise, signal to noise | spectrum | amplitude, frequency; noise_report in the answer |
 | Input, output impedance | impedance, zout | as ac |
+| Compressor curve: threshold, knee, ratio | run_dynamic_transfer | min_dbv, max_dbv, step_db (dBV RMS); frequency; or view overlay with frequencies_hz (5), or view 3d with frequency_min_hz, frequency_max_hz, frequency_count; min_settle_s, max_settle_s |
 | Transfer curve, clipping limits | dc | start, stop, steps (volts of the source) |
 | Effect of a knob or value | family | part, values [2 to 12], analysis ac, dc or tran. For a pot use set_potentiometer_position and repeat |
 | Tolerances | monte | tolerances {"R1":0.05,"Q1.bf":0.5,"A1.offset":0.006,"temperature":30}, steps, seed, metric |
@@ -293,6 +294,9 @@ Reading the numbers:
 - An "ideal" result (0 % THD, no noise) usually comes from an ideal part, not from a good design.
 - Measure controls at both ends and in the middle, switches in every position.
 - "did not converge": try a smaller maxstep, then look for ideal parts, missing resistances, floating nets.
+
+run_dynamic_transfer is a job: follow it with job until done. A point marked unsettled or no_convergence is
+a gap, not a value: raise max_settle_s. Report not_determinable as such.
 
 After a change repeat the tests it can affect. compare_simulations takes two finished jobs a and b.
 '''

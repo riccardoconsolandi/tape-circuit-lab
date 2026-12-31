@@ -11214,6 +11214,108 @@
     }
    }
   },
+  "/api/v1/run_dynamic_transfer": {
+   "post": {
+    "operationId": "run_dynamic_transfer",
+    "tags": [
+     "simulations"
+    ],
+    "summary": "Start a steady-state single-sine level sweep",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "additionalProperties": false,
+        "properties": {
+         "revision": {
+          "title": "Revision",
+          "type": "integer"
+         },
+         "probe": {
+          "default": "out",
+          "title": "Probe",
+          "type": "string"
+         },
+         "options": {
+          "additionalProperties": true,
+          "title": "Options",
+          "type": "object"
+         }
+        },
+        "required": [
+         "revision"
+        ],
+        "title": "Run",
+        "type": "object"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Result",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Missing or revoked credential, or a request with an Origin header",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Operation not allowed in the current external access mode",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "409": {
+      "description": "The draft changed: read the state again",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "413": {
+      "description": "Request too large",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Invalid input or failed simulation",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "/api/v1/run_monte_carlo": {
    "post": {
     "operationId": "run_monte_carlo",

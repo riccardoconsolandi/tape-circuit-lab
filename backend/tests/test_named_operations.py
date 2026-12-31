@@ -416,6 +416,8 @@ def test_a_real_mcp_client_reaches_every_named_operation(tmp_path, monkeypatch):
                     ('run_dc_sweep', {'start': 0, 'stop': 1, 'points': 5}),
                     ('run_ac_analysis', {}), ('run_transient_analysis', {}),
                     ('run_noise_analysis', {}),
+                    ('run_dynamic_transfer', {'source': 'V1', 'min_dbv': -40, 'max_dbv': -20,
+                                              'step_db': 10, 'frequency': 1000}),
                     ('run_parameter_sweep', {'component': 'R1', 'start': 1e3, 'stop': 1e4, 'points': 3}),
                     ('run_temperature_sweep', {'start': 0, 'stop': 50, 'points': 3}),
                     ('run_monte_carlo', {'component': 'R1', 'tolerance': .05, 'trials': 3})):
