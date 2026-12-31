@@ -2,8 +2,17 @@
 
 Initial local linear circuit core, ngspice batch adapter, SQLite revision store, authenticated API, MCP bridge, WebSocket notifications, Flutter desktop editor and reference tests.
 
-## Unreleased
+## 1.2 (31 December 2026)
 
+- The Mac app includes Python, ngspice and their libraries: nothing else to install. It needs Apple Silicon and macOS 12.3 or later.
+- Compression curve analysis: one tone, or several frequencies in 2D or 3D, with threshold, knee and ratio when the curve allows them.
+- A library of component records read from datasheets, searchable from a part, with your own components and SPICE models.
+- Analyses are saved with the project and exported with images of the schematic, the boards and the plots. Results measured by an AI client also appear in the window.
+- Areas can be drawn, moved, resized, renamed and recoloured with the mouse.
+- Analysis windows are compact; board labels stay readable and a board can be dragged from its background.
+- Large or hard circuits no longer block board generation: after 20 s the program draws the board and says that ratings were not checked.
+- Fixed: a long analysis that ended after another project was opened was saved in that project.
+- Packages flagged by security advisories are updated.
 - A project holds up to 1000 components (it was 500). Turret boards grow to 80 rows, and up to 20 breadboards or board copies fit side by side.
 - An AI client reads a circuit of more than 250 parts 250 at a time (`state {"first_part": 251}`).
 - The sheet and its labels repaint faster on large circuits, wires redraw several times faster after a move or a new connection, and automatic breadboards of about 1000 parts are generated much faster. The editor says what still gets slower above 500 parts.
