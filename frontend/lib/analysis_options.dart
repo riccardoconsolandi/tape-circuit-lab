@@ -294,8 +294,22 @@ class AnalysisOptionsDialog extends StatefulWidget {
     required this.initial,
     required this.parts,
     this.selected,
+    this.runs = false,
+    this.notes = const {},
+    this.needs,
+    this.onEdited,
   });
   final String title, mode;
+
+  /// The main button runs the analysis instead of only saving its options.
+  final bool runs;
+
+  /// A sentence under a field, by its key.
+  final Map<String, String> notes;
+
+  /// Why a blank field cannot stay blank, given the choices made.
+  final String? Function(String key, AnalysisOptions now)? needs;
+  final VoidCallback? onEdited;
   final AnalysisOptions initial;
   final List parts;
   final String? selected;
@@ -381,7 +395,9 @@ class _AnalysisOptionsDialogState extends State<AnalysisOptionsDialog> {
       return (true, chosen is List && chosen.isNotEmpty ? chosen : null);
     }
     final raw = text(f).text.trim();
-    if (raw.isEmpty) return (f.optional, null);
+    if (raw.isEmpty) {
+      return (f.optional && widget.needs?.call(f.key, now) == null, null);
+    }
     switch (f.kind) {
       case FieldKind.integer:
         final v = int.tryParse(raw);
@@ -448,7 +464,11 @@ class _AnalysisOptionsDialogState extends State<AnalysisOptionsDialog> {
 
   Widget row(OptionField f, AppLocalizations l) {
     final label = f.label(l);
-    final bad = errors.contains(slot(f)) ? l.optInvalid : null;
+    final bad = !errors.contains(slot(f))
+        ? null
+        : f.kind.index <= FieldKind.integer.index && text(f).text.trim().isEmpty
+        ? widget.needs?.call(f.key, now) ?? l.optMissing
+        : l.optInvalid;
     Widget menu(Object? value, List<(String?, String)> items) =>
         TapeSelect<String?>(
           label: label,
@@ -456,7 +476,10 @@ class _AnalysisOptionsDialogState extends State<AnalysisOptionsDialog> {
           fieldKey: ValueKey('option-${f.key}'),
           value: items.any((i) => i.$1 == value) ? value as String? : null,
           items: items,
-          onChanged: (v) => setState(() => now[f.key] = v),
+          onChanged: (v) => setState(() {
+            widget.onEdited?.call();
+            now[f.key] = v;
+          }),
         );
     switch (f.kind) {
       case FieldKind.choice:
@@ -491,12 +514,13 @@ class _AnalysisOptionsDialogState extends State<AnalysisOptionsDialog> {
                   child: TapeToggle(
                     label: id,
                     value: chosen.contains(id),
-                    onChanged: (on) => setState(
-                      () => now[f.key] = [
+                    onChanged: (on) => setState(() {
+                      widget.onEdited?.call();
+                      now[f.key] = [
                         for (final r in refs(f.choices))
                           if (r == id ? on : chosen.contains(r)) r,
-                      ],
-                    ),
+                      ];
+                    }),
                   ),
                 ),
             ],
@@ -513,11 +537,14 @@ class _AnalysisOptionsDialogState extends State<AnalysisOptionsDialog> {
           unit: f.unit,
           maxLines: f.kind == FieldKind.points ? 4 : 1,
           hint: f.optional ? l.optDefault : null,
-          helper: switch (f.kind) {
-            FieldKind.points => l.optPointsHelp,
-            FieldKind.list when f.key == 'values' => l.optValuesHelp,
-            _ => null,
-          },
+          onChanged: (_) => widget.onEdited?.call(),
+          helper:
+              widget.notes[f.key] ??
+              switch (f.kind) {
+                FieldKind.points => l.optPointsHelp,
+                FieldKind.list when f.key == 'values' => l.optValuesHelp,
+                _ => null,
+              },
           error: bad,
           onSubmitted: apply,
         );
@@ -613,10 +640,10 @@ class _AnalysisOptionsDialogState extends State<AnalysisOptionsDialog> {
       size: TapeDialogSize.compact,
       description: [
         if (spiceCommand(widget.mode) case final command?) l.optSpice(command),
-        l.optHelp,
+        if (shown.isNotEmpty) widget.runs ? l.optHelpRun : l.optHelp,
       ].join('  ·  '),
       onClose: () => Navigator.pop(context),
-      onSubmit: shown.isEmpty ? null : apply,
+      onSubmit: shown.isEmpty && !widget.runs ? null : apply,
       status: shown.isEmpty
           ? null
           : errors.isEmpty
@@ -628,8 +655,9 @@ class _AnalysisOptionsDialogState extends State<AnalysisOptionsDialog> {
           onPressed: () => Navigator.pop(context),
         ),
         TapePrimaryButton(
-          label: l.uiApply,
-          onPressed: shown.isEmpty ? null : apply,
+          key: const ValueKey('analysis-run'),
+          label: widget.runs ? l.runAction : l.uiApply,
+          onPressed: shown.isEmpty && !widget.runs ? null : apply,
         ),
       ],
       children: [if (shown.isEmpty) TapeNote(l.optNone), ...sections],

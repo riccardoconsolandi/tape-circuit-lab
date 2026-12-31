@@ -18,7 +18,7 @@ Two examples are made for it. In both, V2 is the supply winding: **Preamplifier 
 
 ## The right column and the bottom bar
 
-The right column has three parts. **Analysis** holds the measured node, the three main analyses (OP at rest, AC over frequency, TRAN over time) and the other analyses with **Options** and **Run**. **Component** shows the selected part: its values and nodes in boxes that open with a click, then the buttons to edit, measure and check the real part. **Results** holds the figures of the last analysis. Drag its left edge to make it wider.
+The right column has three parts. **Analysis** holds the measured node, one square for each analysis (OP, AC, TRAN, FFT and the others: hold the pointer over one to read what it does). A square opens the options of that analysis, and **Run** at the bottom starts it. **Component** shows the selected part: its values and nodes in boxes that open with a click, then the buttons to edit, measure and check the real part. **Results** holds the figures of the last analysis. Drag its left edge to make it wider.
 
 **Information**, under the name of the part, opens a short lesson in plain words: what the component is, the formulas with a graph, the kinds of the same family and how it is used. It opens on the kind you placed, for example the Zener among the diodes. The graphs are drawn from the formula written beside them, not from your circuit.
 

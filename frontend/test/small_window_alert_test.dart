@@ -101,6 +101,8 @@ void main() {
       final alert = find.byKey(const ValueKey('hazard-banner'));
       expect(alert, findsOneWidget);
       await t.tap(find.byKey(const ValueKey('tut-run-ac')));
+      await t.pumpAndSettle();
+      await t.tap(find.byKey(const ValueKey('analysis-run')));
       await t.pump(const Duration(milliseconds: 300));
       await t.pumpAndSettle();
       final plot = find.byKey(const ValueKey('tut-plot'));

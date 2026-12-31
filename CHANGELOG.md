@@ -9,6 +9,7 @@ Initial local linear circuit core, ngspice batch adapter, SQLite revision store,
 - A library of component records read from datasheets, searchable from a part, with your own components and SPICE models.
 - Analyses are saved with the project and exported with images of the schematic, the boards and the plots. Results measured by an AI client also appear in the window.
 - Areas can be drawn, moved, resized, renamed and recoloured with the mouse.
+- Every analysis has its own square in the right column: it opens the options, and Run starts that analysis. A missing signal amplitude is pointed out on its field.
 - Analysis windows are compact; board labels stay readable and a board can be dragged from its background.
 - Large or hard circuits no longer block board generation: after 20 s the program draws the board and says that ratings were not checked.
 - Fixed: a long analysis that ended after another project was opened was saved in that project.
