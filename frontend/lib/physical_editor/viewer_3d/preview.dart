@@ -349,6 +349,7 @@ class _PhysicalPreview3DState extends State<PhysicalPreview3D>
                   'Right',
                 ])
                   PopupMenuItem(
+                    height: 30,
                     value: name,
                     child: Text(switch (name) {
                       'Isometric' => l.ui3dIsometric,
@@ -374,11 +375,13 @@ class _PhysicalPreview3DState extends State<PhysicalPreview3D>
               onSelected: (value) => setState(() => perspective = value),
               itemBuilder: (_) => [
                 CheckedPopupMenuItem(
+                  height: 30,
                   value: false,
                   checked: !perspective,
                   child: Text(l.ui3dOrthographic),
                 ),
                 CheckedPopupMenuItem(
+                  height: 30,
                   value: true,
                   checked: perspective,
                   child: Text(l.ui3dPerspective),
@@ -398,6 +401,7 @@ class _PhysicalPreview3DState extends State<PhysicalPreview3D>
               itemBuilder: (_) => [
                 for (final value in ViewMode.values)
                   CheckedPopupMenuItem(
+                    height: 30,
                     value: value,
                     checked: mode == value,
                     child: Text(switch (value) {

@@ -293,3 +293,28 @@ def test_checkpoint_continuation_matches_separate_runs_and_stops_early(monkeypat
         assert stop-1e-12 <= rows[-1][0] <= stop+step
         np.testing.assert_allclose(dynamics._periods(rows, count, .005),
                                    dynamics._periods(standalone, count, .005), atol=5e-6)
+
+
+def test_compression_that_ends_below_the_top_is_still_estimated():
+    # A guitar compressor whose gain reduction runs out near -11 dBV.
+    levels = [-35, -32, -29, -26, -23, -20, -17, -14, -11, -8, -5]
+    outputs = [-28.8, -25.8, -22.8, -19.8, -17.2, -16.4, -15.6, -14.85, -14.1, -11.15, -8.15]
+    points = [dict(input_dbv=x, output_dbv=y, status='settled', distortion=0)
+              for x, y in zip(levels, outputs)]
+    result = describe(points)
+    assert result['status'] == 'estimated'
+    assert result['threshold_dbv'] == pytest.approx(-23.5, abs=.6)
+    assert result['ratio'] == pytest.approx(3.9, abs=.2)
+    assert result['range_end_dbv'] == -11
+    assert describe(points[:5])['reason'] == 'too_few_points'
+
+
+def test_release_that_bends_over_one_interval_is_still_estimated():
+    outputs = [-29.07, -26.07, -23.07, -20.07, -17.13, -16.28, -15.5, -14.74, -14.01,
+               -11.47, -8.48]
+    points = [dict(input_dbv=-35+3*i, output_dbv=y, status='settled', distortion=0)
+              for i, y in enumerate(outputs)]
+    result = describe(points)
+    assert result['status'] == 'estimated'
+    assert result['ratio'] == pytest.approx(3.9, abs=.2)
+    assert result['range_end_dbv'] == -11

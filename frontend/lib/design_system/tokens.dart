@@ -25,6 +25,9 @@ abstract final class TapeSize {
   /// Each field column needs at least this width.
   static const column = 176.0;
 
+  /// A column of rows, each with a name beside its control.
+  static const row = 272.0;
+
   /// The side panel of a workspace window.
   static const side = 304.0;
 }

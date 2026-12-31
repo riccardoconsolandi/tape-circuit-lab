@@ -210,8 +210,8 @@ class _ScrollingState extends State<_Scrolling> {
     child: SingleChildScrollView(
       controller: controller,
       padding: const EdgeInsets.symmetric(
-        horizontal: TapeSpace.xl,
-        vertical: TapeSpace.lg + TapeSpace.xs,
+        horizontal: TapeSpace.lg,
+        vertical: TapeSpace.md,
       ),
       child: TapeStack(children: widget.children),
     ),
@@ -229,7 +229,7 @@ class TapeStack extends StatelessWidget {
     mainAxisSize: MainAxisSize.min,
     children: [
       for (final (i, child) in children.indexed) ...[
-        if (i > 0) const Divider(height: 2 * TapeSpace.lg + TapeSpace.xs),
+        if (i > 0) const Divider(height: TapeSpace.xl),
         child,
       ],
     ],
@@ -252,10 +252,10 @@ class TapeDialogHeader extends StatelessWidget {
     final t = TapeTokens.of(context);
     return Padding(
       padding: const EdgeInsets.fromLTRB(
-        TapeSpace.xl,
-        TapeSpace.lg + TapeSpace.xs,
         TapeSpace.lg,
-        TapeSpace.lg,
+        TapeSpace.md,
+        TapeSpace.md,
+        TapeSpace.sm,
       ),
       child: Row(
         crossAxisAlignment: description == null
@@ -300,8 +300,8 @@ class TapeDialogFooter extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.symmetric(
-      horizontal: TapeSpace.xl,
-      vertical: TapeSpace.lg,
+      horizontal: TapeSpace.lg,
+      vertical: TapeSpace.md,
     ),
     child: LayoutBuilder(
       builder: (_, box) {
@@ -536,7 +536,7 @@ class TapeGrid extends StatelessWidget {
   final int columns;
   const TapeGrid({
     required this.children,
-    this.column = TapeSize.column,
+    this.column = TapeSize.row,
     this.columns = 3,
     super.key,
   });
@@ -552,7 +552,7 @@ class TapeGrid extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           for (var i = 0; i < children.length; i += n) ...[
-            if (i > 0) const SizedBox(height: TapeSpace.md),
+            if (i > 0) const SizedBox(height: TapeSpace.sm),
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [

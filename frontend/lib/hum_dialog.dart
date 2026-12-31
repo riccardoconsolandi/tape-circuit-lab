@@ -1268,7 +1268,7 @@ class _HumDialogState extends State<HumDialog> {
     child: TapeRows(
       children: [
         TapeGrid(
-          column: 240,
+          column: TapeSize.row,
           children: [
             TapeSegmentedControl<bool>(
               key: const ValueKey('hum-supply'),
@@ -1288,7 +1288,7 @@ class _HumDialogState extends State<HumDialog> {
         ),
         if (setup.battery) TapeNote(t('batteryHelp')),
         TapeGrid(
-          column: 240,
+          column: TapeSize.row,
           children: [
             TapeSegmentedControl<String>(
               key: const ValueKey('hum-quality'),
@@ -2206,7 +2206,7 @@ class _HumDialogState extends State<HumDialog> {
       // Two titles with one button each share a row until they are used.
       if (setup.cables.isEmpty && setup.transformers.isEmpty)
         TapeGrid(
-          column: 240,
+          column: TapeSize.row,
           children: [cablesSection(), transformersSection()],
         )
       else ...[

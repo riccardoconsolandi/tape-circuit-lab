@@ -247,13 +247,18 @@ class ProbePanel extends StatelessWidget {
             : onReference!(value.isEmpty ? null : value),
         itemBuilder: (_) => [
           PopupMenuItem(
+            height: 30,
             value: '',
             child: Text(l.probeReferenceSource(source ?? '?')),
           ),
           if (onPick != null)
-            PopupMenuItem(value: ':pick', child: Text(l.probeReferencePick)),
+            PopupMenuItem(
+              height: 30,
+              value: ':pick',
+              child: Text(l.probeReferencePick),
+            ),
           for (final node in nodes)
-            PopupMenuItem(value: node, child: Text(node)),
+            PopupMenuItem(height: 30, value: node, child: Text(node)),
         ],
         child: Center(
           child: Text(

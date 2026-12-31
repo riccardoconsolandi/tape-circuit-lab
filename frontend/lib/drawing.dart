@@ -1627,12 +1627,30 @@ class Plot extends CustomPainter {
     final comparison = traces.length == 2
         ? '  ·  dim  ${target(reference!)}  Rev ${reference!["revision"] ?? "–"}'
         : '';
-    label(
-      c,
-      '${modeName('$mode')}   ${target(data)}   Rev $rev    $unit$comparison',
-      const Offset(14, 4),
-      mint,
-    );
+    // Name of the analysis, what it reads, then the details, each its own style.
+    TextPainter(
+        text: TextSpan(
+          style: const TextStyle(fontSize: 10, color: Color(0xff9fb4c8)),
+          children: [
+            TextSpan(
+              text: modeName('$mode'),
+              style: const TextStyle(
+                fontSize: 11.5,
+                fontWeight: FontWeight.w700,
+                color: Colors.white,
+              ),
+            ),
+            TextSpan(
+              text: '   ${target(data)}',
+              style: const TextStyle(fontWeight: FontWeight.w600, color: mint),
+            ),
+            TextSpan(text: '   Rev $rev    $unit$comparison'),
+          ],
+        ),
+        textDirection: TextDirection.ltr,
+      )
+      ..layout()
+      ..paint(c, const Offset(14, 5));
     if (cursor != null && cursor! >= 88 && cursor! <= 88 + width) {
       final row = plotRow(rows, axis.raw(axis.axisAt(cursor!)))!;
       c.drawLine(

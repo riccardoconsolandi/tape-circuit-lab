@@ -59,9 +59,10 @@ void main() {
     expect(save().onPressed, isNull);
     await t.enterText(find.byKey(const ValueKey('area-name')), 'Filtro');
     await t.pump();
-    await t.ensureVisible(find.text('Tratteggiato'));
+    await t.tap(find.byType(DropdownButton<String>));
     await t.pumpAndSettle();
-    await t.tap(find.text('Tratteggiato'));
+    await t.tap(find.text('Tratteggiato').last);
+    await t.pumpAndSettle();
     await t.tap(find.byKey(const ValueKey('area-save')));
     await t.pumpAndSettle();
     expect(result?['name'], 'Filtro');

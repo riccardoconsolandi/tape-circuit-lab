@@ -569,8 +569,7 @@ class _AnalysisOptionsDialogState extends State<AnalysisOptionsDialog> {
       children: [
         if (fields.any((f) => !wide(f)))
           TapeGrid(
-            // Four fields make two full rows instead of a lone one.
-            columns: fields.where((f) => !wide(f)).length == 4 ? 2 : 3,
+            columns: 1,
             children: [
               for (final f in fields)
                 if (!wide(f)) row(f, l),
@@ -611,6 +610,7 @@ class _AnalysisOptionsDialogState extends State<AnalysisOptionsDialog> {
     ];
     return TapeDialog(
       title: widget.title,
+      size: TapeDialogSize.compact,
       description: [
         if (spiceCommand(widget.mode) case final command?) l.optSpice(command),
         l.optHelp,

@@ -100,6 +100,8 @@ abstract final class TapeTheme {
         contentTextStyle: t.control,
       ),
       popupMenuTheme: PopupMenuThemeData(
+        menuPadding: const EdgeInsets.symmetric(vertical: TapeSpace.xs),
+        labelTextStyle: WidgetStatePropertyAll(t.control),
         color: t.surface,
         elevation: 4,
         shape: shape(TapeRadius.section, true),

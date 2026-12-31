@@ -184,39 +184,64 @@ class _AreaDialogState extends State<AreaDialog> {
         ),
       ],
       children: [
-        TextField(
-          key: const ValueKey('area-name'),
-          controller: name,
-          autofocus: true,
-          maxLength: 48,
-          decoration: InputDecoration(labelText: l.areaName),
-          onChanged: (_) => setState(() {}),
-          onSubmitted: (_) => accept(),
-        ),
-        Text(l.areaColour),
-        Wrap(
-          spacing: 6,
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          spacing: TapeSpace.md,
           children: [
-            for (final MapEntry(:key, :value) in areaColours.entries)
-              ChoiceChip(
-                avatar: CircleAvatar(backgroundColor: value),
-                label: Text(areaColourName(l, key)),
-                selected: colour == key,
-                onSelected: (_) => setState(() => colour = key),
+            TapeLabeled(
+              label: l.areaName,
+              child: TextField(
+                key: const ValueKey('area-name'),
+                controller: name,
+                autofocus: true,
+                maxLength: 48,
+                decoration: const InputDecoration(counterText: ''),
+                onChanged: (_) => setState(() {}),
+                onSubmitted: (_) => accept(),
               ),
-          ],
-        ),
-        const SizedBox(height: 12),
-        Text(l.areaBorder),
-        Wrap(
-          spacing: 6,
-          children: [
-            for (final key in areaBorders)
-              ChoiceChip(
-                label: Text(areaBorderName(l, key)),
-                selected: border == key,
-                onSelected: (_) => setState(() => border = key),
+            ),
+            TapeLabeled(
+              label: '${l.areaColour} · ${areaColourName(l, colour)}',
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: TapeSize.control),
+                child: Wrap(
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    for (final MapEntry(:key, :value) in areaColours.entries)
+                      IconButton(
+                        key: ValueKey('area-colour-$key'),
+                        tooltip: areaColourName(l, key),
+                        isSelected: colour == key,
+                        padding: EdgeInsets.zero,
+                        constraints: const BoxConstraints.tightFor(
+                          width: 28,
+                          height: 28,
+                        ),
+                        icon: CircleAvatar(radius: 9, backgroundColor: value),
+                        selectedIcon: CircleAvatar(
+                          radius: 11,
+                          backgroundColor: value,
+                          child: const Icon(
+                            Icons.check,
+                            size: 14,
+                            color: Colors.black,
+                          ),
+                        ),
+                        onPressed: () => setState(() => colour = key),
+                      ),
+                  ],
+                ),
               ),
+            ),
+            TapeSelect<String>(
+              label: l.areaBorder,
+              value: border,
+              items: [
+                for (final key in areaBorders) (key, areaBorderName(l, key)),
+              ],
+              onChanged: (key) => setState(() => border = key!),
+            ),
           ],
         ),
       ],

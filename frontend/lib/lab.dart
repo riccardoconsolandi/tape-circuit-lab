@@ -590,6 +590,7 @@ class _SignalLabDialogState extends State<SignalLabDialog> {
       TapeSection(
         title: l.labTypeGroup,
         child: TapeGrid(
+          column: TapeSize.column,
           children: [
             for (final (id, icon, name, help) in cards)
               TapeAnalysisCard(

@@ -336,8 +336,10 @@ run_dynamic_transfer is a job: follow it with job until done. A point marked uns
 a gap, not a value: raise max_settle_s. Report not_determinable as such.
 Choose levels for the source, in dBV RMS: microphone -70 to -20, guitar pickup -40 to 0, line -30 to +10,
 step 2 to 5. threshold is the input level where the gain starts to fall, knee the width of the bend,
-ratio the input change over the output change above the knee (4 means 4:1). They are not determinable
-when the sweep does not reach well past the threshold, or the output never settles: say so, widen the range.
+ratio the input change over the output change above the knee (4 means 4:1). range_end_dbv, when set, is
+the input level above which the compression stops and the output follows the input again: threshold and
+ratio describe the region below it. When they are not determinable, reason says why (unsettled_points,
+too_few_points, starts_low, ends_high, irregular): say so and change the range, step or settling time.
 The shape of each circuit type to test: guide topic templates.
 
 After a change repeat the tests it can affect. compare_simulations takes two finished jobs a and b.

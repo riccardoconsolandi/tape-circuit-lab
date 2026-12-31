@@ -198,7 +198,7 @@ class _ExternalAccessDialogState extends State<ExternalAccessDialog> {
         TapeSection(
           title: l.accessPermission,
           child: TapeGrid(
-            column: 232,
+            column: TapeSize.row,
             columns: 2,
             children: [
               for (final (value, icon, label, detail) in [

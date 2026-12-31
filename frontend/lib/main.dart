@@ -552,6 +552,7 @@ class _Desk extends ConsumerState<Desk> {
           ('expert', l.uiExpert),
         ])
           CheckedPopupMenuItem(
+            height: 30,
             value: value,
             checked: (value == 'beginner') == beginner,
             child: Text(label),
@@ -2958,6 +2959,7 @@ class _Desk extends ConsumerState<Desk> {
     itemBuilder: (_) => [
       for (final s in items)
         PopupMenuItem(
+          height: 30,
           value: s,
           child: Text(
             '${audioEntry(s)?['label'] ?? (chipPins.containsKey(s) ? s.toUpperCase() : uiLabel(AppLocalizations.of(context), s))}',
@@ -3018,6 +3020,7 @@ class _Desk extends ConsumerState<Desk> {
           ('en', l.english),
         ])
           CheckedPopupMenuItem(
+            height: 30,
             value: value,
             checked: widget.language == value,
             child: Text(label),
@@ -3042,6 +3045,7 @@ class _Desk extends ConsumerState<Desk> {
           ('dark', l.themeDark),
         ])
           CheckedPopupMenuItem(
+            height: 30,
             value: value,
             checked: widget.themeChoice == value,
             child: Text(label),

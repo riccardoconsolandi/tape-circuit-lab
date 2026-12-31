@@ -9,12 +9,14 @@ import 'package:tape_circuit_lab/design_system/ui_text.dart';
 import 'package:tape_circuit_lab/analysis_options.dart';
 import 'package:tape_circuit_lab/design_system/external_access.dart';
 import 'package:tape_circuit_lab/design_system/dialog.dart';
+import 'package:tape_circuit_lab/dynamic_transfer.dart';
 import 'package:tape_circuit_lab/design_system/getting_started.dart';
 import 'package:tape_circuit_lab/design_system/home_page.dart';
 import 'package:tape_circuit_lab/design_system/live_settings.dart';
 import 'package:tape_circuit_lab/design_system/component_info.dart';
 import 'package:tape_circuit_lab/design_system/model_catalog.dart';
 import 'package:tape_circuit_lab/design_system/ratings_dialog.dart';
+import 'package:tape_circuit_lab/design_system/sheet_areas.dart';
 import 'package:tape_circuit_lab/design_system/themes.dart';
 import 'package:tape_circuit_lab/electrical_check.dart';
 import 'package:tape_circuit_lab/hum_dialog.dart';
@@ -48,6 +50,19 @@ Widget opener(Future<Object?> Function(BuildContext) show) => Builder(
 final wav = base64Encode(File('../examples/calibration.wav').readAsBytesSync());
 
 final windows = <String, Widget Function()>{
+  'area': () => const AreaDialog(
+    initial: {'name': 'Ingresso', 'color': 'green', 'border': 'thick'},
+    taken: {},
+  ),
+  'sweep': () => const DynamicTransferDialog(
+    parts: [
+      {'id': 'V1', 'a': 'in', 'b': '0'},
+      {'id': 'R1', 'a': 'in', 'b': '0'},
+    ],
+    nodes: ['in', 'out'],
+    probe: 'out',
+    previous: {'view': 'overlay'},
+  ),
   'lab': () => SignalLabDialog(
     post: (op, data) async => {},
     revision: 14,

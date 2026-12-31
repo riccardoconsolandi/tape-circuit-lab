@@ -20,24 +20,32 @@ class TapeTooltip extends StatelessWidget {
   );
 }
 
-/// The label sits above its control; the unit stays inside the control.
+/// The name sits to the left of its control, one row for each value. A narrow
+/// column, or a control that needs the whole width, puts the name above.
 class TapeLabeled extends StatelessWidget {
   final String label;
   final String? tooltip;
   final Widget child;
+  final bool stacked;
+
+  /// The narrowest width that holds the name and this control side by side.
+  final double inlineAt;
   const TapeLabeled({
     required this.label,
     required this.child,
     this.tooltip,
+    this.stacked = false,
+    this.inlineAt = inline,
     super.key,
   });
 
+  /// The narrowest width that holds a name and a control side by side.
+  static const inline = 260.0;
+
   @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    mainAxisSize: MainAxisSize.min,
-    children: [
-      Row(
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) {
+      final name = Row(
         children: [
           Flexible(child: Text(label, style: TapeTokens.of(context).label)),
           if (tooltip != null) ...[
@@ -45,10 +53,38 @@ class TapeLabeled extends StatelessWidget {
             TapeTooltip(tooltip!),
           ],
         ],
-      ),
-      const SizedBox(height: 6),
-      child,
-    ],
+      );
+      if (stacked || box.maxWidth < inlineAt || !box.hasBoundedWidth) {
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            name,
+            const SizedBox(height: TapeSpace.xs),
+            child,
+          ],
+        );
+      }
+      return Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(
+            width: (box.maxWidth * .42).clamp(104.0, 200.0),
+            // Level with the text of the control, also under a tall one.
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: TapeSize.control),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                heightFactor: 1,
+                child: name,
+              ),
+            ),
+          ),
+          const SizedBox(width: TapeSpace.sm),
+          Expanded(child: child),
+        ],
+      );
+    },
   );
 }
 
@@ -110,6 +146,7 @@ class _TapeNumericFieldState extends State<TapeNumericField> {
     return TapeLabeled(
       label: widget.label,
       tooltip: widget.tooltip,
+      stacked: widget.maxLines > 1,
       child: Semantics(
         label: [
           widget.label,
@@ -213,6 +250,10 @@ class _TapeSelectState<T> extends State<TapeSelect<T>> {
     return TapeLabeled(
       label: widget.label,
       tooltip: widget.tooltip,
+      // A long choice needs the width to be read whole.
+      inlineAt: widget.items.any((i) => i.$2.length > 20)
+          ? 400
+          : TapeLabeled.inline,
       child: Focus(
         canRequestFocus: false,
         skipTraversal: true,
@@ -386,6 +427,8 @@ class TapeSegmentedControl<T> extends StatelessWidget {
     return TapeLabeled(
       label: label,
       tooltip: tooltip,
+      // Segments share the width: each word must stay whole.
+      inlineAt: 160.0 + 90 * items.length,
       child: Container(
         padding: const EdgeInsets.all(2),
         decoration: BoxDecoration(
@@ -683,7 +726,7 @@ class TapeMenuButton<T> extends StatelessWidget {
       position: RelativeRect.fromRect(at, Offset.zero & overlay.size),
       items: [
         for (final (value, name) in items)
-          PopupMenuItem(value: value, child: Text(name)),
+          PopupMenuItem(height: 30, value: value, child: Text(name)),
       ],
     );
     if (chosen != null) onSelected?.call(chosen);

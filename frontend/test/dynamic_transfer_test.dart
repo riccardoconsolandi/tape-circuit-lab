@@ -84,7 +84,9 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('V1'), findsOneWidget);
     expect(find.text('V2'), findsNothing);
-    await tester.tap(find.text('Electric guitar'));
+    await tester.tap(find.text('Custom').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Electric guitar').last);
     await tester.pumpAndSettle();
     final min = find.byKey(const ValueKey('min_dbv'));
     await tester.ensureVisible(min);
@@ -106,8 +108,9 @@ void main() {
       ];
       await tester.pumpWidget(app(DynamicTransferResult(result: result)));
       await tester.pumpAndSettle();
-      expect(find.text('1000 Hz'), findsOneWidget);
-      expect(find.text('4000 Hz'), findsOneWidget);
+      // Once in the legend and once on its result card.
+      expect(find.text('1000 Hz'), findsNWidgets(2));
+      expect(find.text('4000 Hz'), findsNWidgets(2));
       expect(find.textContaining('2.00 :1'), findsOneWidget);
     },
   );
@@ -153,7 +156,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('dynamic-transfer-plot')), findsOneWidget);
-    expect(find.text('Dashed: 1:1 reference'), findsOneWidget);
+    expect(find.text('1:1 reference (no compression)'), findsOneWidget);
     if (capture != null) {
       final boundary = tester.renderObject<RenderRepaintBoundary>(
         find.byKey(key),
@@ -166,7 +169,14 @@ void main() {
       });
       File(capture).writeAsBytesSync(bytes!);
     }
-    await tester.tap(find.byType(ExpansionTile).first);
+    final points = find.byType(ExpansionTile).first;
+    await tester.scrollUntilVisible(
+      points,
+      120,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(points);
     await tester.pumpAndSettle();
     if (file == null) {
       await tester.drag(find.byType(ListView), const Offset(0, -180));

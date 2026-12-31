@@ -35,16 +35,37 @@ def _fit(points):
     return slope, offset, float(np.max(np.abs(y - (slope*x + offset))))
 
 
+def _compressed_run(slopes, low):
+    """The longest stretch of at least two steady compressed intervals."""
+    best = None
+    for first in range(low, len(slopes)):
+        last = first
+        while last < len(slopes) and .08 <= slopes[last] <= .9 and \
+                np.ptp(slopes[first:last+1]) <= .05:
+            last += 1
+        if last-first >= 2 and (best is None or last-first > best[1]-best[0]):
+            best = first, last
+    return best
+
+
 def describe(points):
-    """Only estimate compression with observed linear regions on both sides."""
+    """Only estimate compression with observed linear regions on both sides.
+
+    The compressed region may reach the top of the sweep or end below it, where
+    the gain reduction runs out: range_end_dbv then says where.
+    """
     def result(status, **values):
-        return dict(threshold_dbv=None, knee_db=None, ratio=None, status=status) | values
+        return dict(threshold_dbv=None, knee_db=None, ratio=None, status=status,
+                    reason=None, range_end_dbv=None) | values
+
+    def unknown(reason):
+        return result('not_determinable', reason=reason)
 
     if any(p['status'] != 'settled' for p in points):
-        return result('not_determinable')
+        return unknown('unsettled_points')
     curve = [(p['input_dbv'], p['output_dbv']) for p in points]
     if len(curve) < 6:
-        return result('not_determinable')
+        return unknown('too_few_points')
     x, y = np.array(curve).T
     slopes = np.diff(y)/np.diff(x)
     if np.max(np.abs(slopes-1)) <= .04:
@@ -54,25 +75,41 @@ def describe(points):
     if any(p['distortion'] >= .05 for p in points[-3:]) or np.median(slopes[-2:]) < .08:
         return result('clipping_or_saturation')
     low = next((i for i, slope in enumerate(slopes) if abs(slope-1) > .05), len(slopes))
-    if low < 2 or low >= len(slopes)-1:
-        return result('not_determinable')
+    if low < 2:
+        return unknown('starts_low')
+    if low >= len(slopes)-1:
+        return unknown('ends_high')
+    # The last interval alone may already be linear again, the one before it
+    # still bending out of the compressed region.
+    released = bool(slopes[-1] > .9)
+    if released:
+        run = _compressed_run(slopes, low)
+        if run is None:
+            return unknown('irregular')
+        first, stop = run
+        end = _fit(curve[first:stop+1])
+    else:
+        stop = len(slopes)
+        end = _fit(curve[-3:])
     start = _fit(curve[:low+1])
-    end = _fit(curve[-3:])
+    failure = 'ends_high' if len(slopes)-low < 3 else 'irregular'
     if not (.08 <= end[0] <= .9 and max(start[2], end[2]) <= .15):
-        return result('not_determinable')
+        return unknown(failure)
     # Ensure the upper slope is observed over at least two intervals and
     # the departure from linear gain exceeds fit tolerance.
-    if np.max(np.abs(slopes[-2:] - end[0])) > .05 or abs(y[-1] - (start[0]*x[-1] + start[1])) < .5:
-        return result('not_determinable')
+    if np.max(np.abs(slopes[stop-2:stop] - end[0])) > .05 \
+            or abs(y[stop] - (start[0]*x[stop] + start[1])) < .5:
+        return unknown(failure)
     threshold = (end[1]-start[1])/(start[0]-end[0])
-    if not x[low] <= threshold <= x[-2]:
-        return result('not_determinable')
-    last_transition = len(slopes)-2
+    if not x[low] <= threshold <= x[stop-1]:
+        return unknown(failure)
+    last_transition = stop-1
     while last_transition >= low and abs(slopes[last_transition]-end[0]) <= .05:
         last_transition -= 1
     # A transition within one sampled interval has unresolved width.
     knee = float(x[last_transition+1]-x[low]) if last_transition > low else None
-    return result('estimated', threshold_dbv=float(threshold), knee_db=knee, ratio=1/end[0])
+    return result('estimated', threshold_dbv=float(threshold), knee_db=knee, ratio=1/end[0],
+                  range_end_dbv=float(x[stop]) if released else None)
 
 
 def _distance(previous, current):

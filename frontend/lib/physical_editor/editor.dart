@@ -833,7 +833,8 @@ class _EditorState extends State<PhysicalEditor>
     enabled: !busy,
     onSelected: choose,
     itemBuilder: (_) => [
-      for (final s in items) PopupMenuItem(value: s, child: Text(itemLabel(s))),
+      for (final s in items)
+        PopupMenuItem(height: 30, value: s, child: Text(itemLabel(s))),
     ],
     child: Padding(
       padding: const EdgeInsets.symmetric(horizontal: 10),

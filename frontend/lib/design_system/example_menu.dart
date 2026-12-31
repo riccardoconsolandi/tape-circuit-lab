@@ -117,9 +117,9 @@ class ExampleMenu extends StatelessWidget {
       },
       itemBuilder: (_) => [
         for (final name in basic)
-          PopupMenuItem(value: name, child: Text(label(l, name))),
+          PopupMenuItem(height: 30, value: name, child: Text(label(l, name))),
         if (advanced.isNotEmpty)
-          PopupMenuItem(value: _more, child: Text(l.exampleMore)),
+          PopupMenuItem(height: 30, value: _more, child: Text(l.exampleMore)),
       ],
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 10),

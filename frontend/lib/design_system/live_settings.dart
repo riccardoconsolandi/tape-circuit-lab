@@ -58,6 +58,7 @@ class _LiveSettingsDialogState extends State<LiveSettingsDialog> {
           title: l.liveModes,
           description: l.liveModesHelp,
           child: TapeGrid(
+            column: TapeSize.column,
             children: [
               for (final mode in LiveSettingsDialog.modes)
                 TapeToggle(

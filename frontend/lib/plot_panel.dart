@@ -451,6 +451,7 @@ class _PlotPanelState extends State<PlotPanel> {
                 itemBuilder: (_) => [
                   for (final (i, c) in plotColors.indexed)
                     PopupMenuItem(
+                      height: 30,
                       value: c,
                       child: Row(
                         children: [

@@ -25,7 +25,9 @@ unsettled response or signal below the 100 pV numerical floor leaves a gap.
 
 Threshold is estimated by intersecting the observed near-unity low-level slope
 and a stable compressed upper slope. The reciprocal of the latter estimates
-the ratio. Knee width is resolved only when the transition spans multiple
+the ratio. When the curve returns to near-unity slope at the top, the estimate
+uses the steady compressed region and reports the level where compression ends.
+A missing estimate carries its reason. Knee width is resolved only when the transition spans multiple
 sampled intervals. Estimates depend on the sampled range and level step.
 A near-unity slope throughout is reported as no compression in the tested range.
 Severe flattening or distortion during gain reduction is flagged as likely
