@@ -70,49 +70,45 @@ def scene(b, layer, words=Words()):
         number = name[len(letters):]
         if row == 0:
             prims.append(('text', x, margin - 1.2, letters, 1.7, BASE['paper'], 'middle'))
-        if col == 0 or (mirrored and col == max(c for c, _ in b['holes'].values())):
-            side = margin - 1.2 if not mirrored else margin + width + 1.2
-            prims.append(('text', side if not mirrored else side, y + .5, number, 1.7, BASE['paper'],
-                          'end' if not mirrored else 'start'))
-    # Names are drawn last, so wires and solder never hide them.
-    # All chips go under all names, so a chip never hides the neighbouring name.
-    chips, labels, wire_ends, taken = [], [], [], []
+        if col == 0:
+            side = margin + width + 1.2 if mirrored else margin - 1.2
+            prims.append(('text', side, y + .5, number, 1.7, BASE['paper'], 'start' if mirrored else 'end'))
+    labels, terminals, wire_ends = [], [], []
     if layer in ('components', 'solder'):
         for ref, pl in sorted(b['placements'].items()):
             ordered = [(pin, at(pl['pins'][pin])) for pin in pl['pin_order']
                        if pl['pins'].get(pin) in b['holes']]
-            points = [point for _,point in ordered]
-            if not points:
+            if not ordered:
                 continue
-            xs, ys = [p[0] for p in points], [p[1] for p in points]
+            xs, ys = zip(*(point for _, point in ordered))
             if layer == 'components' and not pl['external']:
                 pad = pitch * .55
-                prims.append(('rect', min(xs) - pad, min(ys) - pad, max(xs) - min(xs) + 2 * pad,
+                span = max(xs) - min(xs) + 2 * pad
+                prims.append(('rect', min(xs) - pad, min(ys) - pad, span,
                               max(ys) - min(ys) + 2 * pad, BASE['body'], BASE['ink'], .2))
                 cx, cy = (min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2
-                # Within the body, so names of adjacent parts stay apart.
-                size = min(2.2, .9 * (max(xs) - min(xs) + 2 * pad) / (.8 * len(ref)))
-                chip = len(ref) * .6 * size + .2
-                chips.append(('rect', cx - chip / 2, cy - .7 * size, chip, 1.1 * size, BASE['body'], BASE['body'], 0))
-                labels.append(('text', cx, cy + .27 * size, ref, size, BASE['ink'], 'middle'))
-            for index,(pin,(x,y)) in enumerate(ordered,1):
+                size = min(2.2, .9 * span / (.8 * len(ref)))
+                labels.append((('text', cx, cy + .27 * size, ref, size, BASE['ink'], 'middle'), (cx, cy)))
+            for index, (pin, (x, y)) in enumerate(ordered, 1):
                 prims.append(('circle', x, y, pitch * .24, BASE['pin'] if layer == 'components'
                               else BASE['solder'], BASE['ink'], .15))
-                if layer == 'components' and pl['external']:
-                    # External footprints mark per-terminal wire ends only.
-                    wire_ends.append((f'{ref}.{index}', x, y))
-                elif layer == 'components' and len(ordered)>3:
-                    # DIP pin numbering conveys orientation even after rotation.
-                    labels.append(('text', x+pitch*.28, y+pitch*.38, str(index), 1.3, BASE['ink'], 'start'))
-                    if index==1:
-                        prims.append(('circle',x,y,pitch*.11,BASE['ink'],None,0))
-                elif layer == 'components' and (name := lead_name(ref, pl, pin)):
-                    # Beside the body: the part name covers its middle lead.
+                if layer != 'components':
+                    continue
+                if pl['external']:
+                    label = ('text', x + pitch * .28, y + pitch * .38, f'{ref}.{index}', 1.3, BASE['paper'], 'start')
+                    wire_ends.append((label, (x, y)))
+                    continue
+                elif len(ordered) > 3:
+                    label = ('text', x + pitch * .28, y + pitch * .38, str(index), 1.3, BASE['ink'], 'start')
+                    if index == 1:
+                        prims.append(('circle', x, y, pitch * .11, BASE['ink'], None, 0))
+                elif name := lead_name(ref, pl, pin):
                     flat = max(xs) - min(xs) >= max(ys) - min(ys)
                     lx, ly = (x, y + pitch * .55 + .7) if flat else (x + pitch * .55 + .8, y)
-                    wide = len(name) * .85 + .5
-                    chips.append(('rect', lx - wide / 2, ly - .7, wide, 1.4, BASE['body'], BASE['ink'], .1))
-                    labels.append(('text', lx, ly + .45, name, 1.3, BASE['ink'], 'middle'))
+                    label = ('text', lx, ly + .45, name, 1.3, BASE['ink'], 'middle')
+                else:
+                    continue
+                terminals.append((label, (x, y)))
     if layer in ('components', 'solder', 'jumpers'):
         for a, z in b['jumpers']:
             (x1, y1), (x2, y2) = at(a), at(z)
@@ -120,7 +116,8 @@ def scene(b, layer, words=Words()):
             for x, y in ((x1, y1), (x2, y2)):
                 prims.append(('circle', x, y, pitch * .2, BASE['jumper'], BASE['ink'], .15))
             if layer == 'jumpers':
-                prims.append(('text', (x1 + x2) / 2 + 1, (y1 + y2) / 2, f'{a}-{z}', 1.6, BASE['paper'], 'start'))
+                cx, cy = (x1 + x2) / 2, (y1 + y2) / 2
+                labels.append((('text', cx + 1, cy, f'{a}-{z}', 1.6, BASE['paper'], 'start'), (cx, cy)))
     if layer in ('copper', 'solder', 'cuts', 'components'):
         for a, z in b['solders']:
             (x1, y1), (x2, y2) = at(a), at(z)
@@ -132,42 +129,140 @@ def scene(b, layer, words=Words()):
             prims += [('line', cx - r, cy - r, cx + r, cy + r, BASE['cut'], .6),
                       ('line', cx - r, cy + r, cx + r, cy - r, BASE['cut'], .6)]
             if layer == 'cuts':
-                prims.append(('text', cx + r + .6, cy + .6, f'{a}|{z}', 1.6, BASE['paper'], 'start'))
-    # Placed after every body and terminal is known, so no name covers another.
-    for p in prims:
-        if p[0] == 'rect' and p[5] == BASE['body']:
-            taken.append((p[1], p[2], p[1] + p[3], p[2] + p[4]))
-        elif p[0] == 'circle' and p[4] == BASE['pin']:
-            taken.append((p[1] - p[3], p[2] - p[3], p[1] + p[3], p[2] + p[3]))
-    for text, x, y in wire_ends:
-        labels.append(free_label(text, x, y, pitch, taken, width + 2 * margin))
-    prims += chips + labels
+                labels.append((('text', cx + r + .6, cy + .6, f'{a}|{z}', 1.6, BASE['paper'], 'start'), (cx, cy)))
     if mirrored:
         prims.append(('text', margin, margin + height + 4.5, words('VIEWED FROM THE COPPER SIDE (MIRRORED)'), 1.9,
                       BASE['paper'], 'start'))
     bar_y = margin + height + 9
     prims += scale_bar(margin, bar_y, words('10 mm bar, pitch {pitch} mm', pitch=f'{pitch:g}'))
-    return max(width + 2 * margin, 60.0), height + 2 * margin + 12, prims
+    return place_labels(prims, terminals + labels + wire_ends, max(width + 2 * margin, 60.0),
+                        height + 2 * margin + 12, bar_y - 4, pitch, margin + width / 2)
 
 
-def free_label(text, x, y, pitch, taken, limit):
-    """The name of a wire end beside its hole, on the first spot nothing else uses."""
-    size = 1.3
-    wide = len(text) * 1.02  # the pixel letters of the PNG are the widest of the three formats
-    right, left = x + pitch * .28, x - pitch * .28 - wide
-    near = [y + pitch * .38, y - pitch * .3]
-    far = [y + pitch * (step + .38) for step in (1, -1, 2, -2, 3, -3, 4, -4)]
-    spots = [(cx, base) for base in near + far for cx in (right, left, x - wide / 2)]
-    for cx, base in spots:
-        area = (cx, base - size, cx + wide, base + .1)
-        if cx >= 0 and cx + wide <= limit and area[1] >= 0 and not any(
-                area[0] < o[2] and o[0] < area[2] and area[1] < o[3] and o[1] < area[3] for o in taken):
-            break
-    else:
-        cx, base = spots[0]
-        area = (cx, base - size, cx + wide, base + .1)
-    taken.append(area)
-    return ('text', cx, base, text, size, BASE['paper'], 'start')
+def text_bounds(label):
+    _, x, y, text, size, _, anchor = label
+    count = len(_plain(text))
+    cell = max(1, round(PX_PER_MM * size / 5))
+    pixel_width = count * 4 * cell / PX_PER_MM
+    vector_width = sum(1 if ch in 'MW@%' else .76 for ch in text) * size
+    align = {'start': 0, 'middle': .5, 'end': 1}[anchor]
+    # PDF uses a fixed advance for anchoring; SVG uses the actual font advance.
+    left = min(x - align * pixel_width, x - align * vector_width)
+    right = max(x + (1 - align) * pixel_width, x + (1 - align) * vector_width,
+                x - align * len(text) * size * .55 + vector_width)
+    return (left - .15, y - max(size, 5 * cell / PX_PER_MM) - .15, right + .15, y + .25 * size)
+
+
+def place_labels(prims, labels, width, height, bottom, pitch, board_middle):
+    """Place crowded names at the nearest edge, then below the drawing if needed."""
+    taken = [text_bounds(p) for p in prims if p[0] == 'text']
+    bodies, pins = [], []
+    for p in prims:
+        if p[0] == 'rect' and p[5] == BASE['body']:
+            bodies.append((p[1], p[2], p[1] + p[3], p[2] + p[4]))
+        elif p[0] == 'circle' and p[4] in (BASE['pin'], BASE['solder']):
+            pins.append((p[1] - p[3], p[2] - p[3], p[1] + p[3], p[2] + p[3]))
+    leaders, chips, text = [], [], []
+    crowded = ([], [])
+    step = min(pitch / 2, 1.25)
+    offsets = sorted(((i, j) for i in range(-7, 8) for j in range(-7, 8)),
+                     key=lambda d: d[0]**2 + d[1]**2)
+    for label, (ax, ay) in labels:
+        _, x, y, name, size, color, anchor = label
+        left, top, right, base = text_bounds(label)
+        blocked = taken if color == BASE['ink'] else taken + pins
+        nearby = None
+        on_body = False
+        for i, j in offsets:
+            dx, dy = i * step, j * step
+            box = (left + dx, top + dy, right + dx, base + dy)
+            l, t, r, b = box
+            if (l < .5 or t < .5 or r > width - .5 or b > bottom
+                    or any(l < x1 and x0 < r and t < y1 and y0 < b for x0, y0, x1, y1 in blocked)):
+                continue
+            covers_body = color != BASE['ink'] and any(
+                l < x1 and x0 < r and t < y1 and y0 < b for x0, y0, x1, y1 in bodies)
+            if not covers_body:
+                nearby = (dx, dy, box, False)
+                break
+            if nearby is None:
+                nearby = (dx, dy, box, True)
+        if nearby is None:
+            side = 0 if ax < board_middle else 1
+            crowded[side].append((label, ax, ay))
+            continue
+        dx, dy, box, on_body = nearby
+        l, t, r, b = box
+        taken.append(box)
+        if abs(dx) + abs(dy) > step:
+            leaders.append(('line', ax, ay, min(r, max(l, ax)), min(b, max(t, ay)), BASE['group'], .15))
+        if on_body or color == BASE['ink']:
+            fill = '#1b2026' if on_body else BASE['body']
+            chips.append(('rect', l, t, r - l, b - t, fill, fill, 0))
+        text.append(('text', x + dx, y + dy, name, size, color, anchor))
+    extra_left, extra_right = 0., 0.
+    spill = []
+    gap = .55
+    for side, entries in enumerate(crowded):
+        edge = width if side else 0.
+        column = edge + (2 if side else -2)
+        slots, remaining = [], 0.
+        for label, ax, ay in sorted(entries, key=lambda entry: (entry[2], entry[1])):
+            _, _, _, name, size, _, _ = label
+            # Align the inner edge of each text box to the same column.
+            callout = ('text', 0., 0., name, size, BASE['paper'], 'start' if side else 'end')
+            l, t, r, b = text_bounds(callout)
+            advance = b - t + gap
+            if remaining + advance > bottom - 1:
+                spill.append((callout, ax, ay))
+                continue
+            remaining += advance
+            slots.append((callout, ax, ay, (l, t, r, b), advance))
+        cursor = .5
+        for callout, ax, ay, (l, t, r, b), advance in slots:
+            top = min(max(cursor, ay - (b - t) / 2), bottom - remaining)
+            cursor = top + advance
+            remaining -= advance
+            dx = column - (l if side else r)
+            text.append(('text', dx, top - t, *callout[3:]))
+            if side:
+                extra_right = max(extra_right, dx + r - width + 1)
+            else:
+                extra_left = max(extra_left, 1 - dx - l)
+            # Dashes distinguish the approach from wiring. The bends enter
+            # the margin in anchor-row order so their diagonal runs cannot cross.
+            direction = 1 if side else -1
+            length = abs(edge - ax)
+            for i in range(int(length / 1.6) + 1):
+                start, end = i * 1.6, min(i * 1.6 + .8, length)
+                if start < end:
+                    leaders.append(('line', ax + direction * start, ay,
+                                    ax + direction * end, ay, BASE['group'], .15))
+            leaders.append(('line', edge, ay, column, top + (b - t) / 2, BASE['group'], .15))
+
+    left_edge, right_edge = -extra_left, width + extra_right
+    overflow_x, overflow_y, row_height = left_edge + 1, height + 2, 0.
+    for callout, ax, ay in spill:
+        l, t, r, b = text_bounds(callout)
+        right_edge = max(right_edge, left_edge + r - l + 2)
+        if overflow_x + r - l > right_edge - 1:
+            overflow_x = left_edge + 1
+            overflow_y += row_height + 1
+            row_height = 0.
+        dx = overflow_x - l
+        dy = overflow_y - t
+        leaders.append(('line', ax, ay, min(dx + r, max(overflow_x, ax)), overflow_y, BASE['group'], .15))
+        text.append(('text', dx, dy, *callout[3:]))
+        overflow_x += r - l + 1
+        row_height = max(row_height, b - t)
+
+    # Keep headings and the scale-bar caption legible over callout leaders.
+    drawing = [p for p in prims if p[0] != 'text'] + leaders + chips + [
+        p for p in prims if p[0] == 'text'] + text
+    if extra_left:
+        drawing = [(p[0], p[1] + extra_left, p[2], p[3] + extra_left, *p[4:]) if p[0] == 'line'
+                   else (p[0], p[1] + extra_left, *p[2:]) for p in drawing]
+    return right_edge - left_edge, overflow_y + row_height + 1 if row_height else height, drawing
 
 
 def lead_name(ref, placement, terminal):
@@ -209,12 +304,13 @@ def turret_scene(b, layer, width, height, margin, at, words):
             x0, y0, x1, y1 = ((v + .5) * pitch + margin for v in body(b, pl))
             prims.append(('rect', x0, y0, x1 - x0, y1 - y0, BASE['body'], BASE['ink'], .2))
             size = min(2.2, .9 * (x1 - x0) / (.8 * len(ref)))
-            labels.append(('text', (x0 + x1) / 2, (y0 + y1) / 2 + .35 * size, ref, size, BASE['ink'], 'middle'))
+            cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+            labels.append((('text', cx, cy + .35 * size, ref, size, BASE['ink'], 'middle'), (cx, cy)))
             for terminal, hole in pl['pins'].items():
                 letter = lead_name(ref, pl, terminal)
                 if letter:  # Beside its lead, just outside the body.
                     x, y = at(hole)
-                    labels.append(('text', x + .8, y0 - 1 if y < y0 else y1 + 2.6, letter, 2, BASE['paper'], 'start'))
+                    labels.append((('text', x + .8, y0 - 1 if y < y0 else y1 + 2.6, letter, 2, BASE['paper'], 'start'), (x, y)))
     for name in b['holes']:
         x, y = at(name)
         if name not in used:
@@ -229,7 +325,7 @@ def turret_scene(b, layer, width, height, margin, at, words):
                       ('line', x, y - arm, x, y + arm, BASE['paper'], .15)]
         else:
             prims.append(('circle', x, y, radius, BASE['solder'], BASE['ink'], .2))
-        labels.append(('text', x - radius, y - radius, name, 1.6, BASE['paper'], 'end'))
+        labels.append((('text', x - radius, y - radius, name, 1.6, BASE['paper'], 'end'), (x, y)))
     if layer == 'components':
         # Where the wires of the chassis parts land, one line per wire.
         landing = {}
@@ -241,8 +337,7 @@ def turret_scene(b, layer, width, height, margin, at, words):
         for name, wires in landing.items():
             x, y = at(name)
             for i, text in enumerate(wires):
-                labels.append(('text', x + radius + .4, y + 1.9 + 1.7 * i, text, 1.3, BASE['body'], 'start'))
-    prims += labels
+                labels.append((('text', x + radius + .4, y + 1.9 + 1.7 * i, text, 1.3, BASE['body'], 'start'), (x, y)))
     notes = [words('10 mm bar, pitch {pitch} mm, rows {gap} mm apart',
                    pitch=f'{pitch:g}', gap=f'{pitch * b["gap"]:g}')]
     if layer == 'drill':
@@ -256,7 +351,7 @@ def turret_scene(b, layer, width, height, margin, at, words):
     prims += scale_bar(margin, y, notes[0])
     for i, text in enumerate(notes[1:], 1):
         prims.append(('text', margin, y + 4 * i, text, 1.7, BASE['paper'], 'start'))
-    return max(width + 2 * margin, 90.0), y + 4 * len(notes) + 2, prims
+    return place_labels(prims, labels, max(width + 2 * margin, 90.0), y + 4 * len(notes) + 2, y - 2, pitch, margin + width / 2)
 
 
 def svg(w, h, prims):
@@ -580,7 +675,10 @@ def render_cut(b, plan, fmt, hazards=(), words=Words()):
     """The current board at 1:1 with the proposed outline and every size in words."""
     w, h, prims = scene(b, 'components', words)
     pitch, margin = float(b['pitch_mm']), 6.0
-    left, top, right, bottom = (margin + (v + .5) * pitch for v in plan['outline_grid'])
+    board_x = prims[0][1]
+    x0, y0, x1, y1 = plan['outline_grid']
+    left, right = (board_x + (v + .5) * pitch for v in (x0, x1))
+    top, bottom = (margin + (v + .5) * pitch for v in (y0, y1))
     for x1, y1, x2, y2 in ((left, top, right, top), (right, top, right, bottom),
                            (right, bottom, left, bottom), (left, bottom, left, top)):
         length = abs(x2 - x1) + abs(y2 - y1)

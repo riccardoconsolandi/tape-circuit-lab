@@ -52,4 +52,62 @@ void main() {
       taken.add(box.inflate(2));
     }
   });
+
+  testWidgets('crowded part names leave the grid headings aligned', (
+    tester,
+  ) async {
+    final geo = BoardGeometry({
+      'kind': 'stripboard',
+      'holes': {
+        'A1': [0, 0],
+        'B1': [1, 0],
+        'A12': [0, 1],
+        'B12': [1, 1],
+      },
+      'placements': {
+        for (var i = 1; i <= 8; i++)
+          'R$i': {
+            'package': 'axial',
+            'pins': {'a': 'B1', 'b': 'B12'},
+          },
+      },
+    }, false);
+    final canvas = TestRecordingCanvas();
+    PhysicalPainter(
+      geo,
+      {},
+      {
+        'axial': {
+          'body_mm': [8, 2],
+        },
+      },
+      null,
+      {},
+      false,
+      null,
+    ).paint(canvas, geo.size);
+    final boxes = [
+      for (final record in canvas.invocations)
+        if (record.invocation.memberName == #drawRRect &&
+            (record.invocation.positionalArguments[1] as Paint).color
+                    .toARGB32() ==
+                0xe5101722)
+          (record.invocation.positionalArguments[0] as RRect).outerRect,
+    ];
+    expect(boxes, hasLength(12)); // Four headings and all eight names.
+    expect(boxes.take(4).map((box) => box.center), const [
+      Offset(48, 24),
+      Offset(25, 48),
+      Offset(72, 24),
+      Offset(25, 72),
+    ]);
+    expect(boxes[4].center, const Offset(72, 60));
+    for (var i = 0; i < boxes.length; i++) {
+      expect(
+        boxes.take(i).any(boxes[i].overlaps),
+        isFalse,
+        reason: 'Caption $i',
+      );
+    }
+  });
 }

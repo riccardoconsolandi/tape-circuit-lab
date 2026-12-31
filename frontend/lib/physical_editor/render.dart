@@ -236,13 +236,7 @@ class BoardGeometry {
 
 /// Where a label centred on [at] starts: inside [within] when it fits, and in
 /// a nearby slot that is clear of the occupied rectangles in [taken].
-Offset? labelOrigin(
-  Size text,
-  Offset at, {
-  List<Rect>? taken,
-  Size? within,
-  List<Rect> avoid = const [],
-}) {
+Offset? labelOrigin(Size text, Offset at, {List<Rect>? taken, Size? within}) {
   Offset inside(Offset o) => within == null
       ? o
       : Offset(
@@ -255,40 +249,21 @@ Offset? labelOrigin(
       (text.width + 4 > within.width || text.height + 4 > within.height)) {
     return null;
   }
-  final nearby = (first & text).inflate(50);
-  final emptyPads = avoid.where(nearby.overlaps).toList();
-  bool free(Offset origin, {required bool clearPads}) {
-    final box = (origin & text).inflate(2);
-    return !taken.any(box.overlaps) &&
-        (!clearPads || !emptyPads.any(box.overlaps));
+  bool free(Offset origin) => !taken.any((origin & text).inflate(2).overlaps);
+  if (free(first)) return first;
+  // Try the closest positions first, including the narrow gaps between pads.
+  for (final delta in _labelOffsets) {
+    final origin = inside(first + delta);
+    if (free(origin)) return origin;
   }
-
-  Offset? search(double limit, {required bool clearPads}) {
-    if (free(first, clearPads: clearPads)) return first;
-    // Search on both axes, including along an edge.
-    for (var radius = 8.0; radius <= limit; radius += 8) {
-      for (var shift = 0.0; shift <= radius; shift += 8) {
-        for (final delta in [
-          Offset(shift, -radius),
-          Offset(-shift, -radius),
-          Offset(shift, radius),
-          Offset(-shift, radius),
-          Offset(-radius, shift),
-          Offset(radius, shift),
-          Offset(-radius, -shift),
-          Offset(radius, -shift),
-        ]) {
-          final origin = inside(first + delta);
-          if (free(origin, clearPads: clearPads)) return origin;
-        }
-      }
-    }
-    return null;
-  }
-
-  return (emptyPads.isEmpty ? null : search(48, clearPads: true)) ??
-      search(112, clearPads: false);
+  return null;
 }
+
+final _labelOffsets = [
+  for (var y = -40; y <= 40; y += 4)
+    for (var x = -40; x <= 40; x += 4)
+      if (x != 0 || y != 0) Offset(x.toDouble(), y.toDouble()),
+]..sort((a, b) => a.distanceSquared.compareTo(b.distanceSquared));
 
 void caption(
   Canvas c,
@@ -299,27 +274,56 @@ void caption(
   List<Rect>? taken,
   Size? within,
   Offset? leader,
-  List<Rect> avoid = const [],
+  bool heading = false,
 }) {
-  final t = TextPainter(
+  TextPainter layout(double size) => TextPainter(
     text: TextSpan(
       text: s,
       style: TextStyle(
         color: color,
-        fontSize: font,
+        fontSize: size,
         fontWeight: FontWeight.w600,
       ),
     ),
     textDirection: TextDirection.ltr,
   )..layout();
-  final origin = labelOrigin(
+  var t = layout(font);
+  if (heading && t.width > pitch - 5) {
+    final smaller = layout(font * (pitch - 5) / t.width);
+    t.dispose();
+    t = smaller;
+  }
+  var origin = labelOrigin(
     t.size,
     at,
-    taken: taken,
+    taken: heading ? null : taken,
     within: within,
-    avoid: avoid,
   );
-  if (origin == null) return;
+  if (origin == null && font > 7) {
+    t.dispose();
+    t = layout(7);
+    origin = labelOrigin(t.size, at, taken: taken, within: within);
+  }
+  if (origin == null && within != null && taken != null) {
+    // Dense clusters can exhaust the local search. Check the rest of the
+    // canvas in increasing distance from this part.
+    var closest = double.infinity;
+    for (var y = 2.0; y + t.height + 2 <= within.height; y += 4) {
+      for (var x = 2.0; x + t.width + 2 <= within.width; x += 4) {
+        final spot = Offset(x, y);
+        final box = (spot & t.size).inflate(2);
+        final distance = (box.center - at).distanceSquared;
+        if (distance < closest && !taken.any(box.overlaps)) {
+          closest = distance;
+          origin = spot;
+        }
+      }
+    }
+  }
+  if (origin == null) {
+    t.dispose();
+    return;
+  }
   final box = (origin & t.size).inflate(2);
   taken?.add(box);
   if (leader != null && (box.center - at).distance > 10) {
@@ -334,6 +338,7 @@ void caption(
     Paint()..color = const Color(0xe5101722),
   );
   t.paint(c, origin);
+  t.dispose();
 }
 
 class PhysicalPainter extends CustomPainter {
@@ -430,20 +435,7 @@ class PhysicalPainter extends CustomPainter {
         );
       }
     }
-    final taken = <Rect>[
-      for (final hole in used)
-        if (h[hole] case final at?)
-          Rect.fromCircle(center: at, radius: turrets ? turretRadius + 2 : 7),
-      if (!copper && !geo.mirrored)
-        for (final p in geo.placements.values)
-          if (p['external'] != true && geo.pins(p).isNotEmpty)
-            geo.bodyBounds(p, catalog).inflate(2),
-    ];
-    final emptyPads = [
-      for (final hole in h.entries)
-        if (!used.contains(hole.key))
-          Rect.fromCircle(center: hole.value, radius: turrets ? 2 : 4.5),
-    ];
+    final taken = <Rect>[];
     final labels = <VoidCallback>[];
     void partLabel(
       String text,
@@ -462,7 +454,6 @@ class PhysicalPainter extends CustomPainter {
         taken: taken,
         within: size,
         leader: anchor,
-        avoid: emptyPads,
       );
       if (priority) {
         labels.insert(0, draw);
@@ -472,6 +463,7 @@ class PhysicalPainter extends CustomPainter {
     }
 
     final cols = <double>{}, rows = <double>{};
+    final headings = <(String, Offset)>[];
     for (final e in h.entries) {
       final pt = e.value;
       if (!bread && !strip && !turrets) {
@@ -499,28 +491,8 @@ class PhysicalPainter extends CustomPainter {
       } else {
         c.drawCircle(pt, 4, pen..color = const Color(0xff14212c));
       }
-      if (cols.add(pt.dx)) {
-        caption(
-          c,
-          e.key,
-          Offset(pt.dx, 24),
-          Colors.white,
-          font: 9,
-          taken: taken,
-          within: size,
-        );
-      }
-      if (rows.add(pt.dy)) {
-        caption(
-          c,
-          e.key,
-          Offset(25, pt.dy),
-          Colors.white,
-          font: 9,
-          taken: taken,
-          within: size,
-        );
-      }
+      if (cols.add(pt.dx)) headings.add((e.key, Offset(pt.dx, 24)));
+      if (rows.add(pt.dy)) headings.add((e.key, Offset(25, pt.dy)));
     }
     for (final pair in board['cuts'] ?? []) {
       final a = h[pair[0]], b = h[pair[1]];
@@ -620,15 +592,15 @@ class PhysicalPainter extends CustomPainter {
         final part = parts[id] ?? {};
         final pkg = catalog[p['package']] ?? {};
         final (w, height) = geo.bodySize(p, catalog);
-        body(
-          c,
-          id,
-          part,
-          '${pkg['package_type'] ?? p['package']}'.toLowerCase(),
-          w,
-          height,
-          active,
-        );
+        final type = '${pkg['package_type'] ?? p['package']}'.toLowerCase();
+        if (type == 'electrolytic' || type == 'led') {
+          final angle = (p['rotation'] ?? 0) * math.pi / 180;
+          final radius = math.min(w, height) / 4;
+          final mark =
+              center - Offset(math.cos(angle), math.sin(angle)) * radius;
+          taken.add(Rect.fromCircle(center: mark, radius: 9));
+        }
+        body(c, id, part, type, w, height, active);
         c.restore();
         if (focus != null && !active) c.restore();
       }
@@ -665,7 +637,11 @@ class PhysicalPainter extends CustomPainter {
           // The chosen part shows its leads too: its name leaves them free.
           active && upright && !away
               ? Offset(center.dx, top - 16)
-              : center - const Offset(0, 19),
+              : away
+              ? pts.values.first - const Offset(0, 14)
+              : active
+              ? center - const Offset(0, 19)
+              : center,
           active ? amber : Colors.white,
           font: turrets && !active ? 9 : 11,
           anchor: away ? pts.values.first : center,
@@ -697,6 +673,18 @@ class PhysicalPainter extends CustomPainter {
           anchor: point,
         );
       }
+    }
+    for (final (name, at) in headings) {
+      caption(
+        c,
+        name,
+        at,
+        Colors.white,
+        font: 9,
+        heading: true,
+        taken: taken,
+        within: size,
+      );
     }
     for (final draw in labels) {
       draw();

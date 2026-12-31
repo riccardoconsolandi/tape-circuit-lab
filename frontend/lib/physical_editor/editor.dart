@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:math' as math;
 import 'package:dio/dio.dart';
+import 'package:flutter/gestures.dart' show kPrimaryButton;
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import '../design_system/pin_names.dart';
@@ -89,7 +90,10 @@ class _EditorState extends State<PhysicalEditor>
       side = 'Top',
       message = 'Select a part or inspect a hole.';
   String? first, hover, dragging, target;
-  Offset? start;
+  Offset? start, startGlobal;
+  bool moved = false, backgroundDrag = false;
+  final boardPointers = <int>{};
+  int? boardPointer;
   Map catalog = {};
   // What each component needs and which packages offer it, from the backend.
   Map selection = {};
@@ -608,6 +612,17 @@ class _EditorState extends State<PhysicalEditor>
     run('${action}_$type', {'from': from, 'to': hole});
   }
 
+  void clearBoardPointer() {
+    setState(() {
+      boardPointer = null;
+      dragging = null;
+      target = null;
+      backgroundDrag = false;
+      start = null;
+      startGlobal = null;
+    });
+  }
+
   Widget canvas() {
     final highlight = board['highlight'];
     final step = steps.isEmpty ? null : steps[index];
@@ -622,71 +637,115 @@ class _EditorState extends State<PhysicalEditor>
               fitBoard();
             });
           }
-          return InteractiveViewer(
-            transformationController: view,
-            constrained: false,
-            minScale: .15,
-            maxScale: 5,
-            boundaryMargin: const EdgeInsets.all(300),
-            panEnabled: tool == 'Pan',
-            child: MouseRegion(
-              onHover: (e) {
-                final id = geo.hit(e.localPosition);
-                // Drawing commands act on holes, also under a part.
-                final next =
-                    id == null || !const ['Inspect', 'Pan'].contains(tool)
-                    ? geo.nearest(e.localPosition)
-                    : description(id);
-                if (hover != next) setState(() => hover = next);
-              },
-              onExit: (_) => setState(() => hover = null),
-              child: Listener(
-                behavior: HitTestBehavior.opaque,
-                onPointerDown: (e) {
-                  if (busy || tool == 'Pan') return;
-                  start = e.localPosition;
-                  if (tool == 'Inspect' && side == 'Top') {
-                    dragging = geo.hit(start!, selected: widget.selected);
-                  }
+          return Listener(
+            behavior: HitTestBehavior.opaque,
+            onPointerDown: (e) {
+              boardPointers.add(e.pointer);
+              if (boardPointers.length > 1) {
+                // Leave a multi-touch gesture to the viewer's zoom recognizer.
+                clearBoardPointer();
+                return;
+              }
+              if (busy || tool == 'Pan' || e.buttons != kPrimaryButton) return;
+              boardPointer = e.pointer;
+              start = view.toScene(e.localPosition);
+              startGlobal = e.position;
+              moved = false;
+              if (tool == 'Inspect' && side == 'Top') {
+                dragging = geo.hit(start!, selected: widget.selected);
+              }
+              backgroundDrag = tool == 'Inspect' && dragging == null;
+            },
+            onPointerMove: (e) {
+              if (e.pointer != boardPointer) return;
+              final wasDrag = moved;
+              moved |= (e.position - startGlobal!).distance > 6;
+              if (!moved) return;
+              if (dragging != null) {
+                setState(
+                  () => target = geo.nearest(view.toScene(e.localPosition)),
+                );
+              } else if (backgroundDrag) {
+                final matrix = view.value.clone();
+                final scale = matrix.getMaxScaleOnAxis();
+                final delta = wasDrag
+                    ? e.localDelta
+                    : e.position - startGlobal!;
+                // Keep a strip of the board within reach, even when it fits
+                // inside the viewport with room to spare.
+                final visibleX = math.min(
+                  48.0,
+                  math.min(viewport.width, geo.size.width * scale) / 2,
+                );
+                final visibleY = math.min(
+                  48.0,
+                  math.min(viewport.height, geo.size.height * scale) / 2,
+                );
+                matrix.setEntry(
+                  0,
+                  3,
+                  (matrix.entry(0, 3) + delta.dx).clamp(
+                    visibleX - geo.size.width * scale,
+                    viewport.width - visibleX,
+                  ),
+                );
+                matrix.setEntry(
+                  1,
+                  3,
+                  (matrix.entry(1, 3) + delta.dy).clamp(
+                    visibleY - geo.size.height * scale,
+                    viewport.height - visibleY,
+                  ),
+                );
+                view.value = matrix;
+              }
+            },
+            onPointerCancel: (e) {
+              boardPointers.remove(e.pointer);
+              if (e.pointer == boardPointer) clearBoardPointer();
+            },
+            onPointerUp: (e) {
+              boardPointers.remove(e.pointer);
+              if (e.pointer != boardPointer) return;
+              final s = start!, id = dragging;
+              final wasDrag = moved || (startGlobal! - e.position).distance > 6;
+              final at = view.toScene(e.localPosition);
+              clearBoardPointer();
+              if (busy) return;
+              if (!wasDrag) {
+                tap(at);
+                return;
+              }
+              final hole = geo.nearest(at);
+              if (id != null && hole != null) {
+                widget.select(id);
+                run('move_component', {
+                  'id': id,
+                  'hole': hole,
+                  // A chassis part has loose wires: move the one dragged.
+                  if (geo.turrets && geo.placements[id]['external'] == true)
+                    'terminal': geo.pinAt(id, s),
+                });
+              }
+            },
+            child: InteractiveViewer(
+              transformationController: view,
+              constrained: false,
+              minScale: .15,
+              maxScale: 5,
+              boundaryMargin: const EdgeInsets.all(300),
+              panEnabled: tool == 'Pan',
+              child: MouseRegion(
+                onHover: (e) {
+                  final id = geo.hit(e.localPosition);
+                  // Drawing commands act on holes, also under a part.
+                  final next =
+                      id == null || !const ['Inspect', 'Pan'].contains(tool)
+                      ? geo.nearest(e.localPosition)
+                      : description(id);
+                  if (hover != next) setState(() => hover = next);
                 },
-                onPointerMove: (e) {
-                  if (dragging != null &&
-                      start != null &&
-                      (e.localPosition - start!).distance > 6) {
-                    setState(() => target = geo.nearest(e.localPosition));
-                  }
-                },
-                onPointerCancel: (_) {
-                  setState(() {
-                    dragging = null;
-                    target = null;
-                    start = null;
-                  });
-                },
-                onPointerUp: (e) {
-                  final s = start, id = dragging;
-                  setState(() {
-                    dragging = null;
-                    target = null;
-                    start = null;
-                  });
-                  if (s == null || busy) return;
-                  if ((s - e.localPosition).distance <= 6) {
-                    tap(e.localPosition);
-                    return;
-                  }
-                  final hole = geo.nearest(e.localPosition);
-                  if (id != null && hole != null) {
-                    widget.select(id);
-                    run('move_component', {
-                      'id': id,
-                      'hole': hole,
-                      // A chassis part has loose wires: move the one dragged.
-                      if (geo.turrets && geo.placements[id]['external'] == true)
-                        'terminal': geo.pinAt(id, s),
-                    });
-                  }
-                },
+                onExit: (_) => setState(() => hover = null),
                 child: AnimatedBuilder(
                   animation: pulse,
                   builder: (ctx, _) => CustomPaint(

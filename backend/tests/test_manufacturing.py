@@ -221,12 +221,120 @@ def test_assembly_text_has_no_repeated_hole_or_double_full_stop():
             assert len(step['holes']) == len(set(step['holes']))
 
 
-def test_names_of_neighbouring_wire_ends_do_not_cover_each_other():
-    from app.manufacturing.render import free_label
-    taken, pitch = [], 2.54
-    for text, x, y in [('V1.1', 10., 10.), ('V1.2', 12.54, 10.), ('V2.1', 10., 12.54), ('V2.2', 12.54, 12.54)]:
-        free_label(text, x, y, pitch, taken, 60.)
-    assert len(taken) == 4
-    for i, a in enumerate(taken):
-        for b in taken[i+1:]:
-            assert not (a[0] < b[2] and b[0] < a[2] and a[1] < b[3] and b[1] < a[3]), (a, b)
+def assert_pixel_labels_do_not_overlap(prims):
+    # Independent ink bounds based on the 300 dpi bitmap cells.
+    boxes = []
+    for _, x, y, name, size, _, anchor in (p for p in prims if p[0] == 'text'):
+        cell = round(size * 300 / 25.4 / 5)
+        advance = len(name) * 4 * cell
+        left = int(x * 300 / 25.4 - advance * {'start': 0, 'middle': .5, 'end': 1}[anchor])
+        bottom = int(y * 300 / 25.4)
+        box = (left, bottom - 5 * cell, left + advance - cell, bottom)
+        for other, (l, t, r, b) in boxes:
+            assert not (box[0] < r and l < box[2] and box[1] < b and t < box[3]), (name, other)
+        boxes.append((name, box))
+
+
+@pytest.mark.parametrize('kind', ['stripboard', 'perfboard', 'breadboard'])
+def test_crowded_component_names_and_grid_headings(kind):
+    from app.manufacturing.render import scene
+
+    package = made('perfboard').layouts['perfboard']['placements']['R1']['package']
+    board = dict(kind=kind, pitch_mm=2.54, dimensions_mm=(5.08, 5.08),
+                 holes={'A1': (0, 0), 'A2': (0, 1), 'B1': (1, 0), 'B2': (1, 1)},
+                 groups=[], cuts=[], jumpers=[], solders=[], placements={
+                     **{f'V{i}': dict(external=True, pin_order=['a'], pins={'a': 'A1'})
+                        for i in range(1, 61)},
+                     **{f'R{i}': dict(external=False, package=package, pin_order=['a', 'b'],
+                                    pins={'a': 'A1', 'b': 'B1'})
+                        for i in (1, 2)},
+                 })
+    width, height, prims = scene(board, 'components')
+    names = [p[3] for p in prims if p[0] == 'text']
+    assert sorted(names) == sorted(['A', 'B', '1', '2', 'R1', 'R2', '10 mm bar, pitch 2.54 mm']
+                                   + [f'V{i}.1' for i in range(1, 61)])
+    assert width > 60 and height > 29.08  # The left column fills before using the footer.
+    assert_pixel_labels_do_not_overlap(prims)
+    x = prims[0][1]
+    assert x > 6
+    assert any(p[0] == 'line' and p[1:5] == pytest.approx((x, 20.08, x + 10, 20.08)) for p in prims)
+
+
+@pytest.mark.parametrize('layer', ['components', 'solder', 'drill'])
+def test_turret_labels_do_not_overlap(layer):
+    from app.manufacturing.render import scene
+
+    board = made('turretboard', 'tube_amp').layouts['turretboard']
+    _, _, prims = scene(board, layer)
+    assert_pixel_labels_do_not_overlap(prims)
+
+
+def test_large_drawing_pdf_fits_a4_and_warns_about_the_scale():
+    from app.manufacturing.render import pdf, scale_bar
+
+    prims = scale_bar(6, 290, '10 mm') + [('text', 20, 100, 'R1', .9, '#ffffff', 'start')]
+    raw = pdf([('draw', 260, 310, prims)])
+    body = zlib.decompress(re.search(rb'>>\nstream\n(.*?)\nendstream', raw, re.S)[1])
+    match = re.search(rb'([0-9.]+) ([0-9.]+) m ([0-9.]+) \2 l S', body)
+    assert b'/MediaBox [0 0 595 842]' in raw
+    assert float(match[3]) - float(match[1]) == pytest.approx(10 * 555 / 260, abs=.01)
+    assert b'NOT 1:1: scaled to 75 % to fit A4.' in body
+    assert b'/F1 3.00 Tf' in body
+
+
+def test_mirrored_solder_headings_are_drawn_once_at_the_right_edge():
+    from app.manufacturing.render import scene
+
+    board = dict(kind='stripboard', pitch_mm=2.54, dimensions_mm=(5.08, 5.08),
+                 holes={'A1': (0, 0), 'A2': (0, 1), 'B1': (1, 0), 'B2': (1, 1)},
+                 groups=[], cuts=[], jumpers=[], solders=[], placements={})
+    _, _, prims = scene(board, 'solder')
+    headings = [(p[1], p[2], p[3]) for p in prims if p[0] == 'text' and p[3].isdigit()]
+    assert [name for _, _, name in headings] == ['1', '2']
+    assert [x for x, _, _ in headings] == pytest.approx([12.28, 12.28])
+    assert [y for _, y, _ in headings] == pytest.approx([7.77, 10.31])
+
+
+def test_crowded_labels_use_the_nearest_margin_in_anchor_row_order():
+    from app.manufacturing.render import BASE, place_labels, scale_bar
+
+    prims = [('rect', 6., 6., 48., 44., BASE['board'], BASE['ink'], .3)]
+    prims += scale_bar(6., 55., '10 mm bar')
+    anchors = {'L2': (16., 30.), 'R2': (44., 29.), 'L1': (17., 28.), 'R1': (43., 27.)}
+    # These pad bounds force the nearby search to give way to the margins.
+    prims += [('circle', x, y, 13., BASE['pin'], None, 0) for x, y in anchors.values()]
+    labels = [(('text', x, y, name, 1.3, BASE['paper'], 'start'), (x, y))
+              for name, (x, y) in anchors.items()]
+
+    width, height, drawing = place_labels(prims, labels, 60., 62., 50., 2.54, 30.)
+
+    offset = drawing[0][1] - 6.
+    assert offset > 0 and width > 60 + offset
+    assert height == 62.
+    positions = {p[3]: p[1:3] for p in drawing if p[0] == 'text'}
+    for first, last in [('L1', 'L2'), ('R1', 'R2')]:
+        assert positions[first][0] == pytest.approx(positions[last][0])
+        assert positions[first][1] < positions[last][1]
+    for name, (_, y) in anchors.items():
+        assert abs(positions[name][1] - y) < 2
+    assert positions['L1'][0] < offset
+    assert positions['R1'][0] > offset + 60
+    assert ('line', offset + 6, 55., offset + 16, 55., BASE['paper'], .5) in drawing
+    assert_pixel_labels_do_not_overlap(drawing)
+
+
+def test_cut_outline_tracks_the_board_origin_after_left_margin_growth(monkeypatch):
+    from app.manufacturing import render as renderer
+    from app.physical.board_cut import propose
+
+    board = made('perfboard').layouts['perfboard']
+    plan = propose(board, {})
+    # Stand in for a scene whose board rectangle has shifted 10 mm right.
+    monkeypatch.setattr(renderer, 'scene', lambda *_: (
+        80., 90., [('rect', 16., 6., 40., 40., '#ffffff', '#ffffff', 0)],
+    ))
+    exported = renderer.render_cut(board, plan, 'svg').decode()
+    first_dash = re.search(r'<line x1="([\d.]+)" y1="([\d.]+)"', exported)
+    x0, y0, _, _ = plan['outline_grid']
+    assert float(first_dash[1]) == pytest.approx(16 + (x0 + .5) * 2.54, abs=.001)
+    assert float(first_dash[2]) == pytest.approx(6 + (y0 + .5) * 2.54, abs=.001)
