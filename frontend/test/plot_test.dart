@@ -3,8 +3,21 @@ import 'dart:io';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tape_circuit_lab/main.dart';
+import 'package:tape_circuit_lab/interactive_lab/axis_ticks.dart';
 
 void main() {
+  test('zero and constant nonzero series get distinct, round readings', () {
+    final (low, high) = readableAxisRange(0, 0, zeroSpan: 2);
+    expect(niceTicks(low, high, 4), [-1, -.5, 0, .5, 1]);
+    expect(
+      niceTicks(low, high, 4).map((v) => axisNumber(v, high - low)).toSet(),
+      hasLength(5),
+    );
+    final (smallLow, smallHigh) = readableAxisRange(1e-9, 1e-9);
+    expect(smallLow, lessThan(1e-9));
+    expect(smallHigh, greaterThan(1e-9));
+  });
+
   test(
     'Display compression preserves both peaks, endpoints and cursor source',
     () {

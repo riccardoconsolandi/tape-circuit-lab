@@ -65,3 +65,16 @@ List<double> enclosingTicks(
     for (var i = 0; from + i * step <= to + step * 1e-6; i++) from + i * step,
   ];
 }
+
+/// Keep a flat or almost flat series visible without magnifying numerical noise.
+(double, double) readableAxisRange(
+  double low,
+  double high, {
+  double zeroSpan = 1,
+}) {
+  final mid = low / 2 + high / 2;
+  final level = math.max(low.abs(), high.abs());
+  if (high - low > level * 1e-6) return (low, high);
+  final half = level == 0 ? zeroSpan / 2 : level * .05;
+  return (mid - half, mid + half);
+}

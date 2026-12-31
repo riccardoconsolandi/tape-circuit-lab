@@ -1,7 +1,9 @@
 import 'dart:async';
 import 'dart:io';
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
+import 'package:tape_circuit_lab/design_system/controls.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -13,6 +15,138 @@ import 'package:tape_circuit_lab/l10n/app_localizations_en.dart';
 import 'package:tape_circuit_lab/physical_editor/editor.dart';
 
 void main() {
+  testWidgets('text editing keeps the selected part and uses macOS shortcuts', (
+    tester,
+  ) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
+    addTearDown(() => debugDefaultTargetPlatformOverride = null);
+    tester.view.physicalSize = const Size(1440, 1000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final client = Dio(BaseOptions(baseUrl: 'http://editor.test/api/'));
+    addTearDown(client.close);
+    var revision = 1;
+    final edits = <String>[];
+    final parts = [
+      {
+        'id': 'V1',
+        'a': 'aaa',
+        'b': '0',
+        'x': 100,
+        'y': 240,
+        'value': 1.0,
+        'vertical': true,
+      },
+      {
+        'id': 'R1',
+        'a': 'aaa',
+        'b': 'zzz',
+        'x': 245,
+        'y': 160,
+        'value': 1000.0,
+        'vertical': false,
+      },
+      {
+        'id': 'C1',
+        'a': 'zzz',
+        'b': '0',
+        'x': 370,
+        'y': 240,
+        'value': 1e-7,
+        'vertical': true,
+      },
+    ];
+    client.interceptors.add(
+      InterceptorsWrapper(
+        onRequest: (request, handler) {
+          if (const {'replace', 'transaction'}.contains(request.path)) {
+            edits.add(request.path);
+          }
+          handler.resolve(
+            Response(
+              requestOptions: request,
+              statusCode: 200,
+              data: switch (request.path) {
+                'health' => {'engine': 'FastAPI'},
+                'library' => {'examples': <String>[]},
+                'search_library' => {
+                  'available': 1,
+                  'total': 0,
+                  'components': <Map>[],
+                  'manufacturers': <String>[],
+                },
+                'state' => {
+                  'revision': revision,
+                  'circuit': {'parts': parts},
+                },
+                _ => <String, dynamic>{},
+              },
+            ),
+          );
+        },
+      ),
+    );
+    await HttpOverrides.runZoned(
+      () => tester.pumpWidget(
+        ProviderScope(
+          overrides: [api.overrideWithValue(client)],
+          child: const Lab(),
+        ),
+      ),
+      createHttpClient: (_) => _OfflinePaletteClient(),
+    );
+    await tester.pumpAndSettle();
+    final probe = find.byKey(const ValueKey('tut-probe'));
+    expect(tester.widget<TapeSelect<String>>(probe).value, 'zzz');
+    // Keep an explicitly selected input on a later circuit revision.
+    tester.widget<TapeSelect<String>>(probe).onChanged!('aaa');
+    revision++;
+    await tester.pump(const Duration(seconds: 3));
+    await tester.pumpAndSettle();
+    expect(tester.widget<TapeSelect<String>>(probe).value, 'aaa');
+
+    final sheet = find.byWidgetPredicate(
+      (w) => w is CustomPaint && w.painter is Board,
+    );
+    final box = tester.renderObject<RenderBox>(sheet);
+    await tester.tapAt(box.localToGlobal(const Offset(245, 145)));
+    await tester.pumpAndSettle();
+    final inspector = find.byKey(const ValueKey('inspector-library-query'));
+    expect((tester.widget<CustomPaint>(sheet).painter as Board).selected, 'R1');
+    expect(inspector, findsOneWidget);
+    Future<void> editField(Finder field) async {
+      await tester.ensureVisible(field);
+      await tester.enterText(field, 'abcd');
+      await tester.sendKeyEvent(LogicalKeyboardKey.backspace);
+      await tester.pump();
+      final editable = find.descendant(
+        of: field,
+        matching: find.byType(EditableText),
+      );
+      final controller = tester.widget<EditableText>(editable).controller;
+      expect(controller.text, 'abc');
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.metaLeft);
+      await tester.sendKeyEvent(LogicalKeyboardKey.keyA);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.metaLeft);
+      await tester.pumpAndSettle();
+      expect(
+        controller.selection,
+        const TextSelection(baseOffset: 0, extentOffset: 3),
+      );
+      expect(edits, isEmpty);
+    }
+
+    await editField(inspector);
+    expect(inspector, findsOneWidget);
+
+    await tester.tap(find.text('View ▾'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Getting started'));
+    await tester.pumpAndSettle();
+    await editField(find.byKey(const ValueKey('help-search')));
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
   testWidgets('all schematic palette families mount their insertion tiles', (
     tester,
   ) async {

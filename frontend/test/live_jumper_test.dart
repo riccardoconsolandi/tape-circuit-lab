@@ -241,7 +241,9 @@ void main() {
       expect(find.text('Jumper: $holeA → $holeB'), findsNothing);
       final geometry = BoardGeometry(finalBoard, false);
       final midpoint = (geometry.holes[holeA]! + geometry.holes[holeB]!) / 2;
-      await t.tapAt(t.getTopLeft(boardPaint) + midpoint);
+      await t.tapAt(
+        t.renderObject<RenderBox>(boardPaint).localToGlobal(midpoint),
+      );
       await t.pumpAndSettle();
       expect(connectivity, hasLength(2));
       final net2d = await connectivity.last;

@@ -82,8 +82,9 @@ class _EditorState extends State<PhysicalEditor>
     duration: const Duration(milliseconds: 750),
   );
   bool busy = false;
-  bool show3d = false, only3d = false, fitted = false;
+  bool show3d = false, only3d = false, fitPending = true;
   Size viewport = Size.zero;
+  Matrix4? lastFit;
   String tool = 'Inspect',
       side = 'Top',
       message = 'Select a part or inspect a hole.';
@@ -122,7 +123,11 @@ class _EditorState extends State<PhysicalEditor>
       });
       if (mounted && generation == partsGeneration && data is Map) {
         setState(() {
-          catalog = data['packages'] ?? {};
+          final packages = data['packages'] as Map? ?? {};
+          if (catalog.isEmpty && packages.isNotEmpty && view.value == lastFit) {
+            fitPending = true;
+          }
+          catalog = packages;
           selection = data['selection'] ?? {};
         });
       }
@@ -150,18 +155,16 @@ class _EditorState extends State<PhysicalEditor>
     });
   }
 
-  /// Shows the whole board, enlarging a small one up to twice its size.
+  /// Keep some of the surrounding board visible for editing.
   void fitBoard() {
     if (viewport.isEmpty || geo.size.isEmpty) return;
+    final area = geo.occupiedBounds(catalog);
     final scale = math
-        .min(viewport.width / geo.size.width, viewport.height / geo.size.height)
+        .min(viewport.width / area.width, viewport.height / area.height)
         .clamp(.15, 2.0);
-    view.value = Matrix4.diagonal3Values(scale, scale, 1)
-      ..setTranslationRaw(
-        math.max(0, (viewport.width - geo.size.width * scale) / 2),
-        math.max(0, (viewport.height - geo.size.height * scale) / 2),
-        0,
-      );
+    final offset = viewport.center(Offset.zero) - area.center * scale;
+    lastFit = view.value = Matrix4.diagonal3Values(scale, scale, 1)
+      ..setTranslationRaw(offset.dx, offset.dy, 0);
   }
 
   void stopGuide() {
@@ -193,10 +196,16 @@ class _EditorState extends State<PhysicalEditor>
         tool = 'Inspect';
         side = layers[widget.kind] ?? 'Top';
         settings = {};
-        view.value = Matrix4.identity();
+        fitPending = true;
       }
       geo = BoardGeometry(board, side != 'Top');
-      final oldBoard = old.circuit['layouts']?[old.kind] ?? {};
+      final oldBoard = old.circuit['layouts']?[old.kind] as Map? ?? {};
+      if (oldBoard.isEmpty ||
+          oldBoard['holes']?.length != board['holes']?.length ||
+          ((oldBoard['placements'] as Map?)?.isEmpty != false &&
+              geo.placements.isNotEmpty)) {
+        fitPending = true;
+      }
       if (steps.isNotEmpty &&
           (old.kind != widget.kind ||
               jsonEncode([
@@ -256,6 +265,12 @@ class _EditorState extends State<PhysicalEditor>
         }
       }
       final d = await widget.command(op, request);
+      if (mounted &&
+          widget.kind == kind &&
+          d != null &&
+          (op == 'generate_${kind}_layout' || op == 'create_physical_layout')) {
+        fitPending = true;
+      }
       if (!mounted ||
           widget.kind != kind ||
           generation != inspectionGeneration) {
@@ -380,8 +395,10 @@ class _EditorState extends State<PhysicalEditor>
     );
     if (!mounted || outcome == null || widget.kind != kind) return;
     if (outcome == true) {
-      setState(() => message = boardStrings(context).cutApplied);
-      fitBoard();
+      setState(() {
+        message = boardStrings(context).cutApplied;
+        fitPending = true;
+      });
     } else if (outcome is List<num> && identical(circuit, widget.circuit)) {
       setState(() {
         cutOutline = true;
@@ -598,6 +615,13 @@ class _EditorState extends State<PhysicalEditor>
       LayoutBuilder(
         builder: (_, box) {
           viewport = box.biggest;
+          if (fitPending && !viewport.isEmpty) {
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              if (!mounted || !fitPending) return;
+              fitPending = false;
+              fitBoard();
+            });
+          }
           return InteractiveViewer(
             transformationController: view,
             constrained: false,
@@ -1004,7 +1028,7 @@ class _EditorState extends State<PhysicalEditor>
                 side = s;
                 layers[widget.kind] = s;
                 geo = BoardGeometry(board, s != 'Top');
-                view.value = Matrix4.identity();
+                fitPending = true;
               }),
             ),
             if (selected != null) ...[

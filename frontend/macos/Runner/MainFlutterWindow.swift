@@ -49,14 +49,6 @@ class MainFlutterWindow: NSWindow, NSWindowDelegate {
     detachedProcesses.removeAll()
   }
 
-  private var edits: FlutterMethodChannel?
-  override func performKeyEquivalent(with event: NSEvent) -> Bool {
-    if event.modifierFlags.contains(.command), event.charactersIgnoringModifiers?.lowercased() == "z", attachedSheet == nil {
-      edits?.invokeMethod(event.modifierFlags.contains(.shift) ? "redo" : "undo", arguments: nil)
-      return true
-    }
-    return super.performKeyEquivalent(with: event)
-  }
   private var player: AVAudioPlayer?
   private var channel: FlutterMethodChannel?
 
@@ -83,7 +75,6 @@ class MainFlutterWindow: NSWindow, NSWindowDelegate {
     contentViewController = controller
     delegate = self
     RegisterGeneratedPlugins(registry: controller)
-    edits = FlutterMethodChannel(name: "tape/edits", binaryMessenger: controller.engine.binaryMessenger)
     channel = FlutterMethodChannel(name: "tape/window", binaryMessenger: controller.engine.binaryMessenger)
     channel?.setMethodCallHandler { [weak self] call, reply in
       guard let window = self else { reply(nil); return }

@@ -34,13 +34,14 @@ void main() {
   PhysicalPainter painterOf(WidgetTester t) =>
       t.widget<CustomPaint>(boardPaint).painter as PhysicalPainter;
 
-  Offset topLeftOf(WidgetTester t) => t.getTopLeft(boardPaint);
+  Offset global(WidgetTester t, Offset point) =>
+      t.renderObject<RenderBox>(boardPaint).localToGlobal(point);
 
   Offset midpoint(String a, String b) =>
       (geometry.holes[a]! + geometry.holes[b]!) / 2;
 
   Future<void> tapJumper(WidgetTester t, String a, String b) async {
-    await t.tapAt(topLeftOf(t) + midpoint(a, b));
+    await t.tapAt(global(t, midpoint(a, b)));
     await t.pumpAndSettle();
   }
 
@@ -148,7 +149,7 @@ void main() {
     await t.tap(find.text('Remove jumper').last);
     await t.pumpAndSettle();
 
-    Offset hole(String h) => topLeftOf(t) + geometry.holes[h]!;
+    Offset hole(String h) => global(t, geometry.holes[h]!);
     final mouse = await t.createGesture(kind: PointerDeviceKind.mouse);
     addTearDown(mouse.removePointer);
     await mouse.addPointer(location: hole('A1'));

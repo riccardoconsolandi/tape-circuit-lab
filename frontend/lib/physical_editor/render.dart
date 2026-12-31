@@ -113,6 +113,53 @@ class BoardGeometry {
 
   bool get turrets => board['kind'] == 'turretboard';
 
+  (double, double) bodySize(Map place, Map catalog) {
+    final dims = catalog[place['package']]?['body_mm'];
+    final mm = board['pitch_mm'] ?? 2.54;
+    return dims == null
+        ? (40, 20)
+        : (
+            (dims[0] * pitch / mm).toDouble(),
+            (dims[1] * pitch / mm).toDouble(),
+          );
+  }
+
+  Rect bodyBounds(Map place, Map catalog) {
+    final (width, height) = bodySize(place, catalog);
+    final angle = (place['rotation'] ?? 0) * math.pi / 180;
+    final cos = math.cos(angle).abs(), sin = math.sin(angle).abs();
+    return Rect.fromCenter(
+      center: center(place),
+      width: width * cos + height * sin,
+      height: width * sin + height * cos,
+    );
+  }
+
+  Rect occupiedBounds(Map catalog) {
+    Rect? occupied;
+    void include(Rect rect) =>
+        occupied = occupied?.expandToInclude(rect) ?? rect;
+    for (final place in placements.values) {
+      final points = pins(place);
+      for (final at in points.values) {
+        include(Rect.fromCircle(center: at, radius: pitch / 2));
+      }
+      if (points.isNotEmpty && place['external'] != true) {
+        include(bodyBounds(place, catalog));
+      }
+    }
+    for (final key in ['jumpers', 'cuts', 'solders']) {
+      for (final pair in board[key] ?? []) {
+        for (final hole in pair) {
+          if (holes[hole] case final at?) {
+            include(Rect.fromCircle(center: at, radius: pitch / 2));
+          }
+        }
+      }
+    }
+    return occupied?.inflate(2 * pitch) ?? (Offset.zero & size);
+  }
+
   /// Terminal of a placed part nearest to [at], for moving one wire end.
   String? pinAt(String id, Offset at) {
     final ends = placements[id] == null
@@ -188,8 +235,14 @@ class BoardGeometry {
 }
 
 /// Where a label centred on [at] starts: inside [within] when it fits, and in
-/// the first vertical slot that is free of the labels already [taken].
-Offset labelOrigin(Size text, Offset at, {List<Rect>? taken, Size? within}) {
+/// a nearby slot that is clear of the occupied rectangles in [taken].
+Offset? labelOrigin(
+  Size text,
+  Offset at, {
+  List<Rect>? taken,
+  Size? within,
+  List<Rect> avoid = const [],
+}) {
   Offset inside(Offset o) => within == null
       ? o
       : Offset(
@@ -198,21 +251,43 @@ Offset labelOrigin(Size text, Offset at, {List<Rect>? taken, Size? within}) {
         );
   final first = inside(at - Offset(text.width / 2, text.height / 2));
   if (taken == null) return first;
-  for (final dy in const [
-    0.0,
-    -14.0,
-    14.0,
-    -28.0,
-    28.0,
-    -42.0,
-    42.0,
-    -56.0,
-    56.0,
-  ]) {
-    final origin = inside(first + Offset(0, dy));
-    if (!taken.any((origin & text).inflate(2).overlaps)) return origin;
+  if (within != null &&
+      (text.width + 4 > within.width || text.height + 4 > within.height)) {
+    return null;
   }
-  return first;
+  final nearby = (first & text).inflate(50);
+  final emptyPads = avoid.where(nearby.overlaps).toList();
+  bool free(Offset origin, {required bool clearPads}) {
+    final box = (origin & text).inflate(2);
+    return !taken.any(box.overlaps) &&
+        (!clearPads || !emptyPads.any(box.overlaps));
+  }
+
+  Offset? search(double limit, {required bool clearPads}) {
+    if (free(first, clearPads: clearPads)) return first;
+    // Search on both axes, including along an edge.
+    for (var radius = 8.0; radius <= limit; radius += 8) {
+      for (var shift = 0.0; shift <= radius; shift += 8) {
+        for (final delta in [
+          Offset(shift, -radius),
+          Offset(-shift, -radius),
+          Offset(shift, radius),
+          Offset(-shift, radius),
+          Offset(-radius, shift),
+          Offset(radius, shift),
+          Offset(-radius, -shift),
+          Offset(radius, -shift),
+        ]) {
+          final origin = inside(first + delta);
+          if (free(origin, clearPads: clearPads)) return origin;
+        }
+      }
+    }
+    return null;
+  }
+
+  return (emptyPads.isEmpty ? null : search(48, clearPads: true)) ??
+      search(112, clearPads: false);
 }
 
 void caption(
@@ -223,6 +298,8 @@ void caption(
   double font = 11,
   List<Rect>? taken,
   Size? within,
+  Offset? leader,
+  List<Rect> avoid = const [],
 }) {
   final t = TextPainter(
     text: TextSpan(
@@ -235,13 +312,25 @@ void caption(
     ),
     textDirection: TextDirection.ltr,
   )..layout();
-  final origin = labelOrigin(t.size, at, taken: taken, within: within);
-  taken?.add((origin & t.size).inflate(2));
+  final origin = labelOrigin(
+    t.size,
+    at,
+    taken: taken,
+    within: within,
+    avoid: avoid,
+  );
+  if (origin == null) return;
+  final box = (origin & t.size).inflate(2);
+  taken?.add(box);
+  if (leader != null && (box.center - at).distance > 10) {
+    final edge = Offset(
+      leader.dx.clamp(box.left, box.right),
+      leader.dy.clamp(box.top, box.bottom),
+    );
+    c.drawLine(leader, edge, Paint()..color = color.withAlpha(145));
+  }
   c.drawRRect(
-    RRect.fromRectAndRadius(
-      (origin & t.size).inflate(2),
-      const Radius.circular(3),
-    ),
+    RRect.fromRectAndRadius(box, const Radius.circular(3)),
     Paint()..color = const Color(0xe5101722),
   );
   t.paint(c, origin);
@@ -341,6 +430,47 @@ class PhysicalPainter extends CustomPainter {
         );
       }
     }
+    final taken = <Rect>[
+      for (final hole in used)
+        if (h[hole] case final at?)
+          Rect.fromCircle(center: at, radius: turrets ? turretRadius + 2 : 7),
+      if (!copper && !geo.mirrored)
+        for (final p in geo.placements.values)
+          if (p['external'] != true && geo.pins(p).isNotEmpty)
+            geo.bodyBounds(p, catalog).inflate(2),
+    ];
+    final emptyPads = [
+      for (final hole in h.entries)
+        if (!used.contains(hole.key))
+          Rect.fromCircle(center: hole.value, radius: turrets ? 2 : 4.5),
+    ];
+    final labels = <VoidCallback>[];
+    void partLabel(
+      String text,
+      Offset at,
+      Color color, {
+      required Offset anchor,
+      double font = 11,
+      bool priority = false,
+    }) {
+      void draw() => caption(
+        c,
+        text,
+        at,
+        color,
+        font: font,
+        taken: taken,
+        within: size,
+        leader: anchor,
+        avoid: emptyPads,
+      );
+      if (priority) {
+        labels.insert(0, draw);
+      } else {
+        labels.add(draw);
+      }
+    }
+
     final cols = <double>{}, rows = <double>{};
     for (final e in h.entries) {
       final pt = e.value;
@@ -370,10 +500,26 @@ class PhysicalPainter extends CustomPainter {
         c.drawCircle(pt, 4, pen..color = const Color(0xff14212c));
       }
       if (cols.add(pt.dx)) {
-        caption(c, e.key, Offset(pt.dx, 24), Colors.white, font: 9);
+        caption(
+          c,
+          e.key,
+          Offset(pt.dx, 24),
+          Colors.white,
+          font: 9,
+          taken: taken,
+          within: size,
+        );
       }
       if (rows.add(pt.dy)) {
-        caption(c, e.key, Offset(25, pt.dy), Colors.white, font: 9);
+        caption(
+          c,
+          e.key,
+          Offset(25, pt.dy),
+          Colors.white,
+          font: 9,
+          taken: taken,
+          within: size,
+        );
       }
     }
     for (final pair in board['cuts'] ?? []) {
@@ -406,10 +552,9 @@ class PhysicalPainter extends CustomPainter {
         }
       }
     }
-    final taken = <Rect>[];
     // Chassis parts by the turret where their wires land.
     final landing = <Offset, List<String>>{};
-    // The chosen part comes last: its labels stay above its neighbours.
+    // Draw the selected body last. Captions are placed after all the bodies.
     final chosen = focus ?? selected;
     for (final entry in [
       ...geo.placements.entries.where((e) => e.key != chosen),
@@ -474,10 +619,7 @@ class PhysicalPainter extends CustomPainter {
         c.rotate((p['rotation'] ?? 0) * math.pi / 180);
         final part = parts[id] ?? {};
         final pkg = catalog[p['package']] ?? {};
-        final dims = pkg['body_mm'];
-        final mm = board['pitch_mm'] ?? 2.54;
-        final w = dims == null ? 40.0 : (dims[0] * pitch / mm).toDouble();
-        final height = dims == null ? 20.0 : (dims[1] * pitch / mm).toDouble();
+        final (w, height) = geo.bodySize(p, catalog);
         body(
           c,
           id,
@@ -499,8 +641,7 @@ class PhysicalPainter extends CustomPainter {
         );
         if (active) {
           final inward = turrets && away && pin.value.dy > size.height / 2;
-          caption(
-            c,
+          partLabel(
             terminalName(parts[id] as Map? ?? const {}, pin.key),
             // Beside its hole when the leads run down, never between two.
             pin.value +
@@ -508,6 +649,7 @@ class PhysicalPainter extends CustomPainter {
                     ? const Offset(14, 0)
                     : Offset(0, inward ? -12 : 12)),
             amber,
+            anchor: pin.value,
           );
         }
       }
@@ -518,28 +660,25 @@ class PhysicalPainter extends CustomPainter {
         final label = active
             ? ['$id', partValue(part)].where((s) => s.isNotEmpty).join('  ')
             : id;
-        caption(
-          c,
+        partLabel(
           '${p['locked'] == true ? '• ' : ''}$label${away && active && offBoard.isNotEmpty ? ' · $offBoard' : ''}',
           // The chosen part shows its leads too: its name leaves them free.
           active && upright && !away
-              ? turrets
-                    ? center
-                    : Offset(center.dx, top - 16)
+              ? Offset(center.dx, top - 16)
               : center - const Offset(0, 19),
           active ? amber : Colors.white,
           font: turrets && !active ? 9 : 11,
-          taken: turrets ? null : taken,
-          within: turrets ? null : size,
+          anchor: away ? pts.values.first : center,
+          priority: active,
         );
         if (active && result?['mode'] == 'op') {
           final idx = (result!['nodes'] as List).indexOf(part['a']);
           if (idx >= 0) {
-            caption(
-              c,
+            partLabel(
               '${part['a']}  ${result!['rows'][0][idx + 1].toStringAsPrecision(4)} V',
               center + const Offset(0, 31),
               mint,
+              anchor: center,
             );
           }
         }
@@ -550,14 +689,17 @@ class PhysicalPainter extends CustomPainter {
       // Outwards from the board, clear of the parts between the rows.
       final up = point.dy < middle;
       for (final (i, id) in ids.indexed) {
-        caption(
-          c,
+        partLabel(
           id,
           point + Offset(0, (up ? -1 : 1) * (turretRadius + 9 + i * 13)),
           id == (focus ?? selected) ? amber : const Color(0xffc7d2da),
           font: 9,
+          anchor: point,
         );
       }
+    }
+    for (final draw in labels) {
+      draw();
     }
     if (areaGrid case final grid?) {
       final rect = geo.gridRect(grid);
@@ -587,6 +729,7 @@ class PhysicalPainter extends CustomPainter {
           areaLabel!,
           rect.topCenter + const Offset(0, -13),
           amber,
+          taken: taken,
           within: size,
         );
       }
@@ -609,7 +752,7 @@ class PhysicalPainter extends CustomPainter {
       height: height,
     );
     final rr = RRect.fromRectAndRadius(r, const Radius.circular(5));
-    if (active) c.drawRRect(rr.inflate(4), paint..color = amber);
+    c.save();
     const black = Color(0xff1a2531),
         silver = Color(0xffaebac7),
         blue = Color(0xff1d62a6);
@@ -692,6 +835,16 @@ class PhysicalPainter extends CustomPainter {
       box(black);
       circle(half * .9, silver);
       circle(half * .6, black);
+    }
+    c.restore();
+    if (active) {
+      c.drawRRect(
+        rr.deflate(1),
+        Paint()
+          ..color = amber
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.5,
+      );
     }
   }
 }

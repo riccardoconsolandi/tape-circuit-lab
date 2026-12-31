@@ -103,7 +103,9 @@ void main() {
     await t.pumpAndSettle();
     final geometry = BoardGeometry(board, false);
     final midpoint = (geometry.holes['A2']! + geometry.holes['B1']!) / 2;
-    await t.tapAt(t.getTopLeft(boardPaint) + midpoint);
+    await t.tapAt(
+      t.renderObject<RenderBox>(boardPaint).localToGlobal(midpoint),
+    );
     await t.pumpAndSettle();
     expect(find.text('Jumper: A2 → B1'), findsWidgets);
     final next = t.widget<CustomPaint>(viewport).painter as dynamic;

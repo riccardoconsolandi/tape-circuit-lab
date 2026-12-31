@@ -1264,7 +1264,7 @@ List _visible(
 /// Axis reading: rounding noise beside [span] is zero, and very large or small
 /// numbers use engineering prefixes instead of exponents.
 String axisNumber(num v, num span) {
-  if (v.abs() < math.max(1e-17, span.abs() * 1e-6)) return '0';
+  if (v == 0 || v.abs() < span.abs() * 1e-6) return '0';
   // Nearly equal values need more digits, or every tick reads the same.
   final digits = span == 0
       ? 4
@@ -1382,10 +1382,16 @@ class Plot extends CustomPainter {
     final pen = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1;
-    int ticks = math.max(1, (width / 95).floor());
-    for (int i = 0; i <= ticks; i++) {
-      final dx = 88 + width * i / ticks;
-      final v = left + (right - left) * i / ticks;
+    final tickCount = math.max(1, (width / 95).floor());
+    final decades = axis.log && shift == 0
+        ? decadeTicks(left, right)
+        : const <double>[];
+    final stride = math.max(1, (decades.length / (tickCount + 1)).ceil());
+    final xTicks = decades.length < 2
+        ? niceTicks(left, right, tickCount)
+        : [for (var i = 0; i < decades.length; i += stride) decades[i]];
+    for (final v in xTicks) {
+      final dx = 88 + width * (v - left) / math.max(1e-14, right - left);
       label(
         c,
         axis.log ? axisNumber(axis.raw(v), 0) : axisNumber(v, right - left),
@@ -1455,38 +1461,28 @@ class Plot extends CustomPainter {
         }
       }
       var lo = vs.reduce(math.min), hi = vs.reduce(math.max);
-      // A series that is constant to rounding would be magnified into a zig-zag:
-      // keep the axis at least 1e-6 of the level wide, centred on the data.
-      final floor = math.max((lo.abs() + hi.abs()) / 2 * 1e-6, 1e-18);
-      if (hi - lo < floor) {
-        final mid = (lo + hi) / 2;
-        lo = mid - floor / 2;
-        hi = mid + floor / 2;
-      }
+      (lo, hi) = readableAxisRange(lo, hi, zeroSpan: decibels || multi ? 2 : 1);
       (lo, hi) = (lo + (hi - lo) * view.y.$1, lo + (hi - lo) * view.y.$2);
       final color = colourOf(j, view);
       final dx = j == 1 || shared ? 10.0 : s.width - 80;
       final scale = !shared || j == plotted.first;
       if (scale) {
-        label(c, level(hi, hi - lo), Offset(dx, 35), color);
-        label(c, level(lo, hi - lo), Offset(dx, s.height - 35), color);
+        final count = math.max(2, ((s.height - 68) / 35).floor());
+        final ticks = niceTicks(lo, hi, count);
+        for (final tick in ticks) {
+          final y = 40 + (s.height - 68) * (hi - tick) / (hi - lo);
+          label(c, level(tick, hi - lo), Offset(dx, y - 7), color);
+          if (j == plotted.first) {
+            c.drawLine(
+              Offset(88, y),
+              Offset(88 + width, y),
+              pen..color = panel,
+            );
+          }
+        }
       }
       if (shared) {
         label(c, channels[j - 1].$2, Offset(14.0 + 95 * (j - 1), 20), color);
-      }
-      if (j == plotted.first) {
-        for (int i = 1; i < 4; i++) {
-          final y = 40 + (s.height - 68) * i / 4;
-          c.drawLine(Offset(88, y), Offset(88 + width, y), pen..color = panel);
-        }
-      }
-      if (s.height >= 155 && scale) {
-        label(
-          c,
-          level((lo + hi) / 2, hi - lo),
-          Offset(dx, s.height / 2),
-          color,
-        );
       }
       c.save();
       c.clipRect(Rect.fromLTRB(88, 38, 88 + width, s.height - 26));

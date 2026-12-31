@@ -13,6 +13,7 @@ import '../design_system/error_text.dart';
 import '../design_system/backend_messages.dart';
 import '../design_system/signal_sources.dart';
 import '../l10n/app_localizations.dart';
+import 'axis_ticks.dart';
 
 typedef ScopeSend =
     Future<dynamic> Function(String op, Map<String, dynamic> data);
@@ -682,14 +683,6 @@ class ScopeWavePainter extends CustomPainter {
     if (area.width < 20 || area.height < 20) return;
     canvas.drawRect(area, Paint()..color = t.field);
     final grid = Paint()..color = t.border;
-    for (var i = 0; i <= 8; i++) {
-      final x = area.left + area.width * i / 8;
-      canvas.drawLine(Offset(x, area.top), Offset(x, area.bottom), grid);
-    }
-    for (var i = 0; i <= 4; i++) {
-      final y = area.top + area.height * i / 4;
-      canvas.drawLine(Offset(area.left, y), Offset(area.right, y), grid);
-    }
     final period = (data['period_s'] as num).toDouble();
     // Three waves of the first tone, or two and a half periods of the mains.
     final span = long
@@ -719,12 +712,28 @@ class ScopeWavePainter extends CustomPainter {
       highA = highB = math.max(highA, highB);
     }
     (double, double) room(double low, double high) {
-      final gap = math.max((high - low) * .06, 1e-12);
+      (low, high) = readableAxisRange(low, high);
+      final gap = (high - low) * .06;
       return (low - gap, high + gap);
     }
 
     (lowA, highA) = room(lowA, highA);
     (lowB, highB) = room(lowB, highB);
+    final times = niceTicks(0, span, math.max(2, (area.width / 74).floor()));
+    final countY = math.max(2, (area.height / 29).floor());
+    final levelsA = niceTicks(lowA, highA, countY);
+    final levelsB = ownScale ? niceTicks(lowB, highB, countY) : levelsA;
+    double xAt(double time) => area.left + area.width * time / span;
+    double yAt(double value, double low, double high) =>
+        area.bottom - area.height * (value - low) / (high - low);
+    for (final time in times) {
+      final x = xAt(time);
+      canvas.drawLine(Offset(x, area.top), Offset(x, area.bottom), grid);
+    }
+    for (final value in levelsA) {
+      final y = yAt(value, lowA, highA);
+      canvas.drawLine(Offset(area.left, y), Offset(area.right, y), grid);
+    }
     canvas.save();
     canvas.clipRect(area);
     for (final (samples, low, high, color) in [
@@ -734,7 +743,7 @@ class ScopeWavePainter extends CustomPainter {
       final path = Path();
       for (var i = 0; i < count; i++) {
         final x = area.left + area.width * i / (count - 1);
-        final y = area.bottom - (samples[i] - low) / (high - low) * area.height;
+        final y = yAt(samples[i], low, high);
         i == 0 ? path.moveTo(x, y) : path.lineTo(x, y);
       }
       canvas.drawPath(
@@ -762,32 +771,32 @@ class ScopeWavePainter extends CustomPainter {
       small.copyWith(color: scopeOutput),
       right: true,
     );
-    for (final (v, y) in [(highA, area.top), (lowA, area.bottom - 13)]) {
+    for (final v in levelsA) {
       _write(
         canvas,
         volts(v, unit),
-        Offset(area.left - 4, y),
+        Offset(area.left - 4, yAt(v, lowA, highA) - 6),
         small.copyWith(color: scopeInput),
         right: true,
       );
     }
-    for (final (v, y) in [(highB, area.top), (lowB, area.bottom - 13)]) {
+    for (final v in levelsB) {
       _write(
         canvas,
         volts(v, 'V'),
-        Offset(area.right + 4, y),
+        Offset(area.right + 4, yAt(v, lowB, highB) - 6),
         small.copyWith(color: scopeOutput),
         max: 50,
       );
     }
-    _write(canvas, '0', Offset(area.left, area.bottom + 4), small);
-    _write(
-      canvas,
-      siValue(span, 's', digits: 3),
-      Offset(area.right, area.bottom + 4),
-      small,
-      right: true,
-    );
+    for (final time in times) {
+      _write(
+        canvas,
+        siValue(time, 's', digits: 3),
+        Offset(xAt(time) - 11, area.bottom + 4),
+        small,
+      );
+    }
   }
 
   @override
@@ -797,7 +806,8 @@ class ScopeWavePainter extends CustomPainter {
       old.long != long ||
       old.ownScale != ownScale ||
       old.t != t ||
-      old.input != input;
+      old.input != input ||
+      old.output != output;
 }
 
 /// The same two signals line by line, over the noise and the hum.

@@ -51,6 +51,7 @@ import 'netlist_dialog.dart';
 import 'design_system/simulation_console.dart';
 import 'revision_dialog.dart';
 import 'sheet_dialogs.dart';
+import 'interactive_lab/axis_ticks.dart';
 import 'interactive_lab/probe_board.dart';
 import 'interactive_lab/scope_panel.dart';
 import 'interactive_lab/probe_layer.dart';
@@ -172,6 +173,34 @@ class _LabState extends State<Lab> {
       themeChoice: theme,
       onThemeChanged: setThemeChoice,
     ),
+  );
+}
+
+bool get _editingText {
+  final context = FocusManager.instance.primaryFocus?.context;
+  return context?.widget is EditableText ||
+      context?.findAncestorWidgetOfExactType<EditableText>() != null;
+}
+
+class _EditorShortcuts extends StatelessWidget {
+  final Map<SingleActivator, VoidCallback> bindings;
+  final Widget child;
+  const _EditorShortcuts({required this.bindings, required this.child});
+
+  @override
+  Widget build(BuildContext context) => Focus(
+    canRequestFocus: false,
+    onKeyEvent: (_, event) {
+      if (_editingText) return KeyEventResult.ignored;
+      for (final entry in bindings.entries) {
+        if (entry.key.accepts(event, HardwareKeyboard.instance)) {
+          entry.value();
+          return KeyEventResult.handled;
+        }
+      }
+      return KeyEventResult.ignored;
+    },
+    child: child,
   );
 }
 
@@ -567,7 +596,7 @@ class _Desk extends ConsumerState<Desk> {
   Json circuit = {'parts': []};
   List get parts => circuit['parts'];
   int rev = -1;
-  String status = 'Connecting…', probe = 'out', tool = 'Select';
+  String status = 'Connecting…', probe = '', tool = 'Select';
   String? selected, wire;
 
   /// What an assistant asked to show: parts, a net, and the request counter.
@@ -793,14 +822,6 @@ class _Desk extends ConsumerState<Desk> {
         return null;
       }
     };
-    const MethodChannel('tape/edits').setMethodCallHandler((call) async {
-      if (mounted &&
-          !busy &&
-          ModalRoute.of(context)?.isCurrent == true &&
-          ['undo', 'redo'].contains(call.method)) {
-        await run(call.method);
-      }
-    });
     refresh();
     connect();
     timer = Timer.periodic(const Duration(seconds: 3), (_) => refresh());
@@ -808,7 +829,6 @@ class _Desk extends ConsumerState<Desk> {
 
   @override
   void dispose() {
-    const MethodChannel('tape/edits').setMethodCallHandler(null);
     probeSave?.cancel();
     layoutSave?.cancel();
     probes.dispose();
@@ -825,6 +845,28 @@ class _Desk extends ConsumerState<Desk> {
 
   Future<dynamic> send(String op, [Json? data]) async =>
       (await ref.read(api).post(op, data: {'revision': rev, ...?data})).data;
+  bool explicitProbe = false;
+
+  String defaultProbe(List<String> available) {
+    final driven = <String>{};
+    final connections = <String, int>{};
+    for (final p in parts) {
+      if ('VIG'.contains((p['id'] as String)[0])) {
+        driven.addAll([p['a'] as String, p['b'] as String]);
+      }
+      for (final pin in pins(p)) {
+        final node = p[pin] as String;
+        connections.update(node, (count) => count + 1, ifAbsent: () => 1);
+      }
+    }
+    final outputs = available.where((node) => !driven.contains(node));
+    if (outputs.contains('out')) return 'out';
+    return outputs.where((node) => connections[node]! > 1).firstOrNull ??
+        outputs.firstOrNull ??
+        available.firstOrNull ??
+        '';
+  }
+
   void accept(Json d) {
     if (d['revision'] <= rev) return;
     final obsoleteManual = job;
@@ -859,9 +901,9 @@ class _Desk extends ConsumerState<Desk> {
     picked = null;
     dragging = null;
     preview = null;
-    if (!nodes.contains(probe)) {
-      probe = nodes.firstOrNull ?? '';
-    }
+    final available = nodes;
+    if (!available.contains(probe)) explicitProbe = false;
+    if (!explicitProbe) probe = defaultProbe(available);
     status = 'Ready';
     scheduleLive();
   }
@@ -976,10 +1018,6 @@ class _Desk extends ConsumerState<Desk> {
           if (op == 'open') projectName = data?['name'];
           if (op == 'example' || op == 'import') projectName = null;
           accept(d);
-          if (op == 'example' && nodes.contains('out') && probe != 'out') {
-            probe = 'out';
-            scheduleLive();
-          }
           if (const {'example', 'open', 'new', 'auto_layout'}.contains(op)) {
             // After the frame, when the canvas has its final size.
             WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -1342,6 +1380,7 @@ class _Desk extends ConsumerState<Desk> {
 
   /// Chooses the measured node. The result on screen belongs to the old one.
   void measure(String node) {
+    explicitProbe = true;
     if (node == probe) return;
     probe = node;
     result = null;
@@ -3053,8 +3092,7 @@ class _Desk extends ConsumerState<Desk> {
     if (e is! KeyDownEvent || rev < 0 || area == 'home') {
       return KeyEventResult.ignored;
     }
-    final focused = FocusManager.instance.primaryFocus?.context;
-    if (focused?.findAncestorWidgetOfExactType<EditableText>() != null) {
+    if (_editingText) {
       return KeyEventResult.ignored;
     }
     final keyboard = HardwareKeyboard.instance;
@@ -4429,7 +4467,7 @@ class _Desk extends ConsumerState<Desk> {
     scheduleLayoutSave();
     // Another circuit starts with its schematic in view.
     if (result == null) plotFull = false;
-    return CallbackShortcuts(
+    return _EditorShortcuts(
       bindings: {
         const SingleActivator(LogicalKeyboardKey.keyZ, meta: true): () =>
             run('undo'),

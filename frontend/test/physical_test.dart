@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:async';
 import 'dart:io';
 import 'dart:ui' as ui;
+import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tape_circuit_lab/design_system/pin_names.dart';
@@ -323,15 +324,45 @@ print(json.dumps(dict(parts=c.model_dump()['parts'],layouts=boards,catalog=CATAL
         final finder = find.byWidgetPredicate(
           (w) => w is CustomPaint && w.painter is PhysicalPainter,
         );
-        final base = tester.getTopLeft(finder);
-        final anchor = base + top.holes[r['hole']]!;
+        final canvasBox = tester.renderObject<RenderBox>(finder);
+        final viewer = find.ancestor(
+          of: finder,
+          matching: find.byType(InteractiveViewer),
+        );
+        final viewport = tester.getRect(viewer);
+        final occupied = top.occupiedBounds(data['catalog']);
+        expect(
+          (canvasBox.localToGlobal(occupied.center) - viewport.center).distance,
+          lessThan(1),
+        );
+        final transform = tester
+            .widget<InteractiveViewer>(viewer)
+            .transformationController!;
+        final fitted = transform.value.clone();
+        await tester.sendEventToBinding(
+          PointerScrollEvent(
+            position: viewport.center,
+            scrollDelta: const Offset(0, -40),
+          ),
+        );
+        await tester.pumpAndSettle();
+        final manual = transform.value.clone();
+        expect(
+          manual.getMaxScaleOnAxis(),
+          greaterThan(fitted.getMaxScaleOnAxis()),
+        );
+        final anchor = canvasBox.localToGlobal(top.holes[r['hole']]!);
         await tester.tapAt(anchor);
         await tester.pumpAndSettle();
         expect(selected, 'R1');
         expect(calls.last, 'get_board_connectivity');
+        expect(transform.value, manual);
         final p = tester.widget<CustomPaint>(finder).painter as PhysicalPainter;
         expect(p.lit, containsAll(data['connections'][kind]['holes'] as List));
-        await tester.dragFrom(anchor, base + top.holes['A5']! - anchor);
+        await tester.dragFrom(
+          anchor,
+          canvasBox.localToGlobal(top.holes['A5']!) - anchor,
+        );
         await tester.pumpAndSettle();
         expect(calls.last, 'move_component');
         expect(tester.takeException(), isNull);
