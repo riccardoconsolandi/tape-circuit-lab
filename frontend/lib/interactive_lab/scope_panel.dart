@@ -58,6 +58,7 @@ class ScopePanel extends StatefulWidget {
   final bool real;
   final Map<String, dynamic>? hum;
   final ValueChanged<bool> onReal;
+  final VoidCallback? onSettings;
   final VoidCallback onClose;
   const ScopePanel({
     required this.send,
@@ -67,6 +68,7 @@ class ScopePanel extends StatefulWidget {
     required this.real,
     required this.onReal,
     required this.onClose,
+    this.onSettings,
     this.initial = const {},
     this.hum,
     super.key,
@@ -397,6 +399,13 @@ class _ScopePanelState extends State<ScopePanel>
         value: widget.real,
         onChanged: widget.onReal,
       ),
+      if (widget.onSettings != null)
+        SideButton(
+          key: const ValueKey('scope-real-settings'),
+          label: l.realSettings,
+          icon: Icons.tune,
+          onPressed: widget.onSettings,
+        ),
       TapeToggle(
         label: l.scopeOwnScale,
         value: ownScale,

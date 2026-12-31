@@ -763,6 +763,7 @@ class _Desk extends ConsumerState<Desk> {
               ..remove('signal')
               ..remove('trace')),
       onReal: (on) => setState(() => realConditions = on),
+      onSettings: openHum,
       onClose: () => setState(() => scopeOpen = false),
     ),
   );
@@ -2517,6 +2518,10 @@ class _Desk extends ConsumerState<Desk> {
         parts: parts,
         selected: selected,
         runs: true,
+        // The window of the analysis closes, and comes back after the settings.
+        onRealSettings: realConditions
+            ? () => unawaited(openHum().then((_) => openAnalysis(kind)))
+            : null,
         onEdited: () => edited = true,
         notes: {if (proposed) 'amplitude': l.optAmplitudeProposed},
         needs: (key, now) =>
@@ -4044,6 +4049,13 @@ class _Desk extends ConsumerState<Desk> {
                   tooltip: l.realConditionsHelp,
                   value: realConditions,
                   onChanged: (on) => setState(() => realConditions = on),
+                ),
+                const SizedBox(height: TapeSpace.sm),
+                SideButton(
+                  key: const ValueKey('real-settings'),
+                  label: l.realSettings,
+                  icon: Icons.tune,
+                  onPressed: busy || rev < 0 || probe.isEmpty ? null : openHum,
                 ),
                 const SizedBox(height: TapeSpace.sm),
                 KeyedSubtree(

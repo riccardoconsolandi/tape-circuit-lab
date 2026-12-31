@@ -489,6 +489,8 @@
   "conditionsIgnored": "Not applied to this analysis: {list}.",
   "@conditionsIgnored": {"placeholders": {"list": {"type": "String"}}},
   "conditionsNone": "Real conditions: nothing acts on this analysis.",
+  "realSettings": "Real condition settings…",
+  "conditionsNoHum": "With these settings the hum is zero: there is no mains supply, nearby cable or transformer.",
   "realIdeal": "ideal",
   "realReal": "real",
   "humMarksClose": "Hide hum marks",

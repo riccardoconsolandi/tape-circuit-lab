@@ -149,6 +149,9 @@ List<String> conditionLines(AppLocalizations l, Map data) {
         l.conditionsNone,
       if ((found['ignored'] as List).isNotEmpty)
         l.conditionsIgnored(names(found['ignored'])),
+      // Otherwise turning real conditions on seems to do nothing.
+      if (data['noise_report'] case {'hum_V': final num hum} when hum < 1e-9)
+        l.conditionsNoHum,
     ];
   }
   return const [];
