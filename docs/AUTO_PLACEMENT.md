@@ -87,11 +87,11 @@ operation:
 |Turret board|28 rows|3.8 s|
 
 With 1000 parts the same ladder was placed on every technology (one local measurement, 31 December 2026):
-17 breadboards in 75 s, two 100 × 26 perfboards in 17 s, two 100 × 26 stripboards in 22 s and a
+17 breadboards in about 10 s of processor time (the wall time grows on a busy computer), two 100 × 26 perfboards in 17 s, two 100 × 26 stripboards in 22 s and a
 60-row turret board in 12 s. Circuits with other packages or higher connectivity can fail to fit or route.
 
-In the editor, routing the drawn wires of a 944-part schematic took about 2 s after a move or a new
-connection (Flutter test build, not timed in the released application). Power and energy measurements
+In the editor, redrawing the wires after moving one part or adding a connection at 1000 parts takes
+about 0.2 to 0.4 s (Flutter test build, not timed in the released application). Power and energy measurements
 allow 2,560 requested steps at 1000 parts. Every edit stores a full copy of the project in the revision
 history, about 0.4 to 1.1 MB at 1000 parts.
 

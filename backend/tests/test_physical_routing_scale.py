@@ -5,7 +5,7 @@ import pytest
 
 from app.core import Circuit, Part
 from app.demos import demo
-from app.physical import execute, extracted_circuit
+from app.physical import execute, extracted_circuit, routing
 from app.spice import simulate
 
 
@@ -46,3 +46,26 @@ def test_tube_screamer_placement_scope():
     # supply or second-channel terminals would give unsafe assembly instructions.
     with pytest.raises(ValueError,match='unavailable or incompatible package'):
         execute(c,{},'generate_perfboard_layout',{'timeout':10})
+
+
+def test_breadboard_generation_checks_local_bodies(monkeypatch):
+    circuit = rc_ladder(72)
+    checks = {'overlap': 0, 'through': 0}
+
+    def count_calls(name):
+        original = getattr(routing, name)
+
+        def counted(*args):
+            checks[name] += 1
+            return original(*args)
+
+        monkeypatch.setattr(routing, name, counted)
+
+    for name in checks:
+        count_calls(name)
+    board = execute(circuit, {}, 'generate_breadboard_layout', {})
+    assert board['validation']['valid']
+    assert extracted_circuit(circuit, board).parts == circuit.parts
+    # Count exact geometry checks so scheduler contention cannot affect the budget.
+    assert checks['overlap'] < 40_000
+    assert checks['through'] < 45_000

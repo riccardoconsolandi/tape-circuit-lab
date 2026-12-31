@@ -155,13 +155,14 @@ def geometry(circuit,layout):
     warnings = list(graph.redundant)
     parts = {p.id:p for p in circuit.parts}
     boxes = {}
+    index = {tuple(v):h for h,v in layout['holes'].items()}
     turrets = layout['kind']=='turretboard'
     for i,pl in layout['placements'].items():
         if i not in parts:
             problems.append(i+': no corresponding schematic part')
             continue
         try:
-            actual = placement(parts[i],layout,pl)
+            actual = placement(parts[i],layout,pl,index)
             if actual != pl:
                 problems.append(i+': pinout, polarity or orientation inconsistent')
             pkg = package_for(parts[i],pl['package'])

@@ -133,28 +133,33 @@ def trade(circuit, board, fixed, index, check, body):
             members[net].append((i, at))
     steering = {n for n, m in members.items() if 1 < len(m) <= STEERING}
 
-    def length(nets):
+    def spans(net):
+        xs, ys = zip(*(spot[i][at] for i, at in members[net]))
+        return weight[0]*(max(xs)-min(xs)), weight[1]*(max(ys)-min(ys))
+
+    def length(extents):
+        # Add each axis separately, in the same order as the trade score.
         total = 0.
-        for n in nets:
-            points = [spot[i][at] for i, at in members[n]]
-            for axis in (0, 1):
-                values = [q[axis] for q in points]
-                total += weight[axis]*(max(values)-min(values))
+        for x, y in extents:
+            total += x
+            total += y
         return total
 
-    turned = set()
+    extents = {n: spans(n) for n in steering}
+    part_nets = {i: steering.intersection(pins[i]) for i in movable}
     for _ in range(ROUNDS):
         changed = False
         for i in movable:
             check()
-            mine = steering.intersection(pins[i])
+            mine = part_nets[i]
             if not mine:
                 continue
             if len(spot[i]) == 2:
-                before = length(mine)
+                before = length(extents[n] for n in mine)
                 spot[i] = spot[i][::-1]
-                if length(mine) < before-1e-9:
-                    turned ^= {i}
+                after = {n: spans(n) for n in mine}
+                if length(after.values()) < before-1e-9:
+                    extents.update(after)
                     changed = True
                 else:
                     spot[i] = spot[i][::-1]
@@ -164,10 +169,12 @@ def trade(circuit, board, fixed, index, check, body):
             x, y = (sorted(q[axis] for q in pull)[len(pull)//2] for axis in (0, 1))
             near = sorted((abs(spot[j][0][0]-x)+abs(spot[j][0][1]-y), j) for j in alike[shape[i]] if j != i)
             for _, j in near[:NEARBY]:
-                nets = mine | steering.intersection(pins[j])
-                before = length(nets)
+                nets = mine | part_nets[j]
+                before = length(extents[n] for n in nets)
                 spot[i], spot[j] = spot[j], spot[i]
-                if length(nets) < before-1e-9:
+                after = {n: spans(n) for n in nets}
+                if length(after.values()) < before-1e-9:
+                    extents.update(after)
                     changed = True
                 else:
                     spot[i], spot[j] = spot[j], spot[i]
@@ -185,4 +192,4 @@ def trade(circuit, board, fixed, index, check, body):
         new = placement(parts[i], board, dict(hole=hole, rotation=rotation, span=old['span'],
                                               package=shape[i][0]), index)
         board['placements'][i] = new
-    return length(steering)
+    return length(extents.values())
