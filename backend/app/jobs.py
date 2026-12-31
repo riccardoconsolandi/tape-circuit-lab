@@ -8,6 +8,7 @@ from threading import Event
 import time
 
 from starlette.concurrency import run_in_threadpool
+from . import conditions
 from .change_events import SOLVES
 from .logs import log
 from .spice import simulate
@@ -133,7 +134,9 @@ class Jobs:
                                 options={k: v for k, v in options.items() if k != 'wav'})
             else:
                 def execute():
-                    value = runner(circuit, mode, probe, options, job.stop)
+                    fed, given = conditions.prepare(circuit, mode, options)
+                    value = runner(fed, mode, probe, given, job.stop)
+                    value = conditions.report(circuit, mode, probe, options, value)
                     json.dumps(value, allow_nan=False)
                     return dict(value, revision=job.revision,
                                 options={k: v for k, v in options.items() if k != 'wav'})

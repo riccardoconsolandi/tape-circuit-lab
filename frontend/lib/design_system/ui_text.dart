@@ -130,6 +130,30 @@ String analysisName(AppLocalizations l, String mode) => switch (mode) {
   _ => mode.toUpperCase(),
 };
 
+/// Which real conditions a result was computed with, and which it left out.
+List<String> conditionLines(AppLocalizations l, Map data) {
+  if (data['conditions'] case final Map found) {
+    String names(Object? list) => [
+      for (final name in list as List)
+        switch (name) {
+          'supply' => l.conditionSupply,
+          'hum' => l.lineHum,
+          'noise' => l.anNoise,
+          _ => '$name',
+        },
+    ].join(', ');
+    return [
+      if ((found['applied'] as List).isNotEmpty)
+        l.conditionsApplied(names(found['applied']))
+      else
+        l.conditionsNone,
+      if ((found['ignored'] as List).isNotEmpty)
+        l.conditionsIgnored(names(found['ignored'])),
+    ];
+  }
+  return const [];
+}
+
 /// Power and energy of one part as label and value, in a fixed order. Fields
 /// this version does not know are left out instead of breaking the panel.
 List<(String, String)> powerFigures(

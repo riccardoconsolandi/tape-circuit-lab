@@ -1050,7 +1050,24 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get realConditionsHelp =>
-      'TRAN, AC, spectrum and noise also show hum, mains and wiring imperfections, set in Hum and grounding.';
+      'Hum, mains, wiring and the noise of the parts, set in Hum and grounding. TRAN, AC, spectrum and noise show the disturbances; the other analyses use the real supply. Each result says what was applied.';
+
+  @override
+  String get conditionSupply => 'real mains supply';
+
+  @override
+  String conditionsApplied(String list) {
+    return 'Real conditions applied: $list.';
+  }
+
+  @override
+  String conditionsIgnored(String list) {
+    return 'Not applied to this analysis: $list.';
+  }
+
+  @override
+  String get conditionsNone =>
+      'Real conditions: nothing acts on this analysis.';
 
   @override
   String get realIdeal => 'ideal';

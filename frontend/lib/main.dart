@@ -2397,8 +2397,27 @@ class _Desk extends ConsumerState<Desk> {
       : {
           ...d,
           'part': l.realConditions,
-          'series': [l.realIdeal, l.realReal],
+          'series': [
+            l.realIdeal,
+            l.realReal,
+            if ((d['series'] as List).length > 2) l.anNoise,
+          ],
         };
+
+  /// What real conditions add to the options of an analysis that only takes
+  /// the supply from them. Null when the person gave no settings.
+  Future<Json?> realOptions() async {
+    if (!realConditions) return {};
+    if (options['hum'] == null) {
+      await openHum();
+      if (!mounted || options['hum'] == null) return null;
+    }
+    return {
+      'hum': Json.from(options['hum']!)
+        ..remove('signal')
+        ..remove('trace'),
+    };
+  }
 
   /// The signal of the last place that describes one; another source drops
   /// the size meant for the previous one.
@@ -2537,10 +2556,12 @@ class _Desk extends ConsumerState<Desk> {
     );
     if (!mounted || selection == null || rev != revision) return;
     transferOptions = selection;
+    final real = await realOptions();
+    if (!mounted || real == null || rev != revision) return;
     await run('simulate', {
       'mode': 'dynamic_transfer',
       'probe': selection['probe'],
-      'options': {...selection}..remove('probe'),
+      'options': {...selection, ...real}..remove('probe'),
     });
   }
 
@@ -2565,9 +2586,12 @@ class _Desk extends ConsumerState<Desk> {
     final detailed =
         kind == 'op_details' ||
         kind == 'op' && parts.any((p) => '${p['id']}'.startsWith('Q'));
+    final real = await realOptions();
+    if (!mounted || real == null) return;
     final params = {
       ...?(given ?? options[actualKind]),
       if (detailed) 'details': true,
+      ...real,
     };
     await run('simulate', {
       'mode': actualKind,
@@ -4251,9 +4275,15 @@ class _Desk extends ConsumerState<Desk> {
         'audio',
       ]) {
         if (!active.contains(name) || !current()) continue;
-        final params =
-            options[name] ??
-            (name == 'headroom' ? {'low': -1, 'high': 1} : <String, dynamic>{});
+        final params = {
+          ...?options[name] ??
+              (name == 'headroom' ? {'low': -1, 'high': 1} : null),
+          // Live results follow real conditions once the hum window has them.
+          if (realConditions && options['hum'] != null)
+            'hum': Json.from(options['hum']!)
+              ..remove('signal')
+              ..remove('trace'),
+        };
         // Only electrical inputs, analysis settings and the durable media
         // digest participate. Geometry and revision alone do not change a solve.
         final key = jsonEncode([
@@ -4626,6 +4656,12 @@ class _Desk extends ConsumerState<Desk> {
               ),
           ],
           if (d['noise_report'] case final Map report) noiseSources(report),
+          if (conditionLines(l, d) case final lines when lines.isNotEmpty)
+            Text(
+              lines.join('\n'),
+              key: const ValueKey('conditions'),
+              style: t.description,
+            ),
           const SizedBox(height: TapeSpace.sm),
           button(
             'Freeze A',

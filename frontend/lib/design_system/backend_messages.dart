@@ -58,6 +58,15 @@ String _line(String where) => where.replaceFirst(RegExp(r'^Line '), 'Riga ');
 
 final _patterns = <(RegExp, String Function(List<String>))>[
   (
+    RegExp(r'^Some models make no noise: (.+)$'),
+    (g) => 'Nel modello non fanno rumore: ${g[0]}. Un pezzo reale ne aggiunge.',
+  ),
+  (
+    RegExp(r'^V\((.+)\) is an open switch contact with nothing connected.*$'),
+    (g) =>
+        'V(${g[0]}) è un contatto aperto del commutatore, senza niente collegato: la sua curva non significa nulla. Scegli un altro punto di misura.',
+  ),
+  (
     RegExp(r'^Cannot write (.+?): (.+)$'),
     (g) => 'Impossibile scrivere ${g[0]}: ${g[1]}',
   ),
@@ -1474,6 +1483,8 @@ const _fixed = <String, String>{
       'Scegli sinusoide, quadra, triangolare, nota o due sinusoidi',
   'Use 10 Hz to 20 kHz': 'Usa una frequenza da 10 Hz a 20 kHz',
   'Expected the hum settings': 'Impostazioni del ronzio non valide',
+  'Component noise needs a voltage source: it is not in this trace':
+      'Il rumore dei componenti richiede un generatore di tensione: in questa traccia non c’è',
   'Set the signal amplitude': 'Imposta l’ampiezza del segnale',
   'Set the signal amplitude: the disturbances are compared with it':
       'Imposta l’ampiezza del segnale: i disturbi si confrontano con quella',
