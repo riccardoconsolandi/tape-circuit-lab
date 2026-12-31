@@ -26,9 +26,11 @@ COUPLING_F = 100e-6           # DC blocking of the condenser output stage
 VU_REFERENCE_V = math.sqrt(1e-3*600)*10**(4/20)   # +4 dBu, 1.228 V RMS
 
 
-def _numbers(ref, text, limits):
+def _numbers(ref, text, limits, optional=None):
     from .model_text import parameters
-    values = parameters(text, tuple(limits))
+    optional = optional or {}
+    values = parameters(text, (*limits, *optional))
+    limits = {**limits, **{key: span for key, span in optional.items() if key in values}}
     if set(values) != set(limits):
         raise ValueError(ref+': expected the parameters '+', '.join(limits))
     for key, (low, high) in limits.items():
@@ -63,7 +65,8 @@ def microphone(part):
     if name not in MICROPHONE or inner is None:
         raise ValueError(part.id+': unknown microphone. Use a catalog name, dynamic(z= sens=), '
                          'condenser(z= sens= iq=) or electret(rl= sens= idc=)')
-    return name, _numbers(part.id, inner, MICROPHONE[name])
+    return name, _numbers(part.id, inner, MICROPHONE[name],
+                          {'le': (1e-7, 1)} if name == 'dynamic' else None)
 
 
 def source_of(part):
@@ -160,9 +163,13 @@ def component(part):
                 f'I=({d["idc"]:.17g}-{d["sens"]/d["rl"]:.17g}*v({sound}))*tanh(v({part.a},{part.b})/0.2)']
     half = f'{d["z"]/2:.17g}'
     if name == 'dynamic':
-        # Pin 1 is the shield only. The coil is balanced because it floats.
+        # Pin 1 is the shield only. The coil is balanced because it floats. `le` is the
+        # inductance of the coil, when the person gives one.
+        coil = d.get('le')
         lines = [f'.subckt capsule{ref} pa hot cold', f'Ecoil h c pa 0 {sens}',
-                 f'Rhot h hot {half}', f'Rcold c cold {half}']
+                 f'Rhot h {"h1" if coil else "hot"} {half}', f'Rcold c {"c1" if coil else "cold"} {half}']
+        if coil:
+            lines += [f'Lhot h1 hot {coil/2:.17g}', f'Lcold c1 cold {coil/2:.17g}']
         return lines+[f'.ends capsule{ref}', f'X{ref} {sound} {part.b} {part.c} capsule{ref}']
     # Two opposite outputs referred to pin 1, supplied through pins 2 and 3.
     awake = f'(1+tanh(((v(hot,sh)+v(cold,sh))/2-{WAKE_V})/2))/2'

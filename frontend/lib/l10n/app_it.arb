@@ -2299,5 +2299,6 @@
   "variantDigitalDelay": "Ritardo digitale integrato",
   "fieldBbdFrequency": "Frequenza di clock (Hz)",
   "fieldDigitalDelay": "Ritardo (ms)",
-  "imageStale": "non aggiornata: il circuito è cambiato"
+  "imageStale": "non aggiornata: il circuito è cambiato",
+  "variantDynamic": "Microfono dinamico"
 }

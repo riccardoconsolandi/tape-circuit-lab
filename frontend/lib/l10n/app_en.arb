@@ -2315,5 +2315,6 @@
   "variantDigitalDelay": "Digital delay IC",
   "fieldBbdFrequency": "Clock frequency (Hz)",
   "fieldDigitalDelay": "Delay (ms)",
-  "imageStale": "out of date: the circuit changed"
+  "imageStale": "out of date: the circuit changed",
+  "variantDynamic": "Dynamic microphone"
 }

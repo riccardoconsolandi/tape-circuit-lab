@@ -46,3 +46,19 @@ def test_reserved_and_located_messages():
         readable('t\n.control\nwrdata data v(all)\n.endc')
     assert trouble('doAnalyses: trouble with node "cmp"\n') == ' Trouble at node cmp.'
     assert trouble('nothing here') == ''
+
+
+def test_dynamic_microphone_with_coil_inductance():
+    from app.audio_parts import microphone
+    plain = Part(id='G1', a='0', b='hot', c='cold', value=1, model='dynamic(z=150 sens=2e-3)')
+    coil = plain.model_copy(update=dict(model='dynamic(z=150 sens=2e-3 le=0.02)'))
+    assert 'le' not in microphone(plain)[1] and microphone(coil)[1]['le'] == .02
+    gain = {}
+    for name, part in (('plain', plain), ('coil', coil)):
+        circuit = Circuit(parts=[part, Part(id='R1', a='hot', b='0', value=150),
+                                 Part(id='R2', a='cold', b='0', value=150)])
+        rows = simulate(circuit, 'ac', 'hot', {'start': 10, 'stop': 20000})['rows']
+        gain[name] = rows[0][1], rows[-1][1]
+    assert gain['plain'][1] == pytest.approx(gain['plain'][0], rel=1e-3)
+    # 20 mH against 450 ohm in the loop: the corner is near 3.6 kHz.
+    assert gain['coil'][1] < .25 * gain['coil'][0]

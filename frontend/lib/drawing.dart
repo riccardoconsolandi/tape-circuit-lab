@@ -165,6 +165,8 @@ String toolName(AppLocalizations l, String tool) => switch (tool) {
   'TP' => l.toolTestPoint,
   'Text' => l.toolText,
   _ when variants.containsKey(tool) => variantName(l, tool),
+  // The plain microphone of the palette is the dynamic one: say so.
+  'G' => l.variantDynamic,
   _ when components.containsKey(tool) =>
     componentGuide(l, tool)?.split('\n').first ??
         components[tool]!.$1.split(' •').first,
