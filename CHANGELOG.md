@@ -2,11 +2,6 @@
 
 Initial local linear circuit core, ngspice batch adapter, SQLite revision store, authenticated API, MCP bridge, WebSocket notifications, Flutter desktop editor and reference tests.
 
-## Unreleased
-
-- **Real conditions** now act on every analysis. TRAN adds the noise of the parts to the real trace and draws it alone as a third curve; the other analyses take the real mains supply. Each result says what was applied and what was not.
-- Fixed: an open switch contact made a large false noise. Measuring on an unconnected contact now gives a warning.
-
 ## 1.2 (31 December 2026)
 
 - The Mac app includes Python, ngspice and their libraries: nothing else to install. It needs Apple Silicon and macOS 12.3 or later.
@@ -33,6 +28,8 @@ Initial local linear circuit core, ngspice batch adapter, SQLite revision store,
 - `show_plot` accepts the `job` of an analysis and draws in the editor the very result the client measured. `simulate` returns that `job`.
 - `set_agent_activity` accepts the current step, written beside the spinner of **External access**. `open_view` opens a workspace.
 - A part added without a position lands below the existing areas, not inside one.
+- **Real conditions** now act on every analysis. TRAN adds the noise of the parts to the real trace and draws it alone as a third curve; the other analyses take the real mains supply. Each result says what was applied and what was not.
+- Fixed: an open switch contact made a large false noise. Measuring on an unconnected contact now gives a warning.
 
 ## 1.1 (27 December 2026, build 8e708931)
 
