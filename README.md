@@ -239,4 +239,4 @@ Designed and directed by its author, who used artificial intelligence tools to h
 
 TAPE Circuit Lab is free software under the [GNU General Public License, version 3](LICENSE) (`GPL-3.0-only`). You may use, study, change and share it, also commercially; if you distribute it or a modified version, you must provide the source under the same license. It comes with **no warranty**.
 
-Third-party components keep [their own licenses](docs/THIRD_PARTY_LICENSES.md).
+Third-party components keep [their own licenses](docs/THIRD_PARTY_LICENSES.md). The component library quotes figures from datasheets, which remain [their owners'](docs/THIRD_PARTY_LICENSES.md#component-library-data).
