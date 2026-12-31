@@ -1,5 +1,8 @@
 {
   "@@locale": "it",
+  "externalAnalysisTitle": "Analisi AI",
+  "externalAnalysisFailed": "Analisi non riuscita",
+  "externalAnalysisDetails": "Dettagli del risultato",
   "schematic": "Schema",
   "breadboard": "Breadboard",
   "perfboard": "Millefori",

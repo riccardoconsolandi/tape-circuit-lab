@@ -1,6 +1,7 @@
 """The external credential is separate, scoped, revocable and never disclosed."""
 import asyncio
 import json
+import math
 import os
 import shlex
 import time
@@ -83,6 +84,109 @@ def test_read_mode_measures_but_cannot_edit(client):
                      ('create_physical_layout', dict(kind='perfboard')), ('add_jumper', {})]:
         assert post(client, op, token=token, revision=0, **body).status_code == 403, op
     assert post(client, 'state').json()['revision'] == 0
+
+
+def editor_analysis(client):
+    return post(client, 'state', analysis_since='').json().get('external_analysis')
+
+
+def test_external_analysis_is_automatic_and_private(client, monkeypatch):
+    _, credential = turn_on(client, 'read')
+    monkeypatch.delenv('TAPE_TOKEN')
+    monkeypatch.setenv('TAPE_EXTERNAL_FILE', str(client.path))
+    monkeypatch.setattr(bridge, 'transport', httpx.ASGITransport(app=main.app))
+    before = post(client, 'state').json()
+    answer = asyncio.run(bridge.ask('calculate_gain',
+                                   dict(revision=0, probe='out', frequency=1000)))
+    assert answer['status'] == 200
+    shown = editor_analysis(client)
+    expected = 1 / math.hypot(1, 2 * math.pi * 1000 * 10000 * 1e-7)
+    assert shown['operation'] == 'calculate_gain'
+    assert shown['measurement']['gain'] == pytest.approx(expected, rel=1e-5)
+    assert shown['result']['rows'][0][1] == pytest.approx(expected, rel=1e-5)
+    assert 'external_analysis' not in post(client, 'state', analysis_since=shown['id']).json()
+    assert 'external_analysis_id' not in post(
+        client, 'state', token=credential, analysis_since='').json()
+    after = post(client, 'state').json()
+    assert (after['revision'], after['circuit']) == (before['revision'], before['circuit'])
+    assert post(client, 'simulate', revision=0, mode='op', probe='out').status_code == 200
+    assert editor_analysis(client)['id'] == shown['id']
+    failed = post(client, 'simulate', token=credential, revision=0, mode='ac', probe='missing')
+    assert failed.status_code == 422
+    assert editor_analysis(client)['error'] == failed.json()['error']
+    stale = post(client, 'simulate', token=credential, revision=-1, mode='op', probe='out')
+    assert stale.status_code == 409
+    assert editor_analysis(client)['error'] == stale.json()['error']
+    post(client, 'external_access', action='disable')
+    assert editor_analysis(client) is None
+    assert post(client, 'simulate', token=credential, revision=0, mode='op', probe='out').status_code == 401
+    assert editor_analysis(client) is None
+
+
+def test_named_background_analysis_appears_without_polling_the_job(client, monkeypatch):
+    events = []
+    notify = main.notify
+
+    def observe(event, *args, **kwargs):
+        events.append(event)
+        notify(event, *args, **kwargs)
+
+    monkeypatch.setattr(main, 'notify', observe)
+    _, credential = turn_on(client)
+    started = post(client, 'run_ac_analysis', token=credential, revision=0, probe='out')
+    assert started.status_code == 200, started.text
+    for _ in range(100):
+        shown = editor_analysis(client)
+        if shown:
+            break
+        time.sleep(.02)
+    assert shown and shown['operation'] == 'run_ac_analysis'
+    assert shown['result']['mode'] == 'ac'
+    assert 'external_analysis.updated' in events
+    # Explicit presentation still uses the original permission and job checks.
+    reply = post(client, 'show_plot', token=credential, revision=0, job=started.json()['job'])
+    assert reply.status_code == 200, reply.text
+    assert reply.json()['presentation']['job'] == started.json()['job']
+    post(client, 'value', revision=0, id='R1', value=20000)
+    assert editor_analysis(client) is None
+    failed = post(client, 'run_ac_analysis', token=credential, revision=1, probe='missing')
+    assert failed.status_code == 200
+    for _ in range(100):
+        shown = editor_analysis(client)
+        if shown:
+            break
+        time.sleep(.02)
+    assert shown and shown['error'] and shown['result'] is None
+
+
+def test_as_wired_and_power_analyses_publish_measurements(client):
+    _, credential = turn_on(client)
+    layout = post(client, 'generate_perfboard_layout', revision=0)
+    assert layout.status_code == 200, layout.text
+    revision = layout.json()['revision']
+    response = post(client, 'simulate_physical', token=credential, revision=revision,
+                    kind='perfboard', mode='op', probe='out')
+    assert response.status_code == 200, response.text
+    shown = editor_analysis(client)
+    assert shown['board'] == 'perfboard'
+    assert shown['result']['rows'][0][2] == pytest.approx(1)
+    response = post(client, 'get_power_consumption', token=credential, revision=revision,
+                    probe='out', options=dict(amplitude=1, frequency=1000, stop=.01))
+    assert response.status_code == 200, response.text
+    shown = editor_analysis(client)
+    assert shown['operation'] == 'get_power_consumption'
+    assert shown['result']['mode'] == 'power'
+    assert shown['result']['metrics'] == response.json()['metrics']
+
+
+def test_report_without_plot_rows_is_published(client):
+    _, credential = turn_on(client, 'read')
+    reply = post(client, 'calculate_transfer_function', token=credential,
+                 revision=0, probe='out')
+    assert reply.status_code == 200, reply.text
+    shown = editor_analysis(client)
+    assert shown['result']['mode'] == 'symbolic'
+    assert shown['result']['expression'] == reply.json()['expression']
 
 
 @pytest.mark.parametrize('op', ['external_access', 'save_file', 'save_probe_layout', 'probe_layout', 'nonsense'])

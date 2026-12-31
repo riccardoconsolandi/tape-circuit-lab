@@ -29,8 +29,8 @@ Tests: a circuit is not done because it validates. Check the bias point, gain, r
 whatever the request names. Always pass source (the signal source, not a supply) and amplitude. Fix \
 what fails and measure again. Report only numbers you measured.
 
-Visible: say each step with set_agent_activity, highlight what you are testing, and put each \
-measured plot on the person's screen with show_plot and the job of that simulation.
+Visible: say each step with set_agent_activity. Results and failures of your analyses appear by \
+themselves in the window; show_plot only enlarges a plot.
 
 Models are generic or simplified. Say so when it matters, above all for tubes and named parts that \
 are missing.
@@ -75,8 +75,8 @@ Everything goes through the tool `circuit` with an operation and a payload. The 
    all its parts, then `auto_layout` {"revision":REV} so the next block lands clear of it.
    Area names in the person's language.
 6. `validate_circuit` {"revision":REV}. Repair every error and look at every warning.
-7. Show it: `highlight_signal_path` {"revision":REV,"probe":"out","source":"V1"}. After an analysis that has
-   a plot, `show_plot` {"revision":REV,"job":JOB} with the `job` of its answer. More in topic view.
+7. Highlight it with `highlight_signal_path` {"revision":REV,"probe":"out","source":"V1"}.
+   The latest analysis result or failure appears in the AI analysis panel automatically. More in topic view.
    Measure: bias with `simulate` op, then `calculate_gain`, `calculate_cutoff_frequency`,
    `calculate_thd`, then what the request names. Options are in topic analyses.
 8. `save_project` {"revision":REV,"name":"Name-with-dashes"} once, at the end: create_project given a name
@@ -310,10 +310,12 @@ nor the results of the analyses you run until you show them.
   `highlight_component` {"revision":REV,"id":"Q1"}, or `highlight_net` {"revision":REV,"net":"out"}.
   Rewiring clears a highlight.
 - `show_operating_point` {"revision":REV} makes the editor run and show its own DC analysis.
-- `show_plot` {"revision":REV,"job":JOB} draws, enlarged, the very result you measured. JOB is the `job` in
-  the answer of simulate, start, run_*, calculate_fft, calculate_thd, calculate_impedance and
-  calculate_cutoff_frequency. Show it before the next edit: a changed circuit needs a new run. Not for hum,
-  scope and symbolic. Without job it enlarges the last result of the editor.
+- External analyses show their latest result or failure in the AI analysis panel while access is on,
+  even in Read only. Background jobs appear when they finish, without a polling or presentation call.
+  The panel leaves open dialogs and the editor's selected probe alone. Another revision needs a fresh result.
+- To enlarge a plot on request, call `show_plot` {"revision":REV,"job":JOB}. Use the `job` from the
+  analysis answer, on the same revision. Hum, scope and symbolic results appear in the automatic panel.
+  Without job, the command enlarges the last result of the editor.
 - `open_view` {"revision":REV,"view":"schematic"} opens a workspace: schematic, simulation, breadboard,
   perfboard, stripboard, turretboard, assembly. A board must exist first. Open the board you have just laid
   out; do not switch while the person is working in another view.

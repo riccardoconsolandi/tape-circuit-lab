@@ -144,3 +144,20 @@ MCP and editor runs hit the same socket restriction. The standard Flutter
 commands could not write the SDK cache. Approval requests for the restricted
 checks were rejected. Direct Dart analysis and the three bilingual message
 checks passed. The running app and its bundle were left in place.
+
+## Automatic external analysis display
+
+The focused external-access tests passed, including an MCP adapter call with
+the RC gain checked against its closed form, background completion and failure,
+explicit presentation, revocation, as-wired OP, power and a symbolic report.
+The combined external-access and hum regression run passed 47 tests, and the
+latest external-access run passed 28 tests. The broad backend run had 1,632
+passes, 17 passing subtests, one skip and one failure at the launcher's loopback
+bind. Flutter analysis passed. Flutter widget execution and the isolated MCP
+and editor checks hit the same socket restriction. Approval requests did not
+succeed.
+
+Native verification remains open on a separately authorized build. With a dialog
+containing typed input, run an external analysis against a different probe,
+then verify the AI panel, the preserved input and probe, failure reporting and
+revocation. The running app was left in place.

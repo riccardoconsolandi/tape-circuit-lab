@@ -15,6 +15,26 @@ import 'signal_preview.dart';
 
 typedef LabMap = Map<String, dynamic>;
 
+String symbolicText(AppLocalizations l, LabMap d) {
+  String roots(List all) => all.isEmpty
+      ? l.labNoRoots
+      : [
+          for (final z in all)
+            '${(z['hz'] as num).toStringAsPrecision(6)} Hz (${(z['real'] as num).toStringAsPrecision(4)}${z['imag'] == 0 ? '' : ' ${z['imag'] > 0 ? '+' : '−'} j${(z['imag'] as num).abs().toStringAsPrecision(4)}'})${z['q'] == null ? '' : ' Q ${(z['q'] as num).toStringAsPrecision(4)}'}',
+        ].join('; ');
+  return [
+    'H(s) = ${d["expression"]}',
+    '${d["numeric"]}',
+    if (d['differential_equation'] != null)
+      '${l.labTimeEquation}:\n${d['differential_equation']}',
+    '${l.labPoles}: ${roots(d['poles'])}',
+    '${l.labZeros}: ${roots(d['zeros'])}',
+    if (d['input_impedance'] != null) '${l.labInputZ}: ${d['input_impedance']}',
+    if ((d['nodal_equations'] as List).isNotEmpty)
+      '${l.labNodal}:\n${d['nodal_equations'].join('\n')}',
+  ].join('\n');
+}
+
 /// Set by the editor: writes an export through the backend when it has a folder
 /// configured (TAPE_EXPORT_DIR). Returns false to fall back to the save panel.
 Future<String?> Function(String name, List<int> bytes)? exportSink;
@@ -499,27 +519,6 @@ class _SignalLabDialogState extends State<SignalLabDialog> {
       );
     }
     return closed;
-  }
-
-  static String symbolicText(AppLocalizations l, LabMap d) {
-    String roots(List all) => all.isEmpty
-        ? l.labNoRoots
-        : [
-            for (final z in all)
-              '${(z['hz'] as num).toStringAsPrecision(6)} Hz (${(z['real'] as num).toStringAsPrecision(4)}${z['imag'] == 0 ? '' : ' ${z['imag'] > 0 ? '+' : '−'} j${(z['imag'] as num).abs().toStringAsPrecision(4)}'})${z['q'] == null ? '' : ' Q ${(z['q'] as num).toStringAsPrecision(4)}'}',
-          ].join('; ');
-    return [
-      'H(s) = ${d["expression"]}',
-      '${d["numeric"]}',
-      if (d['differential_equation'] != null)
-        '${l.labTimeEquation}:\n${d['differential_equation']}',
-      '${l.labPoles}: ${roots(d['poles'])}',
-      '${l.labZeros}: ${roots(d['zeros'])}',
-      if (d['input_impedance'] != null)
-        '${l.labInputZ}: ${d['input_impedance']}',
-      if ((d['nodal_equations'] as List).isNotEmpty)
-        '${l.labNodal}:\n${d['nodal_equations'].join('\n')}',
-    ].join('\n');
   }
 
   Future<_Outcome> play(String key) async {

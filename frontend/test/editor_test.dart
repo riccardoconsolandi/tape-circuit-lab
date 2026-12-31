@@ -15,9 +15,7 @@ import 'package:tape_circuit_lab/l10n/app_localizations_en.dart';
 import 'package:tape_circuit_lab/physical_editor/editor.dart';
 
 void main() {
-  testWidgets('text editing keeps the selected part and uses macOS shortcuts', (
-    tester,
-  ) async {
+  testWidgets('AI results keep typed input and probe', (tester) async {
     debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
     addTearDown(() => debugDefaultTargetPlatformOverride = null);
     tester.view.physicalSize = const Size(1440, 1000);
@@ -26,6 +24,7 @@ void main() {
     final client = Dio(BaseOptions(baseUrl: 'http://editor.test/api/'));
     addTearDown(client.close);
     var revision = 1;
+    Map<String, dynamic>? external;
     final edits = <String>[];
     final parts = [
       {
@@ -78,6 +77,9 @@ void main() {
                 'state' => {
                   'revision': revision,
                   'circuit': {'parts': parts},
+                  'external_analysis_id': external?['id'],
+                  if (request.data['analysis_since'] != external?['id'])
+                    'external_analysis': external,
                 },
                 _ => <String, dynamic>{},
               },
@@ -143,7 +145,57 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Getting started'));
     await tester.pumpAndSettle();
-    await editField(find.byKey(const ValueKey('help-search')));
+    final search = find.byKey(const ValueKey('help-search'));
+    await editField(search);
+    external = {
+      'id': 'measured',
+      'revision': revision,
+      'operation': 'run_ac_analysis',
+      'result': {
+        'mode': 'ac',
+        'probe': 'zzz',
+        'revision': revision,
+        'rows': [
+          [10, 0.9, -5],
+          [100, 0.5, -45],
+        ],
+      },
+    };
+    await tester.pump(const Duration(seconds: 3));
+    await tester.pumpAndSettle();
+    expect(
+      tester
+          .widget<EditableText>(
+            find.descendant(of: search, matching: find.byType(EditableText)),
+          )
+          .controller
+          .text,
+      'abc',
+    );
+    final dialog = ModalRoute.of(tester.element(search))!;
+    expect(dialog.isCurrent, isTrue);
+    Navigator.of(tester.element(search)).pop();
+    await tester.pumpAndSettle();
+    expect(find.textContaining('AI analysis'), findsOneWidget);
+    expect(find.textContaining('V(zzz)'), findsOneWidget);
+    expect(find.byType(PlotPanel), findsOneWidget);
+    expect(tester.widget<TapeSelect<String>>(probe).value, 'aaa');
+    expect(edits, isEmpty);
+
+    external = {
+      'id': 'failed',
+      'revision': revision,
+      'operation': 'simulate',
+      'error': 'Unknown probe',
+    };
+    await tester.pump(const Duration(seconds: 3));
+    await tester.pumpAndSettle();
+    expect(find.text('Unknown probe'), findsOneWidget);
+    expect(find.byType(PlotPanel), findsNothing);
+    external = null;
+    await tester.pump(const Duration(seconds: 3));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('AI analysis'), findsNothing);
     await tester.pumpWidget(const SizedBox.shrink());
   });
 

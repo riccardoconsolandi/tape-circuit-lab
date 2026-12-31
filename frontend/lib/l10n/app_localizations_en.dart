@@ -11,6 +11,15 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get externalAnalysisTitle => 'AI analysis';
+
+  @override
+  String get externalAnalysisFailed => 'Analysis failed';
+
+  @override
+  String get externalAnalysisDetails => 'Result details';
+
+  @override
   String get schematic => 'Schematic';
 
   @override

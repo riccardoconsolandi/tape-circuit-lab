@@ -228,7 +228,7 @@ Map<String, num> metricsOf(Json? d) {
     'zout',
     'ac',
   ].contains(d['mode'])) {
-    final rows = d['rows'] as List;
+    final rows = List<dynamic>.of(d['rows'] as List);
     final best = rows.reduce((a, b) => a[1].abs() > b[1].abs() ? a : b);
     m['Largest value'] = best[1].abs();
     m['At horizontal position'] = best[0];

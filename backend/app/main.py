@@ -12,7 +12,7 @@ import sqlite3
 import subprocess
 import tempfile
 import time
-from functools import lru_cache
+from functools import lru_cache, partial
 from .models import DC, GENERIC, GENERIC_SOURCE, SOURCE
 
 from starlette.requests import ClientDisconnect, Request
@@ -54,6 +54,12 @@ listeners = {}
 access = ExternalAccess(TOOLS, external_file())
 presentation = Presentation()
 external_sockets = set()
+ANALYSIS_CALLS = frozenset({
+    'simulate', 'start', 'get_power_consumption', 'get_component_dissipation', 'simulate_physical',
+    'calculate_fft', 'calculate_thd', 'calculate_impedance', 'calculate_transfer_function',
+    'calculate_cutoff_frequency', 'calculate_gain', 'compare_simulations', 'compare_audio',
+    'get_node_voltage', 'get_component_current', 'get_component_power',
+}) | agent_api.STARTS
 
 
 def local_host(headers):
@@ -73,7 +79,10 @@ def caller(headers):
 
 async def stop_external():
     """Revoke the credential, drop its event streams and stop the jobs it started."""
+    had_analysis = access.latest_analysis is not None
     access.withdraw()
+    if had_analysis:
+        notify('external_analysis.updated')
     sockets = list(external_sockets)
     external_sockets.clear()
     for name in access.jobs:
@@ -104,14 +113,16 @@ async def external_access(data):
 
 
 # The editor acts on these; for every other event the revision is enough.
-EDITOR_EVENTS = ('presentation.updated', 'assistant.updated')
+EDITOR_EVENTS = ('presentation.updated', 'assistant.updated', 'external_analysis.updated')
 
 
 def notify(event, job=None, **extra):
     if not listeners:
         return
     revision = store.read()[0]
-    for queue, detailed in listeners.items():
+    for queue, (detailed, internal) in listeners.items():
+        if event == 'external_analysis.updated' and not internal:
+            continue
         if not detailed and (job or event == 'project.saved' or event in DETAIL_ONLY):
             continue
         if queue.full():
@@ -157,7 +168,7 @@ async def events(ws):
         external_sockets.add(ws)
     detailed = ws.url.path == '/ws/events'
     queue = asyncio.Queue(maxsize=32 if detailed else 1)
-    listeners[queue] = detailed
+    listeners[queue] = (detailed, who == 'internal')
     disconnected = asyncio.create_task(ws.receive())
     try:
         await ws.send_json({'revision': store.read()[0]})
@@ -281,9 +292,10 @@ async def check_draft():
     await asyncio.shield(draft_check[1])
 
 
-async def dispatch(op, data):
+async def dispatch(op, data, *, on_analysis_job=None):
     if op in agent_api.OPERATIONS:
-        return await agent_api.run(op, data, dispatch, store, jobs)
+        call = partial(dispatch, on_analysis_job=on_analysis_job)
+        return await agent_api.run(op, data, call, store, jobs)
     if op == 'set_agent_activity':
         if access.declare(data.get('working'), data.get('step'), data.get('index'), data.get('total')):
             notify('assistant.updated')
@@ -398,6 +410,8 @@ async def dispatch(op, data):
         if data['mode'] == 'audio' and 'wav' not in options:
             options = {**store.audio_options(circuit), **options}
         job = jobs.start(rev, circuit, data['mode'], data['probe'], options)
+        if on_analysis_job is not None:
+            on_analysis_job(job)
         if op == 'start':
             return job.view()
         try:
@@ -548,6 +562,28 @@ async def answer(request, op, headers, credential=None, seen=None):
     """`credential` is set for external callers and must still be valid once the body arrived.
     `seen` collects what the activity list shows about their request."""
     seen = {} if seen is None else seen
+    submitted = []
+    analysis = credential is not None and op in ANALYSIS_CALLS
+    revision = None
+    editor_revision = None
+
+    def publish(*, result=None, measurement=None, error=None):
+        # A refusal before a job starts belongs to the draft open at submission.
+        # Solver completions belong to the revision they measured.
+        shown_revision = editor_revision if error and not submitted else revision
+        if access.token != credential or shown_revision != store.read()[0]:
+            return
+        access.latest_analysis = dict(id=secrets.token_hex(16), revision=shown_revision,
+                                      operation=op, result=result, measurement=measurement,
+                                      error=error, board=data['kind'] if result and op == 'simulate_physical' else None)
+        notify('external_analysis.updated')
+
+    def completed(job, measurement=None):
+        if job.status == 'done' and job.result is not None:
+            publish(result=job.result, measurement=measurement)
+        elif job.status == 'failed':
+            publish(error=job.error)
+
     try:
         body = bytearray()
         async for chunk in request.stream():
@@ -576,21 +612,49 @@ async def answer(request, op, headers, credential=None, seen=None):
             seen['data'] = data
             if access.changes_project(op):
                 seen['before'] = store.read()[1]
-        result = await dispatch(op, data)
+        if analysis:
+            editor_revision = store.read()[0]
+            requested = data.get('revision')
+            if type(requested) is int:
+                revision = requested
+            elif op in ('compare_simulations', 'compare_audio'):
+                compared = [jobs.records.get(data[k]) for k in ('a', 'b')]
+                if all(j and j.revision == compared[0].revision for j in compared):
+                    revision = compared[0].revision
+        result = await dispatch(op, data, on_analysis_job=submitted.append if analysis else None)
         seen['result'] = result
         if credential is not None and (op == 'start' or op in agent_api.STARTS):
             access.jobs.add(result['job'])
+        if analysis:
+            if op == 'start' or op in agent_api.STARTS:
+                job = submitted[0]
+                job.task.add_done_callback(lambda _: completed(job))
+            elif submitted:
+                completed(submitted[0], None if 'rows' in result else result)
+            else:
+                publish(measurement=result)
+        if credential is None and op == 'state' and 'analysis_since' in data:
+            latest = access.latest_analysis
+            if latest and latest['revision'] != result['revision']:
+                latest = None
+            result['external_analysis_id'] = latest['id'] if latest else None
+            if latest and data['analysis_since'] != latest['id']:
+                result['external_analysis'] = latest
         return JSONResponse(result, headers=headers)
     except ClientDisconnect:
         return JSONResponse({"error": "Client disconnected"}, 499, headers)
     except Conflict as exc:
         seen['error'] = exc
+        if analysis:
+            publish(error=str(exc))
         return JSONResponse({'error': str(exc)}, 409, headers)
     except (ValueError, IndexError, TypeError, KeyError, AttributeError, OverflowError,
             RecursionError, sqlite3.IntegrityError) as exc:
         seen['error'] = exc
         # str(KeyError('probe')) is only "'probe'": name the problem for the client.
         text = f'Missing or unknown field: {exc.args[0]}' if type(exc) is KeyError and exc.args else reason(exc)
+        if analysis and not (submitted and submitted[0].status == 'cancelled'):
+            publish(error=text[:3000])
         return JSONResponse({'error': text[:3000]}, 422, headers)
 
 

@@ -1344,6 +1344,7 @@ class Plot extends CustomPainter {
     const units = {
       'dc': 'V → V',
       'noise': 'Hz → V/√Hz',
+      'hum': 'Hz → V rms',
       'spectrum': 'Hz → dBV, noise in 1 Hz bands',
       'parameter': 'SI → V',
       'temperature': '°C → V',

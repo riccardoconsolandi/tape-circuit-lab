@@ -8,6 +8,7 @@ const _frequencyModes = {
   ..._spectrumModes,
   'noise',
   'spectrum',
+  'hum',
   'group_delay',
 };
 const plotColors = [
@@ -316,6 +317,7 @@ class _PlotPanelState extends State<PlotPanel> {
       'power' => siValue(v, 'W', digits: 5),
       'energy' => siValue(v, 'J', digits: 5),
       'noise' => siValue(v, 'V/√Hz', digits: 5),
+      'hum' => siValue(v, 'V rms', digits: 5),
       'spectrum' => '${v.toStringAsFixed(1)} dBV',
       'group_delay' => siValue(v, 's', digits: 5),
       'sensitivity' => v.toStringAsPrecision(5),

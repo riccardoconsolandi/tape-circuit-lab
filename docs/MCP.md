@@ -38,11 +38,18 @@ Answers are shortened by default: long rows are thinned evenly, netlists and log
 
 ## Showing the work to the person
 
+The window shows the latest external analysis automatically in **AI analysis**, in either access
+mode. This includes synchronous analyses, named measurements, power, as-wired simulation,
+hum, audio and jobs that finish in the background. Analysis errors appear in the same panel.
+The panel identifies the analysis and its probe when available. It keeps dialogs, draft data,
+the editor's selected probe and local results in place. A result stays tied to its circuit
+revision. Turning external access off clears the panel.
+
 - `highlight_component`, `highlight_net` and `highlight_signal_path` mark the drawing.
-- `show_plot` with the `job` found in the answer of an analysis draws that very result in the results panel, without running it again. The circuit must not have changed since.
+- For explicit presentation, `show_plot` with the `job` found in the answer draws that very result enlarged in the regular results panel, without running it again. The circuit must still be at the same revision.
 - `open_view` opens a workspace, `show_operating_point` and `show_equations` run the editor's own analysis.
 
-These need *Read and edit*, change no project data and leave the window to the person, who can close or change anything.
+These explicit presentation operations need *Read and edit* and change no project data.
 
 ## Tool calls
 

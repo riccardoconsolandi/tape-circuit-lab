@@ -61,6 +61,7 @@ import 'part_types.dart';
 import 'physical_editor/editor.dart' show PhysicalEditor;
 part 'drawing.dart';
 part 'plot_panel.dart';
+part 'external_analysis.dart';
 part 'interactive_lab/controls.dart';
 
 typedef Json = Map<String, dynamic>;
@@ -579,7 +580,10 @@ class _Desk extends ConsumerState<Desk> {
         final data = jsonDecode(msg);
         if (data['revision'] > rev) await refresh();
         if (data['event'] == 'presentation.updated') unawaited(showAgent());
-        if (data['event'] == 'assistant.updated') unawaited(refresh());
+        if (data['event'] == 'assistant.updated' ||
+            data['event'] == 'external_analysis.updated') {
+          unawaited(refresh());
+        }
       }
     } catch (_) {
       /* HTTP polling remains available. */
@@ -608,6 +612,9 @@ class _Desk extends ConsumerState<Desk> {
   /// one it measured: live analyses then leave it there.
   String? assistantStep;
   bool agentResult = false;
+  Json? externalAnalysis;
+  String? externalAnalysisId;
+  int analysisRefresh = 0;
   double wireWidth = 1.6, textScale = 1;
   Set<String> group = {};
   // Keeps the shortcuts alive after a panel button that later disappears had the focus.
@@ -656,6 +663,9 @@ class _Desk extends ConsumerState<Desk> {
       if (!externalOn) {
         assistantWorking = false;
         assistantStep = null;
+        externalAnalysis = null;
+        externalAnalysisId = null;
+        analysisRefresh++;
       }
       externalEdit = externalOn && state['mode'] == 'edit';
     });
@@ -925,8 +935,11 @@ class _Desk extends ConsumerState<Desk> {
   }
 
   Future<void> refresh() async {
+    final request = ++analysisRefresh;
     try {
-      final d = await send('state');
+      final d = await send('state', {
+        'analysis_since': externalAnalysisId ?? '',
+      });
       if (mounted && status == engineGone) setState(() => status = 'Ready');
       if (mounted && library == null) unawaited(checkService());
       final working = d['assistant_working'] == true;
@@ -958,6 +971,15 @@ class _Desk extends ConsumerState<Desk> {
         if (follow && parts.isNotEmpty) {
           WidgetsBinding.instance.addPostFrameCallback((_) {
             if (mounted && !allInSight) fitView();
+          });
+        }
+      }
+      if (mounted && request == analysisRefresh && d['revision'] == rev) {
+        final id = d['external_analysis_id'] as String?;
+        if (id != externalAnalysisId) {
+          setState(() {
+            externalAnalysisId = id;
+            externalAnalysis = d['external_analysis'];
           });
         }
       }
@@ -4919,6 +4941,15 @@ class _Desk extends ConsumerState<Desk> {
                           ),
                         ),
                       ],
+                      if (externalAnalysis case final report?
+                          when report['revision'] == rev)
+                        _ExternalAnalysisPanel(
+                          key: ValueKey(report['id']),
+                          report: report,
+                          height: math.min(340, box.maxHeight * .35),
+                          onDismiss: () =>
+                              setState(() => externalAnalysis = null),
+                        ),
                       Container(
                         constraints: const BoxConstraints(minHeight: 40),
                         decoration: BoxDecoration(

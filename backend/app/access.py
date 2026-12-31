@@ -174,6 +174,7 @@ class ExternalAccess:
         self.calls = 0
         self.recent = []
         self.jobs = set()
+        self.latest_analysis = None
         self.clock = time.monotonic
         self.forget_activity()
 
@@ -234,6 +235,7 @@ class ExternalAccess:
     def withdraw(self):
         """Revoke first, then remove the published file."""
         self.token = None
+        self.latest_analysis = None
         if self.path is None:
             return
         try:

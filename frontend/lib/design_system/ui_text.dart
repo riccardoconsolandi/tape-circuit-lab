@@ -79,6 +79,7 @@ String analysisName(AppLocalizations l, String mode) => switch (mode) {
   'energy' => l.anEnergy,
   'headroom' => l.anHeadroom,
   'audio' => l.anAudio,
+  'hum' => l.lineHum,
   _ => mode.toUpperCase(),
 };
 

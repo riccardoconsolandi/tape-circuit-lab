@@ -99,6 +99,24 @@ abstract class AppLocalizations {
     Locale('it'),
   ];
 
+  /// No description provided for @externalAnalysisTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'AI analysis'**
+  String get externalAnalysisTitle;
+
+  /// No description provided for @externalAnalysisFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Analysis failed'**
+  String get externalAnalysisFailed;
+
+  /// No description provided for @externalAnalysisDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Result details'**
+  String get externalAnalysisDetails;
+
   /// No description provided for @schematic.
   ///
   /// In en, this message translates to:

@@ -1,5 +1,8 @@
 {
   "@@locale": "en",
+  "externalAnalysisTitle": "AI analysis",
+  "externalAnalysisFailed": "Analysis failed",
+  "externalAnalysisDetails": "Result details",
   "schematic": "Schematic",
   "breadboard": "Breadboard",
   "perfboard": "Perfboard",
