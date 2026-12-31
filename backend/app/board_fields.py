@@ -173,7 +173,7 @@ class Copper:
             for i, (x, y, *_) in enumerate(self.edges):
                 incidence[i, x], incidence[i, y] = -1, 1
             conduct = incidence.T/np.array([e[2] for e in self.edges])
-            spread = np.linalg.pinv(conduct@incidence)@conduct
+            spread = np.linalg.pinv(conduct@incidence, hermitian=True)@conduct
         volts = spread@along
         return {t: volts[self.nodes[self.pins[t]]]+integral(self.leads[t]) for t in self.parts}
 
@@ -195,7 +195,8 @@ class Copper:
         edge = np.zeros((0, count))
         if self.edges:
             conduct = incidence.T/ohms
-            inverse = np.linalg.pinv(conduct@incidence)
+            # Symmetric matrix: the general solver of the OpenBLAS build of NumPy can fail on it.
+            inverse = np.linalg.pinv(conduct@incidence, hermitian=True)
             edge = (incidence@(inverse@-demand)*-1).astype(complex)/ohms[:, None]
             spread = inverse@conduct
             for i, (*_, segments, _, _) in enumerate(self.edges):
