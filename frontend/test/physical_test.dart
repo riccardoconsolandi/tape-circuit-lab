@@ -93,6 +93,83 @@ void main() {
       expect(outlined, isNot(equals(normal)));
     });
   });
+  testWidgets('board drawing tools keep using taps on holes', (tester) async {
+    tester.view.physicalSize = const Size(2300, 850);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final requests = <(String, Map)>[];
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: PhysicalEditor(
+            kind: 'stripboard',
+            circuit: const {
+              'parts': [
+                {'id': 'R1'},
+              ],
+              'layouts': {
+                'stripboard': {
+                  'kind': 'stripboard',
+                  'holes': {
+                    'A1': [0, 0],
+                    'B1': [1, 0],
+                    'A2': [0, 1],
+                  },
+                },
+              },
+            },
+            selected: 'R1',
+            select: (_) {},
+            command: (op, args) async {
+              if (op == 'list_physical_packages') return {'packages': {}};
+              requests.add((op, args));
+              return {};
+            },
+            presenting: false,
+            result: null,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final finder = find.byWidgetPredicate(
+      (w) => w is CustomPaint && w.painter is PhysicalPainter,
+    );
+    final box = tester.renderObject<RenderBox>(finder);
+    final viewer = tester.widget<InteractiveViewer>(
+      find.byType(InteractiveViewer),
+    );
+    final origin = viewer.transformationController!.value.clone();
+    var tool = 'Inspect';
+    for (final (next, operation) in [
+      ('Add jumper', 'add_jumper'),
+      ('Add cut', 'add_track_cut'),
+      ('Add solder', 'add_solder'),
+      ('Place', 'place_component'),
+    ]) {
+      await tester.tap(find.text('$tool ▾'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(next).last);
+      await tester.pumpAndSettle();
+      tool = next;
+      await tester.tapAt(box.localToGlobal(const Offset(48, 48)));
+      await tester.pumpAndSettle();
+      if (next != 'Place') {
+        await tester.tapAt(box.localToGlobal(const Offset(72, 48)));
+        await tester.pumpAndSettle();
+      }
+      expect(requests.last.$1, operation);
+      expect(
+        requests.last.$2,
+        next == 'Place'
+            ? {'kind': 'stripboard', 'id': 'R1', 'hole': 'A1'}
+            : {'kind': 'stripboard', 'from': 'A1', 'to': 'B1'},
+      );
+      expect(viewer.transformationController!.value, origin);
+    }
+    expect(requests, hasLength(4));
+  });
+
   test('board terminals carry the names printed on the symbols', () {
     final transistor = {
       'id': 'Q1',
@@ -261,7 +338,9 @@ print(json.dumps(dict(parts=c.model_dump()['parts'],layouts=boards,catalog=CATAL
           workingDirectory: '../backend',
           environment: {
             'PYTHONDONTWRITEBYTECODE': '1',
-            'PYTHONPATH': '.local-packages:.venv/lib/python3.13/site-packages',
+            if (!Platform.environment.containsKey('PYTHONPATH'))
+              'PYTHONPATH':
+                  '.local-packages:.venv/lib/python3.13/site-packages',
           },
         ),
       );
@@ -351,12 +430,28 @@ print(json.dumps(dict(parts=c.model_dump()['parts'],layouts=boards,catalog=CATAL
           manual.getMaxScaleOnAxis(),
           greaterThan(fitted.getMaxScaleOnAxis()),
         );
+        final callsBeforePan = calls.length;
+        const panBy = Offset(34, 26);
+        final background = viewport.topLeft + const Offset(20, 20);
+        await tester.dragFrom(background, panBy, touchSlopX: 0, touchSlopY: 0);
+        await tester.pumpAndSettle();
+        expect(
+          transform.value.entry(0, 3) - manual.entry(0, 3),
+          closeTo(34, .01),
+        );
+        expect(
+          transform.value.entry(1, 3) - manual.entry(1, 3),
+          closeTo(26, .01),
+        );
+        expect(transform.value.getMaxScaleOnAxis(), manual.getMaxScaleOnAxis());
+        expect(calls, hasLength(callsBeforePan));
+        final panned = transform.value.clone();
         final anchor = canvasBox.localToGlobal(top.holes[r['hole']]!);
         await tester.tapAt(anchor);
         await tester.pumpAndSettle();
         expect(selected, 'R1');
         expect(calls.last, 'get_board_connectivity');
-        expect(transform.value, manual);
+        expect(transform.value, panned);
         final p = tester.widget<CustomPaint>(finder).painter as PhysicalPainter;
         expect(p.lit, containsAll(data['connections'][kind]['holes'] as List));
         await tester.dragFrom(
@@ -365,6 +460,7 @@ print(json.dumps(dict(parts=c.model_dump()['parts'],layouts=boards,catalog=CATAL
         );
         await tester.pumpAndSettle();
         expect(calls.last, 'move_component');
+        expect(transform.value, panned);
         expect(tester.takeException(), isNull);
         if (kind != 'breadboard') {
           final before = jsonEncode(board);
