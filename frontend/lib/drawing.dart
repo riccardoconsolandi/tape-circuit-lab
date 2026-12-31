@@ -164,6 +164,7 @@ String toolName(AppLocalizations l, String tool) => switch (tool) {
   'VCC' => l.toolSupply,
   'TP' => l.toolTestPoint,
   'Text' => l.toolText,
+  'Area' => l.toolArea,
   _ when variants.containsKey(tool) => variantName(l, tool),
   // The plain microphone of the palette is the dynamic one: say so.
   'G' => l.variantDynamic,
@@ -353,7 +354,7 @@ bool multipin(Json p) =>
         // An imported subcircuit with another count of pins is a labelled box.
         p['id'][0] == 'X' && (p['c'] == null || p['d'] != null));
 double multiHeight(Json p) =>
-    math.max(24, ((pins(p).length + 1) ~/ 2) * 10 + 3);
+    math.max(24, ((pins(p).length + 1) ~/ 2) * 10 + 6);
 Offset multiPinOffset(Json p, String key) {
   final drawn = multipinSymbol(p)?.pins[key];
   if (drawn != null) return drawn;
@@ -738,6 +739,7 @@ class Board extends CustomPainter {
   double wireWidth = 1.6, textScale = 1;
   List annotations = const [];
   List areas = const [];
+  int? pickedArea;
   final int grid = gridStep;
   Board(
     this.parts,
@@ -879,7 +881,7 @@ class Board extends CustomPainter {
     final pen = Paint()..color = sheetDot;
     if (!bare) {
       c.drawRect(Offset.zero & size, Paint()..color = ink);
-      paintAreas(c, areas, textScale);
+      paintAreas(c, areas, textScale, pickedArea);
       if (noteBlock(parts, notes) case (final text, final at)) {
         c.save();
         c.translate(at.dx, at.dy);
@@ -1021,7 +1023,13 @@ class Board extends CustomPainter {
         for (final (index, key) in pins(p).indexed) {
           final q = multiPinOffset(p, key), edge = q.dx < 0 ? -36.0 : 36.0;
           c.drawLine(q, Offset(edge, q.dy), pen);
-          label(c, names[index], Offset(q.dx < 0 ? -32 : 38, q.dy - 15), mint);
+          // Names inside the box sit on their pin, clear of its top edge.
+          label(
+            c,
+            names[index],
+            Offset(q.dx < 0 ? -32 : 38, q.dy - (q.dx < 0 ? 8 : 15)),
+            mint,
+          );
         }
         label(c, id, Offset(-10, -height - 16), amber);
         c.restore();
@@ -1836,7 +1844,12 @@ String schematicSvg(
       for (final (index, key) in pins(p).indexed) {
         final q = multiPinOffset(p, key), edge = q.dx < 0 ? -36 : 36;
         path('M${q.dx} ${q.dy} H$edge');
-        text(names[index], q.dx < 0 ? -32 : 38, q.dy - 4, green);
+        text(
+          names[index],
+          q.dx < 0 ? -32 : 38,
+          q.dy + (q.dx < 0 ? 4 : -4),
+          green,
+        );
       }
       xml.write('</g>');
       text(_partLabel(p), o.dx - 24, o.dy - height - 16);

@@ -624,6 +624,10 @@ class _Desk extends ConsumerState<Desk> {
   // Keeps the shortcuts alive after a panel button that later disappears had the focus.
   final keys = FocusNode();
   Offset? boxStart, boxNow;
+  // The selected area, and the one in the hand with how far it has gone.
+  int? pickedArea;
+  (int, bool)? areaHold;
+  Offset areaBy = Offset.zero;
   Json? result;
 
   /// TRAN shows the output with hum and mains imperfections beside the ideal one.
@@ -899,6 +903,8 @@ class _Desk extends ConsumerState<Desk> {
     final ids = {for (final p in parts) p['id']};
     if (!ids.contains(selected)) selected = null;
     group = group.where(ids.contains).toSet();
+    areaHold = null;
+    if ((pickedArea ?? 0) >= areas.length) pickedArea = null;
     if (group.length < 2) group = {};
     probes.update(rev, circuit);
     if (!probesAsked) unawaited(restoreProbes());
@@ -1126,15 +1132,43 @@ class _Desk extends ConsumerState<Desk> {
         center(p as Map<String, dynamic>),
   ];
 
+  /// The rectangle that holds the selected parts together with their names.
+  Map<String, dynamic> areaForSelection() {
+    var box = areaRect(areaAround(selectedCentres));
+    for (final p in parts) {
+      if (group.contains(p['id']) || p['id'] == selected) {
+        box = box.expandToInclude(partNameRect(p).inflate(8));
+      }
+    }
+    return {
+      'x': box.left.floor(),
+      'y': box.top.floor(),
+      'width': box.width.ceil(),
+      'height': box.height.ceil(),
+    };
+  }
+
   /// A new area around the selection, or new name and style for area [index].
-  Future<void> editArea([int? index]) async {
+  Future<void> editArea([int? index, Rect? drawn]) async {
     final list = [for (final a in areas) Json.from(a)];
-    if (index == null && selectedCentres.isEmpty) return;
+    if (index == null && drawn == null && selectedCentres.isEmpty) return;
     final revision = rev;
     final written = await showDialog<Map<String, dynamic>>(
       context: context,
       builder: (_) => AreaDialog(
-        initial: index == null ? areaAround(selectedCentres) : list[index],
+        initial: index != null
+            ? list[index]
+            : {
+                ...drawn == null
+                    ? areaForSelection()
+                    : {
+                        'x': math.max(0, snap(drawn.left).toInt()),
+                        'y': math.max(0, snap(drawn.top).toInt()),
+                        'width': snap(drawn.width).toInt(),
+                        'height': snap(drawn.height).toInt(),
+                      },
+                'color': freshAreaColour(list),
+              },
         taken: {
           for (final (i, a) in list.indexed)
             if (i != index) '${a['name']}',
@@ -1165,10 +1199,7 @@ class _Desk extends ConsumerState<Desk> {
                     onPressed: () => storeAreas([
                       for (final (j, other) in areas.indexed)
                         j == i
-                            ? {
-                                ...Json.from(other),
-                                ...areaAround(selectedCentres),
-                              }
+                            ? {...Json.from(other), ...areaForSelection()}
                             : other,
                     ]),
                   ),
@@ -1179,18 +1210,27 @@ class _Desk extends ConsumerState<Desk> {
               ],
             ),
           ),
-        if (some)
-          Padding(
-            padding: const EdgeInsets.only(top: TapeSpace.md),
-            child: SideButton(
-              key: const ValueKey('area-new'),
-              label: l.areaNew,
-              icon: Icons.crop_square,
-              onPressed: editArea,
-            ),
-          )
-        else if (areas.isEmpty)
-          Text('—', style: t.description),
+        Padding(
+          padding: const EdgeInsets.only(top: TapeSpace.md),
+          child: SideActions(
+            children: [
+              SideButton(
+                key: const ValueKey('area-draw'),
+                label: l.areaDraw,
+                icon: Icons.crop_free,
+                onPressed: () => pick('Area'),
+              ),
+              if (some)
+                SideButton(
+                  key: const ValueKey('area-new'),
+                  label: l.areaNew,
+                  icon: Icons.crop_square,
+                  onPressed: editArea,
+                ),
+            ],
+          ),
+        ),
+        Text(l.areaHelp, style: t.description),
       ],
     );
   }
@@ -1332,6 +1372,7 @@ class _Desk extends ConsumerState<Desk> {
   void pick(String next) {
     setState(() {
       tool = next;
+      pickedArea = null;
       wire = null;
       wireFrom = null;
       picked = null;
@@ -1357,6 +1398,7 @@ class _Desk extends ConsumerState<Desk> {
         selected = null;
         lit = const {};
         litNet = null;
+        pickedArea = null;
       });
     }
   }
@@ -1429,6 +1471,11 @@ class _Desk extends ConsumerState<Desk> {
 
   void act(String tool, Offset at) {
     if (placeable(tool)) return place(tool, at);
+    if (tool == 'Select' && pickedArea != null) {
+      final held = areaAt(areas, at, textScale)?.$1;
+      if (held != pickedArea) setState(() => pickedArea = null);
+    }
+    if (tool == 'Area') return;
     if (tool == 'Wire') return connectAt(at);
     if (tool == 'GND') return groundAt(at);
     if (tool == 'VCC') return supplyAt(at);
@@ -1458,6 +1505,25 @@ class _Desk extends ConsumerState<Desk> {
     if (wireAt(parts, at) case final piece?) {
       pickWire(piece);
       return;
+    }
+    if (!parts.any((p) => onPart(p, at))) {
+      if (areaAt(areas, at, textScale) case (final held, _)) {
+        final again =
+            previousTap == 'area $held' &&
+            lastTap != null &&
+            (pressTime - lastTap!).inMilliseconds < 350;
+        setState(() {
+          wire = null;
+          picked = null;
+          group = {};
+          selected = null;
+          pickedArea = held;
+        });
+        previousTap = 'area $held';
+        lastTap = again ? null : pressTime;
+        if (again) unawaited(editArea(held));
+        return;
+      }
     }
     for (final p in parts.reversed) {
       if (!onPart(p, at)) continue;
@@ -1812,6 +1878,11 @@ class _Desk extends ConsumerState<Desk> {
   }
 
   void remove() {
+    if (pickedArea case final held? when held < areas.length) {
+      pickedArea = null;
+      unawaited(storeAreas([...areas]..removeAt(held)));
+      return;
+    }
     if (picked != null) {
       cutWire();
       return;
@@ -1972,6 +2043,7 @@ class _Desk extends ConsumerState<Desk> {
           'VCC' => l.hintSupply,
           'TP' => l.hintTestPoint,
           'Text' => l.hintText,
+          'Area' => l.hintArea,
           _ => l.hintPlace(toolName(l, tool)),
         };
 
@@ -3110,7 +3182,15 @@ class _Desk extends ConsumerState<Desk> {
           builder: (context, box) {
             final drawing = [
               const SizedBox(height: TapeSpace.xs),
-              for (final s in ['Select', 'Wire', 'GND', 'VCC', 'TP', 'Text'])
+              for (final s in [
+                'Select',
+                'Wire',
+                'GND',
+                'VCC',
+                'TP',
+                'Text',
+                'Area',
+              ])
                 tile(s),
               const SizedBox(height: TapeSpace.xs),
               Divider(height: 1, color: t.border),
@@ -3217,6 +3297,14 @@ class _Desk extends ConsumerState<Desk> {
       pressMoved = true;
       if (tool == 'Wire' && wire == null) connectAt(origin!);
       if (tool == 'Select') beginMove();
+      if (tool == 'Area') boxStart = boxNow = origin;
+    }
+    if (areaHold != null) {
+      final d = at - origin!;
+      setState(
+        () => areaBy = Offset(snap(d.dx).toDouble(), snap(d.dy).toDouble()),
+      );
+      return;
     }
     if (boxStart != null) {
       setState(() => boxNow = at);
@@ -3236,9 +3324,18 @@ class _Desk extends ConsumerState<Desk> {
     setState(() {
       picked = null;
       if (i < 0) {
-        boxStart = boxNow = at;
+        areaHold = shift ? null : areaAt(areas, at, textScale);
+        if (areaHold case (final held, _)) {
+          pickedArea = held;
+          areaBy = Offset.zero;
+          group = {};
+          selected = null;
+        } else {
+          boxStart = boxNow = at;
+        }
         return;
       }
+      pickedArea = null;
       dragging = i;
       selected = parts[i]['id'];
       if (!group.contains(selected)) group = {};
@@ -3247,6 +3344,20 @@ class _Desk extends ConsumerState<Desk> {
 
   /// Parts that move together, and by how much.
   (Set<String>, Offset) get moving {
+    // An area carries what stands inside it; Option moves the frame alone.
+    if (areaHold case (
+      final held,
+      false,
+    ) when !HardwareKeyboard.instance.isAltPressed) {
+      final rect = areaRect(areas[held]);
+      return (
+        {
+          for (final p in parts)
+            if (rect.contains(center(p))) p['id'] as String,
+        },
+        _areaStep,
+      );
+    }
     final i = dragging, at = preview;
     if (i == null || at == null || i >= parts.length) {
       return (const {}, Offset.zero);
@@ -3257,6 +3368,78 @@ class _Desk extends ConsumerState<Desk> {
     return (ids, Offset(snap(d.dx).toDouble(), snap(d.dy).toDouble()));
   }
 
+  /// How far the held area goes: never off the sheet, never smaller than a part.
+  Offset get _areaStep {
+    final (held, resize) = areaHold!;
+    final rect = areaRect(areas[held]);
+    return resize
+        ? Offset(
+            math.max(areaBy.dx, 60 - rect.width),
+            math.max(areaBy.dy, 60 - rect.height),
+          )
+        : Offset(
+            math.max(areaBy.dx, -rect.left),
+            math.max(areaBy.dy, -rect.top),
+          );
+  }
+
+  /// The areas as they look while one of them is in the hand.
+  List get shownAreas {
+    if (areaHold case (final held, final resize)) {
+      final by = _areaStep;
+      return [
+        for (final (i, a) in areas.indexed)
+          i != held
+              ? a
+              : {
+                  ...Json.from(a),
+                  if (resize) ...{
+                    'width': a['width'] + by.dx.round(),
+                    'height': a['height'] + by.dy.round(),
+                  } else ...{
+                    'x': a['x'] + by.dx.round(),
+                    'y': a['y'] + by.dy.round(),
+                  },
+                },
+      ];
+    }
+    return areas;
+  }
+
+  /// Stores the area where it was left, in one step that Undo takes back.
+  void _dropArea() {
+    final (held, resize) = areaHold!;
+    final (ids, _) = moving;
+    final by = _areaStep;
+    final rect = areaRect(areas[held]);
+    final next = shownAreas;
+    final alone = HardwareKeyboard.instance.isAltPressed;
+    setState(() => areaHold = null);
+    if (by == Offset.zero) return;
+    final d = copy();
+    d['areas'] = [for (final a in next) Json.from(a)];
+    if (!resize) {
+      for (final q in d['parts']) {
+        if (!ids.contains(q['id'])) continue;
+        q['x'] = snap((q['x'] as num) + by.dx);
+        q['y'] = snap((q['y'] as num) + by.dy);
+      }
+      if (!alone) {
+        for (final a in d['annotations'] as List? ?? const []) {
+          if (!rect.contains(annotationRect(a, textScale).center)) continue;
+          a['x'] += by.dx.round();
+          a['y'] += by.dy.round();
+        }
+      }
+    }
+    final room = makeRoom(d['parts']);
+    for (final a in [...?d['annotations'] as List?, ...d['areas'] as List]) {
+      a['x'] += room.dx.round();
+      a['y'] += room.dy.round();
+    }
+    unawaited(applyEdit(d, room));
+  }
+
   void endDrag([bool commit = true]) {
     if (pressedAt == null) return;
     final clicked = commit && !pressMoved;
@@ -3265,10 +3448,15 @@ class _Desk extends ConsumerState<Desk> {
       tap(origin!);
       return;
     }
+    if (areaHold != null) {
+      commit ? _dropArea() : setState(() => areaHold = null);
+      return;
+    }
     if (boxStart != null) {
       final box = Rect.fromPoints(boxStart!, boxNow ?? boxStart!);
+      final drawn = tool == 'Area';
       setState(() {
-        if (commit) {
+        if (commit && !drawn) {
           group = {
             if (HardwareKeyboard.instance.isShiftPressed) ...{
               ...group,
@@ -3282,6 +3470,10 @@ class _Desk extends ConsumerState<Desk> {
         boxStart = null;
         boxNow = null;
       });
+      if (drawn && commit && box.width >= 40 && box.height >= 40) {
+        pick('Select');
+        unawaited(editArea(null, box));
+      }
       return;
     }
     final (ids, d) = moving;
@@ -3509,6 +3701,7 @@ class _Desk extends ConsumerState<Desk> {
           'Select' => MouseCursor.defer,
           'Wire' || 'VCC' || 'TP' => SystemMouseCursors.precise,
           'Text' => SystemMouseCursors.text,
+          'Area' => SystemMouseCursors.precise,
           _ => SystemMouseCursors.none,
         },
         onDown: (e, at) {
@@ -3546,7 +3739,8 @@ class _Desk extends ConsumerState<Desk> {
                         ..wireWidth = wireWidth
                         ..textScale = textScale
                         ..annotations = annotations
-                        ..areas = areas
+                        ..areas = shownAreas
+                        ..pickedArea = pickedArea
                         ..group = group
                         ..picked = ids.isEmpty ? picked : null
                         ..dragging = ids.isNotEmpty
@@ -3776,7 +3970,7 @@ class _Desk extends ConsumerState<Desk> {
                 title: l.sideComponent,
                 children: [Text(l.inspectorHint, style: t.description)],
               ),
-            if (areas.isNotEmpty || selectedCentres.isNotEmpty) areaPanel(),
+            areaPanel(),
             SideSection(
               title: l.sideResults,
               children: [

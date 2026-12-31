@@ -1,12 +1,15 @@
 """Named rectangles on the schematic. They group the drawing and carry no electrical meaning."""
 # Room around the centres of the parts an area is built from, for symbols and names.
 SIDE, TOP, BOTTOM = 80, 80, 60
+NAME = 130
 
 
 def around(parts):
     """x, y, width and height of the rectangle that holds these parts."""
     left, top = min(p.x for p in parts)-SIDE, min(p.y for p in parts)-TOP
-    return dict(x=left, y=top, width=max(p.x for p in parts)+SIDE-left,
+    # A part standing upright writes its name and value on its right.
+    right = max(p.x+(NAME if p.vertical else SIDE) for p in parts)
+    return dict(x=left, y=top, width=right-left,
                 height=max(p.y for p in parts)+BOTTOM-top)
 
 

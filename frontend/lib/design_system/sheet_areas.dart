@@ -36,8 +36,34 @@ Map<String, dynamic> areaAround(Iterable<Offset> centres) {
   };
 }
 
-void paintAreas(Canvas c, List areas, [double textScale = 1]) {
-  for (final a in areas) {
+/// The colour used by fewest areas, so that neighbours can be told apart.
+String freshAreaColour(List areas) {
+  int used(String key) => areas.where((a) => a['color'] == key).length;
+  return areaColours.keys.reduce((a, b) => used(b) < used(a) ? b : a);
+}
+
+/// The area the pointer can take hold of: its index, and whether it is held by
+/// the corner that resizes it. The inside stays free for parts and selections.
+(int, bool)? areaAt(List areas, Offset at, [double textScale = 1]) {
+  for (var i = areas.length - 1; i >= 0; i--) {
+    final rect = areaRect(areas[i]);
+    if ((at - rect.bottomRight).distance < 14) return (i, true);
+    final title = Rect.fromLTWH(
+      rect.left,
+      rect.top,
+      math.min(rect.width, 200),
+      26 * textScale,
+    );
+    if (title.contains(at) ||
+        rect.inflate(8).contains(at) && !rect.deflate(8).contains(at)) {
+      return (i, false);
+    }
+  }
+  return null;
+}
+
+void paintAreas(Canvas c, List areas, [double textScale = 1, int? picked]) {
+  for (final (i, a) in areas.indexed) {
     final rect = areaRect(a);
     final colour = areaColours[a['color']] ?? areaColours['blue']!;
     final shape = RRect.fromRectAndRadius(rect, const Radius.circular(10));
@@ -70,6 +96,19 @@ void paintAreas(Canvas c, List areas, [double textScale = 1]) {
       ellipsis: '…',
     )..layout(maxWidth: math.max(0, rect.width - 16));
     name.paint(c, rect.topLeft + const Offset(8, 6));
+    if (i == picked) {
+      c.drawRRect(
+        shape.inflate(4),
+        Paint()
+          ..color = colour.withValues(alpha: .5)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2,
+      );
+      c.drawRect(
+        Rect.fromCircle(center: rect.bottomRight, radius: 6),
+        Paint()..color = colour,
+      );
+    }
   }
 }
 

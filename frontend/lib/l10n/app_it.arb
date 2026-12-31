@@ -2300,5 +2300,9 @@
   "fieldBbdFrequency": "Frequenza di clock (Hz)",
   "fieldDigitalDelay": "Ritardo (ms)",
   "imageStale": "non aggiornata: il circuito è cambiato",
-  "variantDynamic": "Microfono dinamico"
+  "variantDynamic": "Microfono dinamico",
+  "toolArea": "Area",
+  "areaDraw": "Disegna un’area",
+  "hintArea": "Trascina sul foglio per disegnare un’area, poi dalle un nome e un colore.",
+  "areaHelp": "Trascina il bordo o il titolo per spostare l’area con quello che contiene (con Opzione solo la cornice). L’angolo in basso a destra la ridimensiona. Doppio clic per nome e colore."
 }

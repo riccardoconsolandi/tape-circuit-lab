@@ -4616,4 +4616,21 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get imageStale => 'out of date: the circuit changed';
+
+  @override
+  String get variantDynamic => 'Dynamic microphone';
+
+  @override
+  String get toolArea => 'Area';
+
+  @override
+  String get areaDraw => 'Draw an area';
+
+  @override
+  String get hintArea =>
+      'Drag on the sheet to draw an area, then give it a name and a colour.';
+
+  @override
+  String get areaHelp =>
+      'Drag the border or the title to move an area with what is inside (Option: the frame only). The bottom right corner resizes it. Double click changes name and colour.';
 }

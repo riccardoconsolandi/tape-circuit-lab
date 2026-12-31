@@ -2316,5 +2316,9 @@
   "fieldBbdFrequency": "Clock frequency (Hz)",
   "fieldDigitalDelay": "Delay (ms)",
   "imageStale": "out of date: the circuit changed",
-  "variantDynamic": "Dynamic microphone"
+  "variantDynamic": "Dynamic microphone",
+  "toolArea": "Area",
+  "areaDraw": "Draw an area",
+  "hintArea": "Drag on the sheet to draw an area, then give it a name and a colour.",
+  "areaHelp": "Drag the border or the title to move an area with what is inside (Option: the frame only). The bottom right corner resizes it. Double click changes name and colour."
 }

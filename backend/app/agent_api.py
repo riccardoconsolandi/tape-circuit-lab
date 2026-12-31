@@ -386,6 +386,10 @@ async def set_area(service, request):
         given.update(around([known[name] for name in request.parts]))
     elif old is None and not {'x', 'y', 'width', 'height'} <= set(given):
         raise ValueError('A new area needs parts, or x, y, width and height')
+    if old is None and 'color' not in given:
+        # A new area takes the colour used least, so neighbours can be told apart.
+        used = [a['color'] for a in areas]
+        given['color'] = min(('blue', 'green', 'violet', 'amber', 'pink', 'red', 'grey'), key=used.count)
     area = Area.model_validate({**(old or {'name': request.name}), **given,
                                 'name': request.rename_to or request.name}).model_dump()
     if old is None:

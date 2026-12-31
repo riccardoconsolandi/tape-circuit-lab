@@ -8279,6 +8279,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'out of date: the circuit changed'**
   String get imageStale;
+
+  /// No description provided for @variantDynamic.
+  ///
+  /// In en, this message translates to:
+  /// **'Dynamic microphone'**
+  String get variantDynamic;
+
+  /// No description provided for @toolArea.
+  ///
+  /// In en, this message translates to:
+  /// **'Area'**
+  String get toolArea;
+
+  /// No description provided for @areaDraw.
+  ///
+  /// In en, this message translates to:
+  /// **'Draw an area'**
+  String get areaDraw;
+
+  /// No description provided for @hintArea.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag on the sheet to draw an area, then give it a name and a colour.'**
+  String get hintArea;
+
+  /// No description provided for @areaHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag the border or the title to move an area with what is inside (Option: the frame only). The bottom right corner resizes it. Double click changes name and colour.'**
+  String get areaHelp;
 }
 
 class _AppLocalizationsDelegate

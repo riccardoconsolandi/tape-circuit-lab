@@ -4640,4 +4640,21 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get imageStale => 'non aggiornata: il circuito è cambiato';
+
+  @override
+  String get variantDynamic => 'Microfono dinamico';
+
+  @override
+  String get toolArea => 'Area';
+
+  @override
+  String get areaDraw => 'Disegna un’area';
+
+  @override
+  String get hintArea =>
+      'Trascina sul foglio per disegnare un’area, poi dalle un nome e un colore.';
+
+  @override
+  String get areaHelp =>
+      'Trascina il bordo o il titolo per spostare l’area con quello che contiene (con Opzione solo la cornice). L’angolo in basso a destra la ridimensiona. Doppio clic per nome e colore.';
 }
