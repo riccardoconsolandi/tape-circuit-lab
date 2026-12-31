@@ -13,19 +13,37 @@ String dynamicTransferName(AppLocalizations l) => l.localeName.startsWith('it')
     ? 'Curva di compressione'
     : 'Compression curve';
 
-List<String> dynamicSources(List<Map<String, dynamic>> parts) => [
-  for (final p in parts)
-    if ('${p['id']}'.startsWith('V') &&
-        p['a'] != p['b'] &&
-        ['a', 'b'].every(
-          (pin) => parts.any(
-            (other) =>
-                !identical(p, other) &&
-                'abcdefghijklmnopqr'.split('').any((k) => other[k] == p[pin]),
-          ),
-        ))
-      p['id'] as String,
-];
+/// The V sources that can drive the sweep, the likely signal first: one left at
+/// 0 V, then one that does not feed a supply rail, and the supplies last.
+List<String> dynamicSources(List<Map<String, dynamic>> parts) {
+  final supply = RegExp(
+    r'^(v(cc|dd|ee|bat)?|b\+|hv|[+-]?\d+v\d*)$',
+    caseSensitive: false,
+  );
+  int rank(Map<String, dynamic> p) => p['value'] == 0
+      ? 0
+      : ['a', 'b'].any((pin) => supply.hasMatch('${p[pin]}'))
+      ? 2
+      : 1;
+  final found = [
+    for (final p in parts)
+      if ('${p['id']}'.startsWith('V') &&
+          p['a'] != p['b'] &&
+          ['a', 'b'].every(
+            (pin) => parts.any(
+              (other) =>
+                  !identical(p, other) &&
+                  'abcdefghijklmnopqr'.split('').any((k) => other[k] == p[pin]),
+            ),
+          ))
+        p,
+  ];
+  return [
+    for (var wanted = 0; wanted < 3; wanted++)
+      for (final p in found)
+        if (rank(p) == wanted) p['id'] as String,
+  ];
+}
 
 class DynamicTransferDialog extends StatefulWidget {
   const DynamicTransferDialog({

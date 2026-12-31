@@ -3914,6 +3914,8 @@ class _Desk extends ConsumerState<Desk> {
                     'completed': final int done,
                     'total': final int total,
                   }) ...[
+                    // A long run: its progress and Stop must be in sight.
+                    const _Reveal(),
                     LinearProgressIndicator(value: done / total),
                     Text('$done / $total'),
                   ],
@@ -5308,4 +5310,25 @@ class _Desk extends ConsumerState<Desk> {
       ),
     );
   }
+}
+
+/// Scrolls its column, once, until what follows it can be seen.
+class _Reveal extends StatefulWidget {
+  const _Reveal();
+
+  @override
+  State<_Reveal> createState() => _RevealState();
+}
+
+class _RevealState extends State<_Reveal> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) Scrollable.ensureVisible(context, alignment: .2);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => const SizedBox.shrink();
 }
