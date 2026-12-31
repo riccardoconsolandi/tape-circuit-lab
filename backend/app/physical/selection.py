@@ -11,6 +11,7 @@ from functools import lru_cache
 import math
 
 from ..core import Part
+from ..engine import time_budget
 from .packages import CATALOG, package_for
 
 VOLTAGE_MARGIN, POWER_MARGIN, CURRENT_MARGIN = 1.5, 2.0, 1.25
@@ -18,6 +19,8 @@ VOLTAGE_MARGIN, POWER_MARGIN, CURRENT_MARGIN = 1.5, 2.0, 1.25
 SAFE_SPAN_V, SAFE_PART_W, HIGH_NODE_V = 24.0, 0.25, 60.0
 # More direct current than this in the primary means the stage is not push-pull.
 UNBALANCED_A = 0.001
+# A hard circuit can keep ngspice busy for minutes, and the board must not wait for it.
+CURRENT_SECONDS = 20
 # Which rating of the package must cover which need, per designator letter.
 _LIMITS = {
     'R': (('voltage_V', 'voltage_V'), ('power_W', 'power_W')),
@@ -128,10 +131,17 @@ def _needs(part_json):
         voltages = dict(zip(op['nodes'], op['rows'][0][1:], strict=True))
         voltages['0'] = 0.0
         drive = default_drive(circuit.parts)
-        stats = measure(circuit, 'power', circuit.nodes()[0], {
-            'waveform': 'sine', 'amplitude': 0, 'offset': rest(drive),
-            'stop': 0.0001, 'maxstep': 0.00001
-        })['components']
+        with time_budget(CURRENT_SECONDS) as late:
+            try:
+                stats = measure(circuit, 'power', circuit.nodes()[0], {
+                    'waveform': 'sine', 'amplitude': 0, 'offset': rest(drive),
+                    'stop': 0.0001, 'maxstep': 0.00001
+                }, late)['components']
+            except ValueError:
+                if not late.is_set():
+                    raise
+                # The voltages still choose a package; the rating screen says what it could not check.
+                stats = {}
     except (ValueError, KeyError, IndexError, TypeError, OverflowError, StopIteration, OSError):
         return {}
     span = max(voltages.values()) - min(voltages.values())

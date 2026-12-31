@@ -15,6 +15,7 @@ import shutil
 import struct
 import subprocess
 import tempfile
+import threading
 import time
 
 from .audio_parts import default_drive, rest, stimulus
@@ -358,6 +359,19 @@ def trouble(log):
 
 
 @contextmanager
+def time_budget(seconds):
+    """A cancel event that sets itself after `seconds`, for checks nobody should wait long for."""
+    late = threading.Event()
+    timer = threading.Timer(seconds, late.set)
+    timer.daemon = True
+    timer.start()
+    try:
+        yield late
+    finally:
+        timer.cancel()
+
+
+@contextmanager
 def _process(source, cancel, *, raw=None, **output):
     check_cancel(cancel)
     binary = simulator()
@@ -370,7 +384,8 @@ def _process(source, cancel, *, raw=None, **output):
         if raw:
             os.mkfifo(path/raw)
             command.extend(('-r', raw))
-        with subprocess.Popen([*command, 'run.cir'], cwd=d, **output) as run:
+        # With an open input ngspice would stop at its quit question and never end.
+        with subprocess.Popen([*command, 'run.cir'], cwd=d, stdin=subprocess.DEVNULL, **output) as run:
             try:
                 yield run, path
             finally:

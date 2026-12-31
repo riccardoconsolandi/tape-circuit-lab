@@ -2,12 +2,17 @@
 from functools import lru_cache
 import math
 
+from ..engine import time_budget
 from ..ics import layout
 from .packages import CATALOG
 
 
 UNCHECKED = ('Ratings were not checked: the simulator found no DC operating point. '
              'Check the voltage and power of every part before assembly')
+TOO_SLOW = ('Ratings were not checked: the DC operating point of this circuit takes too long to find. '
+            'Check the voltage and power of every part before assembly')
+# A hard circuit can keep ngspice busy for minutes, and the board must not wait for it.
+SCREEN_SECONDS = 20
 
 
 @lru_cache(maxsize=32)
@@ -24,49 +29,52 @@ def _screen(part_json, packages):
         if p.volts or p.amps or p.watts or packages[p.id]['ratings']
         or packages[p.id]['package_type'] == 'electrolytic' or p.id.startswith('A')
     ]
-    try:
-        # Fixed, nominal DC sources. The user-configurable transient stimulus is not
-        # part of a board definition. Use OP for polarity and semiconductor terminal voltage.
-        op = simulate(circuit, 'op', circuit.nodes()[0])
-        voltages = dict(zip(op['nodes'], op['rows'][0][1:], strict=True))
-        if not all(math.isfinite(value) for value in voltages.values()):
-            raise ValueError('non-finite operating-point voltage')
-        voltages['0'] = 0.0
-        # Existing zero-voltage sensors measure current and dissipation with DC
-        # excitation using a constant-offset, zero-amplitude sine source.
-        drive = default_drive(circuit.parts)
-        need_current = any(p.amps or p.watts or any(
-            key in packages[p.id]['ratings'] for key in ('IC_A','IF_A','ID_A','PD_W_at_TA25','power_W','contact_DC_A')
-        ) for p in considered)
-        stats = measure(circuit, 'power', circuit.nodes()[0], {
-            'waveform': 'sine', 'amplitude': 0, 'offset': rest(drive),
-            'stop': 0.0001, 'maxstep': 0.00001
-        })['components'] if need_current else {}
-        for part in considered:
-            if part.id.startswith('K'):
-                continue  # Connector current is explicitly unmodelled below.
-            ratings = packages[part.id]['ratings']
-            require_peak = part.amps or any(k in ratings for k in ('IC_A', 'IF_A', 'ID_A', 'contact_DC_A'))
-            require_power = part.watts or any(k in ratings for k in ('PD_W_at_TA25', 'power_W'))
-            require_terminal = any(k in ratings for k in ('IC_A', 'IF_A', 'ID_A'))
-            if require_peak or require_power or require_terminal or part.id in stats:
-                values = stats[part.id]
-                required = [values['peak_A'], values['mean_W']]
-                if require_terminal:
-                    required.append(values['terminal_peak_A']['a'])
-                terminal_peaks = values.get('terminal_peak_A', {})
-                if isinstance(terminal_peaks, dict) and 'a' in terminal_peaks:
-                    required.append(terminal_peaks['a'])
-                if not all(math.isfinite(value) for value in required):
-                    raise ValueError(f'{part.id}: non-finite rating measurement')
-                if values['peak_A'] < 0 or (isinstance(terminal_peaks, dict) and terminal_peaks.get('a', 0) < 0):
-                    raise ValueError(f'{part.id}: negative peak current')
-    except (ValueError, KeyError, IndexError, TypeError, OverflowError, StopIteration, OSError) as exc:
-        # A circuit with no rest point, an oscillator for one, cannot be screened at DC. The board
-        # is still drawn, and says that nothing was checked.
-        if str(exc).startswith('ngspice did not converge'):
-            return {}, None, (), (UNCHECKED,)
-        return {}, None, (f'Nominal rating screen unavailable: {exc}',), ()
+    with time_budget(SCREEN_SECONDS) as late:
+        try:
+            # Fixed, nominal DC sources. The user-configurable transient stimulus is not
+            # part of a board definition. Use OP for polarity and semiconductor terminal voltage.
+            op = simulate(circuit, 'op', circuit.nodes()[0], None, late)
+            voltages = dict(zip(op['nodes'], op['rows'][0][1:], strict=True))
+            if not all(math.isfinite(value) for value in voltages.values()):
+                raise ValueError('non-finite operating-point voltage')
+            voltages['0'] = 0.0
+            # Existing zero-voltage sensors measure current and dissipation with DC
+            # excitation using a constant-offset, zero-amplitude sine source.
+            drive = default_drive(circuit.parts)
+            need_current = any(p.amps or p.watts or any(
+                key in packages[p.id]['ratings'] for key in ('IC_A','IF_A','ID_A','PD_W_at_TA25','power_W','contact_DC_A')
+            ) for p in considered)
+            stats = measure(circuit, 'power', circuit.nodes()[0], {
+                'waveform': 'sine', 'amplitude': 0, 'offset': rest(drive),
+                'stop': 0.0001, 'maxstep': 0.00001
+            }, late)['components'] if need_current else {}
+            for part in considered:
+                if part.id.startswith('K'):
+                    continue  # Connector current is explicitly unmodelled below.
+                ratings = packages[part.id]['ratings']
+                require_peak = part.amps or any(k in ratings for k in ('IC_A', 'IF_A', 'ID_A', 'contact_DC_A'))
+                require_power = part.watts or any(k in ratings for k in ('PD_W_at_TA25', 'power_W'))
+                require_terminal = any(k in ratings for k in ('IC_A', 'IF_A', 'ID_A'))
+                if require_peak or require_power or require_terminal or part.id in stats:
+                    values = stats[part.id]
+                    required = [values['peak_A'], values['mean_W']]
+                    if require_terminal:
+                        required.append(values['terminal_peak_A']['a'])
+                    terminal_peaks = values.get('terminal_peak_A', {})
+                    if isinstance(terminal_peaks, dict) and 'a' in terminal_peaks:
+                        required.append(terminal_peaks['a'])
+                    if not all(math.isfinite(value) for value in required):
+                        raise ValueError(f'{part.id}: non-finite rating measurement')
+                    if values['peak_A'] < 0 or (isinstance(terminal_peaks, dict) and terminal_peaks.get('a', 0) < 0):
+                        raise ValueError(f'{part.id}: negative peak current')
+        except (ValueError, KeyError, IndexError, TypeError, OverflowError, StopIteration, OSError) as exc:
+            # A circuit with no rest point, an oscillator for one, cannot be screened at DC. The board
+            # is still drawn, and says that nothing was checked.
+            if late.is_set() and str(exc) == 'Simulation cancelled':
+                return {}, None, (), (TOO_SLOW,)
+            if str(exc).startswith('ngspice did not converge'):
+                return {}, None, (), (UNCHECKED,)
+            return {}, None, (f'Nominal rating screen unavailable: {exc}',), ()
 
     errors, warnings, results = [], [], {}
     # A current source or voltage gain can create hazardous voltages even

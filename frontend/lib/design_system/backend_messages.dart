@@ -1369,6 +1369,8 @@ const _fixed = <String, String>{
       'Il punto di lavoro non è stato trovato direttamente: l’analisi parte da un punto approssimato. Controlla la prima parte della traccia',
   'ngspice added 1 pF of stray capacitance to every node to follow the fast switching of this circuit':
       'Per seguire le commutazioni rapide di questo circuito ngspice ha aggiunto 1 pF di capacità parassita a ogni nodo',
+  'Ratings were not checked: the DC operating point of this circuit takes too long to find. Check the voltage and power of every part before assembly':
+      'Valori massimi non controllati: trovare il punto di lavoro di questo circuito richiede troppo tempo. Controlla tensione e potenza di ogni componente prima del montaggio',
   'Ratings were not checked: the simulator found no DC operating point. Check the voltage and power of every part before assembly':
       'I limiti dei componenti non sono stati controllati: il simulatore non trova un punto di riposo. Controlla tensione e potenza di ogni componente prima di montare',
   'Choose a component to vary': 'Scegli un componente da variare',
