@@ -1056,7 +1056,24 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get realConditionsHelp =>
-      'TRAN, AC, spettro e rumore mostrano anche ronzio, rete e difetti dei collegamenti, impostati in Ronzio e masse.';
+      'Ronzio, rete, collegamenti e rumore dei componenti, impostati in Ronzio e masse. TRAN, AC, spettro e rumore mostrano i disturbi; le altre analisi usano l’alimentazione reale. Ogni risultato dice che cosa è stato applicato.';
+
+  @override
+  String get conditionSupply => 'alimentazione di rete reale';
+
+  @override
+  String conditionsApplied(String list) {
+    return 'Condizioni reali applicate: $list.';
+  }
+
+  @override
+  String conditionsIgnored(String list) {
+    return 'Non applicate a questa analisi: $list.';
+  }
+
+  @override
+  String get conditionsNone =>
+      'Condizioni reali: nessuna agisce su questa analisi.';
 
   @override
   String get realIdeal => 'ideale';

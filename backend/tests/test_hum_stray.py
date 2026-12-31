@@ -186,11 +186,11 @@ def test_the_picture_compares_ideal_and_real():
     result = picture(DIVIDER, 'out', dict(
         GROUND, transformers=[SOURCE], pickups=[LOOP],
         trace=dict(source='V1', amplitude=.001, frequency=500, seconds=.04)))
-    t, ideal, real = np.array(result['rows']).T
-    assert result['series'] == ['ideal', 'real'] and t[0] == 0 and t[-1] == pytest.approx(.04)
+    t, ideal, real, noise = np.array(result['rows']).T
+    assert result['series'] == ['ideal', 'real', 'noise'] and t[0] == 0 and t[-1] == pytest.approx(.04)
     assert ideal.max() == pytest.approx(.00075, rel=.01)
     volts = 2*math.pi*50*abs(flux([Transformer(**SOURCE)], Pickup(**LOOP)))
-    assert abs(real-ideal).max() == pytest.approx(.75*volts*math.sqrt(2), rel=.01)
+    assert abs(real-noise-ideal).max() == pytest.approx(.75*volts*math.sqrt(2), rel=.01)
 
 
 # On a board
@@ -257,4 +257,4 @@ def test_a_client_asks_for_the_real_transient():
         while (seen := ask('job', job=job))['status'] == 'running':
             time.sleep(.05)
         assert seen['status'] == 'done', seen
-        assert seen['result']['series'] == ['ideal', 'real'] and len(seen['result']['rows'][0]) == 3
+        assert seen['result']['series'] == ['ideal', 'real', 'noise'] and len(seen['result']['rows'][0]) == 4

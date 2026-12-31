@@ -564,9 +564,39 @@ def picture(circuit, probe, options, cancel=None):
     count = min(4000, max(400, round(trace.seconds*max(400*network.setup.frequency, 40*trace.frequency))))
     t = np.linspace(start, start+trace.seconds, count)
     both = [np.interp(t, d[0], d[1]) for d in (ideal, real)]
+    noise, figures, missing = device_noise(circuit, probe, options, trace, t-start, cancel)
+    if noise is not None:
+        both = [both[0], both[1]+noise, noise]
     return dict(mode='family', analysis='tran', part='real', probe=probe, nodes=circuit.nodes(),
-                series=['ideal', 'real'], varied='conditions', sampling='interpolated',
-                rows=np.vstack([t-start, *both]).T.tolist(), warnings=network.unknown())
+                series=['ideal', 'real', 'noise'][:len(both)], varied='conditions', sampling='interpolated',
+                rows=np.vstack([t-start, *both]).T.tolist(), warnings=network.unknown()+missing, **figures)
+
+
+def device_noise(circuit, probe, options, trace, times, cancel):
+    """The noise of the parts at `times`: (samples, figures, warnings).
+
+    It is the small-signal noise at the rest point, as in the noise analysis: it does not
+    change with the size of the signal."""
+    import numpy as np
+    from .audio_parts import default_drive
+    from .measurements import integrated_noise
+    from .noise import AUDIO, RECORD_RATE, powered, record, silent, within
+    from .spice import simulate
+    # The noise analysis needs a voltage source to refer to; which one does not change the output.
+    sources = [p for p in circuit.parts if p.id[0] in 'VG']
+    if not sources:
+        return None, {}, ['Component noise needs a voltage source: it is not in this trace']
+    mains = options.get('mains') or {}
+    wanted = next((p for p in sources if p.id == trace.source), None) or default_drive(
+        [p for p in sources if p.id not in mains] or sources)
+    found = simulate(powered(circuit, options), 'noise', probe,
+                     dict(source=wanted.id, start=1, stop=RECORD_RATE/2, points_per_decade=50), cancel)
+    whole = record(found['rows'], trace.seconds)
+    noise = whole[np.round(times*RECORD_RATE).astype(int) % len(whole)]
+    band = integrated_noise(within(found['rows'], *AUDIO))['rms_V']
+    quiet = silent(circuit.parts)
+    warnings = ['Some models make no noise: '+', '.join(quiet)] if quiet else []
+    return noise, dict(noise_V=band, noise_from_hz=AUDIO[0], noise_to_hz=AUDIO[1]), warnings
 
 
 def analyze(circuit, probe, options, cancel=None):

@@ -202,7 +202,8 @@ def component(part):
             return ics.chips.netlist(part)
         return {'that2180': ics.that2180, 'lm3914': ics.lm3914}[name](part)
     if k == 'S':
-        return [f'R{i}contact{n} {a} {b} {r:.17g}'
+        # An open contact keeps a huge resistance for the solver only: it is a gap, which makes no noise.
+        return [f'R{i}contact{n} {a} {b} {r:.17g}'+(' noisy=0' if r >= OPEN_CONTACT_OHMS else '')
                 for n,a,b,r in switch_contacts(part) if a != b]
     if k == 'K':
         # No source, load or path is implicit in a panel connector.

@@ -1968,8 +1968,32 @@ abstract class AppLocalizations {
   /// No description provided for @realConditionsHelp.
   ///
   /// In en, this message translates to:
-  /// **'TRAN, AC, spectrum and noise also show hum, mains and wiring imperfections, set in Hum and grounding.'**
+  /// **'Hum, mains, wiring and the noise of the parts, set in Hum and grounding. TRAN, AC, spectrum and noise show the disturbances; the other analyses use the real supply. Each result says what was applied.'**
   String get realConditionsHelp;
+
+  /// No description provided for @conditionSupply.
+  ///
+  /// In en, this message translates to:
+  /// **'real mains supply'**
+  String get conditionSupply;
+
+  /// No description provided for @conditionsApplied.
+  ///
+  /// In en, this message translates to:
+  /// **'Real conditions applied: {list}.'**
+  String conditionsApplied(String list);
+
+  /// No description provided for @conditionsIgnored.
+  ///
+  /// In en, this message translates to:
+  /// **'Not applied to this analysis: {list}.'**
+  String conditionsIgnored(String list);
+
+  /// No description provided for @conditionsNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Real conditions: nothing acts on this analysis.'**
+  String get conditionsNone;
 
   /// No description provided for @realIdeal.
   ///

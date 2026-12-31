@@ -54,18 +54,37 @@ def drive_of(circuit, options):
 PEAK = 'Bias taken with each mains winding at its peak: the average supply is slightly lower'
 
 
+RECORD_RATE = 96000
+
+
+def record(rows, seconds):
+    """One random signal with the noise density ngspice computed, from 1 Hz to half the sample rate.
+
+    It repeats after `seconds` or more. The seed is fixed, so a result can be repeated."""
+    count = 1 << max(14, math.ceil(math.log2(max(1, seconds*RECORD_RATE))))
+    f = np.fft.rfftfreq(count, 1/RECORD_RATE)
+    density = np.interp(f, *np.asarray(rows).T[:2])
+    density[f < 1] = 0
+    phases = np.random.default_rng(1).uniform(0, 2*np.pi, len(f))
+    # Each line holds the power of its band: density squared times the spacing.
+    return np.fft.irfft(density*np.sqrt(RECORD_RATE/count/2)*np.exp(1j*phases)*count, count)
+
+
 def powered(circuit, settings):
     """The circuit with its mains windings held at their peak, where the supply capacitors charge.
 
     Small signals need a rest point, and at rest an alternating winding gives nothing. Voltage
     doublers, which need both half waves, stay below their real voltage."""
+    from .grid import Wave
     from .hum import assembly
-    windings = assembly({'mains': settings.get('mains') or {}}).mains
+    setup = assembly({k: settings[k] for k in ('mains', 'grid', 'without') if settings.get(k) is not None})
+    windings = setup.mains
+    level = Wave(setup.frequency, setup.grid, setup.without).level
     circuit = circuit.model_copy(deep=True)
     for p in circuit.parts:
         if p.id in windings:
             w = windings[p.id]
-            p.value = w.rms*math.sqrt(2)*math.cos(math.radians(w.phase))
+            p.value = level*w.rms*math.sqrt(2)*math.cos(math.radians(w.phase))
     return circuit
 
 
@@ -224,6 +243,6 @@ def noisy(lines):
         word = line.split(maxsplit=1)[0] if line.strip() else ''
         if word.lower() in ('.subckt', '.ends'):
             inside = word.lower() == '.subckt'
-        elif not inside and word[:1] in 'RDQJM' and word and (owner := re.search(r'[A-Z][1-9][0-9]*', word)):
+        elif not inside and 'noisy=0' not in line and word[:1] in 'RDQJM' and word and (owner := re.search(r'[A-Z][1-9][0-9]*', word)):
             found.setdefault(owner[0], []).append('onoise_'+word.lower())
     return found

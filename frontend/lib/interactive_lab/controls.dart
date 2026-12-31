@@ -169,6 +169,9 @@ Map<String, num> metricsOf(Json? d) {
       'dc',
     ])
       if (d[key] is num) _figureNames[key]!: d[key],
+    // The trace in time with real conditions says how large its noise is.
+    if (d['noise_V'] case final num v when d['noise_report'] == null)
+      'Noise in the audio band V rms': v,
     for (final group in ['metrics', 'source_A'])
       if (d[group] is Map)
         for (final e in (d[group] as Map).entries)

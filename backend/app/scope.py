@@ -13,7 +13,8 @@ import numpy as np
 
 from .audio_parts import stimulus
 from .engine import deck, run_deck
-from .noise import AUDIO, check_mains, disturbances, drive_of, powered, tone, within, silent
+from .noise import (AUDIO, RECORD_RATE, check_mains, disturbances, drive_of, powered, record, silent, tone,
+                    within)
 
 WAVES = ('sine', 'square', 'triangle', 'note', 'two_tones')
 # Relative strength of the first harmonics of the note, falling like those of a plucked string.
@@ -22,7 +23,6 @@ POINTS = 512         # samples kept for one period
 PATIENCE = (6, 30, 120, 480)
 SETTLED = 5e-4      # change that ends the wait, relative to the strongest line
 UNSETTLED = 5e-3    # change worth a warning after the longest wait
-RATE = 96000
 
 
 def generator(options, amplitude, frequency):
@@ -105,18 +105,12 @@ def steady(circuit, probe, options, cancel=None):
 
 def floor(circuit, probe, options, cancel=None):
     """What lies below the signal: a repeating record of noise and one mains period of hum."""
-    sweep = {'start': 1, 'stop': RATE/2, 'points_per_decade': 50}
+    sweep = {'start': 1, 'stop': RECORD_RATE/2, 'points_per_decade': 50}
     check_mains(drive_of(circuit, options), options.get('hum'))
     noise, hum = disturbances(circuit, probe, {**sweep, **{k: options[k] for k in ('hum', 'source') if k in options}}, cancel)
-    count = 16384
-    f = np.fft.rfftfreq(count, 1/RATE)
-    density = np.interp(f, *np.asarray(noise['rows']).T[:2])
-    density[f < 1] = 0
-    phases = np.random.default_rng(1).uniform(0, 2*np.pi, len(f))
-    # Each line holds the power of its band: density squared times the spacing.
-    record = np.fft.irfft(density*np.sqrt(RATE/count/2)*np.exp(1j*phases)*count, count)
+    rows_of_record = record(noise['rows'], 16384/RECORD_RATE)
     band = within(noise['rows'], *AUDIO)
-    result = dict(mode='scope_floor', probe=probe, rate=RATE, noise=record.tolist(), rows=noise['rows'],
+    result = dict(mode='scope_floor', probe=probe, rate=RECORD_RATE, noise=rows_of_record.tolist(), rows=noise['rows'],
                   noise_V=float(math.sqrt(np.trapezoid(band[:, 1]**2, band[:, 0]))),
                   silent=silent(circuit.parts), hum=[], hum_lines=[], warnings=[])
     if hum:
