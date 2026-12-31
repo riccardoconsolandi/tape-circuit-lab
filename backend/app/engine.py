@@ -241,12 +241,14 @@ def run_deck(source, cancel=None, seconds=15, row_limit=250000):
 # Solver aids tried, in this order, when ngspice cannot solve the DC operating point directly.
 # The first only loosens the convergence test (0.5 %, 10 uV, 100 pA): large circuits with many
 # behavioural chips often need nothing else. The others add 0.1 nS across the junctions and,
-# last, 1 TOhm from every node to ground.
+# last, 1 TOhm from every node to ground. The last one adds 1 pF of stray capacitance to every
+# node, which lets comparators, timers and logic switch in a finite time.
 SOLVER_AIDS = ('reltol=0.005 abstol=1e-10 vntol=1e-5', 'gmin=1e-10', 'rshunt=1e12',
-               'gmin=1e-9 rshunt=1e11')
+               'gmin=1e-9 rshunt=1e11', 'cshunt=1e-12')
 
 
 LOOSE = 'ngspice needed a looser convergence test (0.5 %) to solve this circuit'
+STRAY = 'ngspice added 1 pF of stray capacitance to every node to follow the fast switching of this circuit'
 APPROXIMATE = ('The DC operating point was not found directly: the run starts from an approximate one. '
                'Check the first part of the trace')
 
@@ -254,6 +256,7 @@ APPROXIMATE = ('The DC operating point was not found directly: the run starts fr
 def cautions(log):
     """What the person must know about how a result was solved."""
     found = [LOOSE] if f'TAPE aid: {SOLVER_AIDS[0]}' in log else []
+    found += [STRAY] if f'TAPE aid: {SOLVER_AIDS[-1]}' in log else []
     return found + ([APPROXIMATE] if 'transient op' in log.lower() else [])
 
 
@@ -297,7 +300,8 @@ def _run_deck(source, cancel, seconds, row_limit):
     if failure is not None:
         raise failure
     raise ValueError('ngspice did not converge on a DC operating point, so no result is shown. '
-                     'Check ideal parts, feedback loops and floating nodes.')
+                     'Check ideal parts, feedback loops and floating nodes. An oscillator, for '
+                     'example a 555 astable, has no rest point: use a transient analysis.')
 
 
 # Words of the ngspice control language: a net with one of these names is only readable in quotes.
@@ -320,6 +324,12 @@ def readable(source):
     lines = [line if line.startswith('noise ') else _VOLTAGE.sub(quoted, line)
              for line in control.split('\n')]
     return head + mark + '\n'.join(lines)
+
+
+def trouble(log):
+    """The net ngspice stopped at, in one line instead of its whole output."""
+    found = re.findall(r'(?:check node|trouble with node)\s+"?([a-z0-9_#.]+)', log, re.I)
+    return f' Trouble at node {found[-1]}.' if found else ''
 
 
 def _solve(source, cancel, seconds, row_limit):
@@ -355,7 +365,7 @@ def _solve(source, cancel, seconds, row_limit):
                                        'unknown parameter','unrecognized parameter','no convergence')):
             if any(x in log.lower() for x in ('timestep too small', 'no convergence', 'singular matrix')):
                 raise ValueError('ngspice did not converge. Try a smaller maximum step, check ideal parts '
-                                 'and floating nodes. '+log[-1200:])
+                                 'and floating nodes.'+trouble(log))
             raise ValueError(log[-1500:] or 'ngspice failed')
         rows = []
         with (path/'data').open() as stream:

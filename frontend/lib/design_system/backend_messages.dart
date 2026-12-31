@@ -423,14 +423,14 @@ final _patterns = <(RegExp, String Function(List<String>))>[
       dotAll: true,
     ),
     (g) =>
-        'ngspice non converge. Prova un passo massimo più piccolo e controlla componenti ideali e nodi isolati. ${g[0]}',
+        'ngspice non converge. Prova un passo massimo più piccolo e controlla componenti ideali e nodi isolati. ${g[0].replaceFirst('Trouble at node', 'Problema al nodo')}',
   ),
   (
     RegExp(
-      r'^ngspice did not converge on a DC operating point, so no result is shown\. Check ideal parts, feedback loops and floating nodes\.$',
+      r'^ngspice did not converge on a DC operating point, so no result is shown\. Check ideal parts, feedback loops and floating nodes\.( An oscillator.*)?$',
     ),
     (g) =>
-        'ngspice non trova il punto di riposo in continua, quindi non viene mostrato alcun risultato. Controlla componenti ideali, anelli di reazione e nodi isolati.',
+        'ngspice non trova il punto di riposo in continua, quindi non viene mostrato alcun risultato. Controlla componenti ideali, anelli di reazione e nodi isolati.${g[0].isEmpty ? '' : ' Un oscillatore, per esempio un 555 astabile, non ha un punto di riposo: usa l’analisi nel tempo.'}',
   ),
   (
     RegExp(r'^Nothing to (\S+)$', dotAll: true),
@@ -1362,6 +1362,10 @@ const _fixed = <String, String>{
       'Per risolvere questo circuito ngspice ha dovuto usare un criterio di convergenza più largo (0,5 %)',
   'The DC operating point was not found directly: the run starts from an approximate one. Check the first part of the trace':
       'Il punto di lavoro non è stato trovato direttamente: l’analisi parte da un punto approssimato. Controlla la prima parte della traccia',
+  'ngspice added 1 pF of stray capacitance to every node to follow the fast switching of this circuit':
+      'Per seguire le commutazioni rapide di questo circuito ngspice ha aggiunto 1 pF di capacità parassita a ogni nodo',
+  'Ratings were not checked: the simulator found no DC operating point. Check the voltage and power of every part before assembly':
+      'I limiti dei componenti non sono stati controllati: il simulatore non trova un punto di riposo. Controlla tensione e potenza di ogni componente prima di montare',
   'Choose a component to vary': 'Scegli un componente da variare',
   'Invalid probe': 'Nodo di misura non valido',
   'harmonics go from 2 to 20': 'Le armoniche vanno da 2 a 20',

@@ -6,6 +6,10 @@ from ..ics import layout
 from .packages import CATALOG
 
 
+UNCHECKED = ('Ratings were not checked: the simulator found no DC operating point. '
+             'Check the voltage and power of every part before assembly')
+
+
 @lru_cache(maxsize=32)
 def _screen(part_json, packages):
     from ..audio_parts import default_drive, rest
@@ -58,6 +62,10 @@ def _screen(part_json, packages):
                 if values['peak_A'] < 0 or (isinstance(terminal_peaks, dict) and terminal_peaks.get('a', 0) < 0):
                     raise ValueError(f'{part.id}: negative peak current')
     except (ValueError, KeyError, IndexError, TypeError, OverflowError, StopIteration, OSError) as exc:
+        # A circuit with no rest point, an oscillator for one, cannot be screened at DC. The board
+        # is still drawn, and says that nothing was checked.
+        if str(exc).startswith('ngspice did not converge'):
+            return {}, None, (), (UNCHECKED,)
         return {}, None, (f'Nominal rating screen unavailable: {exc}',), ()
 
     errors, warnings, results = [], [], {}
