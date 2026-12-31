@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tape_circuit_lab/design_system/beginner_panel.dart';
+import 'package:tape_circuit_lab/design_system/side_panel.dart';
 import 'package:tape_circuit_lab/main.dart';
 
 void main() {
@@ -58,7 +59,7 @@ void main() {
     );
     await t.pumpAndSettle();
     expect(find.byType(BeginnerPanel), findsNothing);
-    expect(find.text('Options'), findsOneWidget);
+    expect(find.byType(AnalysisGrid), findsOneWidget);
     final before = writes.length;
 
     Future<void> choose(String label) async {
@@ -70,12 +71,12 @@ void main() {
 
     await choose('Beginner');
     expect(find.byType(BeginnerPanel), findsOneWidget);
-    expect(find.text('Options'), findsNothing);
+    expect(find.byType(AnalysisGrid), findsNothing);
     expect(find.text('REV 3'), findsNothing);
     expect(find.text('Revision 3'), findsOneWidget);
     await choose('Expert');
     expect(find.byType(BeginnerPanel), findsNothing);
-    expect(find.text('Options'), findsOneWidget);
+    expect(find.byType(AnalysisGrid), findsOneWidget);
     expect(writes.length, before, reason: 'switching must not edit anything');
   });
 }

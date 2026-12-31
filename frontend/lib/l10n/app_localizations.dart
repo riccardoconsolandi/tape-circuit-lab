@@ -5850,12 +5850,6 @@ abstract class AppLocalizations {
   /// **'Measured node'**
   String get sideProbe;
 
-  /// No description provided for @sideAnalysis.
-  ///
-  /// In en, this message translates to:
-  /// **'Other analysis'**
-  String get sideAnalysis;
-
   /// No description provided for @optWarmup.
   ///
   /// In en, this message translates to:
@@ -6753,7 +6747,7 @@ abstract class AppLocalizations {
   /// No description provided for @tutOpText.
   ///
   /// In en, this message translates to:
-  /// **'Press OP. It computes the resting DC voltages: here the output equals the source, because no DC flows through the capacitor.'**
+  /// **'Press OP, then Run. It computes the resting DC voltages: here the output equals the source, because no DC flows through the capacitor.'**
   String get tutOpText;
 
   /// No description provided for @tutAcTitle.
@@ -6765,7 +6759,7 @@ abstract class AppLocalizations {
   /// No description provided for @tutAcText.
   ///
   /// In en, this message translates to:
-  /// **'Press AC. The program tries the circuit at every frequency.'**
+  /// **'Press AC, then Run. The program tries the circuit at every frequency.'**
   String get tutAcText;
 
   /// No description provided for @tutReadPlotTitle.
@@ -6813,7 +6807,7 @@ abstract class AppLocalizations {
   /// No description provided for @tutCompareAcText.
   ///
   /// In en, this message translates to:
-  /// **'Press AC once more: the new curve is drawn over the earlier one.'**
+  /// **'Press AC once more, then Run: the new curve is drawn over the earlier one.'**
   String get tutCompareAcText;
 
   /// No description provided for @tutTranTitle.
@@ -6825,7 +6819,7 @@ abstract class AppLocalizations {
   /// No description provided for @tutTranText.
   ///
   /// In en, this message translates to:
-  /// **'Press TRAN: it shows the voltages instant by instant, like an oscilloscope. Here you see the capacitor charge as the source switches on. Under “Other analysis” are noise, temperature, Monte Carlo, impedance and more: pick one and press Run.'**
+  /// **'Press TRAN, then Run: it shows the voltages instant by instant, like an oscilloscope. Here you see the capacitor charge as the source switches on. The other squares are the other analyses: hold the pointer over one to read what it does.'**
   String get tutTranText;
 
   /// No description provided for @tutUndoTitle.
@@ -7722,12 +7716,6 @@ abstract class AppLocalizations {
   /// **'Spectrum'**
   String get anSpectrum;
 
-  /// No description provided for @tileSpectrum.
-  ///
-  /// In en, this message translates to:
-  /// **'Spectrum'**
-  String get tileSpectrum;
-
   /// No description provided for @guideSpectrum.
   ///
   /// In en, this message translates to:
@@ -7962,35 +7950,11 @@ abstract class AppLocalizations {
   /// **'A short introduction: for a real part the datasheet decides.'**
   String get infoLimits;
 
-  /// No description provided for @tileOp.
-  ///
-  /// In en, this message translates to:
-  /// **'At rest'**
-  String get tileOp;
-
-  /// No description provided for @tileAc.
-  ///
-  /// In en, this message translates to:
-  /// **'Frequency'**
-  String get tileAc;
-
-  /// No description provided for @tileTran.
-  ///
-  /// In en, this message translates to:
-  /// **'Time'**
-  String get tileTran;
-
   /// No description provided for @sideExplore.
   ///
   /// In en, this message translates to:
   /// **'Explore'**
   String get sideExplore;
-
-  /// No description provided for @sideMain.
-  ///
-  /// In en, this message translates to:
-  /// **'Main analyses'**
-  String get sideMain;
 
   /// No description provided for @sideComponent.
   ///
@@ -8405,6 +8369,138 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Close anyway'**
   String get quitAnyway;
+
+  /// No description provided for @tipOp.
+  ///
+  /// In en, this message translates to:
+  /// **'DC voltages and currents at rest, with no signal.'**
+  String get tipOp;
+
+  /// No description provided for @tipAc.
+  ///
+  /// In en, this message translates to:
+  /// **'Gain and phase against frequency, for small signals.'**
+  String get tipAc;
+
+  /// No description provided for @tipTran.
+  ///
+  /// In en, this message translates to:
+  /// **'The voltage instant by instant, like an oscilloscope.'**
+  String get tipTran;
+
+  /// No description provided for @tipSpectrum.
+  ///
+  /// In en, this message translates to:
+  /// **'The signal, its harmonics and the noise by frequency.'**
+  String get tipSpectrum;
+
+  /// No description provided for @tipOpDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'The point at rest with current, power and region of each part.'**
+  String get tipOpDetails;
+
+  /// No description provided for @tipCompression.
+  ///
+  /// In en, this message translates to:
+  /// **'Output level against input level: threshold and ratio of a compressor.'**
+  String get tipCompression;
+
+  /// No description provided for @tipDc.
+  ///
+  /// In en, this message translates to:
+  /// **'The output while a source is swept in DC.'**
+  String get tipDc;
+
+  /// No description provided for @tipNoise.
+  ///
+  /// In en, this message translates to:
+  /// **'The noise of the components at the output, by frequency.'**
+  String get tipNoise;
+
+  /// No description provided for @tipParameter.
+  ///
+  /// In en, this message translates to:
+  /// **'How a result changes as the value of one part changes.'**
+  String get tipParameter;
+
+  /// No description provided for @tipTemperature.
+  ///
+  /// In en, this message translates to:
+  /// **'How the output changes with temperature.'**
+  String get tipTemperature;
+
+  /// No description provided for @tipMonte.
+  ///
+  /// In en, this message translates to:
+  /// **'Monte Carlo: the effect of the tolerances of the parts.'**
+  String get tipMonte;
+
+  /// No description provided for @tipImpedance.
+  ///
+  /// In en, this message translates to:
+  /// **'The impedance the source sees, by frequency.'**
+  String get tipImpedance;
+
+  /// No description provided for @tipCurrent.
+  ///
+  /// In en, this message translates to:
+  /// **'The current of the source instant by instant.'**
+  String get tipCurrent;
+
+  /// No description provided for @tipDelay.
+  ///
+  /// In en, this message translates to:
+  /// **'Group delay: how long each frequency takes to get through.'**
+  String get tipDelay;
+
+  /// No description provided for @tipSensitivity.
+  ///
+  /// In en, this message translates to:
+  /// **'Which parts matter most for the result.'**
+  String get tipSensitivity;
+
+  /// No description provided for @tipZout.
+  ///
+  /// In en, this message translates to:
+  /// **'The output impedance, by frequency.'**
+  String get tipZout;
+
+  /// No description provided for @tipFamily.
+  ///
+  /// In en, this message translates to:
+  /// **'Several curves together, one for each value of a part.'**
+  String get tipFamily;
+
+  /// No description provided for @tipCurves.
+  ///
+  /// In en, this message translates to:
+  /// **'The characteristic curves of a diode, transistor or valve.'**
+  String get tipCurves;
+
+  /// No description provided for @optMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a value'**
+  String get optMissing;
+
+  /// No description provided for @optAmplitudeNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'The source is at 0 V: enter the signal amplitude, for example 1'**
+  String get optAmplitudeNeeded;
+
+  /// No description provided for @optAmplitudeProposed.
+  ///
+  /// In en, this message translates to:
+  /// **'The source is at 0 V, so a 1 V test signal is proposed. Change it if needed.'**
+  String get optAmplitudeProposed;
+
+  /// No description provided for @optHelpRun.
+  ///
+  /// In en, this message translates to:
+  /// **'What you change here is saved with the project.'**
+  String get optHelpRun;
 }
 
 class _AppLocalizationsDelegate

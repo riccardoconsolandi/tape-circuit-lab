@@ -795,7 +795,9 @@ class _Desk extends ConsumerState<Desk> {
   bool libraryVisible = true, inspectorVisible = true;
   double inspectorWidth = 296, plotHeight = 224;
   double viewerShare = defaultLayout.viewerShare;
-  String mode = 'dc';
+
+  /// The tab Signal Lab starts on.
+  final String mode = 'dc';
   int? dragging;
 
   /// Where the wire being drawn starts, and the drawn wire that is selected.
@@ -2357,7 +2359,7 @@ class _Desk extends ConsumerState<Desk> {
   }
 
   /// The transient with everything the hum window describes, next to the ideal one.
-  Future<void> analyzeReal() async {
+  Future<void> analyzeReal([Json? given]) async {
     if (options['hum'] == null) {
       // It describes the mains and the wiring, which the schematic does not know.
       await openHum();
@@ -2365,8 +2367,8 @@ class _Desk extends ConsumerState<Desk> {
     }
     final l = AppLocalizations.of(context);
     final hum = Json.from(options['hum']!)..remove('signal');
-    final tran = options['tran'] ?? const <String, dynamic>{};
-    final source = options['hum_window']?['source'];
+    final tran = given ?? options['tran'] ?? const <String, dynamic>{};
+    final source = given?['source'] ?? options['hum_window']?['source'];
     final amplitude =
         tran['amplitude'] ?? options['hum_window']?['amplitude'] ?? 0;
     await run('simulate', {
@@ -2398,15 +2400,9 @@ class _Desk extends ConsumerState<Desk> {
           'series': [l.realIdeal, l.realReal],
         };
 
-  /// Signal, harmonics and noise; with real conditions also the hum, which on
-  /// the frequency response is drawn below the curve.
-  Future<void> analyzeDisturbed(String kind) async {
-    if (realConditions && options['hum'] == null) {
-      await openHum();
-      if (!mounted || options['hum'] == null) return;
-    }
-    // The signal of the last place that describes one; another source drops
-    // the size meant for the previous one.
+  /// The signal of the last place that describes one; another source drops
+  /// the size meant for the previous one.
+  Json disturbedSignal(String kind) {
     var signal = <String, dynamic>{};
     for (final layer in [
       if (realConditions) options['hum_window'],
@@ -2422,24 +2418,44 @@ class _Desk extends ConsumerState<Desk> {
         if (layer[k] case final num v when v > 0) signal[k] = v;
       }
     }
-    signal = {...?options[kind], ...signal};
+    return {...?options[kind], ...signal};
+  }
+
+  /// The source that carries the signal when [chosen] leaves it automatic.
+  String? signalSource(Object? chosen) =>
+      chosen as String? ??
+      parts
+              .where((p) => RegExp('^[VIG]').hasMatch('${p['id']}'))
+              .fold<Map?>(
+                null,
+                (a, p) =>
+                    a == null ||
+                        '${p['id']}'[0] == 'G' && '${a['id']}'[0] != 'G'
+                    ? p
+                    : a,
+              )?['id']
+          as String?;
+
+  /// Whether [source] has no level of its own, so an amplitude must be given.
+  bool silent(String? source) {
+    if (source == null) return false;
+    final size = parts.where((p) => p['id'] == source).firstOrNull?['value'];
+    return size is! num || size == 0;
+  }
+
+  /// Signal, harmonics and noise; with real conditions also the hum, which on
+  /// the frequency response is drawn below the curve.
+  Future<void> analyzeDisturbed(String kind, [Json? given]) async {
+    if (realConditions && options['hum'] == null) {
+      await openHum();
+      if (!mounted || options['hum'] == null) return;
+    }
+    final signal = given ?? disturbedSignal(kind);
     // Without a size there is no signal to compare the disturbances with.
-    final source =
-        signal['source'] ??
-        parts
-            .where((p) => RegExp('^[VIG]').hasMatch('${p['id']}'))
-            .fold<Map?>(
-              null,
-              (a, p) =>
-                  a == null || '${p['id']}'[0] == 'G' && '${a['id']}'[0] != 'G'
-                  ? p
-                  : a,
-            )?['id'];
-    final size =
-        signal['amplitude'] ??
-        parts.where((p) => p['id'] == source).firstOrNull?['value'];
-    if (kind != 'noise' && source != null && (size is! num || size == 0)) {
-      return configure('spectrum');
+    if (kind != 'noise' &&
+        signal['amplitude'] == null &&
+        silent(signalSource(signal['source']))) {
+      return openAnalysis('spectrum');
     }
     await run('simulate', {
       'mode': kind,
@@ -2452,6 +2468,59 @@ class _Desk extends ConsumerState<Desk> {
             ..remove('trace'),
       },
     });
+  }
+
+  /// The window of one analysis: its options, and Run for that analysis only.
+  Future<void> openAnalysis(String kind) async {
+    if (kind == 'dynamic_transfer') return runDynamicTransfer();
+    if (busy || probe.isEmpty) return;
+    final l = AppLocalizations.of(context);
+    final mode = kind == 'op_details' ? 'op' : kind;
+    final disturbed =
+        kind == 'spectrum' ||
+        realConditions && const {'ac', 'noise'}.contains(kind);
+    final saved = Json.from(options[mode] ?? const <String, dynamic>{});
+    final initial = disturbed ? disturbedSignal(kind) : Json.from(saved);
+    // A signal is needed and nothing gives its size: propose one, and say so.
+    final proposed =
+        kind == 'spectrum' &&
+        initial['amplitude'] == null &&
+        silent(signalSource(initial['source']));
+    if (proposed) initial['amplitude'] = 1;
+    final revision = rev;
+    var edited = proposed;
+    final configured = await showDialog<Json>(
+      context: context,
+      builder: (_) => AnalysisOptionsDialog(
+        title: l.askOptions(analysisName(l, kind)),
+        mode: mode,
+        initial: initial,
+        parts: parts,
+        selected: selected,
+        runs: true,
+        onEdited: () => edited = true,
+        notes: {if (proposed) 'amplitude': l.optAmplitudeProposed},
+        needs: (key, now) =>
+            kind == 'spectrum' &&
+                key == 'amplitude' &&
+                silent(signalSource(now['source']))
+            ? l.optAmplitudeNeeded
+            : null,
+      ),
+    );
+    if (!mounted || configured == null || rev != revision) return;
+    // Only what the person changed is written into the project.
+    if (edited && jsonEncode(configured) != jsonEncode(saved)) {
+      await run('replace', {
+        'circuit': {
+          ...circuit,
+          'analysis_settings': {...options, mode: configured},
+        },
+      });
+      // A refused change leaves the revision as it was: the error says why.
+      if (!mounted || rev == revision) return;
+    }
+    await analyze(kind, configured);
   }
 
   Future<void> runDynamicTransfer() async {
@@ -2475,16 +2544,19 @@ class _Desk extends ConsumerState<Desk> {
     });
   }
 
-  Future<void> analyze(String kind) async {
+  /// [given] are the options just chosen in the window of the analysis.
+  Future<void> analyze(String kind, [Json? given]) async {
     if (kind == 'dynamic_transfer') return runDynamicTransfer();
     if (probe.isEmpty) return;
-    if (kind == 'tran' && realConditions) return analyzeReal();
+    if (kind == 'tran' && realConditions) return analyzeReal(given);
     if (kind == 'spectrum' ||
         realConditions && const {'ac', 'noise'}.contains(kind)) {
-      return analyzeDisturbed(kind);
+      return analyzeDisturbed(kind, given);
     }
     final actualKind = kind == 'op_details' ? 'op' : kind;
-    if (const {'family', 'curves'}.contains(kind) && options[kind] == null) {
+    if (given == null &&
+        const {'family', 'curves'}.contains(kind) &&
+        options[kind] == null) {
       // These need a component before they can run.
       await configure(kind);
       if (!mounted || options[kind] == null) return;
@@ -2493,7 +2565,10 @@ class _Desk extends ConsumerState<Desk> {
     final detailed =
         kind == 'op_details' ||
         kind == 'op' && parts.any((p) => '${p['id']}'.startsWith('Q'));
-    final params = {...?options[actualKind], if (detailed) 'details': true};
+    final params = {
+      ...?(given ?? options[actualKind]),
+      if (detailed) 'details': true,
+    };
     await run('simulate', {
       'mode': actualKind,
       'probe': probe,
@@ -2501,11 +2576,8 @@ class _Desk extends ConsumerState<Desk> {
     });
   }
 
-  Future<void> configure([String? analysis]) async {
-    if ((analysis ?? this.mode) == 'dynamic_transfer') {
-      return runDynamicTransfer();
-    }
-    final mode = analysis ?? (this.mode == 'op_details' ? 'op' : this.mode);
+  /// Saves the options of an analysis without running it.
+  Future<void> configure(String mode) async {
     try {
       final configured = await showDialog<Json>(
         context: context,
@@ -3963,71 +4035,26 @@ class _Desk extends ConsumerState<Desk> {
                   ),
                 ),
                 if (!beginner) ...[
-                  SideGroup(
-                    caption: l.sideMain,
-                    child: Row(
-                      children: [
-                        for (final (i, (m, what)) in [
-                          ('op', l.tileOp),
-                          ('ac', l.tileAc),
-                          ('tran', l.tileTran),
-                          ('spectrum', l.tileSpectrum),
-                        ].indexed) ...[
-                          if (i > 0) const SizedBox(width: 6),
-                          Expanded(
-                            key: ValueKey('tut-run-$m'),
-                            child: Tooltip(
-                              message: uiGuide(l, m.toUpperCase())!,
-                              child: AnalysisTile(
-                                name: m == 'spectrum' ? 'FFT' : m.toUpperCase(),
-                                description: what,
-                                onPressed: busy || rev < 0 || probe.isEmpty
-                                    ? null
-                                    : () => analyze(m),
-                              ),
+                  const SizedBox(height: TapeSpace.lg),
+                  AnalysisGrid(
+                    tiles: [
+                      for (final (id, name) in analysisTiles)
+                        KeyedSubtree(
+                          key: ValueKey('tut-run-$id'),
+                          child: Tooltip(
+                            message: analysisTip(l, id),
+                            child: AnalysisTile(
+                              key: ValueKey('analysis-$id'),
+                              name: name,
+                              onPressed:
+                                  busy ||
+                                      rev < 0 ||
+                                      probe.isEmpty && id != 'dynamic_transfer'
+                                  ? null
+                                  : () => openAnalysis(id),
                             ),
                           ),
-                        ],
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: TapeSpace.lg),
-                  TapeSelect<String>(
-                    label: l.sideAnalysis,
-                    value: mode,
-                    items: [
-                      for (final m in const [
-                        'op_details',
-                        'dynamic_transfer',
-                        'dc',
-                        'noise',
-                        'parameter',
-                        'temperature',
-                        'monte',
-                        'impedance',
-                        'current',
-                        'group_delay',
-                        'sensitivity',
-                        'zout',
-                        'family',
-                        'curves',
-                      ])
-                        (m, analysisName(l, m)),
-                    ],
-                    onChanged: (n) => setState(() => mode = n!),
-                  ),
-                  const SizedBox(height: TapeSpace.sm),
-                  SideActions(
-                    children: [
-                      button('Options', configure, icon: Icons.tune),
-                      button(
-                        'Run',
-                        probe.isEmpty && mode != 'dynamic_transfer'
-                            ? null
-                            : () => analyze(mode),
-                        icon: Icons.play_arrow,
-                        strong: true,
-                      ),
+                        ),
                     ],
                   ),
                 ],

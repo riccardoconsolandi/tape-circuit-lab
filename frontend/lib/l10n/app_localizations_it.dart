@@ -3264,9 +3264,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get sideProbe => 'Nodo misurato';
 
   @override
-  String get sideAnalysis => 'Altra analisi';
-
-  @override
   String get optWarmup => 'Cicli di assestamento';
 
   @override
@@ -3774,14 +3771,14 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get tutOpText =>
-      'Premi OP. Calcola le tensioni a riposo, in continua: qui l’uscita vale quanto il generatore, perché il condensatore non lascia passare corrente continua.';
+      'Premi OP e poi Esegui. Calcola le tensioni a riposo, in continua: qui l’uscita vale quanto il generatore, perché il condensatore non lascia passare corrente continua.';
 
   @override
   String get tutAcTitle => '9. Risposta in frequenza';
 
   @override
   String get tutAcText =>
-      'Premi AC. Il programma prova il circuito a tutte le frequenze.';
+      'Premi AC e poi Esegui. Il programma prova il circuito a tutte le frequenze.';
 
   @override
   String get tutReadPlotTitle => 'Leggere il grafico';
@@ -3809,14 +3806,14 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get tutCompareAcText =>
-      'Premi AC un’altra volta: vedi insieme la curva nuova e quella di prima.';
+      'Premi AC un’altra volta e poi Esegui: vedi insieme la curva nuova e quella di prima.';
 
   @override
   String get tutTranTitle => '11. Il segnale nel tempo';
 
   @override
   String get tutTranText =>
-      'Premi TRAN: mostra le tensioni istante per istante, come un oscilloscopio. Qui vedi il condensatore che si carica quando il generatore si accende. Sotto «Altra analisi» trovi anche rumore, temperatura, Monte Carlo, impedenza e altre: scegli e premi Esegui.';
+      'Premi TRAN e poi Esegui: mostra le tensioni istante per istante, come un oscilloscopio. Qui vedi il condensatore che si carica quando il generatore si accende. Gli altri riquadri sono le altre analisi: passaci sopra col puntatore per leggere cosa fanno.';
 
   @override
   String get tutUndoTitle => '12. Annullare';
@@ -4345,9 +4342,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get anSpectrum => 'Spettro';
 
   @override
-  String get tileSpectrum => 'Spettro';
-
-  @override
   String get guideSpectrum =>
       'Spettro: il segnale con le sue armoniche e, sotto, il rumore dei componenti. Con Condizioni reali attive, anche il ronzio della rete e dei collegamenti.';
 
@@ -4477,19 +4471,7 @@ class AppLocalizationsIt extends AppLocalizations {
       'Una breve introduzione: per un pezzo reale vale il datasheet.';
 
   @override
-  String get tileOp => 'A riposo';
-
-  @override
-  String get tileAc => 'Frequenza';
-
-  @override
-  String get tileTran => 'Tempo';
-
-  @override
   String get sideExplore => 'Esplora';
-
-  @override
-  String get sideMain => 'Analisi principali';
 
   @override
   String get sideComponent => 'Componente';
@@ -4714,4 +4696,84 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get quitAnyway => 'Chiudi comunque';
+
+  @override
+  String get tipOp => 'Tensioni e correnti continue a riposo, senza segnale.';
+
+  @override
+  String get tipAc =>
+      'Guadagno e fase al variare della frequenza, per piccoli segnali.';
+
+  @override
+  String get tipTran =>
+      'La tensione istante per istante, come un oscilloscopio.';
+
+  @override
+  String get tipSpectrum =>
+      'Il segnale, le sue armoniche e il rumore, frequenza per frequenza.';
+
+  @override
+  String get tipOpDetails =>
+      'Il punto a riposo con corrente, potenza e zona di lavoro di ogni componente.';
+
+  @override
+  String get tipCompression =>
+      'Livello d’uscita contro livello d’ingresso: soglia e rapporto di un compressore.';
+
+  @override
+  String get tipDc => 'L’uscita mentre un generatore varia in continua.';
+
+  @override
+  String get tipNoise =>
+      'Il rumore dei componenti all’uscita, frequenza per frequenza.';
+
+  @override
+  String get tipParameter =>
+      'Come cambia un risultato variando il valore di un componente.';
+
+  @override
+  String get tipTemperature => 'Come cambia l’uscita con la temperatura.';
+
+  @override
+  String get tipMonte =>
+      'Monte Carlo: l’effetto delle tolleranze dei componenti.';
+
+  @override
+  String get tipImpedance =>
+      'L’impedenza che vede il generatore, frequenza per frequenza.';
+
+  @override
+  String get tipCurrent => 'La corrente del generatore istante per istante.';
+
+  @override
+  String get tipDelay =>
+      'Ritardo di gruppo: quanto impiega ogni frequenza ad attraversare il circuito.';
+
+  @override
+  String get tipSensitivity => 'Quali componenti pesano di più sul risultato.';
+
+  @override
+  String get tipZout => 'L’impedenza di uscita, frequenza per frequenza.';
+
+  @override
+  String get tipFamily =>
+      'Più curve insieme, una per ogni valore di un componente.';
+
+  @override
+  String get tipCurves =>
+      'Le curve caratteristiche di un diodo, transistor o valvola.';
+
+  @override
+  String get optMissing => 'Inserisci un valore';
+
+  @override
+  String get optAmplitudeNeeded =>
+      'Il generatore è a 0 V: scrivi l’ampiezza del segnale, per esempio 1';
+
+  @override
+  String get optAmplitudeProposed =>
+      'Il generatore è a 0 V: ti propongo un segnale di prova di 1 V. Cambialo se serve.';
+
+  @override
+  String get optHelpRun => 'Quello che cambi qui viene salvato nel progetto.';
 }

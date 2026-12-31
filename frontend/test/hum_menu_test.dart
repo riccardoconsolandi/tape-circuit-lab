@@ -155,6 +155,8 @@ void main() {
     await t.tap(real);
     await t.pumpAndSettle();
     await t.tap(find.text('TRAN'));
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const ValueKey('analysis-run')));
     for (var i = 0; i < 12; i++) {
       await t.pump(const Duration(milliseconds: 100));
     }

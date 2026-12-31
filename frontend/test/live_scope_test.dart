@@ -155,6 +155,8 @@ void main() {
     await t.ensureVisible(key('tut-run-spectrum'));
     await t.pump();
     await t.tap(key('tut-run-spectrum'));
+    await t.pumpAndSettle();
+    await t.tap(key('analysis-run'));
     Plot? plot() => t
         .widgetList<CustomPaint>(find.byType(CustomPaint))
         .map((p) => p.painter)

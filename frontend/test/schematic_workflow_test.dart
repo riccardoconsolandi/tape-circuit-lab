@@ -259,6 +259,8 @@ void main() {
     final p = parts.single;
     final (a, b) = (pin(p, 'a'), pin(p, 'b'));
     await t.tap(find.text('OP').first);
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const ValueKey('analysis-run')));
     await t.pump(const Duration(milliseconds: 200));
     await t.pumpAndSettle();
     final samples = find.textContaining('1 sample', findRichText: true);

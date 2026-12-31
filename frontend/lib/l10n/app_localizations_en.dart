@@ -3247,9 +3247,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sideProbe => 'Measured node';
 
   @override
-  String get sideAnalysis => 'Other analysis';
-
-  @override
   String get optWarmup => 'Settling cycles';
 
   @override
@@ -3757,14 +3754,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tutOpText =>
-      'Press OP. It computes the resting DC voltages: here the output equals the source, because no DC flows through the capacitor.';
+      'Press OP, then Run. It computes the resting DC voltages: here the output equals the source, because no DC flows through the capacitor.';
 
   @override
   String get tutAcTitle => '9. Frequency response';
 
   @override
   String get tutAcText =>
-      'Press AC. The program tries the circuit at every frequency.';
+      'Press AC, then Run. The program tries the circuit at every frequency.';
 
   @override
   String get tutReadPlotTitle => 'Reading the plot';
@@ -3792,14 +3789,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tutCompareAcText =>
-      'Press AC once more: the new curve is drawn over the earlier one.';
+      'Press AC once more, then Run: the new curve is drawn over the earlier one.';
 
   @override
   String get tutTranTitle => '11. The signal in time';
 
   @override
   String get tutTranText =>
-      'Press TRAN: it shows the voltages instant by instant, like an oscilloscope. Here you see the capacitor charge as the source switches on. Under “Other analysis” are noise, temperature, Monte Carlo, impedance and more: pick one and press Run.';
+      'Press TRAN, then Run: it shows the voltages instant by instant, like an oscilloscope. Here you see the capacitor charge as the source switches on. The other squares are the other analyses: hold the pointer over one to read what it does.';
 
   @override
   String get tutUndoTitle => '12. Undo';
@@ -4322,9 +4319,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get anSpectrum => 'Spectrum';
 
   @override
-  String get tileSpectrum => 'Spectrum';
-
-  @override
   String get guideSpectrum =>
       'Spectrum: the signal with its harmonics, and below them the noise of the parts. With Real conditions on, also the hum of the mains and of the wiring.';
 
@@ -4453,19 +4447,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'A short introduction: for a real part the datasheet decides.';
 
   @override
-  String get tileOp => 'At rest';
-
-  @override
-  String get tileAc => 'Frequency';
-
-  @override
-  String get tileTran => 'Time';
-
-  @override
   String get sideExplore => 'Explore';
-
-  @override
-  String get sideMain => 'Main analyses';
 
   @override
   String get sideComponent => 'Component';
@@ -4690,4 +4672,81 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get quitAnyway => 'Close anyway';
+
+  @override
+  String get tipOp => 'DC voltages and currents at rest, with no signal.';
+
+  @override
+  String get tipAc => 'Gain and phase against frequency, for small signals.';
+
+  @override
+  String get tipTran => 'The voltage instant by instant, like an oscilloscope.';
+
+  @override
+  String get tipSpectrum =>
+      'The signal, its harmonics and the noise by frequency.';
+
+  @override
+  String get tipOpDetails =>
+      'The point at rest with current, power and region of each part.';
+
+  @override
+  String get tipCompression =>
+      'Output level against input level: threshold and ratio of a compressor.';
+
+  @override
+  String get tipDc => 'The output while a source is swept in DC.';
+
+  @override
+  String get tipNoise =>
+      'The noise of the components at the output, by frequency.';
+
+  @override
+  String get tipParameter =>
+      'How a result changes as the value of one part changes.';
+
+  @override
+  String get tipTemperature => 'How the output changes with temperature.';
+
+  @override
+  String get tipMonte =>
+      'Monte Carlo: the effect of the tolerances of the parts.';
+
+  @override
+  String get tipImpedance => 'The impedance the source sees, by frequency.';
+
+  @override
+  String get tipCurrent => 'The current of the source instant by instant.';
+
+  @override
+  String get tipDelay =>
+      'Group delay: how long each frequency takes to get through.';
+
+  @override
+  String get tipSensitivity => 'Which parts matter most for the result.';
+
+  @override
+  String get tipZout => 'The output impedance, by frequency.';
+
+  @override
+  String get tipFamily =>
+      'Several curves together, one for each value of a part.';
+
+  @override
+  String get tipCurves =>
+      'The characteristic curves of a diode, transistor or valve.';
+
+  @override
+  String get optMissing => 'Enter a value';
+
+  @override
+  String get optAmplitudeNeeded =>
+      'The source is at 0 V: enter the signal amplitude, for example 1';
+
+  @override
+  String get optAmplitudeProposed =>
+      'The source is at 0 V, so a 1 V test signal is proposed. Change it if needed.';
+
+  @override
+  String get optHelpRun => 'What you change here is saved with the project.';
 }

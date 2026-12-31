@@ -177,41 +177,49 @@ class SideButton extends StatelessWidget {
   }
 }
 
-/// One of the main analyses: its short name and what it shows.
+/// One analysis, as a square with its short name.
 class AnalysisTile extends StatelessWidget {
-  final String name, description;
+  final String name;
   final VoidCallback? onPressed;
-  const AnalysisTile({
-    required this.name,
-    required this.description,
-    required this.onPressed,
-    super.key,
-  });
+  const AnalysisTile({required this.name, required this.onPressed, super.key});
 
   @override
   Widget build(BuildContext context) {
     final t = TapeTokens.of(context);
-    final on = onPressed != null;
     return TapePressable(
       onPressed: onPressed,
-      selected: on,
-      padding: const EdgeInsets.symmetric(
-        horizontal: TapeSpace.xs,
-        vertical: TapeSpace.sm,
-      ),
-      builder: (_, color) => Column(
-        children: [
-          Text(name, style: t.panelTitle.copyWith(color: color)),
-          Text(
-            description,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: t.caption.copyWith(fontWeight: FontWeight.w400),
-          ),
-        ],
+      selected: onPressed != null,
+      padding: const EdgeInsets.all(TapeSpace.xs),
+      builder: (_, color) => Center(
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(name, style: t.panelTitle.copyWith(color: color)),
+        ),
       ),
     );
   }
+}
+
+/// Equal squares, four to a row.
+class AnalysisGrid extends StatelessWidget {
+  final List<Widget> tiles;
+  const AnalysisGrid({required this.tiles, super.key});
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (_, box) {
+      const columns = 4, gap = 6.0;
+      final side = (box.maxWidth - gap * (columns - 1)) / columns;
+      return Wrap(
+        spacing: gap,
+        runSpacing: gap,
+        children: [
+          for (final tile in tiles)
+            SizedBox(width: side.floorToDouble(), height: side, child: tile),
+        ],
+      );
+    },
+  );
 }
 
 /// A property that can be changed: the name on the left and its value in a
