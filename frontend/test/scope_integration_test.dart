@@ -130,6 +130,16 @@ void main() {
     await t.pump(const Duration(seconds: 5));
   });
 
+  testWidgets('their settings stand on the line of the switch', (t) async {
+    await start(t);
+    double line(String key) => t.getCenter(find.byKey(ValueKey(key))).dy;
+    expect(line('real-settings'), closeTo(line('real-conditions'), 8));
+    await press(t, 'open-scope');
+    expect(line('scope-real-settings'), closeTo(line('scope-real'), 8));
+    await t.pumpWidget(const SizedBox());
+    await t.pump(const Duration(seconds: 5));
+  });
+
   testWidgets('real conditions add the hum to the spectrum', (t) async {
     await start(t);
     await press(t, 'tut-run-spectrum');

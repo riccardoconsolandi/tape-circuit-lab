@@ -1995,6 +1995,18 @@ abstract class AppLocalizations {
   /// **'Real conditions: nothing acts on this analysis.'**
   String get conditionsNone;
 
+  /// No description provided for @realSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Real condition settings…'**
+  String get realSettings;
+
+  /// No description provided for @conditionsNoHum.
+  ///
+  /// In en, this message translates to:
+  /// **'With these settings the hum is zero: there is no mains supply, nearby cable or transformer.'**
+  String get conditionsNoHum;
+
   /// No description provided for @realIdeal.
   ///
   /// In en, this message translates to:

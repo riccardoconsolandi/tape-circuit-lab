@@ -298,8 +298,12 @@ class AnalysisOptionsDialog extends StatefulWidget {
     this.notes = const {},
     this.needs,
     this.onEdited,
+    this.onRealSettings,
   });
   final String title, mode;
+
+  /// Set when real conditions are on: opens their settings.
+  final VoidCallback? onRealSettings;
 
   /// The main button runs the analysis instead of only saving its options.
   final bool runs;
@@ -660,7 +664,19 @@ class _AnalysisOptionsDialogState extends State<AnalysisOptionsDialog> {
           onPressed: shown.isEmpty && !widget.runs ? null : apply,
         ),
       ],
-      children: [if (shown.isEmpty) TapeNote(l.optNone), ...sections],
+      children: [
+        if (shown.isEmpty) TapeNote(l.optNone),
+        ...sections,
+        if (widget.onRealSettings case final open?)
+          TapeSecondaryButton(
+            key: const ValueKey('option-real-settings'),
+            label: l.realSettings,
+            onPressed: () {
+              Navigator.pop(context);
+              open();
+            },
+          ),
+      ],
     );
   }
 }

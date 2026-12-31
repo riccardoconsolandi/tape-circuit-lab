@@ -763,6 +763,7 @@ class _Desk extends ConsumerState<Desk> {
               ..remove('signal')
               ..remove('trace')),
       onReal: (on) => setState(() => realConditions = on),
+      onSettings: openHum,
       onClose: () => setState(() => scopeOpen = false),
     ),
   );
@@ -2517,6 +2518,10 @@ class _Desk extends ConsumerState<Desk> {
         parts: parts,
         selected: selected,
         runs: true,
+        // The window of the analysis closes, and comes back after the settings.
+        onRealSettings: realConditions
+            ? () => unawaited(openHum().then((_) => openAnalysis(kind)))
+            : null,
         onEdited: () => edited = true,
         notes: {if (proposed) 'amplitude': l.optAmplitudeProposed},
         needs: (key, now) =>
@@ -4038,12 +4043,24 @@ class _Desk extends ConsumerState<Desk> {
                   onChanged: (n) => setState(() => measure(n!)),
                 ),
                 const SizedBox(height: TapeSpace.sm),
-                TapeToggle(
-                  switchKey: const ValueKey('real-conditions'),
-                  label: l.realConditions,
-                  tooltip: l.realConditionsHelp,
-                  value: realConditions,
-                  onChanged: (on) => setState(() => realConditions = on),
+                Row(
+                  children: [
+                    Expanded(
+                      child: TapeToggle(
+                        switchKey: const ValueKey('real-conditions'),
+                        label: l.realConditions,
+                        tooltip: l.realConditionsHelp,
+                        value: realConditions,
+                        onChanged: (on) => setState(() => realConditions = on),
+                      ),
+                    ),
+                    RealSettingsButton(
+                      key: const ValueKey('real-settings'),
+                      onPressed: busy || rev < 0 || probe.isEmpty
+                          ? null
+                          : openHum,
+                    ),
+                  ],
                 ),
                 const SizedBox(height: TapeSpace.sm),
                 KeyedSubtree(

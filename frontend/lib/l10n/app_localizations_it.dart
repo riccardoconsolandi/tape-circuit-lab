@@ -1076,6 +1076,13 @@ class AppLocalizationsIt extends AppLocalizations {
       'Condizioni reali: nessuna agisce su questa analisi.';
 
   @override
+  String get realSettings => 'Regola condizioni reali…';
+
+  @override
+  String get conditionsNoHum =>
+      'Con queste impostazioni il ronzio è zero: non ci sono alimentazione di rete, cavi vicini né trasformatori.';
+
+  @override
   String get realIdeal => 'ideale';
 
   @override

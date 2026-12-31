@@ -486,6 +486,8 @@
   "conditionsIgnored": "Non applicate a questa analisi: {list}.",
   "@conditionsIgnored": {"placeholders": {"list": {"type": "String"}}},
   "conditionsNone": "Condizioni reali: nessuna agisce su questa analisi.",
+  "realSettings": "Regola condizioni reali…",
+  "conditionsNoHum": "Con queste impostazioni il ronzio è zero: non ci sono alimentazione di rete, cavi vicini né trasformatori.",
   "realIdeal": "ideale",
   "realReal": "reale",
   "humMarksClose": "Nascondi i punti di ronzio",

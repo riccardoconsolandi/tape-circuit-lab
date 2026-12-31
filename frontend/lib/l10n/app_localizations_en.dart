@@ -1070,6 +1070,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Real conditions: nothing acts on this analysis.';
 
   @override
+  String get realSettings => 'Real condition settings…';
+
+  @override
+  String get conditionsNoHum =>
+      'With these settings the hum is zero: there is no mains supply, nearby cable or transformer.';
+
+  @override
   String get realIdeal => 'ideal';
 
   @override
