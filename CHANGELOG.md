@@ -6,7 +6,7 @@ Initial local linear circuit core, ngspice batch adapter, SQLite revision store,
 
 - A project holds up to 1000 components (it was 500). Turret boards grow to 80 rows, and up to 20 breadboards or board copies fit side by side.
 - An AI client reads a circuit of more than 250 parts 250 at a time (`state {"first_part": 251}`).
-- The sheet and its labels repaint faster on large circuits, and the editor says what still gets slower above 500 parts.
+- The sheet and its labels repaint faster on large circuits, wires redraw several times faster after a move or a new connection, and automatic breadboards of about 1000 parts are generated much faster. The editor says what still gets slower above 500 parts.
 - New parts: TL072, the THAT 2180 voltage controlled amplifier, the LM3914 LED driver and a rotary selector with 4, 6 or 12 ways. Their models follow typical datasheet figures; see `docs/COMPONENT_LIBRARY.md`.
 - Every net has its own wire colour, and parts can be grouped in named, coloured areas that **Arrange** keeps together.
 - **External access** shows a spinner while an AI client is at work.

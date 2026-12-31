@@ -2,7 +2,6 @@
 import math
 import time
 
-import numpy as np
 from collections import defaultdict
 from .arrangement import FINALISTS, SLACK, bodies, plan, rank, trade
 from .boards import blank, definition, larger
@@ -10,6 +9,7 @@ from .connectivity import Conductors, intended, contacts
 from .placement import placement, validate, exclusions, geometry, box, overlap, usable, refusal
 from .packages import CATALOG, package_for
 from .selection import needs, recommend, suits
+from .spatial import RectangleGrid
 
 
 def locate(circuit, board, check, parallel):
@@ -21,7 +21,12 @@ def locate(circuit, board, check, parallel):
     fixed = dict(board['placements'])
     body_mm = bodies(circuit,board)
     found = []
+    attempted = set()
     for order, width in plan(circuit,board,rotation,index,body_mm):
+        candidate = tuple(p.id for p in order), width
+        if board['kind']=='breadboard' and candidate in attempted:
+            continue
+        attempted.add(candidate)
         board['placements'] = dict(fixed)
         try:
             fill(order,board,check,rotation,index,body_mm,width)
@@ -53,7 +58,9 @@ EDGE = .51
 def fill(parts, board, check, rotation, index, body_mm, width=None):
     """First free place for each part: by rows within `width` columns, or diagonally from the corner."""
     holes = board['holes']
-    used = [box(board,v,body_mm[i]) for i,v in board['placements'].items()]
+    used = RectangleGrid()
+    for i, v in board['placements'].items():
+        used.add(box(board,v,body_mm[i]))
     graph = Conductors(board)
     claimed = {graph.root(h):None for h in contacts(board).values()}
     rail = {h for group in board['power'].values() for h in group}
@@ -97,7 +104,7 @@ def fill(parts, board, check, rotation, index, body_mm, width=None):
                 if not (area[0]>=left-EDGE and area[2]<=left+board['cols']-1+EDGE
                         and area[1]>=-EDGE and area[3]<=board['rows']-1+EDGE):
                     continue
-            if any(overlap(area,b) for b in used):
+            if any(overlap(area,b) for b in used.candidates(area)):
                 continue
             if board['kind']=='breadboard':
                 roots = [graph.root(a) for a in pl['pins'].values()]
@@ -105,7 +112,7 @@ def fill(parts, board, check, rotation, index, body_mm, width=None):
                     continue
                 claimed.update(dict.fromkeys(roots))
             board['placements'][p.id] = pl
-            used.append(area)
+            used.add(area)
             break
         else:
             raise ValueError(f'Cannot place {p.id}. Check available space and pitch. {cause}')
@@ -145,6 +152,44 @@ def body(board, pl):
     return (x-half[0], y-half[1], x+half[0], y+half[1])
 
 
+def bounds_tree(areas):
+    """Split bodies into spatial groups with conservative integer bounds."""
+    bounds = (math.floor(min(a[0] for a in areas)), math.floor(min(a[1] for a in areas)),
+              math.ceil(max(a[2] for a in areas)), math.ceil(max(a[3] for a in areas)))
+    if len(areas) <= 4:
+        return bounds, (), areas
+    axis = int(bounds[3]-bounds[1] > bounds[2]-bounds[0])
+    areas.sort(key=lambda a: a[axis]+a[axis+2])
+    mid = len(areas)//2
+    return bounds, (bounds_tree(areas[:mid]), bounds_tree(areas[mid:])), ()
+
+
+def covered(here, there, tree):
+    """Prune groups whose bounds miss the segment, then test the exact bodies."""
+    ax, ay = here
+    bx, by = there
+    x0, x1 = min(ax,bx), max(ax,bx)
+    y0, y1 = min(ay,by), max(ay,by)
+    # Project onto the line's normal to reject bounds wholly on either side.
+    nx, ny = ay-by, bx-ax
+    line = nx*ax + ny*ay
+    stack = [tree]
+    while stack:
+        (left, top, right, bottom), branches, areas = stack.pop()
+        if right<x0 or left>x1 or bottom<y0 or top>y1:
+            continue
+        low_x, high_x = (left,right) if nx>=0 else (right,left)
+        low_y, high_y = (top,bottom) if ny>=0 else (bottom,top)
+        if nx*low_x+ny*low_y > line or nx*high_x+ny*high_y < line:
+            continue
+        for area in areas:
+            if (area[0]<=x1 and area[2]>=x0 and area[1]<=y1 and area[3]>=y0
+                    and through(here,there,area)):
+                return True
+        stack.extend(branches)
+    return False
+
+
 def route(circuit,b,check):
     terminals = contacts(b)
     expected = intended(circuit)
@@ -174,28 +219,34 @@ def route(circuit,b,check):
     # Wires of a turret board run underneath, clear of the bodies.
     bodies = [] if b['kind']=='turretboard' else [
         body(b,v) for v in b['placements'].values() if not v['external']]
-    corners = np.array(bodies,dtype=float).reshape(-1,4).T
-    def covered(here,there):
-        """Whether the straight link crosses a body. Only bodies around it are worth the full check."""
-        (x0,x1), (y0,y1) = sorted((here[0],there[0])), sorted((here[1],there[1]))
-        around = (corners[0]<=x1) & (corners[2]>=x0) & (corners[1]<=y1) & (corners[3]>=y0)
-        return any(through(here,there,bodies[i]) for i in np.flatnonzero(around))
+    obstacles = bounds_tree(bodies) if bodies else None
     used = set(b['unused'])
     if b['kind']=='breadboard':
         used.update(labels)
+    holes = b['holes']
+    available = {r: [(h, holes[h]) for h in group if h not in used]
+                 for r, group in available.items()}
+    # Original bounds stay conservative as jumper endpoints are consumed.
+    bounds = {}
+    for r, group in available.items():
+        if group:
+            xs, ys = zip(*(point for _, point in group))
+            bounds[r] = min(xs), min(ys), max(xs), max(ys)
     def nearest(a,d,best):
         """The shortest free link between groups a and d, when it beats `best`."""
-        for x in available[a]:
-            if x in used:
-                continue
-            for y in available[d]:
-                if y in used:
-                    continue
-                here, there = b['holes'][x],b['holes'][y]
+        if not available[a] or not available[d]:
+            return best
+        if best is not None:
+            ax0, ay0, ax1, ay1 = bounds[a]
+            dx0, dy0, dx1, dy1 = bounds[d]
+            if math.dist((0,0), (max(0,ax0-dx1,dx0-ax1), max(0,ay0-dy1,dy0-ay1))) > best[0]:
+                return best
+        for x, here in available[a]:
+            for y, there in available[d]:
                 edge = (math.dist(here,there),x,y)
                 if best is not None and edge>=best:
                     continue
-                if covered(here,there):
+                if obstacles and covered(here,there,obstacles):
                     edge = (edge[0]+DETOUR,x,y)
                 if best is None or edge<best:
                     best = edge
@@ -213,19 +264,26 @@ def route(circuit,b,check):
             if not reachable:
                 raise ValueError('No free contact for '+n)
             _,x,y,d = min(reachable)
+            # A consumed contact can only make an old link worse. Refresh it
+            # when its lower bound reaches the front, before committing to it.
+            if x in used or y in used:
+                check()
+                links[d] = None
+                if available[d]:
+                    for a in reversed(tree):
+                        links[d] = nearest(a,d,links[d])
+                continue
             b['jumpers'].append([x,y])
             roots.remove(d)
             tree.append(d)
-            taken = {x,y} if b['kind']=='breadboard' else set()
-            used.update(taken)
+            if b['kind']=='breadboard':
+                used.update((x,y))
+                a = graph.root(x)
+                available[a] = [(h, point) for h, point in available[a] if h != x]
+                available[d] = [(h, point) for h, point in available[d] if h != y]
             for e in roots:
                 check()
-                if links[e] is None or taken.intersection(links[e][1:]):
-                    links[e] = None
-                    for a in tree:
-                        links[e] = nearest(a,e,links[e])
-                else:
-                    links[e] = nearest(d,e,links[e])
+                links[e] = nearest(d,e,links[e]) if available[e] else None
 
 
 def cost(b,weights):

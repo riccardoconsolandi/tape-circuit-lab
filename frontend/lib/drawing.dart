@@ -509,8 +509,13 @@ WireRoutes schematicWires(List parts, {bool dragging = false}) {
       ),
     );
   }
+  final routes = routeWires(
+    nets,
+    obstacles,
+    focusedSearch: parts.length >= largeCircuit,
+  );
   _wireKey = key;
-  return _wireRoutes = routeWires(nets, obstacles);
+  return _wireRoutes = routes;
 }
 
 /// Words already laid out: a large circuit writes thousands on every repaint.

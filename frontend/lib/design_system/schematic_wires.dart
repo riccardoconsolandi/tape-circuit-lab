@@ -1,3 +1,4 @@
+import 'dart:collection';
 import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui';
@@ -77,19 +78,33 @@ class WireRoutes {
 /// right angle, without a dot. A terminal that cannot be reached keeps just its
 /// net name, which is enough to identify the connection. Ground (`0`) is drawn
 /// with its own symbol, never with wires.
+///
+/// [focusedSearch] uses a tighter estimate on large grids. The cost function
+/// stays the same, but searches can choose a different route at equal cost.
 WireRoutes routeWires(
   Map<String, List<Offset>> nets,
-  List<WireObstacle> obstacles,
-) {
+  List<WireObstacle> obstacles, {
+  bool focusedSearch = false,
+}) {
   final pins = nets.values.expand((v) => v).toList();
   if (pins.isEmpty) return const WireRoutes([], []);
   // Terminals define the lines; the others keep a readable distance from them.
   List<double> lines(Iterable<double> fixed, Iterable<double> free) {
-    final all = fixed.toSet();
-    for (final v in free) {
-      if (!all.any((k) => (k - v).abs() < 10)) all.add(v);
+    final all = SplayTreeMap<double, Null>(
+      (a, b) => a == b ? 0 : a.compareTo(b),
+    );
+    for (final v in fixed) {
+      all[v] = null;
     }
-    return all.toList()..sort();
+    for (final v in free.toSet()) {
+      if (all.containsKey(v)) continue;
+      final before = all.lastKeyBefore(v), after = all.firstKeyAfter(v);
+      if ((before == null || v - before >= 10) &&
+          (after == null || after - v >= 10)) {
+        all[v] = null;
+      }
+    }
+    return all.keys.toList();
   }
 
   final grid = _Grid(
@@ -126,13 +141,14 @@ WireRoutes routeWires(
   ]..sort((a, b) => a.$2 != b.$2 ? a.$2.compareTo(b.$2) : a.$1 - b.$1);
   final wires = <(String, List<Offset>)>[], junctions = <(String, Offset)>[];
   for (final (net, _) in order) {
-    final pins = {for (final p in nets[names[net]]!) grid.at(p)};
+    final name = names[net];
+    final pins = {for (final p in nets[name]!) grid.at(p)};
     final waiting = {...pins};
     var tree = <int>{waiting.first};
     waiting.remove(waiting.first);
     final degree = <int, int>{for (final p in pins) p: 1};
     while (waiting.isNotEmpty) {
-      final path = grid.search(tree, waiting, net);
+      final path = grid.search(tree, waiting, net, focused: focusedSearch);
       if (path == null) {
         // Start again from a terminal that is still loose.
         tree = {waiting.first};
@@ -146,10 +162,10 @@ WireRoutes routeWires(
       }
       tree.addAll(path);
       waiting.removeAll(path);
-      wires.add((names[net], grid.corners(path)));
+      wires.add((name, grid.corners(path)));
     }
     for (final MapEntry(:key, :value) in degree.entries) {
-      if (value > 2) junctions.add((names[net], grid.offset(key)));
+      if (value > 2) junctions.add((name, grid.offset(key)));
     }
   }
   return WireRoutes(wires, junctions);
@@ -164,6 +180,7 @@ class _Grid {
       pins = Int32List(xs.length * ys.length)
         ..fillRange(0, xs.length * ys.length, -1),
       lead = Uint8List(xs.length * ys.length),
+      wireOwner = Int32List(xs.length * ys.length),
       turned = Int32List(xs.length * ys.length)
         ..fillRange(0, xs.length * ys.length, -1),
       xIndex = {for (final (i, x) in xs.indexed) x: i},
@@ -178,8 +195,13 @@ class _Grid {
   final Int32List pins;
   final Uint8List lead;
 
+  /// Incident wire ownership: 0 free, net + 1 for one net, -1 for a crossing.
+  final Int32List wireOwner;
+
   /// Nodes beyond which a search is directed.
   static const largeSheet = 20000;
+
+  static const bendCost = 30.0;
 
   /// Work of the last search, cleared where it was used.
   late final cost = Float64List(w * h * 2)
@@ -222,7 +244,8 @@ class _Grid {
       final line = flat ? yIndex[a.dy] : xIndex[a.dx];
       if (line == null) continue;
       final along = flat ? xs : ys;
-      for (var i = 0; i < along.length; i++) {
+      final (first, last) = _around(along, low, high);
+      for (var i = first; i < last; i++) {
         final n = flat ? line * w + i : i * w + line;
         if (along[i] > low && along[i] < high) lead[n] = 1;
         if (i + 1 < along.length && along[i] < high && along[i + 1] > low) {
@@ -249,6 +272,8 @@ class _Grid {
   void occupy(List<int> path, int net) {
     for (var i = 0; i < path.length; i++) {
       final n = path[i];
+      final owner = wireOwner[n];
+      wireOwner[n] = owner == 0 || owner == net + 1 ? net + 1 : -1;
       if (i > 0) {
         final low = math.min(n, path[i - 1]);
         ((n - path[i - 1]).abs() == 1 ? right : down)[low] = net + 1;
@@ -265,19 +290,14 @@ class _Grid {
         offset(n),
   ];
 
-  /// Whether another net has a wire through this node.
-  bool foreign(int n, int net) {
-    bool other(int e) => e > 0 && e != net + 1;
-    final x = n % w;
-    return other(right[n]) ||
-        other(down[n]) ||
-        (x > 0 && other(right[n - 1])) ||
-        (n >= w && other(down[n - w]));
-  }
-
-  /// Cheapest path from any [from] node to any [to] node: length, then bends,
-  /// then crossings. State is node × travel direction.
-  List<int>? search(Set<int> from, Set<int> to, int net) {
+  /// Cheapest path from any [from] node to any [to] node by length plus
+  /// penalties for bends and crossings. State is node × travel direction.
+  List<int>? search(
+    Set<int> from,
+    Set<int> to,
+    int net, {
+    required bool focused,
+  }) {
     for (final state in _touched) {
       cost[state] = double.infinity;
       back[state] = -1;
@@ -290,23 +310,48 @@ class _Grid {
       area = area.expandToInclude(Rect.fromPoints(offset(n), offset(n)));
     }
     final large = w * h > largeSheet;
-    double ahead(double x, double y) => !large
-        ? 0
-        : math.max(0.0, math.max(area.left - x, x - area.right)) +
-              math.max(0.0, math.max(area.top - y, y - area.bottom));
+    final left = area.left, rightmost = area.right;
+    final top = area.top, bottom = area.bottom;
+    // A target box can include large areas far from any actual terminal.
+    // For a few targets, use the distance to the best individual
+    // terminal plus a bend if the current axis cannot reach it. Both axes are
+    // seeded at every tree node, where choosing the first axis is free.
+    final targets = large && focused && to.length <= 3
+        ? to.map(offset).toList()
+        : const <Offset>[];
+    double ahead(double x, double y, int direction) {
+      if (!large) return 0;
+      if (targets.isNotEmpty) {
+        var best = double.infinity;
+        for (final p in targets) {
+          final dx = (p.dx - x).abs(), dy = (p.dy - y).abs();
+          final bend = (direction == 0 ? dy : dx) > 0;
+          final value = dx + dy + (bend ? bendCost : 0.0);
+          if (value < best) best = value;
+        }
+        return best;
+      }
+      final dx = x < left ? left - x : (x > rightmost ? x - rightmost : 0.0);
+      final dy = y < top ? top - y : (y > bottom ? y - bottom : 0.0);
+      return dx + dy;
+    }
+
     final queue = _Heap();
+    final own = net + 1;
     for (final n in from) {
       for (var d = 0; d < 2; d++) {
         cost[n * 2 + d] = 0;
         _touched.add(n * 2 + d);
-        queue.add(ahead(xs[n % w], ys[n ~/ w]), n * 2 + d);
+        queue.add(ahead(xs[n % w], ys[n ~/ w], d), n * 2 + d);
       }
     }
     while (queue.isNotEmpty) {
       final (reach, state) = queue.removeFirst();
       final n = state ~/ 2, direction = state % 2;
+      final x = n % w, y = n ~/ w;
+      final px = xs[x], py = ys[y];
       final spent = cost[state];
-      if (reach > spent + ahead(xs[n % w], ys[n ~/ w])) continue;
+      if (reach > spent + ahead(px, py, direction)) continue;
       if (to.contains(n)) {
         final path = <int>[];
         for (var s = state; s >= 0; s = back[s]) {
@@ -315,31 +360,35 @@ class _Grid {
         return path.reversed.toList();
       }
       final start = from.contains(n);
-      final crossing = !start && (lead[n] == 1 || foreign(n, net));
+      final owner = wireOwner[n];
+      final crossing = !start && (lead[n] == 1 || (owner != 0 && owner != own));
       for (var way = 0; way < 4; way++) {
-        final d = way ~/ 2, step = (way.isEven ? 1 : -1) * (d == 0 ? 1 : w);
+        final d = way ~/ 2;
         // Only straight across another wire or a lead: a corner looks joined.
         if (d != direction && crossing) continue;
-        final x = n % w, next = n + step;
-        if (next < 0 || next >= w * h) continue;
-        if (d == 0 && (x + step < 0 || x + step >= w)) continue;
-        final edge = (d == 0 ? right : down)[math.min(n, next)];
-        if (edge != 0 && edge != net + 1) continue;
-        if (pins[next] != -1 && pins[next] != net) continue;
-        if (turned[next] != -1 && turned[next] != net) continue;
-        final toX = xs[next % w], toY = ys[next ~/ w];
+        final forward = way.isEven;
+        final step = forward ? 1 : -1;
+        final nextX = d == 0 ? x + step : x;
+        final nextY = d == 1 ? y + step : y;
+        if (nextX < 0 || nextX >= w || nextY < 0 || nextY >= h) continue;
+        final next = n + (d == 0 ? step : step * w);
+        final edge = (d == 0 ? right : down)[forward ? n : next];
+        if (edge != 0 && edge != own) continue;
+        final pin = pins[next], turn = turned[next];
+        if ((pin != -1 && pin != net) || (turn != -1 && turn != net)) continue;
+        final toX = xs[nextX], toY = ys[nextY];
+        final nextOwner = wireOwner[next];
         final total =
             spent +
-            (toX - xs[x]).abs() +
-            (toY - ys[n ~/ w]).abs() +
-            (d != direction && !start ? 30 : 0) +
+            (d == 0 ? (toX - px).abs() : (toY - py).abs()) +
+            (d != direction && !start ? bendCost : 0) +
             (lead[next] == 1 ? 200 : 0) +
-            (foreign(next, net) ? 60 : 0);
+            (nextOwner != 0 && nextOwner != own ? 60 : 0);
         if (total < cost[next * 2 + d]) {
           if (cost[next * 2 + d] == double.infinity) _touched.add(next * 2 + d);
           cost[next * 2 + d] = total;
           back[next * 2 + d] = state;
-          queue.add(total + ahead(toX, toY), next * 2 + d);
+          queue.add(total + ahead(toX, toY, d), next * 2 + d);
         }
       }
     }

@@ -3666,8 +3666,8 @@ class _Desk extends ConsumerState<Desk> {
           child: IgnorePointer(
             child: Text(
               Localizations.localeOf(context).languageCode == 'it'
-                  ? 'Circuito grande: ${parts.length} componenti. Dopo uno spostamento o un nuovo collegamento i fili si ridisegnano in qualche secondo; le schede automatiche possono richiedere più di un minuto.'
-                  : 'Large circuit: ${parts.length} components. After a move or a new connection the wires take a few seconds to redraw; automatic boards can take more than a minute.',
+                  ? 'Circuito grande: ${parts.length} componenti. Dopo uno spostamento o un nuovo collegamento i fili si ridisegnano con un breve ritardo; le schede automatiche possono richiedere fino a circa un minuto.'
+                  : 'Large circuit: ${parts.length} components. After a move or a new connection the wires redraw after a short delay; automatic boards can take up to about a minute.',
               key: const ValueKey('large-circuit-note'),
               style: t.description,
             ),
