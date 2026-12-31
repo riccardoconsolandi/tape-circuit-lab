@@ -2,7 +2,7 @@
 
 [Italiano](INSTALL.it.md)
 
-| Your computer | Can it run version 1.1? |
+| Your computer | Can it run version 1.2? |
 |---|---|
 | Mac with Apple Silicon (M1 or later), macOS 12.3 or later | Yes |
 | Mac with an Intel processor | No |
@@ -28,6 +28,8 @@ The app is not notarized by Apple, so macOS may block it.
 2. Open **System Settings → Privacy & Security** and scroll to the message about TAPE Circuit Lab.
    On macOS Monterey, use **System Preferences → Security & Privacy → General**.
 3. Press **Open Anyway** and confirm. This is needed only once.
+
+If macOS asks for access to a disk or folder, allow it: the window opens only after that.
 
 Do this only for a copy downloaded from this repository.
 

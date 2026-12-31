@@ -7,7 +7,7 @@
 A local desktop lab for analog and audio electronics on macOS Apple Silicon.
 No cloud, no account, no paid API.
 
-[![Version](https://img.shields.io/badge/version-1.1-f07820)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-1.2-f07820)](CHANGELOG.md)
 ![Platform](https://img.shields.io/badge/macOS-Apple%20Silicon-13204a?logo=apple)
 ![Engine](https://img.shields.io/badge/engine-ngspice%2047-189090)
 ![Flutter](https://img.shields.io/badge/Flutter-desktop-02569B?logo=flutter)
@@ -66,7 +66,9 @@ The interface is in English and Italian, with light and dark themes, a Beginner 
 ### Simulation and measurement
 
 - **Live oscilloscope**: turn frequency and amplitude, and ngspice solves the circuit again
+- Eighteen analyses, each with its own square in the right column: it opens the options, and **Run** starts it. A missing signal amplitude is pointed out on its field
 - Operating point, DC sweep, AC magnitude and phase, transient, noise
+- **Real conditions**: TRAN adds the noise of the parts to the real trace and draws it also alone; AC, spectrum and noise take hum, noise and the real mains supply into account, the other analyses the mains supply. Each result says what was applied and what was not
 - Spectrum with signal, harmonics and noise together, THD, IMD, impedance, headroom, power and energy
 - **Compression curve**: output level against input level, with threshold, knee and ratio when they can be determined
 - The compression curve at one frequency, up to five frequencies overlaid, or a **3D view** across a frequency range with 2 to 24 frequencies on a logarithmic scale
@@ -98,6 +100,11 @@ The interface is in English and Italian, with light and dark themes, a Beginner 
 - 208 packages, 154 of them documented from datasheets
 - Parts that cannot take the circuit's voltage or power are hidden
 - Board size and cut estimate, printable drawings and reports, hazard warnings first when a circuit is dangerous
+
+### Saving your work
+
+- A new project takes a name and a folder; its file there is a ZIP that **Import ZIP** reads, and every later save rewrites it
+- Closing the app with unsaved work asks whether to save, not to save or to cancel
 
 ### Works with AI assistants
 
@@ -149,9 +156,8 @@ The valve models are generic, not a commercial type, so check currents and power
 
 Step-by-step guide for Mac, and what to know on Windows: [English](docs/INSTALL.md) · [Italiano](docs/INSTALL.it.md). In short:
 
-Requires Apple Silicon. Builds made from the current source include Python
-3.13, ngspice and their libraries, and need macOS 12.3 or later. The 1.1
-download is older: it needs Python 3.13 and ngspice installed on the Mac.
+Requires Apple Silicon and macOS 12.3 or later. The app includes Python
+3.13, ngspice and their libraries: nothing else to install.
 
 1. Get the zip from the [latest release](../../releases/latest) and open it.
 2. Open **TAPE Circuit Lab.app**. The app is unnotarized. If macOS blocks
@@ -238,9 +244,7 @@ The backend is the single source of truth: the editor and the MCP bridge use the
 
 ## Project status
 
-**Version 1.1**, for Mac with Apple Silicon. Before the release 1120 backend tests and 789 Flutter tests passed, with live checks against ngspice. See the [changelog](CHANGELOG.md) and the [model limits](docs/VALIDATION_REPORT.md). This page describes the current source, which has features that the 1.1 download does not.
-
-Next on the list: a release of the current source.
+**Version 1.2**, for Mac with Apple Silicon. Before the release 1695 backend tests and 874 Flutter tests passed. See the [changelog](CHANGELOG.md) and the [model limits](docs/VALIDATION_REPORT.md).
 
 ## Limits and safety
 
