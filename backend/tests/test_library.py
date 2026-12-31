@@ -499,3 +499,14 @@ def test_a_speaker_goes_back_to_the_generic_one():
     fields, _ = library.link(start, library.shipped()['eminence-820h'])
     back = library.unlink(Part.model_validate(start.model_dump() | fields))
     assert Part.model_validate(start.model_dump() | fields | back).model == 'visaton-frs8'
+
+
+@pytest.mark.parametrize('maker', [None, 'Lundahl'])
+def test_models_that_simulate_at_once_come_before_those_missing_a_value(maker):
+    transformer = Part(id='F1', value=1, a='p1', b='p2', c='s1', d='s2')
+    pages = library.search(None, part=transformer, manufacturer=maker, limit=50)
+    lacking = [bool(row['missing_values']) for row in pages['components']]
+    assert lacking[0] is False and True in lacking and lacking == sorted(lacking)
+    first_page = library.search(None, part=transformer, manufacturer=maker, limit=1)
+    assert first_page['total'] == pages['total']
+    assert first_page['components'] == pages['components'][:1]

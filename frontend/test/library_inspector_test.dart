@@ -14,6 +14,12 @@ void main() {
       {'id': 'onsemi-2n3904', 'name': '2N3904', 'manufacturer': 'onsemi'},
       {'id': 'nxp-bc547', 'name': 'BC547', 'manufacturer': 'NXP'},
       {
+        'id': 'nxp-partial',
+        'name': 'Partial',
+        'manufacturer': 'NXP',
+        'missing_values': ['breakdown_voltage'],
+      },
+      {
         'id': 'nxp-reference',
         'name': 'Reference only',
         'manufacturer': 'NXP',
@@ -71,7 +77,7 @@ void main() {
                             (row) =>
                                 (maker == null ||
                                     row['manufacturer'] == maker) &&
-                                row['name']!.toLowerCase().contains(
+                                '${row['name']}'.toLowerCase().contains(
                                   query.toLowerCase(),
                                 ),
                           )
@@ -105,6 +111,8 @@ void main() {
     expect(find.text('Generic component'), findsOneWidget);
     expect(find.text('Reference only · NXP'), findsNothing);
     expect(find.text('2N3904 · onsemi'), findsOneWidget);
+    expect(find.text('Need more values'), findsOneWidget);
+    expect(find.textContaining('Missing: '), findsOneWidget);
 
     await t.tap(find.text('All manufacturers'));
     await t.pumpAndSettle();

@@ -2272,5 +2272,7 @@
   "barStatus": "Stato",
   "barStatusHelp": "L’ultima operazione del programma",
   "barEngine": "Simulatore",
-  "barEngineHelp": "Il programma che risolve il circuito"
+  "barEngineHelp": "Il programma che risolve il circuito",
+  "libraryIncompleteTitle": "Servono altri valori",
+  "libraryMissing": "Manca: {values}"
 }

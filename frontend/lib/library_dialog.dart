@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'design_system/backend_messages.dart';
 import 'design_system/dialog.dart';
 import 'l10n/app_localizations.dart';
+import 'library_inspector.dart';
 import 'part_types.dart';
 
 /// The values one can give for a component of one's own, by kind of part.
@@ -310,7 +311,9 @@ class _LibraryDialogState extends State<LibraryDialog> {
           number < 0 ||
           (number == 0 && !entry.key.startsWith('output_headroom_'))) {
         setState(
-          () => message = l.libraryPositiveNumber(_linkLabel(l, entry.key)),
+          () => message = l.libraryPositiveNumber(
+            libraryMissingName(l, entry.key),
+          ),
         );
         return;
       }
@@ -318,14 +321,6 @@ class _LibraryDialogState extends State<LibraryDialog> {
     }
     Navigator.pop(context, (id: selectedId!, values: given));
   }
-
-  String _linkLabel(AppLocalizations l, String key) => switch (key) {
-    'value' => l.libraryPrimaryInductance,
-    'turns_ratio' => l.libraryTurnsRatio,
-    'primary_ohms' => l.libraryPrimaryResistance,
-    'secondary_ohms' => l.librarySecondaryResistance,
-    _ => libraryValueText(l.localeName, key),
-  };
 
   List<String> _sides(AppLocalizations l) => [
     l.libraryLength,
@@ -395,11 +390,11 @@ class _LibraryDialogState extends State<LibraryDialog> {
               key: ValueKey('library-link-${entry.key}'),
               controller: entry.value,
               decoration: InputDecoration(
-                labelText: _linkLabel(l, entry.key),
+                labelText: libraryMissingName(l, entry.key),
                 helperText: (linkConditions[entry.key] as Map?)?.entries
                     .map(
                       (bias) =>
-                          '${_linkLabel(l, bias.key as String)} = ${bias.value}',
+                          '${libraryMissingName(l, bias.key as String)} = ${bias.value}',
                     )
                     .join(' · '),
               ),

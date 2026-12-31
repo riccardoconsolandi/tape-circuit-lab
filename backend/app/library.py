@@ -225,8 +225,13 @@ def search(folder, query='', kind=None, limit=20, *, offset=0, manufacturer=None
             'subtype', 'description_en', 'description_it', 'aliases')).casefold()
         if all(word in text for word in words):
             found.append(record)
+    if part is None:
+        page = [summary(r) for r in found[offset:offset + limit]]
+    else:
+        # Records that simulate at once come first, ahead of those still asking for a value.
+        page = sorted(map(summary, found), key=lambda row: bool(row['missing_values']))[offset:offset + limit]
     return dict(total=len(found), available=available, manufacturers=sorted(makers, key=str.casefold),
-                components=[summary(r) for r in found[offset:offset + limit]])
+                components=page)
 
 
 def unlink(part):

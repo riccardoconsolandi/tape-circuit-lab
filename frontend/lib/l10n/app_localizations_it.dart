@@ -4557,4 +4557,12 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get barEngineHelp => 'Il programma che risolve il circuito';
+
+  @override
+  String get libraryIncompleteTitle => 'Servono altri valori';
+
+  @override
+  String libraryMissing(String values) {
+    return 'Manca: $values';
+  }
 }

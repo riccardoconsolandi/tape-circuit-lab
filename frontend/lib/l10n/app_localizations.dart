@@ -8117,6 +8117,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The program that solves the circuit'**
   String get barEngineHelp;
+
+  /// No description provided for @libraryIncompleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Need more values'**
+  String get libraryIncompleteTitle;
+
+  /// No description provided for @libraryMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Missing: {values}'**
+  String libraryMissing(String values);
 }
 
 class _AppLocalizationsDelegate

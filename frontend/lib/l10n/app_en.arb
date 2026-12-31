@@ -2287,5 +2287,8 @@
   "barStatus": "Status",
   "barStatusHelp": "The last operation of the program",
   "barEngine": "Simulator",
-  "barEngineHelp": "The program that solves the circuit"
+  "barEngineHelp": "The program that solves the circuit",
+  "libraryIncompleteTitle": "Need more values",
+  "libraryMissing": "Missing: {values}",
+  "@libraryMissing": {"placeholders": {"values": {"type": "String"}}}
 }

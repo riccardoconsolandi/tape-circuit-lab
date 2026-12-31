@@ -243,6 +243,15 @@ class _LibraryInspectorState extends State<LibraryInspector> {
                         children: [
                           for (final (index, row) in rows.indexed) ...[
                             if (index > 0) Divider(height: 1, color: t.border),
+                            if (_needsValues(row) &&
+                                (index == 0 || !_needsValues(rows[index - 1])))
+                              Padding(
+                                padding: const EdgeInsets.all(TapeSpace.sm),
+                                child: Text(
+                                  l.libraryIncompleteTitle,
+                                  style: t.sectionTitle,
+                                ),
+                              ),
                             _modelRow(context, row, linked == row['id']),
                           ],
                         ],
@@ -313,6 +322,9 @@ class _LibraryInspectorState extends State<LibraryInspector> {
     );
   }
 
+  bool _needsValues(Map row) =>
+      (row['missing_values'] as List?)?.isNotEmpty == true;
+
   Widget _modelRow(BuildContext context, Map row, bool selected) {
     final t = TapeTokens.of(context);
     final l = AppLocalizations.of(context);
@@ -358,8 +370,15 @@ class _LibraryInspectorState extends State<LibraryInspector> {
                       : name,
                   style: t.control.copyWith(color: color),
                 ),
-                if ((row['missing_values'] as List?)?.isNotEmpty == true)
-                  Text(l.libraryNeedsValues, style: t.description),
+                if (_needsValues(row))
+                  Text(
+                    l.libraryMissing(
+                      (row['missing_values'] as List)
+                          .map((field) => libraryMissingName(l, '$field'))
+                          .join(', '),
+                    ),
+                    style: t.description,
+                  ),
               ],
             ),
           ),
@@ -537,4 +556,13 @@ String _shown(num value, Object? unit) => switch (unit) {
   'ohm' => siValue(value, 'Ω'),
   'F' || 'H' || 'V' || 'A' || 'Hz' || 'W' || 's' => siValue(value, '$unit'),
   _ => '$value $unit',
+};
+
+/// How a value the record still asks for is called.
+String libraryMissingName(AppLocalizations l, String key) => switch (key) {
+  'value' => l.libraryPrimaryInductance,
+  'turns_ratio' => l.libraryTurnsRatio,
+  'primary_ohms' => l.libraryPrimaryResistance,
+  'secondary_ohms' => l.librarySecondaryResistance,
+  _ => libraryValueText(l.localeName, key),
 };

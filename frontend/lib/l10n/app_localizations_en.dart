@@ -4533,4 +4533,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get barEngineHelp => 'The program that solves the circuit';
+
+  @override
+  String get libraryIncompleteTitle => 'Need more values';
+
+  @override
+  String libraryMissing(String values) {
+    return 'Missing: $values';
+  }
 }
