@@ -2958,6 +2958,12 @@ abstract class AppLocalizations {
   /// **'Simulated values are computed by ngspice from the models: they are only as good as the models. Approximate values, such as ideal amplifiers or indicative dimensions, are marked as such. Real values come only from an instrument on the finished circuit.\nTolerances, temperature, noise pickup and wiring make a real circuit differ. Nothing here certifies electrical safety.'**
   String get helpTruthBody;
 
+  /// No description provided for @ui3dNotReal.
+  ///
+  /// In en, this message translates to:
+  /// **'Sizes that are not real, check the maker\'s manual: {parts}'**
+  String ui3dNotReal(String parts);
+
   /// No description provided for @ui3dSizes.
   ///
   /// In en, this message translates to:

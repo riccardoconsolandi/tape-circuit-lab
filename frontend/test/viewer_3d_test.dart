@@ -266,6 +266,21 @@ void main() {
     expect(find.text('Reset camera'), findsNothing);
   });
 
+  testWidgets('parts whose size is not real are named', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: PhysicalPreview3D(board: board, selected: null, select: (_) {}),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      find.text("Sizes that are not real, check the maker's manual: R1"),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('projection selection changes the actual camera', (tester) async {
     await tester.pumpWidget(
       MaterialApp(

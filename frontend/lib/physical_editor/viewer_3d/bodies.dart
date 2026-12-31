@@ -37,7 +37,11 @@ BodySize bodySize(Map package, String kind, double pitch) {
     final height = good(raw[2]) ? (raw[2] as num).toDouble() : 3.3;
     return (
       size: [(raw[0] as num).toDouble(), (raw[1] as num).toDouble(), height],
-      source: package['verification_status'] == 'documented' && good(raw[2])
+      // A `body:` package holds the measurements a component record took from its sheet.
+      source:
+          (package['verification_status'] == 'documented' ||
+                  '${package['package_id']}'.startsWith('body:')) &&
+              good(raw[2])
           ? BodySource.documented
           : BodySource.indicative,
     );

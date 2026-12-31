@@ -1608,6 +1608,11 @@ class AppLocalizationsIt extends AppLocalizations {
       'I valori simulati sono calcolati da ngspice a partire dai modelli: valgono quanto i modelli. I valori approssimati, come amplificatori ideali o dimensioni indicative, sono segnalati. I valori reali vengono solo da uno strumento sul circuito finito.\nTolleranze, temperatura, disturbi e cablaggio rendono diverso un circuito reale. Niente qui certifica la sicurezza elettrica.';
 
   @override
+  String ui3dNotReal(String parts) {
+    return 'Dimensioni non reali, controlla il manuale del produttore: $parts';
+  }
+
+  @override
   String ui3dSizes(String documented, String indicative, String unknown) {
     return 'Dimensioni dei corpi: $documented documentate · $indicative indicative · $unknown sconosciute';
   }

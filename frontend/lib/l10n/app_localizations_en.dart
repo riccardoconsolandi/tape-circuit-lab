@@ -1599,6 +1599,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'Simulated values are computed by ngspice from the models: they are only as good as the models. Approximate values, such as ideal amplifiers or indicative dimensions, are marked as such. Real values come only from an instrument on the finished circuit.\nTolerances, temperature, noise pickup and wiring make a real circuit differ. Nothing here certifies electrical safety.';
 
   @override
+  String ui3dNotReal(String parts) {
+    return 'Sizes that are not real, check the maker\'s manual: $parts';
+  }
+
+  @override
   String ui3dSizes(String documented, String indicative, String unknown) {
     return 'Body sizes: $documented documented · $indicative indicative · $unknown unknown';
   }

@@ -260,6 +260,11 @@ class _PhysicalPreview3DState extends State<PhysicalPreview3D>
       for (final source in BodySource.values)
         source: scene.sources.values.where((s) => s == source).length,
     };
+    // Parts drawn with a body that is not theirs, named so the manual can be checked.
+    final notReal = [
+      for (final MapEntry(:key, :value) in scene.sources.entries)
+        if (value != BodySource.documented) key,
+    ]..sort();
     final interference = [
       for (final (a, b) in scene.collisions) '$a / $b',
       for (final (a, b) in scene.crossings) l.ui3dWireThrough(a, b),
@@ -288,6 +293,15 @@ class _PhysicalPreview3DState extends State<PhysicalPreview3D>
                       '${counts[BodySource.unknown]}',
                     ),
                     textAlign: TextAlign.center,
+                    style: TapeTokens.of(context).description,
+                  ),
+                if (notReal.isNotEmpty)
+                  Text(
+                    l.ui3dNotReal(notReal.join(', ')),
+                    key: const ValueKey('not-real-sizes'),
+                    textAlign: TextAlign.center,
+                    maxLines: 3,
+                    overflow: TextOverflow.ellipsis,
                     style: TapeTokens.of(context).description,
                   ),
                 if (interference.isNotEmpty)

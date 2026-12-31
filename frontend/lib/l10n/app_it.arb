@@ -801,6 +801,7 @@
       }
     }
   },
+  "ui3dNotReal": "Dimensioni non reali, controlla il manuale del produttore: {parts}",
   "ui3dSizes": "Dimensioni dei corpi: {documented} documentate · {indicative} indicative · {unknown} sconosciute",
   "ui3dInterference": "Possibile interferenza",
   "ui3dModeCopper": "Rame",

@@ -801,6 +801,8 @@
       }
     }
   },
+  "ui3dNotReal": "Sizes that are not real, check the maker's manual: {parts}",
+  "@ui3dNotReal": {"placeholders": {"parts": {"type": "String"}}},
   "ui3dSizes": "Body sizes: {documented} documented · {indicative} indicative · {unknown} unknown",
   "ui3dInterference": "Possible interference",
   "ui3dModeCopper": "Copper",
