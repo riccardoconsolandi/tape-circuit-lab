@@ -156,15 +156,19 @@ def model_plan(record, given=None):
 def summary(record):
     kinds, lacking, cards = derivation.plan(record)
     model, needed, reason, _ = model_plan(record)
+    builtin = chip(record)
+    consultation = lacking or reason
+    if not builtin and kinds == ('none',) and not consultation:
+        consultation = 'a verified model in this program'
     value_conditions = {}
     if needed and record['kind'] in ('D', 'Q', 'J', 'M'):
         _, required, _ = semiconductor_fit.fit(record)
         value_conditions = {key: required[key] for key in needed if required[key]}
-    return dict(id=record['id'], chip=chip(record), kind='W' if chip(record) else kinds[0], name=record['name'],
+    return dict(id=record['id'], chip=builtin, kind='W' if builtin else kinds[0], name=record['name'],
                 category=record['category'],
                 origin=record['origin'], manufacturer=record.get('manufacturer', ''),
-                subtype=record.get('subtype', ''), has_card=any(m.get('card') for m in record.get('models', [])) or bool(op_amp_card(record)[0]) or bool(chip(record)) or bool(cards) or bool(model),
-                consult_only=None if chip(record) else lacking or reason,
+                subtype=record.get('subtype', ''), has_card=any(m.get('card') for m in record.get('models', [])) or bool(op_amp_card(record)[0]) or bool(builtin) or bool(cards) or bool(model),
+                consult_only=None if builtin else consultation,
                 missing_values=needed or missing_values(record, kinds, lacking),
                 value_conditions=value_conditions,
                 amplifiers=channels(record),

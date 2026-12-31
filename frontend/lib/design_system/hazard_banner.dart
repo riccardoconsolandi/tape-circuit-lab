@@ -20,7 +20,12 @@ Set<Hazard> hazardsOf(Map circuit) {
   }
 
   return {
-    if (parts.any((p) => id(p).startsWith('T') || id(p).startsWith('H')))
+    if (parts.any(
+      (p) =>
+          id(p).startsWith('T') ||
+          id(p).startsWith('H') ||
+          ('${p['model'] ?? ''}').trim().toLowerCase().startsWith('tubediode('),
+    ))
       Hazard.tube,
     if (circuit['mains'] == true || layouts.any((b) => b['mains'] == true))
       Hazard.mains,

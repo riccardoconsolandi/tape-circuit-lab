@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter/gestures.dart';
@@ -8,9 +9,72 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart'
     show Tooltip, CheckedPopupMenuItem;
 import 'package:tape_circuit_lab/main.dart';
+import 'package:tape_circuit_lab/l10n/app_localizations_en.dart';
 import 'package:tape_circuit_lab/physical_editor/editor.dart';
 
 void main() {
+  testWidgets('all schematic palette families mount their insertion tiles', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1280, 920);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final client = Dio();
+    addTearDown(client.close);
+    client.interceptors.add(
+      InterceptorsWrapper(
+        onRequest: (request, handler) => handler.resolve(
+          Response(
+            requestOptions: request,
+            statusCode: 200,
+            data: switch (request.path) {
+              'health' => {'engine': 'FastAPI'},
+              'library' => {'examples': <String>[]},
+              _ => {
+                'revision': 1,
+                'circuit': {'parts': <Map>[]},
+              },
+            },
+          ),
+        ),
+      ),
+    );
+    await HttpOverrides.runZoned(
+      () => tester.pumpWidget(
+        ProviderScope(
+          overrides: [api.overrideWithValue(client)],
+          child: const Lab(),
+        ),
+      ),
+      createHttpClient: (_) => _OfflinePaletteClient(),
+    );
+    await tester.pumpAndSettle();
+    for (final (family, _, items) in paletteGroups(AppLocalizationsEn())) {
+      final folder = find.byKey(ValueKey('palette-$family'));
+      final tiles = [
+        for (final item in items) find.byKey(ValueKey('tut-tile-$item')),
+      ];
+      if (tiles.first.evaluate().isEmpty) {
+        await tester.ensureVisible(folder);
+        await tester.tap(folder);
+        await tester.pumpAndSettle();
+      }
+      for (final tile in tiles) {
+        expect(tile, findsOneWidget);
+        expect(
+          find.descendant(of: tile, matching: find.byType(Draggable<String>)),
+          findsOneWidget,
+        );
+      }
+      await tester.ensureVisible(folder);
+      await tester.tap(folder);
+      await tester.pumpAndSettle();
+    }
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
   testWidgets('language changes live and preserves the circuit', (
     tester,
   ) async {
@@ -581,4 +645,14 @@ void main() {
       await tester.pump(const Duration(seconds: 4));
     },
   );
+}
+
+class _OfflinePaletteClient implements HttpClient {
+  @override
+  Future<HttpClientRequest> openUrl(String method, Uri url) async {
+    throw const SocketException('No event socket in the palette fixture');
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }

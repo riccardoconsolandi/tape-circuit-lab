@@ -36,6 +36,12 @@ void main() {
     expect(hazardsOf(measured), {Hazard.highVoltage});
   });
 
+  test('a linked vacuum rectifier raises the tube warning at low voltage', () {
+    final rectifier = circuit([('V1', 10), ('D1', 1)]);
+    (rectifier['parts'] as List).last['model'] = 'tubediode(k=.005 n=1.4)';
+    expect(hazardsOf(rectifier), {Hazard.tube});
+  });
+
   for (final width in [1280.0, 700.0]) {
     testWidgets('banner is visible and cannot be closed at $width', (t) async {
       t.view.physicalSize = Size(width, 800);

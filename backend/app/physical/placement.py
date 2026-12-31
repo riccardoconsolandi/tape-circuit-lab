@@ -2,6 +2,7 @@
 import math
 from .packages import CATALOG, package_for
 from .connectivity import Conductors, compare_electrical_and_physical_topology
+from ..tubes import family as tube_family
 
 
 BOARD_HAZARD = ('Hazard: solder only, on a board rated for these voltages and currents. Common perfboard '
@@ -25,7 +26,7 @@ def exclusions(circuit, layout):
 def hazards(circuit, layout):
     """Warnings for circuits that can injure or kill. They stay with the layout and its exports."""
     found = []
-    if any(p.id[0] in 'TH' for p in circuit.parts):
+    if any(p.id[0] in 'TH' or tube_family(p.model) == 'tubediode' for p in circuit.parts):
         found.append('Hazard: tube circuit. Anode supplies are usually high enough to kill')
     if getattr(circuit,'mains',False) or layout.get('mains'):
         found.append('Hazard: mains-powered circuit. Use a certified isolated supply, a fuse and protective earth')

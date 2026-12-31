@@ -515,7 +515,7 @@ class _PlotPanelState extends State<PlotPanel> {
       'harmonic': l.lineHarmonics,
       'hum': l.lineHum,
     };
-    Plot.modeName = (mode) => analysisName(AppLocalizations.of(context), mode);
+    Plot.modeName = (mode) => analysisName(l, mode);
     return LayoutBuilder(
       builder: (context, box) {
         width = box.maxWidth;

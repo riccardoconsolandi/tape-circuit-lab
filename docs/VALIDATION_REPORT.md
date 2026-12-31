@@ -99,3 +99,23 @@ focused Flutter tests passed. The focused run used the installed Flutter engine
 directly. The standard Flutter runner, live MCP
 check and isolated editor check require localhost sockets. Native acceptance
 remains open.
+
+## Full shipped-library sweep · 2026-12-31
+
+With ngspice 47, 655 of 1,410 catalog records passed numerical checks, 230 require
+an input and 525 are consultation-only. The reconstructed layout matched the
+schematic for 517 breadboard, 649 stripboard and 430 turret-board runs.
+157 packages passed the record-level 3D data checks. The report retains numerical
+conditions, unavailable layouts, package-data gaps and individual reasons.
+See [Library sweep](LIBRARY_SWEEP.md) and [per-record evidence](library-sweep.csv).
+
+The requested backend command returned 1,620 passes, 17 passing subtests, one
+skip and one launcher failure at localhost bind. The subsequent Start.command
+run returned 1,625 passes with the same subtests, skip and bind failure. A
+164-case focused run covered the final catalog classification and package
+fixture. The installed headless Flutter engine passed 816 tests and 10
+suite setup or teardown callbacks with five skips. A separate 24-test focused
+run covered production palette tiles, body geometry and hazard alerts. Dart
+analysis of lib and test passed. The standard Flutter runner hit SDK cache restrictions. The live MCP
+check and isolated editor check hit loopback restrictions. No native build or
+fingerprint-bound signoff was produced.

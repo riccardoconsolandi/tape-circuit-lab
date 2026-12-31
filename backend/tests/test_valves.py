@@ -77,12 +77,31 @@ def test_speakers_take_their_own_numbers():
     assert speaker.model.startswith('speaker(re=3.64') and speaker.watts == 20
 
 
+def test_vacuum_rectifier_excludes_breadboard_even_below_24_volts():
+    diode = linked(part('D1', ('a', 'k')), 'tube-gz34')
+    circuit = Circuit(parts=[part('V1', ('a', '0'), 10), diode, part('R1', ('k', '0'), 470)])
+    with pytest.raises(ValueError, match='Breadboard excluded'):
+        execute(circuit, None, 'generate_breadboard_layout', {})
+    report = execute(circuit, None, 'generate_stripboard_layout', {})['validation']
+    assert report['valid']
+    assert report['hazards'][0].startswith('Hazard: tube circuit')
+
+
 def test_what_lacks_numbers_is_only_consulted():
     target = part('Y1', ('a', '0'), model='visaton-frs8')
     with pytest.raises(ValueError, match='consulted'):
         library.link(target, library.shipped()['orange-ppc108'])
     found = library.search(None, 'PPC108')['components'][0]
     assert found['consult_only'] and not found['has_card']
+
+
+@pytest.mark.parametrize('name', ['tube-6ak5', 'tube-kt66', 'tube-kt77', 'tube-kt88'])
+def test_fixed_screen_curve_cannot_be_linked_as_a_triode(name):
+    record = library.shipped()[name]
+    assert library.summary(record)['consult_only'] == 'a screen-grid model for the fitted plate curves'
+    assert not library.summary(record)['has_card']
+    with pytest.raises(ValueError, match='screen-grid model'):
+        library.link(part('T1', ('p', 'g', '0')), record)
 
 
 def test_every_derived_card_is_accepted_and_solves():

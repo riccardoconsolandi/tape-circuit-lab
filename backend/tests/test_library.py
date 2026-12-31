@@ -74,6 +74,14 @@ def test_shipped_electromechanical_records_are_consultation_only():
     assert library.search(None, 'neutrik-np2x', kind='K')['total'] == 0
 
 
+@pytest.mark.parametrize('name', ['ti-lm7705', 'ti-ina826'])
+def test_catalog_marks_records_without_an_insertable_kind_as_consultation(name):
+    row, = library.search(None, name)['components']
+    assert row['kind'] == 'none'
+    assert row['consult_only'] == 'a verified model in this program'
+    assert not row['has_card']
+
+
 def test_consultation_guard_preserves_existing_relay_and_custom_connector(tmp_path):
     connector = part('K1')
     existing = library.get('omron-g5v-2', None)

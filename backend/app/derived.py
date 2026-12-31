@@ -160,7 +160,7 @@ def _valve(record):
     diode, _ = _table(record, 'diode_fit')
     if diode:
         return ('D',), None, {'D': f'tubediode(k={diode["K"]:.17g} n={diode["n"]:.17g})'}
-    fit, _ = _table(record, 'koren_fit')
+    fit, table = _table(record, 'koren_fit')
     if not fit:
         double = record.get('subcategory', '').endswith(('pentode', 'tetrode'))
         return ('H' if double else 'none',), 'a model fitted to its plate curves', {}
@@ -173,6 +173,8 @@ def _valve(record):
         return name + '(' + ' '.join(f'{k}={v:.17g}' for k, v in numbers.items()) + ')'
     if 'kg2' in fit:
         return ('H',), None, {'H': text('korenp', dict(values, kg2=fit['kg2']))}
+    if 'screen_voltage_V' in table.get('conditions', {}):
+        return ('H',), 'a screen-grid model for the fitted plate curves', {}
     cards = {'T': text('koren', values)}
     centre_tap = any('i' in p.get('terminal_map', {}) for p in record.get('packages', []))
     if centre_tap and record.get('subcategory') in ('double-triode', 'dual-triode'):

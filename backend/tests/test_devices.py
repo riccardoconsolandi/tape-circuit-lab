@@ -71,7 +71,7 @@ def test_gate_truth_tables(model, names, out, function):
     ('cd4049ub', ['C'], 'I', lambda b: not b[0]), ('cd4050b', ['F'], 'L', lambda b: b[0]),
     ('cd4069ub', ['F'], 'L', lambda b: not b[0]), ('sn74hc14', ['6A'], '6Y', lambda b: not b[0])])
 def test_wider_gates(model, names, out, function):
-    for bits in (tuple(0 for _ in names), tuple(1 for _ in names), (1, *(0 for _ in names[1:]))):
+    for bits in itertools.product((0, 1), repeat=len(names)):
         assert outputs(model, dict(zip(names, bits)), [out]) == [int(bool(function(bits)))], bits
 
 

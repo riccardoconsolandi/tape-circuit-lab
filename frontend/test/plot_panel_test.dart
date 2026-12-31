@@ -72,6 +72,17 @@ void main() {
     expect(plot(tester).shouldRepaint(english), isFalse);
   });
 
+  testWidgets('plot names stay usable after the panel is removed', (
+    tester,
+  ) async {
+    final data = rc();
+    await show(tester, data, const Locale('it'));
+    final name = Plot.modeName('ac');
+    await tester.pumpWidget(const SizedBox.shrink());
+    expect(Plot.modeName('ac'), name);
+    expect(() => Plot(data), returnsNormally);
+  });
+
   testWidgets('the pointer reading carries units', (tester) async {
     await show(tester, steps());
     expect(plot(tester).read!(5e-3), startsWith('5 ms: '));

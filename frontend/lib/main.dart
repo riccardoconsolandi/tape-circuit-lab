@@ -198,6 +198,7 @@ class Desk extends ConsumerStatefulWidget {
 class _Desk extends ConsumerState<Desk> {
   Timer? timer;
   WebSocket? socket;
+  Timer? socketRetry;
   bool beginner = false;
   int modeChange = 0;
   bool workflowGuide = false;
@@ -530,33 +531,36 @@ class _Desk extends ConsumerState<Desk> {
   }
 
   Future<void> connect() async {
-    while (mounted) {
-      try {
-        final options = ref.read(api).options;
-        final url = Uri.parse(
-          options.baseUrl,
-        ).replace(scheme: 'ws', path: '/events');
-        final ws = await WebSocket.connect(
-          url.toString(),
-          headers: options.headers,
-        );
-        if (!mounted) {
-          await ws.close();
-          return;
-        }
-        socket = ws;
-        await for (final msg in ws) {
-          if (!mounted) return;
-          final data = jsonDecode(msg);
-          if (data['revision'] > rev) await refresh();
-          if (data['event'] == 'presentation.updated') unawaited(showAgent());
-          if (data['event'] == 'assistant.updated') unawaited(refresh());
-        }
-      } catch (_) {
-        /* HTTP polling remains available. */
+    try {
+      final options = ref.read(api).options;
+      final url = Uri.parse(
+        options.baseUrl,
+      ).replace(scheme: 'ws', path: '/events');
+      final ws = await WebSocket.connect(
+        url.toString(),
+        headers: options.headers,
+      );
+      if (!mounted) {
+        await ws.close();
+        return;
       }
-      socket = null;
-      if (mounted) await Future<void>.delayed(const Duration(seconds: 3));
+      socket = ws;
+      await for (final msg in ws) {
+        if (!mounted) return;
+        final data = jsonDecode(msg);
+        if (data['revision'] > rev) await refresh();
+        if (data['event'] == 'presentation.updated') unawaited(showAgent());
+        if (data['event'] == 'assistant.updated') unawaited(refresh());
+      }
+    } catch (_) {
+      /* HTTP polling remains available. */
+    }
+    socket = null;
+    if (mounted) {
+      socketRetry = Timer(
+        const Duration(seconds: 3),
+        () => unawaited(connect()),
+      );
     }
   }
 
@@ -811,6 +815,7 @@ class _Desk extends ConsumerState<Desk> {
     view.dispose();
     pointer.dispose();
     keys.dispose();
+    socketRetry?.cancel();
     socket?.close();
     timer?.cancel();
     playback?.cancel();
