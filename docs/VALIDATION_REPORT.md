@@ -119,3 +119,28 @@ run covered production palette tiles, body geometry and hazard alerts. Dart
 analysis of lib and test passed. The standard Flutter runner hit SDK cache restrictions. The live MCP
 check and isolated editor check hit loopback restrictions. No native build or
 fingerprint-bound signoff was produced.
+
+## MCP pin reconnection and astable operating point · 2026-12-31
+
+The named MCP HTTP operations restored the opened output conductor of a
+1 kΩ / 100 nF RC circuit on breadboard, perfboard, stripboard and turretboard.
+The tests compare the selected landing points to the independently reconstructed
+groups before the edit. An occupied explicit breadboard landing returns HTTP
+422 with the original project revision and board. A fully excluded terminal
+group also refuses the edit. The localized error preserves the endpoint name.
+
+The reported bench passes structural validation and reproduces the ngspice 47
+OP and stripboard nominal-screen failures. Removing either the TL072 followers
+or the NE555 astable group allows the remaining bench to solve. The reduced
+pair still fails OP after the other groups are removed. A 15 ms transient on
+the reduced pair measures 2.08207–2.08234 ms per cycle, compared with 2.07944 ms
+from the ideal resistor-capacitor timing equation. The enabled astable has no
+stable DC latch state. The nominal screen still requires a solved DC point,
+and no solver or component model was changed.
+
+`./Start.command --test` completed with 1,632 passes, 17 passing subtests,
+one skip and one failure at the launcher's loopback bind. The isolated live
+MCP and editor runs hit the same socket restriction. The standard Flutter
+commands could not write the SDK cache. Approval requests for the restricted
+checks were rejected. Direct Dart analysis and the three bilingual message
+checks passed. The running app and its bundle were left in place.

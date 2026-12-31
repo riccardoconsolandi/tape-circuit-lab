@@ -78,6 +78,47 @@ def test_every_operation_of_the_specification_exists():
     assert set(agent_api.OPERATIONS) <= set(typing.get_args(Operation))
 
 
+@pytest.mark.parametrize('kind', ['breadboard', 'perfboard', 'stripboard', 'turretboard'])
+def test_connect_physical_pins_restores_rc(api, kind):
+    from app.physical.connectivity import Conductors
+
+    rc(api)
+    api.edit('set_component_parameter', id='R1', name='value', value=1000)
+    options = {'direction': 'vertical'} if kind == 'stripboard' else {}
+    board = api.edit(f'generate_{kind}_layout', **options)['circuit']['layouts'][kind]
+    r = board['placements']['R1']['pins']['b']
+    c = board['placements']['C1']['pins']['a']
+    graph = Conductors(board)
+    a, b = next(pair for pair in board['jumpers'] if graph.root(pair[0]) == graph.root(r))
+    removed = api.edit('remove_jumper', kind=kind, **{'from': a, 'to': b})
+    broken = removed['circuit']['layouts'][kind]
+    assert not broken['validation']['equivalent']
+    before = api.revision
+
+    if kind == 'breadboard':
+        refused = api.send('connect_physical_pins', kind=kind, revision=before,
+                           **{'from': r, 'to': c})
+        assert refused.status_code == 422
+        assert 'No free jumper contact' in refused.json()['error']
+        state = api('get_circuit')
+        assert state['revision'] == before
+        assert state['circuit']['layouts'][kind] == broken
+
+    restored = api.edit('connect_physical_pins', kind=kind, **{'from': 'R1.b', 'to': 'C1.a'})
+    assert restored['revision'] > before
+    repaired = restored['circuit']['layouts'][kind]
+    assert repaired['validation']['valid']
+    x, y = repaired['jumpers'][-1]
+    graph = Conductors(broken)
+    assert graph.root(x) == graph.root(r) != graph.root(c) == graph.root(y)
+    if kind == 'breadboard':
+        used = {h for place in broken['placements'].values() for h in place['pins'].values()}
+        used.update(h for edge in broken['jumpers'] for h in edge)
+        assert not {x, y} & used
+    else:
+        assert [x, y] == [r, c]
+
+
 def test_projects_and_revisions(api):
     rc(api)
     drawn = api.revision

@@ -77,6 +77,13 @@ The operations of the specification are available by name (`create_project`,
 `get_node_voltage`, `load_audio`, `compare_audio` and the others): fields and
 results are listed in [API.md](API.md#named-operations-specification-132).
 
+`connect_physical_pins` takes the board kind, the project revision, and two
+endpoints (`from` and `to`). On breadboards, a placed terminal such as `R1.b`
+selects a free contact on its connected conductor group. A hole ID selects that
+exact hole. If a legal landing is unavailable, the request fails without
+advancing the project revision. Soldered boards allow a jumper to share a
+component landing.
+
 ```json
 {"operation":"add_component","payload":{"revision":5,"part":{"id":"R2","a":"out","b":"0","value":"10k"}}}
 ```

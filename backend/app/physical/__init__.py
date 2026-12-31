@@ -1,11 +1,39 @@
 """Transactional board operation adapter. Persistence belongs to the circuit store."""
 from copy import deepcopy
 from .boards import KINDS, blank, definition, check_board
-from .connectivity import (compare_electrical_and_physical_topology,
-                           extract_physical_netlist, connected, intended)
+from .connectivity import (Conductors, compare_electrical_and_physical_topology,
+                           extract_physical_netlist, connected, contacts, intended)
 
 READS = set('list_board_types get_board_definition get_board_connectivity get_occupied_board_area propose_board_cut extract_physical_netlist validate_physical_layout compare_physical_and_schematic'.split())
 WRITES = set('create_physical_layout place_component move_component rotate_component remove_component_placement lock_component_position unlock_component_position connect_physical_pins add_jumper remove_jumper add_track_cut remove_track_cut add_solder remove_solder apply_board_cut optimize_board_layout highlight_physical_component highlight_board_holes highlight_copper_strip set_turret_clearance'.split()) | {'generate_'+k+'_layout' for k in KINDS}
+
+
+def jumper_for_pins(layout, endpoints):
+    terminals = contacts(layout)
+    graph = Conductors(layout)
+    groups = graph.groups()
+    blocked = set(layout['unused'])
+    breadboard = layout['kind'] == 'breadboard'
+    if breadboard:
+        blocked.update(terminals.values())
+        blocked.update(hole for jumper in layout['jumpers'] for hole in jumper)
+
+    pair, roots = [], []
+    for endpoint in endpoints:
+        hole = terminals.get(endpoint, endpoint)
+        if hole not in layout['holes']:
+            raise ValueError(f'Unknown board hole or placed terminal {endpoint}')
+        root = graph.root(hole)
+        # A terminal names its conductor. An explicit hole names a landing point.
+        candidates = groups[root] if breadboard and endpoint in terminals else [hole]
+        landing = next((candidate for candidate in candidates if candidate not in blocked), None)
+        if landing is None:
+            raise ValueError(f'No free jumper contact for {endpoint}')
+        pair.append(landing)
+        roots.append(root)
+    if roots[0] == roots[1]:
+        raise ValueError('The jumper endpoints are already connected')
+    return pair
 
 
 def extracted_circuit(circuit, layout):
@@ -152,14 +180,19 @@ def execute(circuit,layout,op,data):
                     places[i]=on_turrets(circuit,b,p,old,args,data)
                 else:
                     places[i]=placement(p,b,args)
+        elif op == 'connect_physical_pins':
+            pair = jumper_for_pins(b, [data['from'], data['to']])
+            if b['kind'] == 'turretboard':
+                from .turrets import problems
+                before = set(problems(b))
+            b['jumpers'].append(pair)
+            if b['kind'] == 'turretboard':
+                new_problems = [problem for problem in problems(b) if problem not in before]
+                if new_problems:
+                    raise ValueError(new_problems[0])
         else:
             key='cuts' if op.endswith('track_cut') else 'solders' if op.endswith('solder') else 'jumpers'
-            def endpoint(h):
-                if op=='connect_physical_pins' and '.' in h:
-                    part,pin=h.split('.')
-                    return places[part]['pins'][pin]
-                return h
-            pair=[endpoint(data[k]) for k in ('from','to')]
+            pair=[data['from'],data['to']]
             if op.startswith('remove_'):
                 if pair not in b[key] and pair[::-1] not in b[key]:
                     noun = dict(jumpers='jumper', solders='solder joint', cuts='track cut')[key]

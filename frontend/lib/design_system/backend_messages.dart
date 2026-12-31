@@ -1085,6 +1085,14 @@ final _patterns = <(RegExp, String Function(List<String>))>[
     RegExp(r'^Occupied or excluded hole (.+)$'),
     (g) => 'Foro occupato o escluso ${g[0]}',
   ),
+  (
+    RegExp(r'^No free jumper contact for (.+)$'),
+    (g) => 'Nessun contatto libero per il ponticello su ${g[0]}',
+  ),
+  (
+    RegExp(r'^Unknown board hole or placed terminal (.+)$'),
+    (g) => 'Foro o terminale posizionato sconosciuto ${g[0]}',
+  ),
   // Last: a refused request names the field, then the reason.
   (
     RegExp(r'^([a-z_][a-z0-9_.]*): (.+)$'),
@@ -1402,6 +1410,8 @@ const _fixed = <String, String>{
   'insufficient space': 'spazio insufficiente',
   'No solder links on a breadboard': 'Su una breadboard non si salda',
   'Unknown placement hole': 'Foro sconosciuto',
+  'The jumper endpoints are already connected':
+      'Le estremità del ponticello sono già collegate',
   'Empty schematic': 'Schema vuoto',
   'The local engine is not responding. Accepted changes are saved: quit and reopen TAPE Circuit Lab':
       'Il motore locale non risponde. Le modifiche accettate sono salvate: chiudi e riapri TAPE Circuit Lab.',

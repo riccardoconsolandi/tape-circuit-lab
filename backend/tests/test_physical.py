@@ -101,3 +101,18 @@ def test_polarity_and_strip():
     b['groups']=[]
     with pytest.raises(ValueError,match='disagree'):
         execute(c,b,'validate_physical_layout',{})
+
+
+def test_connect_physical_pins_refuses_full_breadboard_group():
+    from copy import deepcopy
+
+    circuit = lowpass()
+    board = execute(circuit, {}, 'generate_breadboard_layout', {})
+    hole = board['placements']['R1']['pins']['b']
+    group = next(group for group in board['groups'] if hole in group)
+    board['jumpers'] = [edge for edge in board['jumpers'] if not set(edge).intersection(group)]
+    board['unused'] = [other for other in group if other != hole]
+    original = deepcopy(board)
+    with pytest.raises(ValueError, match=r'No free jumper contact for R1\.b'):
+        execute(circuit, board, 'connect_physical_pins', {'from': 'R1.b', 'to': 'C1.a'})
+    assert board == original
