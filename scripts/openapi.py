@@ -32,6 +32,7 @@ FIELDS = {
     'history': ('Stored revision numbers, newest first', {}, {}),
     'list': ('Saved project names', {}, {}),
     'library': ('Examples, device models and audio parts', {}, {}),
+    'analyses': ('Latest analysis of each mode kept with the project; stale after an electrical change', {}, {}),
     'job': ('Status and result of a job', {'job': STRING}, {}),
     'cancel': ('Cancel a running job', {'job': STRING}, {}),
     'create': ('Start a blank draft', {}, {}),
