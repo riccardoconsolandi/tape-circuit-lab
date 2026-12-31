@@ -1,10 +1,14 @@
 import 'dart:async';
 
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'design_system/si.dart';
 import 'design_system/backend_messages.dart';
-import 'design_system/dialog.dart';
+import 'design_system/controls.dart';
+import 'design_system/library_quantities.dart';
 import 'design_system/side_panel.dart';
+import 'design_system/tokens.dart';
 import 'l10n/app_localizations.dart';
 
 class LibraryInspector extends StatefulWidget {
@@ -151,125 +155,152 @@ class _LibraryInspectorState extends State<LibraryInspector> {
         searchError.isEmpty) {
       return const SizedBox.shrink();
     }
-    return SideGroup(
-      caption: l.libraryTitle,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (available > 0 || linked != null)
-            Text(
-              linked == null
-                  ? l.libraryGeneric
-                  : l.libraryCurrent('${widget.part['device_name'] ?? linked}'),
-            ),
-          if (linked != null) ...[
-            if (details case final data?) _Specifications(data: data),
-            if (detailError.isNotEmpty)
-              TapeNote(detailError, tone: TapeTone.error),
-            SideButton(
-              key: const ValueKey('inspector-library-generic'),
-              label: l.libraryGenericAction,
-              onPressed: enabled ? () => widget.choose(null) : null,
-            ),
-          ],
-          if (available > 0) ...[
-            DropdownButtonFormField<String>(
-              key: ValueKey((
-                'inspector-library-maker',
-                maker,
-                manufacturers.contains(maker),
-              )),
-              initialValue: manufacturers.contains(maker) ? maker : '',
-              isExpanded: true,
-              decoration: InputDecoration(labelText: l.libraryManufacturer),
-              items: [
-                DropdownMenuItem(
-                  value: '',
-                  child: Text(
-                    l.libraryAllManufacturers,
-                    overflow: TextOverflow.ellipsis,
+    final t = TapeTokens.of(context);
+    final record = details?['record'] as Map?;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SideGroup(
+          caption: l.libraryTitle,
+          prominent: true,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: TapeSpace.sm,
+            children: [
+              if (available > 0 || linked != null)
+                SideCard(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: TapeSpace.xs,
+                    children: [
+                      Text(
+                        linked == null
+                            ? l.libraryGeneric
+                            : l.libraryCurrent(
+                                '${widget.part['device_name'] ?? linked}',
+                              ),
+                        style: t.sectionTitle,
+                      ),
+                      if (record?['manufacturer'] case final String name
+                          when name.isNotEmpty)
+                        Text(
+                          '${l.libraryManufacturer} · $name',
+                          style: t.description,
+                        ),
+                    ],
                   ),
                 ),
-                for (final name in manufacturers)
-                  DropdownMenuItem(
-                    value: name,
-                    child: Text(name, overflow: TextOverflow.ellipsis),
-                  ),
-              ],
-              onChanged: enabled
-                  ? (value) {
-                      maker = value == '' ? null : value;
-                      offset = 0;
-                      search();
-                    }
-                  : null,
-            ),
-            TextField(
-              key: const ValueKey('inspector-library-query'),
-              maxLength: 80,
-              decoration: InputDecoration(
-                labelText: l.libraryQuery,
-                counterText: '',
-              ),
-              onChanged: (value) {
-                query = value;
-                offset = 0;
-                search(typing: true);
-              },
-            ),
-            if (loading) const LinearProgressIndicator(),
-            if (!loading && searchError.isEmpty) ...[
-              if (total == 0) TapeNote(l.libraryNoMatches),
-              for (final row in rows)
-                SideButton(
-                  key: ValueKey('inspector-library-${row['id']}'),
-                  label: [
-                    row['name'],
-                    if (row['manufacturer'] case final String name
-                        when name.isNotEmpty)
-                      name,
-                    if ((row['missing_values'] as List?)?.isNotEmpty == true)
-                      l.libraryNeedsValues,
-                  ].join(' · '),
-                  onPressed:
-                      enabled &&
-                          (linked != row['id'] ||
-                              details?['relink_required'] == true)
-                      ? () => widget.choose(row)
+              if (available > 0) ...[
+                TapeSelect<String>(
+                  fieldKey: const ValueKey('inspector-library-maker'),
+                  label: l.libraryManufacturer,
+                  value: manufacturers.contains(maker) ? maker : '',
+                  items: [
+                    ('', l.libraryAllManufacturers),
+                    for (final name in manufacturers) (name, name),
+                  ],
+                  onChanged: enabled
+                      ? (value) {
+                          maker = value == '' ? null : value;
+                          offset = 0;
+                          search();
+                        }
                       : null,
                 ),
-              if (offset > 0 || offset + pageSize < total)
-                SideActions(
-                  children: [
-                    SideButton(
-                      label: l.libraryPrevious,
-                      onPressed: offset > 0
-                          ? () {
-                              offset -= pageSize;
-                              search();
-                            }
-                          : null,
+                TapeLabeled(
+                  label: l.librarySearchLabel,
+                  tooltip: l.libraryQuery,
+                  child: TextField(
+                    key: const ValueKey('inspector-library-query'),
+                    enabled: enabled,
+                    style: t.control,
+                    maxLength: 80,
+                    decoration: InputDecoration(
+                      hintText: l.librarySearchHint,
+                      hintStyle: t.description,
+                      prefixIcon: const Icon(Icons.search, size: TapeSize.icon),
+                      prefixIconConstraints: const BoxConstraints(
+                        minWidth: TapeSize.control,
+                      ),
+                      contentPadding: const EdgeInsets.all(TapeSpace.sm),
+                      counterText: '',
                     ),
-                    SideButton(
-                      label: l.libraryNext,
-                      onPressed: offset + pageSize < total
-                          ? () {
-                              offset += pageSize;
-                              search();
-                            }
-                          : null,
+                    onChanged: (value) {
+                      query = value;
+                      offset = 0;
+                      search(typing: true);
+                    },
+                  ),
+                ),
+                if (loading) const LinearProgressIndicator(),
+                if (!loading && searchError.isEmpty) ...[
+                  if (total == 0) TapeNote(l.libraryNoMatches),
+                  if (rows.isNotEmpty)
+                    SideCard(
+                      padding: const EdgeInsets.all(TapeSpace.xs),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          for (final (index, row) in rows.indexed) ...[
+                            if (index > 0) Divider(height: 1, color: t.border),
+                            _modelRow(context, row, linked == row['id']),
+                          ],
+                        ],
+                      ),
                     ),
-                  ],
+                  if (offset > 0 || offset + pageSize < total)
+                    SideActions(
+                      children: [
+                        SideButton(
+                          label: l.libraryPrevious,
+                          onPressed: offset > 0
+                              ? () {
+                                  offset -= pageSize;
+                                  search();
+                                }
+                              : null,
+                        ),
+                        SideButton(
+                          label: l.libraryNext,
+                          onPressed: offset + pageSize < total
+                              ? () {
+                                  offset += pageSize;
+                                  search();
+                                }
+                              : null,
+                        ),
+                      ],
+                    ),
+                ],
+              ],
+              if (searchError.isNotEmpty) ...[
+                TapeNote(searchError, tone: TapeTone.error),
+                SideButton(label: l.libraryRetry, onPressed: search),
+              ],
+              if (linked != null)
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: SideButton(
+                    key: const ValueKey('inspector-library-generic'),
+                    label: l.libraryGenericAction,
+                    onPressed: enabled ? () => widget.choose(null) : null,
+                  ),
                 ),
             ],
-          ],
-          if (searchError.isNotEmpty) ...[
-            TapeNote(searchError, tone: TapeTone.error),
-            SideButton(label: l.libraryRetry, onPressed: search),
-          ],
-          if (widget.manage case final manage?)
-            SideButton(
+          ),
+        ),
+        if (details case final data?) _Specifications(data: data),
+        if (detailError.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(top: TapeSpace.sm),
+            child: TapeNote(detailError, tone: TapeTone.error),
+          ),
+        if (widget.manage case final manage?)
+          Padding(
+            padding: const EdgeInsets.only(top: TapeSpace.lg),
+            child: SideButton(
               label: l.libraryManage,
+              icon: Icons.folder_open_outlined,
               onPressed: enabled
                   ? () async {
                       await manage();
@@ -277,6 +308,61 @@ class _LibraryInspectorState extends State<LibraryInspector> {
                     }
                   : null,
             ),
+          ),
+      ],
+    );
+  }
+
+  Widget _modelRow(BuildContext context, Map row, bool selected) {
+    final t = TapeTokens.of(context);
+    final l = AppLocalizations.of(context);
+    final manufacturer = '${row['manufacturer'] ?? ''}';
+    final fullName = '${row['name']}';
+    final includesMaker =
+        manufacturer.isNotEmpty &&
+        fullName.toLowerCase().startsWith('${manufacturer.toLowerCase()} ');
+    final name = maker != null && includesMaker
+        ? fullName.substring(manufacturer.length + 1)
+        : fullName;
+    return TapePressable(
+      key: ValueKey('inspector-library-${row['id']}'),
+      selected: selected,
+      exclusive: true,
+      outlined: false,
+      padding: const EdgeInsets.symmetric(
+        horizontal: TapeSpace.sm,
+        vertical: TapeSpace.xs,
+      ),
+      onPressed: widget.disabled
+          ? null
+          : () {
+              if (!selected || details?['relink_required'] == true) {
+                unawaited(widget.choose(row));
+              }
+            },
+      builder: (_, color) => Row(
+        children: [
+          Icon(
+            selected ? Icons.check : Icons.circle_outlined,
+            size: TapeSize.icon,
+            color: selected ? t.accent : t.faint,
+          ),
+          const SizedBox(width: TapeSpace.sm),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  maker == null && manufacturer.isNotEmpty && !includesMaker
+                      ? '$name · $manufacturer'
+                      : name,
+                  style: t.control.copyWith(color: color),
+                ),
+                if ((row['missing_values'] as List?)?.isNotEmpty == true)
+                  Text(l.libraryNeedsValues, style: t.description),
+              ],
+            ),
+          ),
         ],
       ),
     );
@@ -292,56 +378,124 @@ class _Specifications extends StatelessWidget {
     final l = AppLocalizations.of(context);
     final record = data['record'] as Map;
     final account = data['library'] as Map?;
+    final t = TapeTokens.of(context);
+    final groups = [
+      for (final (key, title) in [
+        ('electrical_characteristics', l.libraryCharacteristics),
+        ('recommended_operating_conditions', l.libraryOperatingConditions),
+        ('absolute_maximum_ratings', l.libraryRatings),
+      ])
+        if (record[key] case final Map group when group.isNotEmpty)
+          (title, group),
+    ];
+    final sources = [
+      for (final source in (record['sources'] as List? ?? const []))
+        if (source['url'] case final String url when url.isNotEmpty)
+          (source['title']?.toString(), url),
+    ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (record['manufacturer'] case final String name when name.isNotEmpty)
-          Text('${l.libraryManufacturer} · $name'),
-        for (final (key, title) in [
-          ('electrical_characteristics', l.libraryCharacteristics),
-          ('recommended_operating_conditions', l.libraryOperatingConditions),
-          ('absolute_maximum_ratings', l.libraryRatings),
-        ])
-          if (record[key] case final Map group when group.isNotEmpty)
-            ExpansionTile(
-              tilePadding: EdgeInsets.zero,
-              title: Text(title),
-              children: [
-                for (final entry in group.entries)
-                  if (entry.value case final Map q)
-                    if (['min', 'typ', 'max'].any(q.containsKey))
-                      Align(
-                        alignment: AlignmentDirectional.centerStart,
-                        child: Text(
-                          [
-                            '${entry.key}'.replaceAll('_', ' '),
-                            for (final (key, label) in [
-                              ('min', l.libraryMinimum),
-                              ('typ', l.libraryTypical),
-                              ('max', l.libraryMaximum),
-                            ])
-                              if (q[key] case final num value)
-                                '$label $value${q['unit'] == null || q['unit'] == '1' ? '' : " ${q['unit']}"}',
-                            if (q['note'] case final String note
-                                when note.isNotEmpty)
-                              note,
-                          ].join(' · '),
-                        ),
+        if (groups.isNotEmpty)
+          SideGroup(
+            caption: l.librarySpecifications,
+            prominent: true,
+            child: SideCard(
+              padding: EdgeInsets.zero,
+              child: Column(
+                children: [
+                  for (final (index, (title, group)) in groups.indexed) ...[
+                    if (index > 0) Divider(height: 1, color: t.border),
+                    ExpansionTile(
+                      tilePadding: const EdgeInsets.symmetric(
+                        horizontal: TapeSpace.sm,
                       ),
+                      childrenPadding: const EdgeInsets.all(TapeSpace.sm),
+                      expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
+                      shape: const Border(),
+                      dense: true,
+                      minTileHeight: TapeSize.control,
+                      title: Text(title, style: t.sectionTitle),
+                      children: [
+                        for (final entry in group.entries)
+                          if (entry.value case final Map q)
+                            if (['min', 'typ', 'max'].any(q.containsKey))
+                              Padding(
+                                padding: const EdgeInsets.only(
+                                  bottom: TapeSpace.xs,
+                                ),
+                                child: Text(
+                                  [
+                                    libraryQuantityText(
+                                      l.localeName,
+                                      '${entry.key}',
+                                    ),
+                                    for (final (key, label) in [
+                                      ('min', l.libraryMinimum),
+                                      ('typ', l.libraryTypical),
+                                      ('max', l.libraryMaximum),
+                                    ])
+                                      if (q[key] case final num value)
+                                        '$label ${_shown(value, q['unit'])}',
+                                    if (q['note'] case final String note
+                                        when note.isNotEmpty)
+                                      note,
+                                  ].join(' · '),
+                                  style: t.control,
+                                ),
+                              ),
+                      ],
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ),
+        if (sources.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: TapeSpace.sm),
+            child: SideActions(
+              children: [
+                for (final (index, (title, url)) in sources.indexed)
+                  Tooltip(
+                    message: [
+                      l.libraryCopyDatasheet,
+                      if (title != null && title.isNotEmpty) title,
+                    ].join('\n'),
+                    child: TextButton.icon(
+                      style: TextButton.styleFrom(foregroundColor: t.accent),
+                      icon: const Icon(Icons.link, size: TapeSize.icon),
+                      label: Text(
+                        sources.length == 1
+                            ? l.libraryDatasheet
+                            : '${l.libraryDatasheet} ${index + 1}',
+                      ),
+                      onPressed: () async {
+                        await Clipboard.setData(ClipboardData(text: url));
+                        if (context.mounted) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(content: Text(l.accessCopied)),
+                          );
+                        }
+                      },
+                    ),
+                  ),
               ],
             ),
-        for (final source in (record['sources'] as List? ?? const []))
-          if (source['url'] case final String url when url.isNotEmpty)
-            SelectableText('${source['title'] ?? l.libraryDatasheet}\n$url'),
+          )
+        else
+          const SizedBox(height: TapeSpace.sm),
         if (data['relink_required'] == true)
-          TapeNote(
+          _recordNote(
+            t,
             backendText(
               l.localeName,
               'This part uses its saved model. Link the record again to use its values.',
             ),
           ),
         if (data['consult_only'] case final String reason when account == null)
-          TapeNote(
+          _recordNote(
+            t,
             [
               l.libraryConsultOnly,
               ...reason
@@ -350,7 +504,8 @@ class _Specifications extends StatelessWidget {
             ].join(' · '),
           ),
         if (account != null)
-          TapeNote(
+          _recordNote(
+            t,
             [
               l.libraryHelp,
               if (account['simulation'] case final String text)
@@ -363,10 +518,23 @@ class _Specifications extends StatelessWidget {
                   when fields.isNotEmpty)
                 backendText(l.localeName, 'Not modelled: ${fields.join("; ")}'),
               if ((account['estimated'] as List?)?.isNotEmpty == true)
-                '${l.libraryEstimates} · ${(account['estimated'] as List).join(', ')}',
+                '${l.libraryEstimates} · ${(account['estimated'] as List).map((field) => libraryQuantityText(l.localeName, '$field')).join(', ')}',
             ].join('\n'),
           ),
       ],
     );
   }
+
+  Widget _recordNote(TapeTokens t, String text) => Padding(
+    padding: const EdgeInsets.only(bottom: TapeSpace.xs),
+    child: TapeNote(text, style: t.description),
+  );
 }
+
+/// A base unit takes an engineering prefix; anything else is printed as read.
+String _shown(num value, Object? unit) => switch (unit) {
+  null || '1' => '$value',
+  'ohm' => siValue(value, 'Ω'),
+  'F' || 'H' || 'V' || 'A' || 'Hz' || 'W' || 's' => siValue(value, '$unit'),
+  _ => '$value $unit',
+};

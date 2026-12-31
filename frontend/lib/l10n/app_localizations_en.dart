@@ -2620,6 +2620,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get libraryMaximum => 'max';
 
   @override
+  String get librarySearchHint => 'Part or family';
+
+  @override
+  String get librarySearchLabel => 'Search models';
+
+  @override
+  String get librarySpecifications => 'Specifications';
+
+  @override
+  String get libraryCopyDatasheet => 'Copy datasheet link';
+
+  @override
   String get libraryDatasheet => 'Datasheet';
 
   @override

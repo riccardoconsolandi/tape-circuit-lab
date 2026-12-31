@@ -73,3 +73,17 @@ escalation requests failed. No package or fingerprint-bound native check
 was run under this task's build restriction.
 The final focused run covered the subsequent link-report and JFET cutoff
 adjustments and passed 348 tests, including the OpenAPI and MCP guidance checks.
+
+## Right column layout
+
+The focused Flutter tests exercise the production schematic inspector with the
+shipped Nichicon UHE record and the Explore widget in Italian and English at
+190 and 304 logical pixels. The eight PNGs use the macOS system font and were
+inspected for overlap and clipping. The existing inspector and Explore
+behavior tests cover filtering, linking, unlinking, clipboard copy and analysis
+callbacks. All 15 focused tests passed using the installed Flutter engine
+directly, without the standard runner's localhost socket. Flutter static analysis
+passed. The standard Flutter runner, live MCP check and isolated editor check
+were blocked by localhost bind restrictions. The backend suite recorded
+1,505 passes, 17 passing subtests, one skip and the launcher failure at localhost
+bind. No packaged build or fingerprint-bound native signoff was performed.

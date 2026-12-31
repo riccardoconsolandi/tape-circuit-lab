@@ -1443,6 +1443,10 @@
   "libraryMinimum": "min",
   "libraryTypical": "typ",
   "libraryMaximum": "max",
+  "librarySearchHint": "Part or family",
+  "librarySearchLabel": "Search models",
+  "librarySpecifications": "Specifications",
+  "libraryCopyDatasheet": "Copy datasheet link",
   "libraryDatasheet": "Datasheet",
   "helpLibraryModels": "Choose a generic part type from the left palette. Select the placed part and use Component library in the right inspector to filter by manufacturer or search for a compatible model. Back to generic removes the link. My components lets you create or remove your own records.",
   "@libraryCurrent": {

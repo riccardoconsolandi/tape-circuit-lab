@@ -1442,6 +1442,10 @@
   "libraryMinimum": "min",
   "libraryTypical": "tip",
   "libraryMaximum": "max",
+  "librarySearchHint": "Sigla o famiglia",
+  "librarySearchLabel": "Cerca modelli",
+  "librarySpecifications": "Specifiche",
+  "libraryCopyDatasheet": "Copia il link alla scheda tecnica",
   "libraryDatasheet": "Scheda tecnica",
   "helpLibraryModels": "Scegli un tipo generico dalla palette a sinistra. Seleziona il componente posizionato e usa Libreria componenti nel pannello a destra per filtrare per produttore o cercare un modello compatibile. Torna al generico rimuove il collegamento. In I miei componenti puoi creare o rimuovere le tue schede.",
   "@libraryCurrent": {

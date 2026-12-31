@@ -1,4 +1,6 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tape_circuit_lab/design_system/controls.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tape_circuit_lab/design_system/themes.dart';
 import 'package:tape_circuit_lab/l10n/app_localizations.dart';
@@ -25,7 +27,10 @@ void main() {
     await t.pumpWidget(
       MaterialApp(
         theme: TapeTheme.dark,
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        localizationsDelegates: const [
+          AppLocalizations.delegate,
+          ...GlobalMaterialLocalizations.delegates,
+        ],
         supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(
           body: Align(
@@ -120,13 +125,36 @@ void main() {
     await t.tap(find.byKey(const ValueKey('inspector-library-nxp-bc547')));
     await t.pumpAndSettle();
     expect(find.text('Current component · BC547'), findsOneWidget);
-    expect(
-      find.textContaining('https://example.test/BC547.pdf'),
-      findsOneWidget,
+    const url = 'https://example.test/BC547.pdf';
+    expect(find.textContaining(url), findsNothing);
+    final selected = t.widget<TapePressable>(
+      find.byKey(const ValueKey('inspector-library-nxp-bc547')),
     );
-    await t.tap(find.text('Electrical characteristics'));
+    expect(selected.selected, isTrue);
+    expect(selected.onPressed, isNotNull);
+    await t.tap(find.byKey(const ValueKey('inspector-library-nxp-bc547')));
+    expect(choices, ['nxp-bc547']);
+    final clipboard = <Object?>[];
+    final messenger = t.binding.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+      if (call.method == 'Clipboard.setData') clipboard.add(call.arguments);
+      return null;
+    });
+    addTearDown(() {
+      messenger.setMockMethodCallHandler(SystemChannels.platform, null);
+    });
+    final datasheet = find.text('Datasheet');
+    await t.ensureVisible(datasheet);
+    await t.tap(datasheet);
     await t.pumpAndSettle();
-    expect(find.text('vceo · max 45 V'), findsOneWidget);
+    expect(clipboard, [
+      {'text': url},
+    ]);
+    final characteristics = find.text('Electrical characteristics');
+    await t.ensureVisible(characteristics);
+    await t.tap(characteristics);
+    await t.pumpAndSettle();
+    expect(find.text('VCEO · max 45 V'), findsOneWidget);
     final generic = find.byKey(const ValueKey('inspector-library-generic'));
     await t.ensureVisible(generic);
     await t.tap(generic);

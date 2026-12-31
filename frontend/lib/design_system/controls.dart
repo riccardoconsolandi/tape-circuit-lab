@@ -712,11 +712,13 @@ class TapeNote extends StatelessWidget {
   final TapeTone tone;
   final String? toneLabel;
   final Widget? child;
+  final TextStyle? style;
   const TapeNote(
     this.text, {
     this.tone = TapeTone.neutral,
     this.toneLabel,
     this.child,
+    this.style,
     super.key,
   });
 
@@ -746,7 +748,7 @@ class TapeNote extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(text, style: t.control),
+              Text(text, style: style ?? t.control),
               ?child,
             ],
           ),

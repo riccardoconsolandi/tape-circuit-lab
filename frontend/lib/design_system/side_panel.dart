@@ -46,7 +46,13 @@ class SideSection extends StatelessWidget {
 class SideGroup extends StatelessWidget {
   final String caption;
   final Widget child;
-  const SideGroup({required this.caption, required this.child, super.key});
+  final bool prominent;
+  const SideGroup({
+    required this.caption,
+    required this.child,
+    this.prominent = false,
+    super.key,
+  });
 
   @override
   Widget build(BuildContext context) => Padding(
@@ -54,12 +60,45 @@ class SideGroup extends StatelessWidget {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(caption, style: TapeTokens.of(context).caption),
+        Semantics(
+          header: prominent,
+          child: Text(
+            caption,
+            style: prominent
+                ? TapeTokens.of(context).panelTitle
+                : TapeTokens.of(context).caption,
+          ),
+        ),
         const SizedBox(height: TapeSpace.sm),
         child,
       ],
     ),
   );
+}
+
+/// A surface for related content in the side column.
+class SideCard extends StatelessWidget {
+  final Widget child;
+  final EdgeInsetsGeometry padding;
+  const SideCard({
+    required this.child,
+    this.padding = const EdgeInsets.all(TapeSpace.sm),
+    super.key,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final t = TapeTokens.of(context);
+    return Container(
+      padding: padding,
+      decoration: BoxDecoration(
+        color: t.surface,
+        border: Border.all(color: t.border),
+        borderRadius: BorderRadius.circular(TapeRadius.section),
+      ),
+      child: child,
+    );
+  }
 }
 
 /// Buttons side by side, wrapping where the column is narrow.

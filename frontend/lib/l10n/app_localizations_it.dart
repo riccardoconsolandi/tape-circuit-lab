@@ -2632,6 +2632,18 @@ class AppLocalizationsIt extends AppLocalizations {
   String get libraryMaximum => 'max';
 
   @override
+  String get librarySearchHint => 'Sigla o famiglia';
+
+  @override
+  String get librarySearchLabel => 'Cerca modelli';
+
+  @override
+  String get librarySpecifications => 'Specifiche';
+
+  @override
+  String get libraryCopyDatasheet => 'Copia il link alla scheda tecnica';
+
+  @override
   String get libraryDatasheet => 'Scheda tecnica';
 
   @override

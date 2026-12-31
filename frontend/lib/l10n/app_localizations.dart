@@ -4722,6 +4722,30 @@ abstract class AppLocalizations {
   /// **'max'**
   String get libraryMaximum;
 
+  /// No description provided for @librarySearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Part or family'**
+  String get librarySearchHint;
+
+  /// No description provided for @librarySearchLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Search models'**
+  String get librarySearchLabel;
+
+  /// No description provided for @librarySpecifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Specifications'**
+  String get librarySpecifications;
+
+  /// No description provided for @libraryCopyDatasheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy datasheet link'**
+  String get libraryCopyDatasheet;
+
   /// No description provided for @libraryDatasheet.
   ///
   /// In en, this message translates to:

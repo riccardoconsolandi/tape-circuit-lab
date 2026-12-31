@@ -2476,8 +2476,8 @@ class _Desk extends ConsumerState<Desk> {
       value: fieldText(p, k),
       onPressed: busy ? null : () => change(p, k),
     );
+    final types = _types(kind, p['model']);
     final properties = [
-      if (!'KY'.contains(kind)) 'value',
       if (kind == 'P') 'position',
       if (kind == 'F') ...[
         'turns_ratio',
@@ -2521,6 +2521,10 @@ class _Desk extends ConsumerState<Desk> {
             style: t.description,
           ),
         const SizedBox(height: TapeSpace.md),
+        if (!'KY'.contains(kind)) ...[
+          value('value', fieldName(l, 'value', '${p['id']}')),
+          const SizedBox(height: TapeSpace.xs),
+        ],
         Tooltip(
           message: l.infoButtonHelp,
           child: SideButton(
@@ -2534,144 +2538,146 @@ class _Desk extends ConsumerState<Desk> {
             ),
           ),
         ),
-        SideGroup(
-          caption: l.sideProperties,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              for (final k in properties)
-                value(k, fieldName(l, k, '${p['id']}')),
-              if (_types(kind, p['model']) case final types
-                  when types.isNotEmpty)
-                menu('Type', types, (model) {
-                  run('transaction', {
-                    'edits': [
-                      {
-                        'op': 'update',
-                        'id': p['id'],
-                        'fields': retype(
-                          p,
-                          model,
-                          nodes,
-                          entry: audioEntry(model),
-                        ),
-                      },
-                    ],
-                  });
-                }, boxed: true),
-              if (kind == 'H')
-                menu('Tube type (virtual)', ['dual-triode', 'pentode'], (
-                  model,
-                ) async {
-                  // A card of the library already is one of the two types.
-                  if (isPentode(p['model']) == (model == 'pentode')) return;
-                  final openedRevision = rev;
-                  final l = AppLocalizations.of(context);
-                  final confirm = await tapeConfirm(
-                    context,
-                    title: l.changeTubeTerminalMap,
-                    text: l.tubeTerminalMapWarning,
-                    confirm: l.changeType,
-                  );
-                  if (!confirm || !mounted) return;
-                  final fields = <String, dynamic>{
-                    'model': model,
-                    'heater_ohms': null,
-                    'device': null,
-                    'device_name': null,
-                    'pinout': null,
-                    'footprint': null,
-                    'provenance': '',
-                  };
-                  final count = model == 'pentode' ? 7 : 9;
-                  for (final (i, key) in terminalKeys.indexed) {
-                    var net = 'n${p['id'].toLowerCase()}new$key';
-                    while (nodes.contains(net)) {
-                      net = '${net}x';
+        if (properties.isNotEmpty || types.isNotEmpty || kind == 'C')
+          SideGroup(
+            prominent: true,
+            caption: l.sideProperties,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: TapeSpace.sm,
+              children: [
+                for (final k in properties)
+                  value(k, fieldName(l, k, '${p['id']}')),
+                if (types.isNotEmpty)
+                  menu('Type', types, (model) {
+                    run('transaction', {
+                      'edits': [
+                        {
+                          'op': 'update',
+                          'id': p['id'],
+                          'fields': retype(
+                            p,
+                            model,
+                            nodes,
+                            entry: audioEntry(model),
+                          ),
+                        },
+                      ],
+                    });
+                  }, boxed: true),
+                if (kind == 'H')
+                  menu('Tube type (virtual)', ['dual-triode', 'pentode'], (
+                    model,
+                  ) async {
+                    // A card of the library already is one of the two types.
+                    if (isPentode(p['model']) == (model == 'pentode')) return;
+                    final openedRevision = rev;
+                    final l = AppLocalizations.of(context);
+                    final confirm = await tapeConfirm(
+                      context,
+                      title: l.changeTubeTerminalMap,
+                      text: l.tubeTerminalMapWarning,
+                      confirm: l.changeType,
+                    );
+                    if (!confirm || !mounted) return;
+                    final fields = <String, dynamic>{
+                      'model': model,
+                      'heater_ohms': null,
+                      'device': null,
+                      'device_name': null,
+                      'pinout': null,
+                      'footprint': null,
+                      'provenance': '',
+                    };
+                    final count = model == 'pentode' ? 7 : 9;
+                    for (final (i, key) in terminalKeys.indexed) {
+                      var net = 'n${p['id'].toLowerCase()}new$key';
+                      while (nodes.contains(net)) {
+                        net = '${net}x';
+                      }
+                      fields[key] = i < count ? net : null;
                     }
-                    fields[key] = i < count ? net : null;
-                  }
-                  if (model == 'pentode') fields['d'] = fields['e'];
-                  await run('transaction', {
-                    'revision': openedRevision,
-                    'edits': [
-                      {'op': 'update', 'id': p['id'], 'fields': fields},
-                    ],
-                  });
-                }, boxed: true),
-              if (kind == 'S')
-                button(
-                  l.uiSwitch(switchPosition(p).$1),
-                  () => run('transaction', {
-                    'edits': [
-                      {
-                        'op': 'update',
-                        'id': p['id'],
-                        'fields': {'position': switchPosition(p).$2},
-                      },
-                    ],
-                  }),
-                ),
-              if ('RCLDQJMFAWTHY'.contains(kind))
-                LibraryInspector(
-                  key: ValueKey(('library-inspector', p['id'])),
-                  part: p,
-                  revision: rev,
-                  disabled: busy,
-                  post: libraryPost,
-                  choose: (record) => chooseLibrary(p, record: record),
-                  error: (e) => backendText(l.localeName, errorText(e)),
-                  manage: ownFields.containsKey(kind)
-                      ? () => chooseLibrary(p, manage: true)
-                      : null,
-                ),
-              if (kind == 'C') ...[
-                button(
-                  p['polarized'] == true
-                      ? l.capacitorPolarized
-                      : l.capacitorNonPolar,
-                  () => run('transaction', {
-                    'edits': [
-                      {
-                        'op': 'update',
-                        'id': p['id'],
-                        'fields': {'polarized': p['polarized'] != true},
-                      },
-                    ],
-                  }),
-                ),
-                if (p['polarized'] == true)
+                    if (model == 'pentode') fields['d'] = fields['e'];
+                    await run('transaction', {
+                      'revision': openedRevision,
+                      'edits': [
+                        {'op': 'update', 'id': p['id'], 'fields': fields},
+                      ],
+                    });
+                  }, boxed: true),
+                if (kind == 'S')
                   button(
-                    l.capacitorSwap,
+                    l.uiSwitch(switchPosition(p).$1),
                     () => run('transaction', {
                       'edits': [
                         {
                           'op': 'update',
                           'id': p['id'],
-                          'fields': {'a': p['b'], 'b': p['a']},
+                          'fields': {'position': switchPosition(p).$2},
                         },
                       ],
                     }),
                   ),
-              ],
-              if ('DQJMX'.contains(kind))
-                Padding(
-                  padding: const EdgeInsets.only(top: 6),
-                  child: SideActions(
-                    children: [
-                      button(
-                        'Import model',
-                        () => importModel(p),
-                        icon: Icons.file_open_outlined,
-                      ),
-                      if ('${p['model']}'.trimLeft().startsWith('.'))
-                        button('Add datasheet', () => addDatasheet(p)),
-                    ],
+                if (kind == 'C') ...[
+                  button(
+                    p['polarized'] == true
+                        ? l.capacitorPolarized
+                        : l.capacitorNonPolar,
+                    () => run('transaction', {
+                      'edits': [
+                        {
+                          'op': 'update',
+                          'id': p['id'],
+                          'fields': {'polarized': p['polarized'] != true},
+                        },
+                      ],
+                    }),
                   ),
-                ),
-            ],
+                  if (p['polarized'] == true)
+                    button(
+                      l.capacitorSwap,
+                      () => run('transaction', {
+                        'edits': [
+                          {
+                            'op': 'update',
+                            'id': p['id'],
+                            'fields': {'a': p['b'], 'b': p['a']},
+                          },
+                        ],
+                      }),
+                    ),
+                ],
+                if ('DQJMX'.contains(kind))
+                  Padding(
+                    padding: const EdgeInsets.only(top: 6),
+                    child: SideActions(
+                      children: [
+                        button(
+                          'Import model',
+                          () => importModel(p),
+                          icon: Icons.file_open_outlined,
+                        ),
+                        if ('${p['model']}'.trimLeft().startsWith('.'))
+                          button('Add datasheet', () => addDatasheet(p)),
+                      ],
+                    ),
+                  ),
+              ],
+            ),
           ),
-        ),
+        if ('RCLDQJMFAWTHY'.contains(kind))
+          LibraryInspector(
+            key: ValueKey(('library-inspector', p['id'])),
+            part: p,
+            revision: rev,
+            disabled: busy,
+            post: libraryPost,
+            choose: (record) => chooseLibrary(p, record: record),
+            error: (e) => backendText(l.localeName, errorText(e)),
+            manage: ownFields.containsKey(kind)
+                ? () => chooseLibrary(p, manage: true)
+                : null,
+          ),
         SideGroup(
           caption: l.sideEdit,
           child: SideActions(
