@@ -50,6 +50,7 @@ import 'hum_dialog.dart' show showHum;
 import 'hum_marks.dart';
 import 'hum_text.dart';
 import 'netlist_dialog.dart';
+import 'project_dialog.dart';
 import 'design_system/simulation_console.dart';
 import 'revision_dialog.dart';
 import 'sheet_dialogs.dart';
@@ -323,6 +324,7 @@ class _Desk extends ConsumerState<Desk> {
     });
     await run('replace', {
       'circuit': {'parts': []},
+      'detached': true,
     });
     projectName = null;
   }
@@ -845,6 +847,11 @@ class _Desk extends ConsumerState<Desk> {
         return null;
       }
     };
+    // A dedicated window closes on its own: the editor keeps the project.
+    if (widget.nativePrompts &&
+        Platform.environment['TAPE_DETACHED_WINDOW'] != '1') {
+      exitQuestion = AppLifecycleListener(onExitRequested: leaving);
+    }
     refresh();
     connect();
     timer = Timer.periodic(const Duration(seconds: 3), (_) => refresh());
@@ -858,6 +865,7 @@ class _Desk extends ConsumerState<Desk> {
     view.dispose();
     pointer.dispose();
     keys.dispose();
+    exitQuestion?.dispose();
     socketRetry?.cancel();
     socket?.close();
     timer?.cancel();
@@ -1322,38 +1330,134 @@ class _Desk extends ConsumerState<Desk> {
         if (name != null) await openProject(name);
         return;
       }
-      final asked = rev;
-      final name = (await tapePrompt(
-        context,
-        title: l.askSaveName,
-        initial: op == 'save' ? projectName ?? '' : '',
-        problem: (text) {
-          final typed = text.trim();
-          return typed.isEmpty ||
-                  RegExp(r'^[a-zA-Z0-9_-]{1,48}$').hasMatch(typed) &&
-                      typed != 'current'
-              ? null
-              : l.saveNameRule;
-        },
-      ))?.trim();
-      if (!mounted || name == null || name.isEmpty) return;
-      if (rev != asked) return error('Circuit changed. Retry.');
-      final taken = List<String>.from(await send('list')).contains(name);
-      if (!mounted) return;
-      if (taken &&
-          !await tapeConfirm(
-            context,
-            title: l.saveOver(name),
-            text: l.saveOverText,
-            confirm: l.saveOverConfirm,
-          )) {
-        return;
-      }
-      if (!mounted) return;
-      await run('save', {'name': name, if (taken) 'overwrite': true});
+      await saveAs();
     } catch (e) {
       error(e);
     }
+  }
+
+  /// Ask name and folder, then save. True when the project is saved.
+  Future<bool> saveAs([Json? status]) async {
+    final l = AppLocalizations.of(context);
+    status ??= Json.from(await send('draft_status') as Map);
+    if (!mounted) return false;
+    final asked = rev;
+    final target = await showDialog<ProjectTarget>(
+      context: context,
+      builder: (_) => SaveProjectDialog(
+        initialName: status!['name'] as String? ?? projectName ?? '',
+        initialFolder:
+            (status['folder'] ?? status['default_folder']) as String?,
+        pickFolder: (current) async {
+          try {
+            return await native('pickFolder', current) as String?;
+          } catch (e) {
+            error(e);
+            return null;
+          }
+        },
+      ),
+    );
+    if (!mounted || target == null) return false;
+    if (rev != asked) {
+      error('Circuit changed. Retry.');
+      return false;
+    }
+    final taken = List<String>.from(await send('list')).contains(target.name);
+    if (!mounted) return false;
+    if (taken &&
+        !await tapeConfirm(
+          context,
+          title: l.saveOver(target.name),
+          text: l.saveOverText,
+          confirm: l.saveOverConfirm,
+        )) {
+      return false;
+    }
+    if (!mounted) return false;
+    return store(target.name, target.folder, taken);
+  }
+
+  /// Save the draft. A failure is shown in a window: nothing was saved.
+  Future<bool> store(String name, String? folder, bool overwrite) async {
+    final l = AppLocalizations.of(context);
+    try {
+      await send('save', {
+        'name': name,
+        'folder': ?folder,
+        if (overwrite) 'overwrite': true,
+      });
+    } catch (e) {
+      if (!mounted) return false;
+      final reply = e is DioException ? '${e.response?.data}' : '';
+      if (!overwrite && reply.contains('File already exists')) {
+        if (!await tapeConfirm(
+              context,
+              title: l.saveFileOver(name),
+              text: l.saveFileOverText,
+              confirm: l.saveOverConfirm,
+            ) ||
+            !mounted) {
+          return false;
+        }
+        return store(name, folder, true);
+      }
+      error(e);
+      await showSaveFailed(context, errorText(e));
+      return false;
+    }
+    if (mounted) {
+      setState(() {
+        status = 'Saved';
+        projectName = name;
+      });
+    }
+    return true;
+  }
+
+  AppLifecycleListener? exitQuestion;
+  bool leavingAsked = false;
+
+  /// Every way of closing the application passes here.
+  Future<ui.AppExitResponse> leaving() async {
+    if (leavingAsked) return ui.AppExitResponse.cancel;
+    leavingAsked = true;
+    try {
+      return await mayLeave()
+          ? ui.AppExitResponse.exit
+          : ui.AppExitResponse.cancel;
+    } catch (e) {
+      error(e);
+      return ui.AppExitResponse.cancel;
+    } finally {
+      leavingAsked = false;
+    }
+  }
+
+  Future<bool> mayLeave() async {
+    final l = AppLocalizations.of(context);
+    Json draft;
+    try {
+      draft = Json.from(
+        await send('draft_status').timeout(const Duration(seconds: 10)) as Map,
+      );
+    } catch (_) {
+      // Without an answer the person decides: the window must still close.
+      return mounted &&
+          await tapeConfirm(
+            context,
+            title: l.quitUnknown,
+            text: l.quitUnknownText,
+            confirm: l.quitAnyway,
+          );
+    }
+    if (!mounted) return false;
+    if (draft['changed'] != true) return true;
+    final name = draft['name'] as String?;
+    final choice = await askBeforeQuit(context, name);
+    if (!mounted || choice == null) return false;
+    if (choice == QuitChoice.discard) return true;
+    return name == null ? saveAs(draft) : store(name, null, true);
   }
 
   String? previousTap;
@@ -2205,7 +2309,10 @@ class _Desk extends ConsumerState<Desk> {
       } else if (action == 'Import JSON') {
         final bytes = await native('open', 'json');
         if (bytes != null && mounted && rev == revision) {
-          await run('replace', {'circuit': jsonDecode(utf8.decode(bytes))});
+          await run('replace', {
+            'circuit': jsonDecode(utf8.decode(bytes)),
+            'detached': true,
+          });
         }
       } else if (action == 'Recover') {
         final history = await send('history');

@@ -40,6 +40,14 @@ class MainFlutterWindow: NSWindow, NSWindowDelegate {
     detachedProcesses[kind] = child
   }
 
+  /// The close button asks to quit, so the interface can offer to save before
+  /// the window is gone. A dedicated window just closes.
+  func windowShouldClose(_ sender: NSWindow) -> Bool {
+    if ProcessInfo.processInfo.environment["TAPE_DETACHED_WINDOW"] == "1" { return true }
+    DispatchQueue.main.async { NSApp.terminate(nil) }
+    return false
+  }
+
   func windowWillClose(_ notification: Notification) {
     closing = true
     player?.stop()
@@ -74,6 +82,10 @@ class MainFlutterWindow: NSWindow, NSWindowDelegate {
   private func configure(_ controller: FlutterViewController) {
     contentViewController = controller
     delegate = self
+    // Quitting does not close the window first: end the dedicated windows here too.
+    NotificationCenter.default.addObserver(
+      self, selector: #selector(windowWillClose(_:)),
+      name: NSApplication.willTerminateNotification, object: nil)
     RegisterGeneratedPlugins(registry: controller)
     channel = FlutterMethodChannel(name: "tape/window", binaryMessenger: controller.engine.binaryMessenger)
     channel?.setMethodCallHandler { [weak self] call, reply in
@@ -195,6 +207,20 @@ class MainFlutterWindow: NSWindow, NSWindowDelegate {
             let hash = SHA256.hash(data: bytes).map { String(format: "%02x", $0) }.joined()
             reply(["name": url.lastPathComponent, "sha256": hash,
                    "bytes": FlutterStandardTypedData(bytes: bytes)])
+            return
+          }
+        case "pickFolder":
+          let panel = NSOpenPanel()
+          panel.canChooseFiles = false
+          panel.canChooseDirectories = true
+          panel.canCreateDirectories = true
+          if let current = call.arguments as? String {
+            var url = URL(fileURLWithPath: current)
+            if !FileManager.default.fileExists(atPath: current) { url.deleteLastPathComponent() }
+            panel.directoryURL = url
+          }
+          if window.run(panel) == .OK, let url = panel.url {
+            reply(url.path)
             return
           }
         case "folder":

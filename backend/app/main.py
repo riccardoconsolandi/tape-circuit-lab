@@ -42,6 +42,7 @@ from .persistence import (
 )
 from . import record
 from . import probe_layout
+from . import project_file
 from .spice import deck, simulate
 
 from fastapi import FastAPI
@@ -359,6 +360,11 @@ async def dispatch(op, data, *, on_analysis_job=None):
     await check_draft()
     rev, circuit = store.read()
     previous = circuit
+    if op == 'draft_status':
+        name, changed = store.unsaved()
+        return dict(revision=rev, changed=changed, name=name,
+                    folder=store.folder(name) if name else None,
+                    default_folder=str(project_file.default_folder()))
     if op == 'state':
         busy = any((job := jobs.records.get(name)) and job.status == 'running' for name in access.jobs)
         return dict(revision=rev, circuit=circuit.model_dump(),
@@ -518,8 +524,12 @@ async def dispatch(op, data, *, on_analysis_job=None):
         stored = store.stored(op, data)
         if stored is not None and stored.layouts:
             checked = stored, await asyncio.to_thread(refresh_layouts, stored)
-    rev, circuit = store.change(rev, op, data, circuit, media=media, checked=checked,
-                                analyses=kept)
+    change = partial(store.change, rev, op, data, circuit, media=media, checked=checked,
+                     analyses=kept)
+    if op == 'save':
+        rev, circuit = project_file.save(store, circuit, data, change)
+    else:
+        rev, circuit = change()
     notify({'save': 'project.saved', 'open': 'project.opened'}.get(op, 'circuit.updated'))
     if op != 'save':
         for event, extra in changes(previous, circuit, op):
@@ -620,6 +630,9 @@ async def answer(request, op, headers, credential=None, seen=None):
         data = json.loads(body)
         if not isinstance(data, dict):
             raise ValueError('Expected JSON object')
+        if credential is not None and op == 'save' and 'folder' in data:
+            # Only the person at the window chooses where files are written.
+            raise ValueError('The folder of a project is chosen in the editor')
         if op == 'external_access':
             return JSONResponse(await external_access(data), headers=headers)
         if credential is not None:

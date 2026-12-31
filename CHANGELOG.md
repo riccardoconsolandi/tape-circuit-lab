@@ -7,6 +7,7 @@ Initial local linear circuit core, ngspice batch adapter, SQLite revision store,
 - The Mac app includes Python, ngspice and their libraries: nothing else to install. It needs Apple Silicon and macOS 12.3 or later.
 - Compression curve analysis: one tone, or several frequencies in 2D or 3D, with threshold, knee and ratio when the curve allows them.
 - A library of component records read from datasheets, searchable from a part, with your own components and SPICE models.
+- Closing the app with unsaved work asks whether to save, not to save or to cancel. A new project takes a name and a folder; its file there is a ZIP that **Import ZIP** reads, and every later save rewrites it.
 - Analyses are saved with the project and exported with images of the schematic, the boards and the plots. Results measured by an AI client also appear in the window.
 - Areas can be drawn, moved, resized, renamed and recoloured with the mouse.
 - Analysis windows are compact; board labels stay readable and a board can be dragged from its background.

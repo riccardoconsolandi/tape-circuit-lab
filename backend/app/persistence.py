@@ -59,12 +59,43 @@ class Store:
             CREATE TABLE IF NOT EXISTS analyses(name TEXT, mode TEXT, body TEXT NOT NULL,
                                                 PRIMARY KEY(name, mode));
             CREATE TABLE IF NOT EXISTS audio_media(digest TEXT PRIMARY KEY, body BLOB NOT NULL);
+            CREATE TABLE IF NOT EXISTS origins(rev INTEGER PRIMARY KEY, name TEXT, pristine INTEGER);
+            CREATE TABLE IF NOT EXISTS project_folders(name TEXT PRIMARY KEY, folder TEXT NOT NULL);
         """)
         with self.write():
             self.db.execute("INSERT OR IGNORE INTO projects VALUES('current',0,?)",
                             (lowpass().model_dump_json(),))
             self.db.execute("""INSERT OR IGNORE INTO versions
                               SELECT rev,body FROM projects WHERE name='current'""")
+            self.adopt()
+
+    def adopt(self):
+        """A draft written by an earlier version: find the saved project it is a copy of."""
+        rev, circuit = self.read()
+        if self.db.execute('SELECT 1 FROM origins WHERE rev=?', (rev,)).fetchone():
+            return
+        name = next((n for n in self.names() if self.read(n)[1] == circuit), None)
+        self.put_origin(rev, name, rev == 0 and circuit == lowpass())
+
+    def origin(self, rev):
+        """Which saved project a revision belongs to, and whether it is as it came in."""
+        row = self.db.execute('SELECT name,pristine FROM origins WHERE rev=?', (rev,)).fetchone()
+        return (row[0], bool(row[1])) if row else (None, False)
+
+    def put_origin(self, rev, name, pristine):
+        self.db.execute('INSERT OR REPLACE INTO origins VALUES(?,?,?)', (rev, name, int(pristine)))
+
+    def folder(self, name):
+        row = self.db.execute('SELECT folder FROM project_folders WHERE name=?', (name,)).fetchone()
+        return row[0] if row else None
+
+    def unsaved(self):
+        """The project of the draft, and whether closing would leave work outside it."""
+        rev, circuit = self.read()
+        name, pristine = self.origin(rev)
+        if name in self.names():
+            return name, self.read(name)[1] != circuit
+        return None, not pristine and circuit != Circuit(parts=[])
 
     @contextmanager
     def write(self):
@@ -139,6 +170,10 @@ class Store:
         with self.write():
             if self.read() == (rev, before):
                 body = after.model_dump_json()
+                # New verdicts alone must not make a saved project look changed.
+                name = self.origin(rev)[0]
+                if name in self.names() and self.read(name)[1] == before:
+                    self.db.execute('UPDATE projects SET body=? WHERE name=?', (body, name))
                 self.db.execute("UPDATE projects SET body=? WHERE name='current'", (body,))
                 self.db.execute('UPDATE versions SET body=? WHERE rev=?', (body, rev))
 
@@ -163,6 +198,10 @@ class Store:
                     self.db.execute('INSERT OR REPLACE INTO projects VALUES(?,?,?)',
                                     (name, rev, circuit.model_dump_json()))
                     self.replace_analyses(name, self.analyses('current'))
+                    if data.get('folder'):
+                        self.db.execute('INSERT OR REPLACE INTO project_folders VALUES(?,?)',
+                                        (name, data['folder']))
+                    self.put_origin(rev, name, False)
                     return rev, circuit
                 circuit = self.read(name)[1]
             # Another project brings its own analyses, or none.
@@ -199,6 +238,21 @@ class Store:
             self.db.execute('INSERT INTO timeline(stack,rev) VALUES(?,?)',
                             ('redo' if op == 'undo' else 'undo', rev))
             body = circuit.model_dump_json()
+            # The project of a draft follows it through undo, redo and recover.
+            if op in ('undo', 'redo'):
+                origin = self.origin(row[1])
+            elif op == 'recover':
+                origin = self.origin(data['target'])
+            elif op == 'open':
+                origin = data['name'], False
+                self.db.execute('UPDATE projects SET body=? WHERE name=?', (body, data['name']))
+            elif op in ('create', 'example', 'import') or op == 'replace' and data.get('detached'):
+                origin = None, True
+            elif op == 'import_netlist':
+                origin = None, False
+            else:
+                origin = self.origin(rev)[0], False
+            self.put_origin(rev+1, *origin)
             self.db.execute('INSERT INTO versions VALUES(?,?)', (rev+1, body))
             self.db.execute("UPDATE projects SET rev=?,body=? WHERE name='current'",
                             (rev+1, body))

@@ -1740,7 +1740,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get simulationMenu => 'Simulazione';
 
   @override
-  String get askSaveName => 'Salva una copia: nome del progetto';
+  String get askSaveName => 'Salva il progetto';
 
   @override
   String get statusRerun => 'Circuito modificato • ripeti l’analisi';
@@ -4661,4 +4661,57 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get saveNameRule =>
       'Solo lettere, cifre, - e _, al massimo 48, senza spazi.';
+
+  @override
+  String get saveNameLabel => 'Nome del progetto';
+
+  @override
+  String get saveFileIn => 'File del progetto';
+
+  @override
+  String get saveChangeFolder => 'Cambia cartella…';
+
+  @override
+  String get saveFailed => 'Salvataggio non riuscito';
+
+  @override
+  String saveFileOver(String name) {
+    return 'Sostituire il file $name.zip?';
+  }
+
+  @override
+  String get saveFileOverText =>
+      'Nella cartella scelta esiste già un file con questo nome. Non si può annullare.';
+
+  @override
+  String get quitTitle => 'Salvare il progetto prima di chiudere?';
+
+  @override
+  String quitTitleNamed(String name) {
+    return 'Salvare le modifiche a $name?';
+  }
+
+  @override
+  String get quitTextNew =>
+      'Questo circuito non è ancora un progetto salvato. Puoi crearne uno con un nome e una cartella. Se non salvi resta solo come bozza, che si perde aprendo o creando un altro progetto.';
+
+  @override
+  String get quitText =>
+      'Se non salvi, le modifiche restano solo nella bozza, che si perde aprendo o creando un altro progetto.';
+
+  @override
+  String get quitCreate => 'Crea progetto…';
+
+  @override
+  String get quitDiscard => 'Non salvare';
+
+  @override
+  String get quitUnknown => 'Impossibile controllare il salvataggio';
+
+  @override
+  String get quitUnknownText =>
+      'Il motore non risponde. Chiudendo, il lavoro non salvato come progetto potrebbe andare perso.';
+
+  @override
+  String get quitAnyway => 'Chiudi comunque';
 }

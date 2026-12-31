@@ -3189,7 +3189,7 @@ abstract class AppLocalizations {
   /// No description provided for @askSaveName.
   ///
   /// In en, this message translates to:
-  /// **'Save a snapshot: project name'**
+  /// **'Save the project'**
   String get askSaveName;
 
   /// No description provided for @statusRerun.
@@ -8315,6 +8315,96 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Letters, digits, - and _ only, at most 48, without spaces.'**
   String get saveNameRule;
+
+  /// No description provided for @saveNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Project name'**
+  String get saveNameLabel;
+
+  /// No description provided for @saveFileIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Project file'**
+  String get saveFileIn;
+
+  /// No description provided for @saveChangeFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Change folder…'**
+  String get saveChangeFolder;
+
+  /// No description provided for @saveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving failed'**
+  String get saveFailed;
+
+  /// No description provided for @saveFileOver.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace the file {name}.zip?'**
+  String saveFileOver(String name);
+
+  /// No description provided for @saveFileOverText.
+  ///
+  /// In en, this message translates to:
+  /// **'The chosen folder already has a file with this name. This cannot be undone.'**
+  String get saveFileOverText;
+
+  /// No description provided for @quitTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Save the project before closing?'**
+  String get quitTitle;
+
+  /// No description provided for @quitTitleNamed.
+  ///
+  /// In en, this message translates to:
+  /// **'Save the changes to {name}?'**
+  String quitTitleNamed(String name);
+
+  /// No description provided for @quitTextNew.
+  ///
+  /// In en, this message translates to:
+  /// **'This circuit is not a saved project yet. You can create one with a name and a folder. If you do not save, it stays only as a draft, which is lost when another project is opened or created.'**
+  String get quitTextNew;
+
+  /// No description provided for @quitText.
+  ///
+  /// In en, this message translates to:
+  /// **'If you do not save, the changes stay only in the draft, which is lost when another project is opened or created.'**
+  String get quitText;
+
+  /// No description provided for @quitCreate.
+  ///
+  /// In en, this message translates to:
+  /// **'Create project…'**
+  String get quitCreate;
+
+  /// No description provided for @quitDiscard.
+  ///
+  /// In en, this message translates to:
+  /// **'Don\'t save'**
+  String get quitDiscard;
+
+  /// No description provided for @quitUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot check whether work is saved'**
+  String get quitUnknown;
+
+  /// No description provided for @quitUnknownText.
+  ///
+  /// In en, this message translates to:
+  /// **'The engine does not answer. Closing may lose work that is not saved as a project.'**
+  String get quitUnknownText;
+
+  /// No description provided for @quitAnyway.
+  ///
+  /// In en, this message translates to:
+  /// **'Close anyway'**
+  String get quitAnyway;
 }
 
 class _AppLocalizationsDelegate

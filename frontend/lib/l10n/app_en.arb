@@ -870,7 +870,7 @@
   "recoverNone": "No earlier revision is stored.",
   "settingsMenu": "Settings",
   "simulationMenu": "Simulation",
-  "askSaveName": "Save a snapshot: project name",
+  "askSaveName": "Save the project",
   "statusRerun": "Circuit changed • run the analysis again",
   "statusRetry": "The circuit changed meanwhile. Try again.",
   "statusNet": "Net {net}",
@@ -2321,5 +2321,34 @@
   "areaDraw": "Draw an area",
   "hintArea": "Drag on the sheet to draw an area, then give it a name and a colour.",
   "areaHelp": "Drag the border or the title to move an area with what is inside (Option: the frame only). The bottom right corner resizes it. Double click changes name and colour.",
-  "saveNameRule": "Letters, digits, - and _ only, at most 48, without spaces."
+  "saveNameRule": "Letters, digits, - and _ only, at most 48, without spaces.",
+  "saveNameLabel": "Project name",
+  "saveFileIn": "Project file",
+  "saveChangeFolder": "Change folder…",
+  "saveFailed": "Saving failed",
+  "saveFileOver": "Replace the file {name}.zip?",
+  "@saveFileOver": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "saveFileOverText": "The chosen folder already has a file with this name. This cannot be undone.",
+  "quitTitle": "Save the project before closing?",
+  "quitTitleNamed": "Save the changes to {name}?",
+  "@quitTitleNamed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "quitTextNew": "This circuit is not a saved project yet. You can create one with a name and a folder. If you do not save, it stays only as a draft, which is lost when another project is opened or created.",
+  "quitText": "If you do not save, the changes stay only in the draft, which is lost when another project is opened or created.",
+  "quitCreate": "Create project…",
+  "quitDiscard": "Don't save",
+  "quitUnknown": "Cannot check whether work is saved",
+  "quitUnknownText": "The engine does not answer. Closing may lose work that is not saved as a project.",
+  "quitAnyway": "Close anyway"
 }

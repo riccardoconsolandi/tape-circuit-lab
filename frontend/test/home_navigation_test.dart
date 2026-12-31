@@ -217,7 +217,7 @@ void main() {
         t.widget<EditableText>(find.byType(EditableText).last).controller.text,
         'beta',
       );
-      await t.tap(find.widgetWithText(FilledButton, 'Apply'));
+      await t.tap(find.widgetWithText(FilledButton, 'Save'));
       await t.pumpAndSettle();
       expect(find.text('Replace the saved project beta?'), findsOneWidget);
     }
@@ -236,7 +236,7 @@ void main() {
     await t.tap(find.text('Save as…'));
     await t.pumpAndSettle();
     await t.enterText(find.byType(EditableText).last, 'gamma');
-    await t.tap(find.widgetWithText(FilledButton, 'Apply'));
+    await t.tap(find.widgetWithText(FilledButton, 'Save'));
     await t.pumpAndSettle();
     expect(sent('save').last, containsPair('name', 'gamma'));
     expect(sent('save').last, isNot(contains('overwrite')));

@@ -1731,7 +1731,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get simulationMenu => 'Simulation';
 
   @override
-  String get askSaveName => 'Save a snapshot: project name';
+  String get askSaveName => 'Save the project';
 
   @override
   String get statusRerun => 'Circuit changed • run the analysis again';
@@ -4637,4 +4637,57 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get saveNameRule =>
       'Letters, digits, - and _ only, at most 48, without spaces.';
+
+  @override
+  String get saveNameLabel => 'Project name';
+
+  @override
+  String get saveFileIn => 'Project file';
+
+  @override
+  String get saveChangeFolder => 'Change folder…';
+
+  @override
+  String get saveFailed => 'Saving failed';
+
+  @override
+  String saveFileOver(String name) {
+    return 'Replace the file $name.zip?';
+  }
+
+  @override
+  String get saveFileOverText =>
+      'The chosen folder already has a file with this name. This cannot be undone.';
+
+  @override
+  String get quitTitle => 'Save the project before closing?';
+
+  @override
+  String quitTitleNamed(String name) {
+    return 'Save the changes to $name?';
+  }
+
+  @override
+  String get quitTextNew =>
+      'This circuit is not a saved project yet. You can create one with a name and a folder. If you do not save, it stays only as a draft, which is lost when another project is opened or created.';
+
+  @override
+  String get quitText =>
+      'If you do not save, the changes stay only in the draft, which is lost when another project is opened or created.';
+
+  @override
+  String get quitCreate => 'Create project…';
+
+  @override
+  String get quitDiscard => 'Don\'t save';
+
+  @override
+  String get quitUnknown => 'Cannot check whether work is saved';
+
+  @override
+  String get quitUnknownText =>
+      'The engine does not answer. Closing may lose work that is not saved as a project.';
+
+  @override
+  String get quitAnyway => 'Close anyway';
 }

@@ -866,7 +866,7 @@
   "recoverNone": "Nessuna revisione precedente salvata.",
   "settingsMenu": "Impostazioni",
   "simulationMenu": "Simulazione",
-  "askSaveName": "Salva una copia: nome del progetto",
+  "askSaveName": "Salva il progetto",
   "statusRerun": "Circuito modificato • ripeti l’analisi",
   "statusRetry": "Il circuito è cambiato nel frattempo. Riprova.",
   "statusNet": "Rete {net}",
@@ -2305,5 +2305,34 @@
   "areaDraw": "Disegna un’area",
   "hintArea": "Trascina sul foglio per disegnare un’area, poi dalle un nome e un colore.",
   "areaHelp": "Trascina il bordo o il titolo per spostare l’area con quello che contiene (con Opzione solo la cornice). L’angolo in basso a destra la ridimensiona. Doppio clic per nome e colore.",
-  "saveNameRule": "Solo lettere, cifre, - e _, al massimo 48, senza spazi."
+  "saveNameRule": "Solo lettere, cifre, - e _, al massimo 48, senza spazi.",
+  "saveNameLabel": "Nome del progetto",
+  "saveFileIn": "File del progetto",
+  "saveChangeFolder": "Cambia cartella…",
+  "saveFailed": "Salvataggio non riuscito",
+  "saveFileOver": "Sostituire il file {name}.zip?",
+  "@saveFileOver": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "saveFileOverText": "Nella cartella scelta esiste già un file con questo nome. Non si può annullare.",
+  "quitTitle": "Salvare il progetto prima di chiudere?",
+  "quitTitleNamed": "Salvare le modifiche a {name}?",
+  "@quitTitleNamed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "quitTextNew": "Questo circuito non è ancora un progetto salvato. Puoi crearne uno con un nome e una cartella. Se non salvi resta solo come bozza, che si perde aprendo o creando un altro progetto.",
+  "quitText": "Se non salvi, le modifiche restano solo nella bozza, che si perde aprendo o creando un altro progetto.",
+  "quitCreate": "Crea progetto…",
+  "quitDiscard": "Non salvare",
+  "quitUnknown": "Impossibile controllare il salvataggio",
+  "quitUnknownText": "Il motore non risponde. Chiudendo, il lavoro non salvato come progetto potrebbe andare perso.",
+  "quitAnyway": "Chiudi comunque"
 }

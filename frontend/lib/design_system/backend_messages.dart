@@ -58,6 +58,10 @@ String _line(String where) => where.replaceFirst(RegExp(r'^Line '), 'Riga ');
 
 final _patterns = <(RegExp, String Function(List<String>))>[
   (
+    RegExp(r'^Cannot write (.+?): (.+)$'),
+    (g) => 'Impossibile scrivere ${g[0]}: ${g[1]}',
+  ),
+  (
     RegExp(r'^(.+): delay setting must be between (.+) and (.+)$'),
     (g) => '${g[0]}: imposta il ritardo o il clock tra ${g[1]} e ${g[2]}',
   ),
@@ -1263,6 +1267,12 @@ const _fixed = <String, String>{
       'Confronta due risultati della stessa analisi sullo stesso nodo',
   'Expected a finished job': 'Serve un job terminato',
   'Project name already used': 'Nome di progetto già usato',
+  'The folder of a project is chosen in the editor':
+      'La cartella di un progetto si sceglie nell’app',
+  'Expected the full path of a folder':
+      'Serve il percorso completo di una cartella',
+  'File already exists in that folder. Confirm to replace it':
+      'Nella cartella esiste già questo file: conferma per sostituirlo',
   'That net exists. Use connect_terminals to join it':
       'Quel nodo esiste già. Per unirlo usa connect_terminals',
   'That terminal is not connected to anything':
