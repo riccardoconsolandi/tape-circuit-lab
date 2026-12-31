@@ -4633,4 +4633,8 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get areaHelp =>
       'Drag the border or the title to move an area with what is inside (Option: the frame only). The bottom right corner resizes it. Double click changes name and colour.';
+
+  @override
+  String get saveNameRule =>
+      'Letters, digits, - and _ only, at most 48, without spaces.';
 }

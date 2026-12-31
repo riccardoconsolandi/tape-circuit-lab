@@ -61,7 +61,10 @@ String _stress(AppLocalizations l, Map values) {
   return [
     if (volts.isNotEmpty) l.checkVoltage(siValue(volts.last, 'V', digits: 4)),
     if (amps is num) l.checkCurrent(siValue(amps, 'A', digits: 4)),
-    if (watts is num) l.checkPower(siValue(watts.abs(), 'W', digits: 4)),
+    if (watts is num)
+      l.checkPower(
+        siValue(watts.abs() < 1e-9 ? 0 : watts.abs(), 'W', digits: 4),
+      ),
   ].join(' · ');
 }
 

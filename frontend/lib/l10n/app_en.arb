@@ -2320,5 +2320,6 @@
   "toolArea": "Area",
   "areaDraw": "Draw an area",
   "hintArea": "Drag on the sheet to draw an area, then give it a name and a colour.",
-  "areaHelp": "Drag the border or the title to move an area with what is inside (Option: the frame only). The bottom right corner resizes it. Double click changes name and colour."
+  "areaHelp": "Drag the border or the title to move an area with what is inside (Option: the frame only). The bottom right corner resizes it. Double click changes name and colour.",
+  "saveNameRule": "Letters, digits, - and _ only, at most 48, without spaces."
 }

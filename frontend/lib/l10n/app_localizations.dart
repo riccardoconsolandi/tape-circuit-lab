@@ -8309,6 +8309,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Drag the border or the title to move an area with what is inside (Option: the frame only). The bottom right corner resizes it. Double click changes name and colour.'**
   String get areaHelp;
+
+  /// No description provided for @saveNameRule.
+  ///
+  /// In en, this message translates to:
+  /// **'Letters, digits, - and _ only, at most 48, without spaces.'**
+  String get saveNameRule;
 }
 
 class _AppLocalizationsDelegate

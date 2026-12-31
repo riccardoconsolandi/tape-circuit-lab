@@ -2304,5 +2304,6 @@
   "toolArea": "Area",
   "areaDraw": "Disegna un’area",
   "hintArea": "Trascina sul foglio per disegnare un’area, poi dalle un nome e un colore.",
-  "areaHelp": "Trascina il bordo o il titolo per spostare l’area con quello che contiene (con Opzione solo la cornice). L’angolo in basso a destra la ridimensiona. Doppio clic per nome e colore."
+  "areaHelp": "Trascina il bordo o il titolo per spostare l’area con quello che contiene (con Opzione solo la cornice). L’angolo in basso a destra la ridimensiona. Doppio clic per nome e colore.",
+  "saveNameRule": "Solo lettere, cifre, - e _, al massimo 48, senza spazi."
 }

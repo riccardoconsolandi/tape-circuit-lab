@@ -1321,11 +1321,22 @@ class _Desk extends ConsumerState<Desk> {
         if (name != null) await openProject(name);
         return;
       }
-      var name = await ask(
-        l.askSaveName,
-        op == 'save' ? projectName ?? '' : '',
-      );
-      if (name == null || name.isEmpty) return;
+      final asked = rev;
+      final name = (await tapePrompt(
+        context,
+        title: l.askSaveName,
+        initial: op == 'save' ? projectName ?? '' : '',
+        problem: (text) {
+          final typed = text.trim();
+          return typed.isEmpty ||
+                  RegExp(r'^[a-zA-Z0-9_-]{1,48}$').hasMatch(typed) &&
+                      typed != 'current'
+              ? null
+              : l.saveNameRule;
+        },
+      ))?.trim();
+      if (!mounted || name == null || name.isEmpty) return;
+      if (rev != asked) return error('Circuit changed. Retry.');
       final taken = List<String>.from(await send('list')).contains(name);
       if (!mounted) return;
       if (taken &&

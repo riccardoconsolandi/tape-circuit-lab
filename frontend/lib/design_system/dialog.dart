@@ -609,18 +609,28 @@ Future<String?> tapePrompt(
   required String title,
   required String initial,
   int maxLines = 1,
+  String? Function(String)? problem,
 }) => showDialog<String>(
   context: context,
-  builder: (_) => _Prompt(title: title, initial: initial, maxLines: maxLines),
+  builder: (_) => _Prompt(
+    title: title,
+    initial: initial,
+    maxLines: maxLines,
+    problem: problem,
+  ),
 );
 
 class _Prompt extends StatefulWidget {
   final String title, initial;
   final int maxLines;
+
+  /// What is wrong with a value, or null when it can be applied.
+  final String? Function(String)? problem;
   const _Prompt({
     required this.title,
     required this.initial,
     required this.maxLines,
+    this.problem,
   });
 
   @override
@@ -640,7 +650,12 @@ class _PromptState extends State<_Prompt> {
     super.dispose();
   }
 
-  void apply() => Navigator.pop(context, text.text);
+  String? get wrong => widget.problem?.call(text.text);
+
+  // A value that cannot be used keeps the window, and what was typed, open.
+  void apply() {
+    if (wrong == null) Navigator.pop(context, text.text);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -666,6 +681,10 @@ class _PromptState extends State<_Prompt> {
             maxLines: widget.maxLines,
             style: TapeTokens.of(context).value,
             onSubmitted: (_) => apply(),
+            onChanged: (_) => setState(() {}),
+            decoration: widget.problem == null
+                ? null
+                : InputDecoration(errorText: wrong, errorMaxLines: 3),
           ),
         ),
       ],

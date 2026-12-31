@@ -171,6 +171,8 @@ class _AreaDialogState extends State<AreaDialog> {
     final l = AppLocalizations.of(context);
     return TapeDialog(
       title: l.areaTitle,
+      // The name field takes the keyboard, not the dialog.
+      autofocus: false,
       size: TapeDialogSize.compact,
       onClose: () => Navigator.pop(context),
       onSubmit: accept,

@@ -4657,4 +4657,8 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get areaHelp =>
       'Trascina il bordo o il titolo per spostare l’area con quello che contiene (con Opzione solo la cornice). L’angolo in basso a destra la ridimensiona. Doppio clic per nome e colore.';
+
+  @override
+  String get saveNameRule =>
+      'Solo lettere, cifre, - e _, al massimo 48, senza spazi.';
 }

@@ -87,6 +87,7 @@ class _NetlistDialogState extends State<NetlistDialog> {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     return TapeDialog(
+      autofocus: false,
       title: l.netlistTitle,
       description: l.netlistHelp,
       onClose: busy ? null : () => Navigator.pop(context),

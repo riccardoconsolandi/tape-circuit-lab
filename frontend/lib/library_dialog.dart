@@ -340,6 +340,7 @@ class _LibraryDialogState extends State<LibraryDialog> {
     final canCreate = ownFields.containsKey(kind);
     final filling = selectedId != null;
     return TapeDialog(
+      autofocus: false,
       title: selectedName ?? l.libraryTitle,
       description: kind == 'F'
           ? (filling
