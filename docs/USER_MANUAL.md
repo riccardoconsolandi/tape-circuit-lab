@@ -69,6 +69,20 @@ Under **Logic and sensors** the palette has a logic circuit, an analog switch, a
 
 These are analogue approximations. Logic inputs switch at half the supply and outputs are a resistance to a rail; supply current is not modelled. Counters and flip-flops have no defined start unless you reset them, and very fast or long runs of them may take long to solve. A Schmitt trigger is given a push at 1 µs so that an oscillator starts. Optocouplers have a constant transfer ratio. A cable has no reflections or skin effect.
 
+For section 13, place the generic family entry, then choose the model in the
+right column. The **Waveform generator / PLL** entry includes ICL8038, XR2206
+and CD4046B. Open-collector outputs
+need a pull-up. For BBDs set **Clock frequency (Hz)**. For PT2399 set
+**Delay (ms)** and use LPF1IN and LPF2OUT with external filters. For MN3101
+and MN3102, drive pin 7 with the external oscillator.
+
+**Italiano.** Inserisci la famiglia dalla palette e scegli il modello nella
+colonna destra. **Generatore di forme d’onda / PLL** include ICL8038, XR2206
+e CD4046B. Le uscite a collettore aperto richiedono un pull-up. Imposta
+**Frequenza di clock (Hz)** per i BBD e **Ritardo (ms)** per il PT2399. Usa
+LPF1IN e LPF2OUT con filtri esterni. Per MN3101 e MN3102 collega il clock
+esterno al pin 7. [Modelli e limiti](COMPONENT_LIBRARY.md#owners-component-brief-13)
+
 ## Polarized capacitors
 
 The palette has a polarized (electrolytic) capacitor, drawn with a plus sign. In the right column you can make a capacitor polarized or not, and swap its plus and minus. After an operating point, or in the electrical check, a capacitor biased the wrong way round is reported.

@@ -309,3 +309,41 @@ effective winding per side. Linking establishes neither mechanical suitability n
 | Need turns ratio and both winding resistances | 7 | 125A–125E, LL1635, LL1689 |
 | Need all four values | 2 | 125H, 125J |
 | Cannot link with supplied values | 0 | |
+
+## Owner’s component brief §13
+
+| Family | Available in the schematic and ngspice |
+|---|---|
+| Comparators | LM311, LM393, LM339, LM2903, LM2901, LMV331, LMV393, TLV1701/2/4, TLV3501, MCP6561/2 |
+| OTA, VCA, compandors and multipliers | CA3080, CA3280, LM13600, LM13700, NE570, NE571, SA571, SSM2164, V2164, THAT2180/2181, AD633, MPY634 |
+| Audio power | LM386N-1, LM380N, LM383, LM1875, LM3875, LM3886, TDA2002, TDA2003, TDA2030, TDA2040, TDA2050, TDA7293/4, TDA2822 (16-pin), TDA7052, PAM8403 |
+| Timers, oscillators and PLL | NE555, LM555, TLC555, LMC555, NE556, ICM7555, ICL8038, XR2206, CD4046B |
+| Audio delay and clock | MN3005, MN3007, MN3207, V3205, V3207, PT2399, MN3101 and MN3102 (external excitation) |
+
+Select a generic entry on the left and its model on the right. Source links
+and package pin order are in the manufacturer records. Consult-only entries
+include the missing evidence or model capability. THAT2180 and THAT2181
+grades share the nominal gain law. Grade-specific noise and distortion
+remain outside that model.
+
+The BBD models use the inspector’s fixed clock frequency in Hz to compute
+`stages / (2 × frequency)` and a single-pole approximation fitted at a 40 kHz
+clock. The PT2399 uses a fixed delay in milliseconds
+between LPF1IN and LPF2OUT. These continuous-time models require external
+filtering and omit clock modulation, aliasing, quantization and clock
+feedthrough. PAM8403 uses an averaged audio-band bridge output. The 3D view
+flags indicative envelopes. SMD parts use illustrative through-hole
+adapters in the board editor. Connectivity checks do not establish fit.
+CD4046B models rail-level phase comparators and the 5 V R1/C1 VCO with R2 open.
+
+**Italiano.** Scegli una famiglia nella palette e il modello nella colonna
+destra. Per i BBD imposta la frequenza fissa in Hz. Per il PT2399 imposta il
+ritardo in millisecondi tra LPF1IN e LPF2OUT. I modelli ridotti richiedono
+filtri esterni e lasciano fuori modulazione del clock, aliasing,
+quantizzazione e residui del clock. Il PAM8403 usa un’uscita media a ponte in
+banda audio. La vista 3D segnala gli ingombri indicativi. I modelli SMD sono
+rappresentati sulla scheda con adattatori a fori passanti indicativi.
+Per il CD4046B usa ingressi ai livelli di alimentazione e il VCO R1/C1 a
+5 V con R2 aperto.
+
+[Datasheet records](../library/components/section-13.json) · [Verification and open items](SECTION_13_VALIDATION.md)

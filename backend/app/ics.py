@@ -5,18 +5,13 @@ a vendor model. Each stays smooth so the operating point can be solved, and each
 states what it leaves out.
 """
 
-from . import chips
-
-# 4 k T at 27 C: a resistor R has a current noise of sqrt(FOUR_KT/R) A/sqrt(Hz).
-FOUR_KT = 1.6576e-20
+from . import analog, chips
 
 # TI SLOS080W (July 2025), TL07xH and the current TL07xC/I die, typical values.
 TL072 = dict(gain=1.78e6, gbw=5.25e6, slew=20e6, output_ohms=125., limit=.026,
              headroom=.2, common_mode=1.5, noise=37e-9, supply=.94e-3)
 TL072_SOURCE = 'https://www.ti.com/lit/gpn/tl072'
 
-# THAT 2180 series datasheet, document 600029 Rev 02, typical values.
-THAT2180 = dict(volts_per_db=.0061, idle=2.4e-3, noise=5e-12, input_ohms=10., v_minus=-2.85)
 THAT2180_SOURCE = 'https://thatcorp.com/datashts/THAT_2180-Series_Datasheet.pdf'
 
 # TI SNVS761B (March 2013), typical values.
@@ -130,7 +125,7 @@ def _dual(part, d, headroom_high, headroom_low, drop=1):
     pole_ohms = 1e6
     farads = d['gain'] / (2 * 3.141592653589793 * d['gbw'] * pole_ohms)
     drive, most = d['gain'] / pole_ohms, d['slew'] * farads
-    noisy = d.get('noise', 0) ** 2 / FOUR_KT
+    noisy = d.get('noise', 0) ** 2 / analog.FOUR_KT
     # Holds the clipped node within 20 mV however much current drives it.
     hold = 10 if part.model.strip().lower() == 'tl072' else max(10, float(f'{50 * most:.3g}'))
     lines = [f'I{ref}supply {high} {low} {len(stages) * d["supply"]:.17g}'] if 'supply' in d else []
@@ -179,24 +174,7 @@ def that2180(part):
     inverting current-to-voltage stage after it gives a non-inverting path.
     Left out: distortion, symmetry trim, temperature drift and bandwidth.
     """
-    d = THAT2180
-    signal, plus, minus, symmetry, bias, ground, high, out = part.pins()
-    ref = part.id
-    noise = d['noise'] ** -2 * FOUR_KT
-    exponent = f'(v({plus},{minus})*{2.302585092994046 / (20 * d["volts_per_db"]):.17g})'
-    gain = f'exp(max(min({exponent},8),-8))'
-    current = f'{d["idle"]}*tanh({gain}*v({signal},{ground})/{d["input_ohms"] * d["idle"]:.17g})'
-    name = f'{ref}_noise'.lower()
-    # A source, not a resistor: the thermal noise of 10 ohms would swamp the datasheet figure.
-    lines = [f'B{ref}in {signal} {ground} I=v({signal},{ground})/{d["input_ohms"]:.17g}',
-             f'R{ref}noise {name} 0 {noise:.17g}',
-             f'B{ref}out {out} {ground} I={current}+v({name})/{noise:.17g}',
-             # Pin 5 rests near -2.85 V: the external resistor to V- sets the supply current.
-             f'B{ref}bias {high} {bias} I=0.05*max({d["v_minus"]}-v({bias},{ground}),0)']
-    for n, node in enumerate((plus, minus, symmetry), 1):
-        if node != ground:
-            lines.append(f'R{ref}ctl{n} {node} {ground} 10Meg')
-    return lines
+    return analog.blackmer_vca(part.id, part.pins())
 
 
 def lm3914(part):

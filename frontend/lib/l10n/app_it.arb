@@ -2282,5 +2282,18 @@
   "variantTemperatureSensor": "Sensore di temperatura",
   "variantCable": "Cavo",
   "fieldCableMetres": "Lunghezza (m)",
-  "fieldTemperature": "Temperatura (°C)"
+  "fieldTemperature": "Temperatura (°C)",
+  "variantAnalogComparator": "Comparatore integrato",
+  "variantOta": "Amplificatore a transconduttanza",
+  "variantVca": "Amplificatore controllato in tensione",
+  "variantAnalogMultiplier": "Moltiplicatore analogico",
+  "variantCompandor": "Compressore-espansore",
+  "variantAudioPowerAmp": "Amplificatore audio di potenza",
+  "variantAnalogTimer": "Temporizzatore integrato",
+  "variantAnalogOscillator": "Generatore di forme d’onda / PLL",
+  "variantBbd": "Ritardo a linea BBD",
+  "variantBbdClock": "Generatore di clock a due fasi",
+  "variantDigitalDelay": "Ritardo digitale integrato",
+  "fieldBbdFrequency": "Frequenza di clock (Hz)",
+  "fieldDigitalDelay": "Ritardo (ms)"
 }

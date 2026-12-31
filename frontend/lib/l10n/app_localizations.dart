@@ -8177,6 +8177,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Temperature (°C)'**
   String get fieldTemperature;
+
+  /// No description provided for @variantAnalogComparator.
+  ///
+  /// In en, this message translates to:
+  /// **'Comparator IC'**
+  String get variantAnalogComparator;
+
+  /// No description provided for @variantOta.
+  ///
+  /// In en, this message translates to:
+  /// **'Transconductance amplifier'**
+  String get variantOta;
+
+  /// No description provided for @variantVca.
+  ///
+  /// In en, this message translates to:
+  /// **'Voltage-controlled amplifier'**
+  String get variantVca;
+
+  /// No description provided for @variantAnalogMultiplier.
+  ///
+  /// In en, this message translates to:
+  /// **'Analog multiplier'**
+  String get variantAnalogMultiplier;
+
+  /// No description provided for @variantCompandor.
+  ///
+  /// In en, this message translates to:
+  /// **'Compandor'**
+  String get variantCompandor;
+
+  /// No description provided for @variantAudioPowerAmp.
+  ///
+  /// In en, this message translates to:
+  /// **'Audio power amplifier'**
+  String get variantAudioPowerAmp;
+
+  /// No description provided for @variantAnalogTimer.
+  ///
+  /// In en, this message translates to:
+  /// **'Timer IC'**
+  String get variantAnalogTimer;
+
+  /// No description provided for @variantAnalogOscillator.
+  ///
+  /// In en, this message translates to:
+  /// **'Waveform generator / PLL'**
+  String get variantAnalogOscillator;
+
+  /// No description provided for @variantBbd.
+  ///
+  /// In en, this message translates to:
+  /// **'Bucket-brigade delay'**
+  String get variantBbd;
+
+  /// No description provided for @variantBbdClock.
+  ///
+  /// In en, this message translates to:
+  /// **'Two-phase clock driver'**
+  String get variantBbdClock;
+
+  /// No description provided for @variantDigitalDelay.
+  ///
+  /// In en, this message translates to:
+  /// **'Digital delay IC'**
+  String get variantDigitalDelay;
+
+  /// No description provided for @fieldBbdFrequency.
+  ///
+  /// In en, this message translates to:
+  /// **'Clock frequency (Hz)'**
+  String get fieldBbdFrequency;
+
+  /// No description provided for @fieldDigitalDelay.
+  ///
+  /// In en, this message translates to:
+  /// **'Delay (ms)'**
+  String get fieldDigitalDelay;
 }
 
 class _AppLocalizationsDelegate

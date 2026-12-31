@@ -87,3 +87,15 @@ passed. The standard Flutter runner, live MCP check and isolated editor check
 were blocked by localhost bind restrictions. The backend suite recorded
 1,505 passes, 17 passing subtests, one skip and the launcher failure at localhost
 bind. No packaged build or fingerprint-bound native signoff was performed.
+
+## Component brief section 13 · 31 Dec 2026
+
+The [Section 13 evidence](SECTION_13_VALIDATION.md) records independent ngspice
+checks for the added integrated circuits, package pin order, and the six
+consultation records. The full backend run recorded 1,619 passes, 17 passing
+subtests and one skip. The launcher regression failed at the sandbox’s
+localhost bind. Localization generation, Flutter static analysis and 24
+focused Flutter tests passed. The focused run used the installed Flutter engine
+directly. The standard Flutter runner, live MCP
+check and isolated editor check require localhost sockets. Native acceptance
+remains open.

@@ -13,7 +13,7 @@ from pathlib import Path
 
 from jsonschema import Draft202012Validator
 
-from . import catalog, chips, devices, derived as derivation
+from . import analog, catalog, chips, devices, derived as derivation
 from . import semiconductor_fit, tubes
 from .catalog import LIBRARY, shipped
 from .core import Part
@@ -117,6 +117,11 @@ def model_plan(record, given=None):
     kind = record['kind']
     if record.get('origin') != 'catalog' or any(m.get('card') for m in record.get('models', [])):
         return None, [], None, []
+    if kind == 'none' and record['id'].startswith('section13-'):
+        prefix = 'Consultation only. Requires '
+        notes = record.get('notes', '')
+        if notes.startswith(prefix):
+            return None, [], notes.removeprefix(prefix).removesuffix('.'), []
     if reason := semiconductor_fit.UNSUPPORTED.get(record.get('subcategory')):
         return None, [], reason, []
     if kind == 'A':
@@ -351,8 +356,9 @@ CHIP_RECORDS = {'LM393': 'lm393', 'LM311': 'lm311', 'LM13700': 'lm13700', 'NE555
                 'uA7805': '7805', 'uA7812': '7812', 'uA7815': '7815', 'uA7824': '7824', 'UA78L05': '78l05',
                 'LM7905': '7905', 'LM7912': '7912', 'LM7915': '7915', 'LM317': 'lm317', 'LM337': 'lm337',
                 'TL431': 'tl431',
+                **{f'THAT218{series}{grade}': f'that218{series}' for series in (0, 1) for grade in 'ABC'},
                 # Records named as their model: logic, sensors and optocouplers.
-                **{name.upper(): name for name in devices.CATALOG if name != 'cable'}}
+                **{name.upper(): name for name in devices.CATALOG | analog.CATALOG if name != 'cable'}}
 
 
 def cable_model(record):
@@ -478,6 +484,10 @@ def link(part, record, model=None, values=None):
         return fields, dict(component=record['id'], simulation=f'built-in model, {NOT_VALIDATED}',
                             validation=NOT_VALIDATED, copied={}, estimated=estimated(record), pinout=None,
                             body=None, assumed=[CATALOG[chip(record)]['note']])
+    if record['kind'] == 'none' and record['id'].startswith('section13-'):
+        _, _, reason, _ = model_plan(record)
+        if reason:
+            raise ValueError(f'This record can only be consulted: it lacks {reason}')
     kinds, lacking, cards = derivation.plan(record)
     if lacking:
         raise ValueError(f'This record can only be consulted: it lacks {lacking}')

@@ -2298,5 +2298,18 @@
   "variantTemperatureSensor": "Temperature sensor",
   "variantCable": "Cable",
   "fieldCableMetres": "Length (m)",
-  "fieldTemperature": "Temperature (°C)"
+  "fieldTemperature": "Temperature (°C)",
+  "variantAnalogComparator": "Comparator IC",
+  "variantOta": "Transconductance amplifier",
+  "variantVca": "Voltage-controlled amplifier",
+  "variantAnalogMultiplier": "Analog multiplier",
+  "variantCompandor": "Compandor",
+  "variantAudioPowerAmp": "Audio power amplifier",
+  "variantAnalogTimer": "Timer IC",
+  "variantAnalogOscillator": "Waveform generator / PLL",
+  "variantBbd": "Bucket-brigade delay",
+  "variantBbdClock": "Two-phase clock driver",
+  "variantDigitalDelay": "Digital delay IC",
+  "fieldBbdFrequency": "Clock frequency (Hz)",
+  "fieldDigitalDelay": "Delay (ms)"
 }

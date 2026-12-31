@@ -4565,4 +4565,43 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get fieldTemperature => 'Temperature (°C)';
+
+  @override
+  String get variantAnalogComparator => 'Comparator IC';
+
+  @override
+  String get variantOta => 'Transconductance amplifier';
+
+  @override
+  String get variantVca => 'Voltage-controlled amplifier';
+
+  @override
+  String get variantAnalogMultiplier => 'Analog multiplier';
+
+  @override
+  String get variantCompandor => 'Compandor';
+
+  @override
+  String get variantAudioPowerAmp => 'Audio power amplifier';
+
+  @override
+  String get variantAnalogTimer => 'Timer IC';
+
+  @override
+  String get variantAnalogOscillator => 'Waveform generator / PLL';
+
+  @override
+  String get variantBbd => 'Bucket-brigade delay';
+
+  @override
+  String get variantBbdClock => 'Two-phase clock driver';
+
+  @override
+  String get variantDigitalDelay => 'Digital delay IC';
+
+  @override
+  String get fieldBbdFrequency => 'Clock frequency (Hz)';
+
+  @override
+  String get fieldDigitalDelay => 'Delay (ms)';
 }

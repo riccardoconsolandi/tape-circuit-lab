@@ -48,9 +48,18 @@ void main() {
       }
       if (package['body_mm'] == null) expect(source, BodySource.unknown);
       if (source == BodySource.documented) {
-        expect(package['verification_status'], 'documented');
+        expect(
+          package['verification_status'] == 'documented' ||
+              package['body_measured'] == true,
+          isTrue,
+        );
       }
     }
+    final that = catalog['chip-that2181'] as Map;
+    expect(that['verification_status'], 'template');
+    expect(bodySize(that, 'sip', 2.54).source, BodySource.documented);
+    final pt = catalog['chip-pt2399'] as Map;
+    expect(bodySize(pt, 'dip', 2.54).source, BodySource.indicative);
     final dip = catalog['tl072-pdip8-footprint'] as Map;
     // The footprint is documented but its height is not.
     expect(bodySize(dip, 'dip', 2.54).source, BodySource.indicative);

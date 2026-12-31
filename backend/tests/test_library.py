@@ -488,8 +488,8 @@ def test_compatible_search_checks_terminal_layout_and_builtin_chip():
     assert all(row['amplifiers'] == 1 for row in library.search(None, part=single)['components'])
     assert all(row['amplifiers'] == 2 for row in library.search(None, part=dual())['components'])
     timer = Part(id='W1', model='ne555', value=1, **{k: 'n' + k for k in 'abcdefgh'})
-    # The two timers take the same wires.
-    assert {row['chip'] for row in library.search(None, part=timer)['components']} == {'ne555', 'tlc555'}
+    # Single timers with this pin order take the same wires.
+    assert {row['chip'] for row in library.search(None, part=timer)['components']} == {'ne555', 'tlc555', 'lm555', 'lmc555', 'icm7555'}
     triode = Part(id='H1', model='dual-triode', value=1,
                   **{k: 'n' + k for k in 'abcdefghi'})
     assert library.search(None, 'el34', part=triode)['total'] == 0

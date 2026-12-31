@@ -5,7 +5,7 @@ vendor model. Each chip states what it leaves out and what it supposes where the
 collected give nothing. They add no noise of their own.
 """
 
-from . import devices
+from . import analog, analog_delays, analog_oscillators, analog_power, devices
 
 _SMOOTH = 1e-3  # Volts over which a comparison flips: smooth enough to solve.
 
@@ -20,12 +20,9 @@ _TI = 'https://www.ti.com/lit/gpn/'
 _555 = ('GND', 'TRIG', 'OUT', 'RESET', 'CONT', 'THRES', 'DISCH', 'VCC')
 
 CATALOG = {
-    'lm393': _chip(('OUT1', 'IN1-', 'IN1+', 'GND', 'IN2+', 'IN2-', 'OUT2', 'VCC'), 'dip', 3, _TI+'lm393',
-                   'Dual open collector comparator: needs a pull-up. Sinks at most 6 mA (the datasheet '
-                   'minimum). No offset, bias current or input range.'),
     'lm311': _chip(('EMIT', 'IN+', 'IN-', 'V-', 'BAL', 'STRB', 'COL', 'V+'), 'dip', 3, _TI+'lm311',
-                   'Comparator with free collector and emitter. 30 ohm and 50 mA on the output are supposed. '
-                   'Balance and strobe do nothing.', spare=(4, 5)),
+                   'Comparator with separate collector and emitter. Typical loaded output levels and response time. '
+                   'Balance, strobe, offset and out-of-range input behaviour are omitted.', spare=(4, 5)),
     'lm13700': _chip(('IABC1', 'DIODE1', 'IN1+', 'IN1-', 'OUT1', 'V-', 'BUFIN1', 'BUFOUT1', 'BUFOUT2', 'BUFIN2',
                       'V+', 'OUT2', 'IN2-', 'IN2+', 'DIODE2', 'IABC2'), 'dip', 5, _TI+'lm13700',
                      'Dual transconductance amplifier: output current = Iabc x tanh(v / 52 mV). The linearizing '
@@ -64,34 +61,23 @@ def _above(x, width=_SMOOTH):
     return f'(0.5+0.5*tanh(({x})/{width}))'
 
 
-def _sink(a, b, limit, ohms, on='1'):
-    """A switch to b that carries at most `limit`."""
-    return f'{limit}*tanh(max(v({a},{b}),0)/{limit * ohms:.6g})*{on}'
-
-
 def _pass(high, low):
     """A series element carries nothing backwards."""
     return f'tanh(max(v({high},{low}),0)/0.1)'
 
 
-def _comparator(ref, n, plus, minus, collector, emitter, limit, ohms, seconds):
-    node = f'{ref}_cmp{n}'.lower()
-    return [f'B{ref}cmp{n} 0 {node} I=({_above(f"v({minus},{plus})", 1e-4)}-v({node}))/1k',
-            f'R{ref}cmp{n} {node} 0 1G', f'C{ref}cmp{n} {node} 0 {seconds / 1e3:.6g}',
-            f'B{ref}out{n} {collector} {emitter} I={_sink(collector, emitter, limit, ohms, f"v({node})")}']
-
-
-def _lm393(ref, p):
-    out1, m1, p1, gnd, p2, m2, out2, vcc = p
-    return [f'B{ref}supply {vcc} {gnd} I=0.45m*tanh(max(v({vcc},{gnd}),0))',
-            *_comparator(ref, 1, p1, m1, out1, gnd, .006, 32.5, 1e-6),
-            *_comparator(ref, 2, p2, m2, out2, gnd, .006, 32.5, 1e-6)]
-
-
 def _lm311(ref, p):
     emitter, plus, minus, low, _, _, collector, high = p
-    return [f'B{ref}supply {high} {low} I=5m*tanh(max(v({high},{low}),0))',
-            *_comparator(ref, 1, plus, minus, collector, emitter, .05, 30, 1.65e-7)]
+    cmp = devices._Lines(ref, p, ())
+    differential = devices._above(f'v({minus},{plus})', 1e-4)
+    state = cmp.state(differential, f'(115n+50n*{differential})/0.69314718056')
+    enabled = devices._above(f'v({high},{low})-3.5', .02)
+    drive = devices._above(f'{state}-0.5', .04)
+    # Nominal collector-emitter voltage at the two loaded datasheet points.
+    volts = f'min(max(v({collector},{emitter}),0),0.75)'
+    cmp.source(collector, emitter, f'{enabled}*{drive}*pwl({volts},0,0,0.23,0.008,0.75,0.05)')
+    cmp.source(high, low, f'{enabled}*(4.1m+1m*{drive})')
+    return cmp.lines
 
 
 def _lm13700(ref, p):
@@ -142,6 +128,37 @@ def _timer(ref, p, name):
     return lines
 
 
+def _section_timer(ref, p, name):
+    gnd, trig, out, reset, cont, thres, disch, vcc = p
+    # Typical points at 5 V for CMOS and the 15 V bipolar test circuit.
+    divider, drop, up, down, disch_ohms, supply, reset_voltage, edge = {
+        'lm555': (5e3, .7, 10, 10, .18/.015, .010, .5, 100e-9),
+        'ne556': (5e3, .7, 10, 10, .18/.015, .010, .5, 100e-9),
+        'lmc555': (100e3, 0, .3/.002, .3/.008, .15/.01, 180e-6, .7, 15e-9),
+        'icm7555': (100e3, 0, .7/.0008, .2/.0032, .2/.015, 40e-6, .65, 100e-9),
+    }[name]
+    low_tap = f'{ref}_third'.lower()
+    q = f'{ref}_q'.lower()
+    held_off = _above(f'{reset_voltage:g}-v({reset},{gnd})', .01)
+    setting = _above(f'v({low_tap},{gnd})-v({trig},{gnd})')
+    clearing = _above(f'v({thres},{gnd})-v({cont},{gnd})')
+    on = _above(f'v({q})-0.5', .025)
+    target = f'(1-{held_off})*({setting}+(1-{setting})*(1-{clearing})*{on})'
+    output_high = f'max(v({vcc},{gnd})-{drop:g},0)'
+    lines = [f'C{ref}out {out} {gnd} 100p', f'R{ref}top {vcc} {cont} {divider:g}', f'R{ref}mid {cont} {low_tap} {divider:g}',
+             f'R{ref}low {low_tap} {gnd} {divider:g}',
+             f'B{ref}latch 0 {q} I=1n*(({target})-v({q}))/{edge:g}',
+             f'C{ref}latch {q} 0 1n', f'R{ref}latch {q} 0 1G',
+             f'B{ref}supply {vcc} {gnd} I={supply}*tanh(max(v({vcc},{gnd}),0))']
+    if out != vcc:
+        lines.append(f'B{ref}up {vcc} {out} I={on}*({output_high}-v({out},{gnd}))/{up:g}')
+    if out != gnd:
+        lines.append(f'B{ref}down {out} {gnd} I=(1-{on})*v({out},{gnd})/{down:g}')
+    # A resistance that switches, with the pin capacitance: easier to solve than a current source.
+    lines += [f'B{ref}disch {disch} {gnd} I=v({disch},{gnd})*(1e-9+(1-{on})/{disch_ohms:g})', f'C{ref}disch {disch} {gnd} 20p']
+    return lines
+
+
 def _fixed(ref, p, name):
     volts, dropout, quiescent, limit = _FIXED[name]
     ohms = .02
@@ -182,7 +199,42 @@ def _tl431(ref, p):
             f'B{ref}sense {reference} {anode} I=2u*tanh(max(v({reference},{anode}),0))']
 
 
+def _dual_timer(ref, pins):
+    ground, high = pins[6], pins[13]
+    lines = []
+    for suffix, indices in (('a', (5, 4, 3, 2, 1, 0)), ('b', (7, 8, 9, 10, 11, 12))):
+        lines.extend(_section_timer(ref + suffix, (ground, *(pins[i] for i in indices), high), 'ne556'))
+    return lines
+
+
+_TIMER_NOTE = ('RC timing, control voltage, reset and discharge with nominal output loading. '
+               'Supply spikes, temperature effects and timing tolerance are omitted.')
+for _name in ('lm555', 'lmc555', 'icm7555'):
+    def _single_timer(ref, pins, name=_name):
+        return _section_timer(ref, pins, name)
+
+    analog.register(_name, ' '.join(_555), 'GND',
+                    ('https://www.renesas.com/en/document/dst/icm7555-icm7556-datasheet'
+                     if _name == 'icm7555' else _TI + _name), _single_timer, _TIMER_NOTE, 'timer')
+analog.register('ne556', 'DISCH1 THRES1 CONT1 RESET1 OUT1 TRIG1 GND TRIG2 OUT2 RESET2 CONT2 THRES2 DISCH2 VCC',
+                'GND', _TI + 'ne556', _dual_timer, _TIMER_NOTE, 'timer')
+
+
+def _lm13600(ref, pins):
+    lines = _lm13700(ref, pins)
+    # National's Note 6 gives buffer input current with nonzero IABC.
+    for n, buffer in enumerate((pins[6], pins[9]), 1):
+        lines.append(f'B{ref}bin{n} {buffer} {pins[5]} I=0.4u*tanh(max(i(V{ref}abc{n}),0)/1u)')
+    return lines
+
+
+analog.register('lm13600', ' '.join(CATALOG['lm13700']['terminals']), 'V-',
+                'https://www.alldatasheet.com/html-pdf/8638/NSC/LM13600/80/2/LM13600.html',
+                _lm13600, CATALOG['lm13700']['note'], 'ota')
+
+
 CATALOG.update(devices.CATALOG)
+CATALOG.update(analog.CATALOG)
 
 
 def base(model):
@@ -197,11 +249,15 @@ def netlist(part):
     low = pins[chip['ground']]
     # Every pin keeps a DC path back to the chip.
     lines = [f'R{ref}pin{n} {node} {low} 1G' for n, node in enumerate(pins, 1) if node != low]
+    if name in analog.CATALOG:
+        if 'value_range' in chip:
+            return lines + chip['build'](ref, pins, part.value)
+        return lines + chip['build'](ref, pins)
     if name in devices.CATALOG:
         return lines + devices.netlist(name, ref, pins, part.value, part.model)
     if name in _FIXED:
         return lines + _fixed(ref, pins, name)
     if name in ('ne555', 'tlc555'):
         return lines + _timer(ref, pins, name)
-    model = dict(lm393=_lm393, lm311=_lm311, lm13700=_lm13700, lm317=_lm317, lm337=_lm337, tl431=_tl431)[name]
+    model = dict(lm311=_lm311, lm13700=_lm13700, lm317=_lm317, lm337=_lm337, tl431=_tl431)[name]
     return lines + model(ref, pins)

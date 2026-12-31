@@ -40,6 +40,7 @@ BodySize bodySize(Map package, String kind, double pitch) {
       // A `body:` package holds the measurements a component record took from its sheet.
       source:
           (package['verification_status'] == 'documented' ||
+                  package['body_measured'] == true ||
                   '${package['package_id']}'.startsWith('body:')) &&
               good(raw[2])
           ? BodySource.documented

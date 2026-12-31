@@ -113,6 +113,10 @@ class Part(BaseModel):
             elif name in devices.SENSORS:
                 if not -55 <= self.value <= 150:
                     raise ValueError(self.id+': expected a temperature between -55 and 150 degrees')
+            elif "value_range" in chips.CATALOG.get(name, {}):
+                low, high = chips.CATALOG[name]["value_range"]
+                if self.value != 1 and not low <= self.value <= high:
+                    raise ValueError(f"{self.id}: delay setting must be between {low:g} and {high:g}")
             elif name not in CHIPS or self.value != 1:
                 raise ValueError(self.id+': expected a known integrated circuit with value 1')
             count = CHIPS[name]

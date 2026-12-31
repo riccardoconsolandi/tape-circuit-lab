@@ -54,6 +54,7 @@ def _expand(key, spec):
         pin_order=list(order), offsets=offsets, pins=physical_pins,
         electrical_pin_mapping={pin: numbers[index] for index, pin in enumerate(order)},
         body_mm=spec.get('body_mm'), pin_pitch_mm=spec.get('pin_pitch_mm'),
+        **({'body_measured': True} if spec.get('body_measured') else {}),
         lead_diameter_mm=spec.get('lead_diameter_mm'),
         min_span=spec.get('min_span', span), max_span=spec.get('max_span', span),
         footprint=None if status=='unverified' else key+'-fixture',

@@ -58,6 +58,10 @@ String _line(String where) => where.replaceFirst(RegExp(r'^Line '), 'Riga ');
 
 final _patterns = <(RegExp, String Function(List<String>))>[
   (
+    RegExp(r'^(.+): delay setting must be between (.+) and (.+)$'),
+    (g) => '${g[0]}: imposta il ritardo o il clock tra ${g[1]} e ${g[2]}',
+  ),
+  (
     RegExp(r'^Not modelled: (.+)$'),
     (g) => 'Non modellati: ${_each(g[0], "; ")}',
   ),
@@ -1089,6 +1093,74 @@ final _patterns = <(RegExp, String Function(List<String>))>[
 ];
 
 const _fixed = <String, String>{
+  "Comparator with separate collector and emitter. Typical loaded output levels and response time. Balance, strobe, offset and out-of-range input behaviour are omitted.":
+      "Comparatore con collettore ed emettitore separati. Riproduce i livelli tipici sotto carico e il tempo di risposta. Restano esclusi bilanciamento, strobe, offset e ingressi fuori intervallo.",
+  "RC timing and FSK with open-collector sync. Connect the amplitude resistor to half supply. Leave WAVE1 and WAVE2 open for triangle or connect them for sine. AM, symmetry trim and distortion are omitted. The timing capacitor carries a normalized ramp.":
+      "Temporizzazione RC e FSK con sincronismo a collettore aperto. Collega la resistenza di ampiezza a metà alimentazione. Lascia WAVE1 e WAVE2 aperti per la triangolare o collegali per la sinusoide. Restano esclusi AM, taratura della simmetria e distorsione. Sul condensatore di temporizzazione la rampa è normalizzata.",
+  "CD4046B rail-level PLL with both phase comparators and an R1/C1 VCO fitted at 5 V. Leave R2 open. Timing capacitor voltage is normalized. Input AC bias, DEMOD, ZENER and supply-dependent VCO calibration are omitted.":
+      "PLL CD4046B con ingressi digitali ai livelli di alimentazione, entrambi i comparatori di fase e VCO R1/C1 calibrato a 5 V. Lascia R2 aperto. La tensione sul condensatore di temporizzazione è normalizzata. Restano esclusi polarizzazione dell’ingresso in alternata, DEMOD, ZENER e variazione del VCO con l’alimentazione.",
+  "External feedback and AC-coupled input. Bandwidth fitted to the 40 dB datasheet test. Output swing and drive are reduced models at the datasheet test load. Crossover distortion, stability with reactive loads, safe operating area, heat and protection behaviour are omitted.":
+      "Retroazione esterna e ingresso accoppiato in alternata. La banda è calibrata sulla prova a 40 dB della scheda tecnica. Escursione e corrente d’uscita sono approssimate al carico di prova. Restano esclusi distorsione d’incrocio, stabilità con carichi reattivi, area operativa sicura, effetti termici e protezioni.",
+  "Open collector; use an external pull-up. Delay and output drive approximate the specified test conditions. No offset distribution, temperature effects or out-of-range input behaviour.":
+      "Collettore aperto. Serve una resistenza di pull-up esterna. Il ritardo e la pilotabilità approssimano le condizioni di prova. Restano esclusi distribuzione dell’offset, temperatura e ingressi fuori intervallo.",
+  "Push-pull comparator with hysteresis and finite output drive. Timing approximates the datasheet test conditions. No offset distribution, temperature effects or input protection.":
+      "Comparatore push-pull con isteresi e pilotabilità finita. I tempi approssimano le condizioni di prova della scheda tecnica. Restano esclusi distribuzione dell’offset, temperatura e protezione degli ingressi.",
+  "Four-quadrant multiplier with a 10 V nominal scale, finite bandwidth and output swing. No multiplier errors, temperature effects or output noise.":
+      "Moltiplicatore a quattro quadranti con fattore di scala nominale di 10 V, banda ed escursione d’uscita finite. Restano esclusi errori di moltiplicazione, temperatura e rumore d’uscita.",
+  "Current-mode VCA; terminate each output at a virtual ground within its compliance. Class AB gain law only; MODE, temperature, distortion and noise are not modelled.":
+      "VCA in corrente. Termina ogni uscita a massa virtuale entro i limiti di tensione. Il guadagno segue la legge in classe AB. Restano esclusi MODE, temperatura, distorsione e rumore.",
+  "Bias-controlled transconductance with a current limit and nominal bandwidth. Offsets, temperature effects and detailed bias and diode characteristics are omitted.":
+      "Transconduttanza controllata dalla corrente di polarizzazione, con limite di corrente e banda nominale. Restano esclusi offset, temperatura e dettagli di polarizzazione e dei diodi.",
+  "Bias-controlled transconductance with a current limit and nominal bandwidth. Offsets, temperature effects and detailed bias and diode characteristics are omitted. The separate linearizing diode ports are omitted.":
+      "Transconduttanza controllata dalla corrente di polarizzazione, con limite di corrente e banda nominale. Restano esclusi offset, temperatura e ingressi dei diodi di linearizzazione.",
+  "Full-wave averaging, external envelope capacitor and a linear current gain cell. Trim, noise, recovery from overload and op-amp frequency response are omitted.":
+      "Raddrizzamento a onda intera, condensatore d’inviluppo esterno e cella di guadagno lineare in corrente. Restano esclusi taratura, rumore, recupero dal sovraccarico e risposta in frequenza dell’operazionale.",
+  "Continuous-time small-signal delay at the clock frequency set in the inspector. Connect the rated supply and use external filtering. Clock and gate-bias pins do not drive the delay. Clock feedthrough, bias transfer, modulation, distortion and noise are omitted.":
+      "Ritardo a tempo continuo per piccoli segnali alla frequenza di clock impostata nell’ispettore. Collega l’alimentazione nominale e usa filtri esterni. Il modello usa la frequenza impostata al posto di CP1, CP2 e VGG. Restano esclusi passaggio del clock, trasferimento della polarizzazione, modulazione, distorsione e rumore.",
+  "Nominal fixed delay in milliseconds from LPF1IN to LPF2OUT. Use external filters. Internal op-amps, clock and power-on behaviour, VCO modulation, quantization, distortion and noise are omitted.":
+      "Ritardo fisso nominale in millisecondi da LPF1IN a LPF2OUT. Usa filtri esterni. Restano esclusi operazionali interni, clock, accensione, modulazione del VCO, quantizzazione, distorsione e rumore.",
+  "External excitation only. Apply a rail-to-rail waveform to pin 7; CP1 and CP2 are complementary at half its frequency. Leave the external RC oscillator pins open. VGG follows the supply. Timing skew and dynamic supply current are omitted.":
+      "Eccitazione esterna. Applica al pin 7 un segnale tra le tensioni di alimentazione. CP1 e CP2 sono complementari a metà frequenza. Lascia aperti i pin della rete RC. VGG segue l’alimentazione. Restano esclusi lo sfasamento residuo e la corrente dinamica.",
+  "External RA, RB and timing capacitor set frequency and duty cycle. Square requires a pull-up. Triangle and sine are reduced waveforms; distortion trim, temperature effects and noise are omitted.":
+      "RA, RB e il condensatore esterno determinano frequenza e ciclo utile. L’uscita quadra richiede un pull-up. Le uscite triangolare e sinusoidale sono approssimate. Restano esclusi taratura della distorsione, temperatura e rumore.",
+  "RC timing, control voltage, reset and discharge with nominal output loading. Supply spikes, temperature effects and timing tolerance are omitted.":
+      "Temporizzazione RC, tensione di controllo, reset e scarica con carico d’uscita nominale. Restano esclusi picchi di alimentazione, temperatura e tolleranza dei tempi.",
+  "Dual transconductance amplifier: output current = Iabc x tanh(v / 52 mV). The linearizing diodes, input current and bandwidth are not modelled.":
+      "Doppio amplificatore a transconduttanza. La corrente d’uscita è Iabc × tanh(v / 52 mV). Restano esclusi diodi di linearizzazione, corrente d’ingresso e banda.",
+  "Current-in, current-out VCA with 6.1 mV/dB control. Noise, symmetry trim, distortion and changes with temperature are omitted.":
+      "VCA con ingresso e uscita in corrente e controllo di 6,1 mV/dB. Restano esclusi rumore, taratura della simmetria, distorsione ed effetti della temperatura.",
+  "Averaged stereo Class-D bridge output with mute and shutdown. Simulates audio-band differential gain and loaded swing. Switching ripple, EMI and protection behaviour are omitted.":
+      "Modello medio dell’uscita stereo a ponte in classe D con mute e spegnimento. Simula guadagno differenziale in banda audio ed escursione sotto carico. Restano esclusi residui della commutazione, EMI e protezioni.",
+  "LM386N-1. The network between GAIN1 and GAIN8 controls gain. Output swing and drive are reduced models at the datasheet test load. Crossover distortion, stability with reactive loads, safe operating area, heat and protection behaviour are omitted.":
+      "LM386N-1. La rete tra GAIN1 e GAIN8 determina il guadagno. Escursione e corrente d’uscita sono approssimate al carico di prova della scheda tecnica. Restano esclusi distorsione d’incrocio, stabilità con carichi reattivi, area operativa sicura, effetti termici e protezioni.",
+  "LM380N with fixed gain and midrail bypass. Output swing and drive are reduced models at the datasheet test load. Crossover distortion, stability with reactive loads, safe operating area, heat and protection behaviour are omitted.":
+      "LM380N con guadagno fisso e bypass a metà alimentazione. Escursione e corrente d’uscita sono approssimate al carico di prova della scheda tecnica. Restano esclusi distorsione d’incrocio, stabilità con carichi reattivi, area operativa sicura, effetti termici e protezioni.",
+  "External feedback sets the voltage gain. Output swing and drive are reduced models at the datasheet test load. Crossover distortion, stability with reactive loads, safe operating area, heat and protection behaviour are omitted.":
+      "La retroazione esterna determina il guadagno in tensione. Escursione e corrente d’uscita sono approssimate al carico di prova della scheda tecnica. Restano esclusi distorsione d’incrocio, stabilità con carichi reattivi, area operativa sicura, effetti termici e protezioni.",
+  "External feedback and current-controlled mute. Output swing and drive are reduced models at the datasheet test load. Crossover distortion, stability with reactive loads, safe operating area, heat and protection behaviour are omitted.":
+      "Retroazione esterna e mute controllato in corrente. Escursione e corrente d’uscita sono approssimate al carico di prova della scheda tecnica. Restano esclusi distorsione d’incrocio, stabilità con carichi reattivi, area operativa sicura, effetti termici e protezioni.",
+  "Class-AB bridge output with fixed differential gain. Output swing and drive are reduced models at the datasheet test load. Crossover distortion, stability with reactive loads, safe operating area, heat and protection behaviour are omitted.":
+      "Uscita a ponte in classe AB con guadagno differenziale fisso. Escursione e corrente d’uscita sono approssimate al carico di prova della scheda tecnica. Restano esclusi distorsione d’incrocio, stabilità con carichi reattivi, area operativa sicura, effetti termici e protezioni.",
+  "16-pin stereo model at 6 V. Bridge-mode behaviour is omitted. Output swing and drive are reduced models at the datasheet test load. Crossover distortion, stability with reactive loads, safe operating area, heat and protection behaviour are omitted.":
+      "Modello stereo a 16 pin, con alimentazione di 6 V. La configurazione a ponte resta esclusa. Escursione e corrente d’uscita sono approssimate al carico di prova della scheda tecnica. Restano esclusi distorsione d’incrocio, stabilità con carichi reattivi, area operativa sicura, effetti termici e protezioni.",
+  "External feedback and AC-coupled input. The model is quasi-static. Output swing and drive are reduced models at the datasheet test load. Crossover distortion, stability with reactive loads, safe operating area, heat and protection behaviour are omitted.":
+      "Retroazione esterna e ingresso accoppiato in alternata. Modello quasi statico. Escursione e corrente d’uscita sono approssimate al carico di prova della scheda tecnica. Restano esclusi distorsione d’incrocio, stabilità con carichi reattivi, area operativa sicura, effetti termici e protezioni.",
+  "Single-device audio model with external feedback, mute and standby thresholds. Bootstrap, clip reporting, parallel mode and frequency response are omitted. Output swing and drive are reduced models at the datasheet test load. Crossover distortion, stability with reactive loads, safe operating area, heat and protection behaviour are omitted.":
+      "Modello del singolo amplificatore con retroazione esterna, mute e standby. Restano esclusi bootstrap, segnalazione del clipping, funzionamento in parallelo e risposta in frequenza. Escursione e corrente d’uscita sono approssimate al carico di prova della scheda tecnica. Restano esclusi distorsione d’incrocio, stabilità con carichi reattivi, area operativa sicura, effetti termici e protezioni.",
+  "External feedback sets the voltage gain. Output swing and drive are reduced models at the datasheet test load. Crossover distortion, stability with reactive loads, safe operating area, heat and protection behaviour are omitted. The model is quasi-static; bandwidth and slew are omitted.":
+      "La retroazione esterna determina il guadagno in tensione. Escursione e corrente d’uscita sono approssimate al carico di prova della scheda tecnica. Restano esclusi distorsione d’incrocio, stabilità con carichi reattivi, area operativa sicura, effetti termici e protezioni. Nel modello quasi statico restano escluse banda e velocità di variazione.",
+  "support for its 20 terminals and RMS detector":
+      "il supporto dei 20 terminali e del rilevatore RMS",
+  "support for its 28 terminals and power-stage model":
+      "il supporto dei 28 terminali e un modello dello stadio di potenza",
+  "support for its 32 terminals and power-stage model":
+      "il supporto dei 32 terminali e un modello dello stadio di potenza",
+  "support for its 44 terminals and power-stage model":
+      "il supporto dei 44 terminali e un modello dello stadio di potenza",
+  "a verified package pinout for this exact device":
+      "una piedinatura verificata per questo esatto componente",
+  "verified external clock division and VGG data":
+      "dati verificati per la divisione del clock esterno e per VGG",
   'built-in model, not validated against a real part':
       'Modello incluso, non validato su un componente reale',
   'library card, not validated against a real part':

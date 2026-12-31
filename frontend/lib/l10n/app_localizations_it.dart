@@ -4589,4 +4589,43 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get fieldTemperature => 'Temperatura (°C)';
+
+  @override
+  String get variantAnalogComparator => 'Comparatore integrato';
+
+  @override
+  String get variantOta => 'Amplificatore a transconduttanza';
+
+  @override
+  String get variantVca => 'Amplificatore controllato in tensione';
+
+  @override
+  String get variantAnalogMultiplier => 'Moltiplicatore analogico';
+
+  @override
+  String get variantCompandor => 'Compressore-espansore';
+
+  @override
+  String get variantAudioPowerAmp => 'Amplificatore audio di potenza';
+
+  @override
+  String get variantAnalogTimer => 'Temporizzatore integrato';
+
+  @override
+  String get variantAnalogOscillator => 'Generatore di forme d’onda / PLL';
+
+  @override
+  String get variantBbd => 'Ritardo a linea BBD';
+
+  @override
+  String get variantBbdClock => 'Generatore di clock a due fasi';
+
+  @override
+  String get variantDigitalDelay => 'Ritardo digitale integrato';
+
+  @override
+  String get fieldBbdFrequency => 'Frequenza di clock (Hz)';
+
+  @override
+  String get fieldDigitalDelay => 'Ritardo (ms)';
 }
