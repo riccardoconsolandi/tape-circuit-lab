@@ -69,6 +69,7 @@ The interface is in English and Italian, with light and dark themes, a Beginner 
 - Operating point, DC sweep, AC magnitude and phase, transient, noise
 - Spectrum with signal, harmonics and noise together, THD, IMD, impedance, headroom, power and energy
 - **Compression curve**: output level against input level, with threshold, knee and ratio when they can be determined
+- The compression curve at one frequency, up to five frequencies overlaid, or a **3D view** across a frequency range with 2 to 24 frequencies on a logarithmic scale
 - Parameter and temperature sweeps, Monte Carlo and worst case on tolerances, sensitivity, curve families
 - Symbolic transfer function `H(s)` with poles and zeros for supported linear circuits
 - **Smart Probe** panels on any net, in frequency or in time
