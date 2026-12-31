@@ -1,9 +1,13 @@
 """Steady periodic voltage transfer from bounded, isolated transient solves."""
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from contextlib import closing
 import math
+import os
+from threading import Event, Lock
 
 import numpy as np
 
-from .engine import check_cancel, deck, run_deck, simulator
+from .engine import SOLVER_AIDS, check_cancel, deck, run_checkpoints, run_deck, simulator
 from .audio_parts import rest
 
 PERIOD_TOLERANCE = 0.002
@@ -77,60 +81,61 @@ def _distance(previous, current):
                  max(FLOOR_V, np.sqrt(np.mean(ac**2))))
 
 
-def _periods(circuit, source, probe, frequency, voltage, offset, cycles, cancel):
-    period = 1/frequency
-    step = period/128
-    stop = cycles*period
-    # Generate the validated circuit and sine through the existing transient
-    # builder. Extend only the internally generated control command. Save the
-    # final periods to bound output size independently of warm-up duration.
-    generated = deck(circuit, 'tran', probe, dict(
-        source=source, waveform='sine', frequency=frequency, offset=offset,
-        amplitude=math.sqrt(2)*voltage, stop=period, maxstep=step))
-    before, _, control = generated.partition('\ntran ')
-    _, _, after = control.partition('\n')
-    save_from = (cycles-SETTLING_CYCLES-1)*period
-    command = f'tran {step:.17g} {stop:.17g} {save_from:.17g} {step:.17g}'
-    rows, _ = run_deck(f'{before}\n{command}\n{after}', cancel, seconds=120)
+def _periods(rows, cycles, period):
     t, y = np.asarray(rows).T
-    if t[-1] < stop-period/SAMPLES:
+    if t[-1] < cycles*period-period/SAMPLES:
         raise ValueError('ngspice did not converge to the requested stop time')
     phase = (np.arange(SAMPLES*SETTLING_CYCLES)+.5)/SAMPLES
     return np.interp((cycles-SETTLING_CYCLES+phase)*period, t, y).reshape(-1, SAMPLES)
 
 
-def _point(circuit, source, probe, frequency, dbv, offset, first, limit, cancel):
+def _point(circuit, source, probe, frequency, dbv, offset, first, limit, cancel,
+           preferred_aid=None, remember=lambda _: None):
     voltage = 10**(dbv/20)
     point = dict(input_dbv=dbv, input_rms_v=voltage, output_dbv=None, output_rms_v=None)
+    period = 1/frequency
+    step = period/128
+    generated = deck(circuit, 'tran', probe, dict(
+        source=source, waveform='sine', frequency=frequency, offset=offset,
+        amplitude=math.sqrt(2)*voltage, stop=period, maxstep=step))
+    checkpoints = [first]
+    while checkpoints[-1] < limit:
+        checkpoints.append(min(2*checkpoints[-1], limit))
+    windows = [((cycles-SETTLING_CYCLES-1)*period, cycles*period) for cycles in checkpoints]
+    traces = run_checkpoints(generated, windows, step, cancel, preferred_aid=preferred_aid,
+                             runner=run_deck)
     previous = None
-    cycles = first
-    while True:
-        check_cancel(cancel)
-        try:
-            periods = _periods(circuit, source, probe, frequency, voltage, offset, cycles, cancel)
-        except ValueError as error:
-            message = str(error)
-            if not message.startswith(('ngspice did not converge', 'ngspice timeout')):
-                raise
-            return dict(point, status='timeout' if message.startswith('ngspice timeout')
-                        else 'no_convergence', simulated_s=cycles/frequency, diagnostic=message)
-        last = periods[-1]
-        drift = max(_distance(p, last) for p in periods[:-1])
-        if previous is not None:
-            drift = max(drift, _distance(previous, last))
-            if drift <= PERIOD_TOLERANCE:
-                ac = last-last.mean()
-                rms = float(np.sqrt(np.mean(ac**2)))
-                if rms < FLOOR_V:
-                    return dict(point, status='below_floor', simulated_s=cycles/frequency, drift=drift)
-                spectrum = np.fft.rfft(ac)
-                distortion = float(np.linalg.norm(spectrum[2:]) / np.linalg.norm(spectrum[1:]))
-                return dict(point, status='settled', simulated_s=cycles/frequency, drift=drift,
-                            output_dbv=20*math.log10(rms), output_rms_v=rms, distortion=distortion)
-        if cycles == limit:
-            return dict(point, status='unsettled', simulated_s=cycles/frequency, drift=drift)
-        previous = last
-        cycles = min(2*cycles, limit)
+    with closing(traces):
+        for cycles in checkpoints:
+            check_cancel(cancel)
+            try:
+                rows, said = next(traces)
+                periods = _periods(rows, cycles, period)
+            except ValueError as error:
+                message = str(error)
+                if not message.startswith(('ngspice did not converge', 'ngspice timeout')):
+                    raise
+                return dict(point, status='timeout' if message.startswith('ngspice timeout')
+                            else 'no_convergence', simulated_s=cycles/frequency, diagnostic=message)
+            if cycles == first:
+                aid = next((aid for aid in SOLVER_AIDS if f'TAPE aid: {aid}\n' in said), None)
+                remember(aid if 'transient op' not in said.lower() else None)
+            last = periods[-1]
+            drift = max(_distance(p, last) for p in periods[:-1])
+            if previous is not None:
+                drift = max(drift, _distance(previous, last))
+                if drift <= PERIOD_TOLERANCE:
+                    ac = last-last.mean()
+                    rms = float(np.sqrt(np.mean(ac**2)))
+                    if rms < FLOOR_V:
+                        return dict(point, status='below_floor', simulated_s=cycles/frequency, drift=drift)
+                    spectrum = np.fft.rfft(ac)
+                    distortion = float(np.linalg.norm(spectrum[2:]) / np.linalg.norm(spectrum[1:]))
+                    return dict(point, status='settled', simulated_s=cycles/frequency, drift=drift,
+                                output_dbv=20*math.log10(rms), output_rms_v=rms, distortion=distortion)
+            if cycles == limit:
+                return dict(point, status='unsettled', simulated_s=cycles/frequency, drift=drift)
+            previous = last
 
 
 def _number(options, key, default, low, high):
@@ -173,6 +178,69 @@ def _checkpoints(frequency, minimum_time, maximum_time):
     return first, limit
 
 
+def _worker_count():
+    # Keep one worker per two logical CPUs, capped to limit solver memory.
+    return min(8, max(1, (os.process_cpu_count() or 1)//2))
+
+
+def _measure_points(circuit, source, probe, frequencies, levels, offset, checkpoints,
+                    cancel, progress):
+    jobs = [(hz, dbv, first, limit) for hz, (first, limit) in zip(frequencies, checkpoints)
+            for dbv in levels]
+    total = len(jobs)
+    progress(0, total)
+    stop = Event()
+    discovery = Lock()
+    discovered = False
+    preferred = None
+
+    class Cancellation:
+        def is_set(self):
+            return stop.is_set() or (cancel is not None and cancel.is_set())
+
+    combined = Cancellation()
+
+    def solve(hz, dbv, first, limit):
+        check_cancel(combined)
+        if probe == '0':
+            return dict(input_dbv=dbv, input_rms_v=10**(dbv/20), output_dbv=None,
+                        output_rms_v=0., status='below_floor')
+        while not discovery.acquire(timeout=.05):
+            check_cancel(combined)
+        if discovered:
+            discovery.release()
+            return _point(circuit, source, probe, hz, dbv, offset, first, limit,
+                          combined, preferred_aid=preferred)
+
+        def remember(aid):
+            nonlocal discovered, preferred
+            preferred = aid
+            discovered = True
+            discovery.release()
+
+        try:
+            return _point(circuit, source, probe, hz, dbv, offset, first, limit,
+                          combined, remember=remember)
+        finally:
+            if not discovered:
+                discovery.release()
+
+    points = [None]*total
+    with ThreadPoolExecutor(max_workers=min(total, _worker_count())) as pool:
+        pending = {pool.submit(solve, *job): i for i, job in enumerate(jobs)}
+        try:
+            for done, future in enumerate(as_completed(pending), 1):
+                points[pending[future]] = future.result()
+                progress(done, total)
+        except BaseException:
+            stop.set()
+            for future in pending:
+                future.cancel()
+            raise
+    check_cancel(combined)
+    return [points[i:i+len(levels)] for i in range(0, total, len(levels))]
+
+
 def measure(circuit, probe, options, cancel=None, progress=lambda *_: None):
     available = sources(circuit)
     if not available:
@@ -197,22 +265,12 @@ def measure(circuit, probe, options, cancel=None, progress=lambda *_: None):
     minimum_time = _number(options, 'min_settle_s', .1, 0, 10)
     maximum_time = _number(options, 'max_settle_s', 4, .002, 10)
     checkpoints = [_checkpoints(hz, minimum_time, maximum_time) for hz in frequencies]
-    total = len(levels)*len(frequencies)
-    done = 0
-    progress(done, total)
+    points = _measure_points(circuit, source, probe, frequencies, levels, offset,
+                             checkpoints, cancel, progress)
     curves = []
-    for frequency, (first, limit) in zip(frequencies, checkpoints):
-        points = []
-        for dbv in levels:
-            check_cancel(cancel)
-            point = (_point(circuit, source, probe, frequency, dbv, offset, first, limit, cancel)
-                     if probe != '0' else dict(input_dbv=dbv, input_rms_v=10**(dbv/20),
-                                                output_dbv=None, output_rms_v=0., status='below_floor'))
-            points.append(point)
-            done += 1
-            progress(done, total)
-        curves.append(dict(frequency_hz=frequency, points=points, minimum_s=2*first/frequency,
-                           limit_s=limit/frequency, **describe(points)))
+    for frequency, (first, limit), group in zip(frequencies, checkpoints, points):
+        curves.append(dict(frequency_hz=frequency, points=group, minimum_s=2*first/frequency,
+                           limit_s=limit/frequency, **describe(group)))
     return dict(mode='dynamic_transfer', probe=probe, source=source, offset_v=offset, view=view,
                 level_unit='dBV (AC RMS re 1 V)',
                 rows=[[x, *(c['points'][i]['output_dbv'] for c in curves)] for i, x in enumerate(levels)],

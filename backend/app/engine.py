@@ -3,12 +3,16 @@
 Nothing here knows about the analyses built on them (spice, analysis,
 families), so none of them has to import each other back.
 """
+from bisect import bisect_left
+from contextlib import ExitStack, contextmanager
 import hashlib
 import math
 import os
 import pathlib
 import re
+import select
 import shutil
+import struct
 import subprocess
 import tempfile
 import time
@@ -221,11 +225,16 @@ def patience(source):
     return min(8, max(1, elements//40))
 
 
-def run_deck(source, cancel=None, seconds=15, row_limit=250000):
+def run_deck(source, cancel=None, seconds=15, row_limit=250000, *, preferred_aid=None, solve=None):
+    return _logged_solve(source, lambda: _run_deck(
+        source, cancel, seconds, row_limit, preferred_aid, solve))
+
+
+def _logged_solve(source, solve):
     """Run one generated deck and record how it ended, without its content."""
     begin, outcome, rows = time.monotonic(), 'failed', []
     try:
-        rows, text = _run_deck(source, cancel, seconds, row_limit)
+        rows, text = solve()
         outcome = 'ok'
         return rows, text
     except ValueError as error:
@@ -260,14 +269,32 @@ def cautions(log):
     return found + ([APPROXIMATE] if 'transient op' in log.lower() else [])
 
 
-def _run_deck(source, cancel, seconds, row_limit):
+def _run_deck(source, cancel, seconds, row_limit, preferred_aid=None, solve=None):
     """Run a deck, and never hand back a bias point that ngspice only approximated.
 
     When every DC method fails ngspice 47 starts a short "transient op" and reports
     wherever it stopped: capacitors still charging, a result that looks valid and is not.
     """
+    solve = solve or _solve
+    title, _, rest = source.partition('\n')
+
+    def try_aid(aid):
+        rows, said = solve(f'{title}\n.options {aid}\n{rest}', cancel, seconds, row_limit)
+        return rows, f'{said}\nTAPE aid: {aid}\n'
+
+    if preferred_aid in SOLVER_AIDS:
+        try:
+            helped = try_aid(preferred_aid)
+        except ValueError as error:
+            if not str(error).startswith(('ngspice did not converge', 'ngspice timeout',
+                                          'ngspice could not run this circuit')):
+                raise
+        else:
+            if 'transient op' not in helped[1].lower():
+                return helped
+
     try:
-        rows, log = _solve(source, cancel, seconds, row_limit)
+        rows, log = solve(source, cancel, seconds, row_limit)
         failure = None
     except ValueError as error:
         if not str(error).startswith('ngspice did not converge'):
@@ -275,14 +302,12 @@ def _run_deck(source, cancel, seconds, row_limit):
         failure = error
     if failure is None and 'transient op' not in log.lower():
         return rows, log
-    title, _, rest = source.partition('\n')
     # A transient starts from that point and then settles by itself; anything else would be wrong.
     timed = bool(re.search(r'^tran ', source, re.M))
     settling = (rows, log) if timed and failure is None else None
     for aid in SOLVER_AIDS:
         try:
-            values, said = _solve(f'{title}\n.options {aid}\n{rest}', cancel, seconds, row_limit)
-            helped = values, f'{said}\nTAPE aid: {aid}\n'
+            helped = try_aid(aid)
         except ValueError as error:
             if not str(error).startswith('ngspice did not converge'):
                 raise
@@ -332,50 +357,213 @@ def trouble(log):
     return f' Trouble at node {found[-1]}.' if found else ''
 
 
-def _solve(source, cancel, seconds, row_limit):
+@contextmanager
+def _process(source, cancel, *, raw=None, **output):
     check_cancel(cancel)
-    seconds = time_limit(seconds*patience(source))
     binary = simulator()
     if not binary:
         raise ValueError('ngspice unavailable')
     with tempfile.TemporaryDirectory() as d:
         path = pathlib.Path(d)
         (path/'run.cir').write_text(readable(source))
-        with subprocess.Popen([binary,'-n','-b','run.cir'],cwd=d,stdout=subprocess.PIPE,
-                              stderr=subprocess.STDOUT,text=True,errors='replace') as run:
+        command = [binary, '-n', '-b']
+        if raw:
+            os.mkfifo(path/raw)
+            command.extend(('-r', raw))
+        with subprocess.Popen([*command, 'run.cir'], cwd=d, **output) as run:
             try:
-                for _ in range(10*seconds):
-                    check_cancel(cancel)
-                    try:
-                        log = run.communicate(timeout=.1)[0]
-                        break
-                    except subprocess.TimeoutExpired:
-                        pass
-                else:
-                    raise ValueError(f'ngspice timeout ({seconds} s)')
+                yield run, path
             finally:
                 if run.poll() is None:
                     run.kill()
                     run.wait()
-        # ngspice warns of a singular matrix while it is still searching for the bias point, then
-        # finds it: a warning alone is not a failure when the run ends well.
-        said = '\n'.join(line for line in log.lower().split('\n') if not line.startswith('warning:'))
-        if run.returncode or not (path/'data').exists() or any(
-            x in said for x in ('error:', 'singular matrix','aborted','timestep too small',
-                                       'unknown parameter','unrecognized parameter','no convergence')):
-            if any(x in log.lower() for x in ('timestep too small', 'no convergence', 'singular matrix')):
-                raise ValueError('ngspice did not converge. Try a smaller maximum step, check ideal parts '
-                                 'and floating nodes.'+trouble(log))
-            # One sentence, not the whole log: what ngspice said first and where.
-            reason = next((line.strip() for line in said.split('\n') if 'error' in line or 'unknown' in line),
-                          'no reason given')
-            raise ValueError(f'ngspice could not run this circuit: {reason[:200].rstrip(".")}.'+trouble(log))
-        rows = []
-        with (path/'data').open() as stream:
-            for line in stream:
-                if len(rows) >= row_limit:
-                    raise ValueError(f'Adaptive output exceeds {row_limit} rows. Shorten the transient.')
-                rows.append(list(map(float,line.split())))
-    if not rows or any(not all(map(math.isfinite,r)) for r in rows):
+
+
+def _solve(source, cancel, seconds, row_limit):
+    seconds = time_limit(seconds*patience(source))
+    with _process(source, cancel, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                  text=True, errors='replace') as (run, path):
+        for _ in range(10*seconds):
+            check_cancel(cancel)
+            try:
+                log = run.communicate(timeout=.1)[0]
+                break
+            except subprocess.TimeoutExpired:
+                pass
+        else:
+            raise ValueError(f'ngspice timeout ({seconds} s)')
+        return _read_output(path/'data', log, run.returncode, row_limit)
+
+
+def _check_output(has_data, log, returncode):
+    # ngspice warns of a singular matrix while it is still searching for the bias point, then
+    # finds it: a warning alone is not a failure when the run ends well.
+    said = '\n'.join(line for line in log.lower().split('\n') if not line.startswith('warning:'))
+    if returncode or not has_data or any(
+        x in said for x in ('error:', 'singular matrix','aborted','timestep too small',
+                                   'unknown parameter','unrecognized parameter','no convergence')):
+        if any(x in log.lower() for x in ('timestep too small', 'no convergence', 'singular matrix')):
+            raise ValueError('ngspice did not converge. Try a smaller maximum step, check ideal parts '
+                             'and floating nodes.'+trouble(log))
+        # One sentence, not the whole log: what ngspice said first and where.
+        reason = next((line.strip() for line in said.split('\n') if 'error' in line or 'unknown' in line),
+                      'no reason given')
+        raise ValueError(f'ngspice could not run this circuit: {reason[:200].rstrip(".")}.'+trouble(log))
+
+
+def _read_output(data, log, returncode, row_limit):
+    _check_output(data.exists(), log, returncode)
+    rows = []
+    with data.open() as stream:
+        for line in stream:
+            if len(rows) >= row_limit:
+                raise ValueError(f'Adaptive output exceeds {row_limit} rows. Shorten the transient.')
+            rows.append(list(map(float,line.split())))
+    if not rows or any(not all(map(math.isfinite, r)) for r in rows):
         raise ValueError('Invalid ngspice output')
     return rows, log
+
+
+@contextmanager
+def _checkpoint_process(source, windows, step, cancel, seconds, row_limit):
+    # The binary raw stream provides unrounded adaptive samples without
+    # inserting breakpoints that would perturb the integration on resume.
+    readable(source)  # Validate reserved probe names as for a control deck.
+    head = source.partition('\n.control')[0]
+    vector = source.split('\nwrdata data ', 1)[1].splitlines()[0]
+    data_deck = (f'{head}\n.save {vector}\n'
+                 f'.tran {step:.17g} {windows[-1][1]:.17g} {windows[0][0]:.17g} {step:.17g}\n.end\n')
+    seconds = time_limit(seconds*patience(source))
+    sample = struct.Struct('=dd')
+
+    # A FIFO supplies backpressure and bounds read-ahead. There is no raw
+    # file to accumulate, and Python retains only the current window.
+    with tempfile.TemporaryFile() as output:
+        with _process(data_deck, cancel, raw='trace', stdout=output,
+                      stderr=subprocess.STDOUT) as (run, path):
+            fd = os.open(path/'trace', os.O_RDONLY | os.O_NONBLOCK)
+            rows = []
+            pending = b''
+            header = True
+
+            def read(index):
+                nonlocal pending, header
+                start, stop = windows[index]
+                del rows[:bisect_left(rows, (start,))]
+                deadline = time.monotonic()+seconds
+                while not rows or rows[-1][0] < stop*(1-1e-12):
+                    check_cancel(cancel)
+                    remaining = deadline-time.monotonic()
+                    if remaining <= 0:
+                        raise ValueError(f'ngspice timeout ({seconds} s)')
+                    ready, _, _ = select.select([fd], [], [], min(.05, remaining))
+                    if not ready and run.poll() is None:
+                        continue
+                    try:
+                        block = os.read(fd, 65536)
+                    except BlockingIOError:
+                        block = b''
+                    if not block:
+                        if run.poll() is not None:
+                            break
+                        time.sleep(.01)
+                        continue
+                    pending += block
+                    if header:
+                        meta, marker, data = pending.partition(b'\nBinary:\n')
+                        if not marker:
+                            if len(pending) > 8192:
+                                raise ValueError('Invalid ngspice output')
+                            continue
+                        if b'Flags: real\n' not in meta or b'No. Variables: 2\n' not in meta:
+                            raise ValueError('Invalid ngspice output')
+                        header, pending = False, data
+                    end = len(pending)//sample.size*sample.size
+                    values = list(sample.iter_unpack(pending[:end]))
+                    pending = pending[end:]
+                    rows.extend(values[bisect_left(values, (start,)):])
+                    if bisect_left(rows, (stop,)) >= row_limit:
+                        raise ValueError(f'Adaptive output exceeds {row_limit} rows. Shorten the transient.')
+                # pread keeps Python from moving ngspice's write offset.
+                log_fd = output.fileno()
+                said = os.pread(log_fd, os.fstat(log_fd).st_size, 0)
+                log = said.decode(errors='replace').replace('\r', '\n')
+                result = rows[:bisect_left(rows, (stop,))+1]
+                _check_output(bool(result), log, run.poll())
+                if any(not all(map(math.isfinite, row)) for row in result):
+                    raise ValueError('Invalid ngspice output')
+                return result, log
+
+            try:
+                yield read
+            finally:
+                os.close(fd)
+
+
+def run_checkpoints(source, windows, step, cancel, seconds=120, row_limit=250000, *,
+                    preferred_aid=None, runner=run_deck):
+    """Yield checkpoint traces, preserving the solver ladder and its diagnostics."""
+    head, _, tail = source.partition('\ntran ')
+    _, _, tail = tail.partition('\n')
+
+    def checkpoint_deck(index):
+        start, stop = windows[index]
+        command = f'tran {step:.17g} {stop:.17g} {start:.17g} {step:.17g}'
+        return f'{head}\n{command}\n{tail}'
+
+    def standalone(index, aid=None):
+        return runner(checkpoint_deck(index), cancel, seconds, row_limit, preferred_aid=aid)
+
+    if not hasattr(os, 'mkfifo'):
+        for index in range(len(windows)):
+            yield standalone(index, preferred_aid)
+        return
+
+    with ExitStack() as active:
+        attempts = []
+
+        def start(candidate, cancel, seconds, row_limit):
+            stack = ExitStack()
+            with stack:
+                read = stack.enter_context(
+                    _checkpoint_process(candidate, windows, step, cancel, seconds, row_limit))
+                rows, said = read(0)
+                attempts.append((rows, read, active.enter_context(stack.pop_all())))
+                return rows, said
+
+        rows, said = runner(checkpoint_deck(0), cancel, seconds, row_limit,
+                            preferred_aid=preferred_aid, solve=start)
+        for candidate, resume, stack in attempts:
+            if candidate is rows:
+                read = resume
+            else:
+                stack.close()
+        if not windows[0][1] - step/2 <= rows[-1][0] <= windows[0][1] + step*1.01:
+            active.close()
+            for index in range(len(windows)):
+                yield standalone(index)
+            return
+        yield rows, said
+        for index in range(1, len(windows)):
+            if 'transient op' in said.lower():
+                # The ladder only accepted this approximation for the trace
+                # it just checked. Recheck that decision at longer stops.
+                break
+            try:
+                result = _logged_solve(checkpoint_deck(index), lambda: read(index))
+            except ValueError as error:
+                if not str(error).startswith(('ngspice did not converge',
+                                              'ngspice could not run this circuit')):
+                    raise
+                # A transient can fail after a successful bias solve. Retry
+                # this checkpoint with the standalone deck and full ladder.
+                break
+            stop = windows[index][1]
+            if not stop - step/2 <= result[0][-1][0] <= stop + step*1.01:
+                break
+            yield result
+        else:
+            return
+
+    for index in range(index, len(windows)):
+        yield standalone(index)
