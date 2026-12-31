@@ -24,7 +24,7 @@ CLEARANCE_SCOPE = ('The spacing check covers turret edges only: measure wires, l
 # A part never bridges more turrets than this.
 MAX_SPAN = 6
 # Row counts tried when the user leaves the board size to the program.
-ROWS = (2, 3, 4, 6, 8, 12, 16, 20, 28, 40)
+ROWS = (2, 3, 4, 6, 8, 12, 16, 20, 28, 40, 60, 80)
 
 
 def reach(layout, pkg, rotation, count):

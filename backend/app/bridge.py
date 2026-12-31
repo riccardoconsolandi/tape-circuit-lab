@@ -8,7 +8,7 @@ from mcp.types import ToolAnnotations
 
 from . import guidance
 from .access import READ_TOOLS, read_credentials
-from .compact import brief, one_schema
+from .compact import brief, one_schema, PAGED
 
 server = FastMCP('TAPE Circuit Lab', instructions=guidance.INSTRUCTIONS)
 transport = None
@@ -57,6 +57,13 @@ async def ask(operation, payload, detail='brief'):
     except PermissionError as exc:
         return {'status': 401, 'data': {'error': str(exc)}}
     url = f'http://127.0.0.1:{port}/api/v1/{operation}'
+    first = 1
+    if operation in PAGED and 'first_part' in payload:
+        # Paging belongs to the brief answer: the app always returns the whole circuit.
+        payload = dict(payload)
+        first = payload.pop('first_part')
+        if type(first) is not int or first < 1:
+            return {'status': 422, 'data': {'error': 'first_part is a whole number from 1'}}
     async with httpx.AsyncClient(transport=transport, trust_env=False, timeout=120) as client:
         try:
             response = await client.post(url, json=payload, headers={
@@ -73,7 +80,7 @@ async def ask(operation, payload, detail='brief'):
             except ValueError as exc:
                 return {'status': 422, 'data': {'error': str(exc)}}
         elif detail == 'brief':
-            data = brief(operation, data)
+            data = brief(operation, data, first)
     answer = {'status': response.status_code, 'data': data}
     if not introduced and response.status_code == 200:
         introduced = True

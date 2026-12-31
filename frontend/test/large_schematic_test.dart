@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tape_circuit_lab/main.dart';
 
-/// Schematics of up to 500 parts.
+/// Schematics of up to 1000 parts.
 void main() {
   List<Map<String, dynamic>> ladder(int count) => [
     for (var i = 0; i < count; i++)
@@ -21,6 +21,13 @@ void main() {
     final routes = schematicWires(ladder(500));
     expect(watch.elapsed, lessThan(const Duration(seconds: 10)));
     expect({for (final (net, _) in routes.wires) net}, hasLength(250));
+  });
+
+  test('1000 parts get their wires in a reasonable time', () {
+    final watch = Stopwatch()..start();
+    final routes = schematicWires(ladder(1000));
+    expect(watch.elapsed, lessThan(const Duration(seconds: 20)));
+    expect({for (final (net, _) in routes.wires) net}, hasLength(500));
   });
 
   test('a large schematic keeps its wires until the drag ends', () {

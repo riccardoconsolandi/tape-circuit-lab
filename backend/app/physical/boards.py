@@ -4,10 +4,10 @@ from math import isfinite
 KINDS = ('breadboard', 'perfboard', 'stripboard', 'turretboard')
 # Rows of turrets stand this many pitches apart, at most.
 MAX_TURRET_GAP = 10
-MAX_TURRET_ROWS = 40
+MAX_TURRET_ROWS = 80
 # Boards side by side in one layout, and holes in all of them (rails excluded).
-MAX_COPIES = 10
-MAX_PADS = 10400
+MAX_COPIES = 20
+MAX_PADS = 20800
 # Perfboards and stripboards tried, in order, when the present one is too small.
 SHEETS = ((36, 26), (50, 26), (75, 26), (100, 26))
 

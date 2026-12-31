@@ -72,7 +72,7 @@ When the parts do not fit, generation takes the next board by itself:
 
 - breadboard: 170, 400, 830 points, then up to ten 830-point boards side by side;
 - perfboard and stripboard: 24 × 20 holes, then up to 100 × 26, then more boards side by side;
-- turret board: up to 40 rows.
+- turret board: up to 80 rows.
 
 A size sent with the request (`size`, `rows`, `cols`, `copies`), or typed in the
 board options, is kept: if it is too small the request fails. Locked parts keep
@@ -85,6 +85,15 @@ operation:
 |Perfboard|100 × 26|5.3 s|
 |Stripboard|100 × 26|6.8 s|
 |Turret board|28 rows|3.8 s|
+
+With 1000 parts the same ladder was placed on every technology (one local measurement, 31 December 2026):
+17 breadboards in 75 s, two 100 × 26 perfboards in 17 s, two 100 × 26 stripboards in 22 s and a
+60-row turret board in 12 s. Circuits with other packages or higher connectivity can fail to fit or route.
+
+In the editor, routing the drawn wires of a 944-part schematic took about 2 s after a move or a new
+connection (Flutter test build, not timed in the released application). Power and energy measurements
+allow 2,560 requested steps at 1000 parts. Every edit stores a full copy of the project in the revision
+history, about 0.4 to 1.1 MB at 1000 parts.
 
 One request may take 90 s at most. The rating check solves the circuit with
 ngspice: if that does not converge, the board is refused whatever its size.

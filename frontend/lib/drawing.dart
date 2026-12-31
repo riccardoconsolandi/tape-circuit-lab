@@ -440,6 +440,9 @@ const groundSymbol = Rect.fromLTRB(-12, 4, 12, 24);
 String _wireKey = '';
 WireRoutes _wireRoutes = const WireRoutes([], []);
 
+/// Above this many parts the editor says what gets slower.
+const largeCircuit = 500;
+
 /// Above this many parts the wires wait for the end of a drag.
 const wiresWait = 150;
 
@@ -507,15 +510,21 @@ WireRoutes schematicWires(List parts, {bool dragging = false}) {
   return _wireRoutes = routeWires(nets, obstacles);
 }
 
-void label(Canvas c, String s, Offset o, [Color color = Colors.white]) {
-  (TextPainter(
+/// Words already laid out: a large circuit writes thousands on every repaint.
+final _words12 = <(String, Color?), TextPainter>{};
+TextPainter _laidOut(String s, [Color? color]) {
+  if (_words12.length > 8000) _words12.clear();
+  return _words12[(s, color)] ??= TextPainter(
     text: TextSpan(
       text: s,
       style: TextStyle(color: color, fontSize: 12),
     ),
     textDirection: TextDirection.ltr,
-  )..layout()).paint(c, o);
+  )..layout();
 }
+
+void label(Canvas c, String s, Offset o, [Color color = Colors.white]) =>
+    _laidOut(s, color).paint(c, o);
 
 // Shared symbol strokes in canonical terminal order. Rotating the geometry
 // never changes the circuit's pin assignments.
@@ -593,12 +602,7 @@ List<List<int>> _symbol(Json part) {
   }
 }
 
-Rect _wordRect(String s, Offset at) =>
-    at &
-    (TextPainter(
-      text: TextSpan(text: s, style: const TextStyle(fontSize: 12)),
-      textDirection: TextDirection.ltr,
-    )..layout()).size;
+Rect _wordRect(String s, Offset at) => at & _laidOut(s).size;
 
 /// Parts whose writing stays upright when the symbol is turned.
 bool _upright(Json p) => 'YGNK'.contains(p['id'][0]);
@@ -688,6 +692,21 @@ Rect partNameRect(Json p) {
     ellipsis: '…',
   )..layout(maxWidth: math.max(400, right - left));
   return (text, Offset(left, top - 46 - text.height));
+}
+
+Size _dotSheet = Size.zero;
+int _dotStep = 0;
+List<Offset> _dotPoints = const [];
+List<Offset> _dots(Size size, int step) {
+  if (size != _dotSheet || step != _dotStep) {
+    _dotSheet = size;
+    _dotStep = step;
+    _dotPoints = [
+      for (double x = 0; x < size.width; x += step)
+        for (double y = 0; y < size.height; y += step) Offset(x, y),
+    ];
+  }
+  return _dotPoints;
 }
 
 class Board extends CustomPainter {
@@ -872,11 +891,15 @@ class Board extends CustomPainter {
           textScale,
         ).paint(c, annotationRect(a, textScale).topLeft);
       }
-      for (double x = 0; x < size.width; x += grid) {
-        for (double y = 0; y < size.height; y += grid) {
-          c.drawCircle(Offset(x, y), 1, pen);
-        }
-      }
+      // One call: the sheet of a large circuit holds hundreds of thousands of dots.
+      c.drawPoints(
+        ui.PointMode.points,
+        _dots(size, grid),
+        Paint()
+          ..color = sheetDot
+          ..strokeWidth = 2
+          ..strokeCap = StrokeCap.round,
+      );
     }
     final live = readings();
     pen

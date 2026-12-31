@@ -47,7 +47,7 @@ The interface is in English and Italian, with light and dark themes, a Beginner 
 ### Schematic editor
 
 - Place, move, rotate and wire parts, with supply rails, test points, notes and net labels
-- Up to 500 components in a project; **Arrange** continues a very long schematic on several lines
+- Up to 1000 components in a project; **Arrange** continues a very long schematic on several lines
 - Undo and redo, revision history, autosave and recovery
 - Resistors, capacitors, inductors, potentiometers, transformers, diodes, BJTs, JFETs, MOSFETs, op amps and teaching valve models
 - Loudspeakers, microphones, jacks, XLR, RCA and meters

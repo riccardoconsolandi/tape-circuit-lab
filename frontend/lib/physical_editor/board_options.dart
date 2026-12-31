@@ -30,13 +30,13 @@ class _BoardOptionsDialogState extends State<BoardOptionsDialog> {
   /// Each limit is the one the backend accepts.
   late final numbers = <String, (num, num, String)>{
     if (bread)
-      'copies': (1, 10, '${widget.initial['copies'] ?? ''}')
+      'copies': (1, 20, '${widget.initial['copies'] ?? ''}')
     else if (turrets) ...{
       'clearance_mm': (.1, 100, '${widget.initial['clearance_mm'] ?? ''}'),
       'pitch_mm': (5, 30, '${widget.initial['pitch_mm'] ?? 10}'),
       'turret_mm': (1, 10, '${widget.initial['turret_mm'] ?? 4}'),
       'gap': (1, 10, '${widget.initial['gap'] ?? ''}'),
-      'rows': (1, 40, '${widget.initial['rows'] ?? ''}'),
+      'rows': (1, 80, '${widget.initial['rows'] ?? ''}'),
       'cols': (2, 26, '${widget.initial['cols'] ?? ''}'),
     } else ...{
       'rows': (1, 100, '${widget.initial['rows'] ?? ''}'),

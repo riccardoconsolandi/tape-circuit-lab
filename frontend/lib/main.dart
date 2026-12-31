@@ -3448,7 +3448,33 @@ class _Desk extends ConsumerState<Desk> {
     };
   }
 
+  /// Says what gets slower, so that a pause is not taken for a fault.
   Widget schematicCanvas() {
+    final sheet = _sheet();
+    if (parts.length <= largeCircuit) return sheet;
+    final t = TapeTokens.of(context);
+    return Stack(
+      children: [
+        Positioned.fill(child: sheet),
+        Positioned(
+          left: TapeSpace.sm,
+          bottom: TapeSpace.sm,
+          right: 280,
+          child: IgnorePointer(
+            child: Text(
+              Localizations.localeOf(context).languageCode == 'it'
+                  ? 'Circuito grande: ${parts.length} componenti. Dopo uno spostamento o un nuovo collegamento i fili si ridisegnano in qualche secondo; le schede automatiche possono richiedere più di un minuto.'
+                  : 'Large circuit: ${parts.length} components. After a move or a new connection the wires take a few seconds to redraw; automatic boards can take more than a minute.',
+              key: const ValueKey('large-circuit-note'),
+              style: t.description,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _sheet() {
     final (ids, by) = moving;
     final shown = ids.isEmpty
         ? parts
