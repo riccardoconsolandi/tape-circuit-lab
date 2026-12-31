@@ -5,7 +5,7 @@ import math
 from . import variation
 from .analysis import operating_point_details
 from .audio_parts import default_drive, meters
-from .engine import (check_cancel, deck, frequency_sweep, run_deck, simulator,  # noqa: F401
+from .engine import (cautions, check_cancel, deck, frequency_sweep, run_deck, simulator,  # noqa: F401
                      sweep, time_limit, transient, transient_probes)
 from .families import curves, family
 from .logs import log
@@ -317,5 +317,7 @@ def simulate(c, mode='ac', probe='out', options=None, cancel=None):
     if mode in ('dc','temperature') and len(rows)!=int(options.get('steps',401 if mode=='dc' else 34)):
         raise ValueError('Incomplete DC sweep')
     check_cancel(cancel)
+    if found := cautions(log):
+        extras['warnings'] = found
     return dict(mode=mode,probe=probe,rows=rows,nodes=c.nodes(),netlist=source,
                 sha256=hashlib.sha256(source.encode()).hexdigest(),log=log,**extras)

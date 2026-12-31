@@ -239,8 +239,22 @@ def run_deck(source, cancel=None, seconds=15, row_limit=250000):
 
 
 # Solver aids tried, in this order, when ngspice cannot solve the DC operating point directly.
-# They add 0.1 nS across the junctions and, last, 1 TOhm from every node to ground.
-SOLVER_AIDS = ('gmin=1e-10', 'rshunt=1e12', 'gmin=1e-9 rshunt=1e11')
+# The first only loosens the convergence test (0.5 %, 10 uV, 100 pA): large circuits with many
+# behavioural chips often need nothing else. The others add 0.1 nS across the junctions and,
+# last, 1 TOhm from every node to ground.
+SOLVER_AIDS = ('reltol=0.005 abstol=1e-10 vntol=1e-5', 'gmin=1e-10', 'rshunt=1e12',
+               'gmin=1e-9 rshunt=1e11')
+
+
+LOOSE = 'ngspice needed a looser convergence test (0.5 %) to solve this circuit'
+APPROXIMATE = ('The DC operating point was not found directly: the run starts from an approximate one. '
+               'Check the first part of the trace')
+
+
+def cautions(log):
+    """What the person must know about how a result was solved."""
+    found = [LOOSE] if f'TAPE aid: {SOLVER_AIDS[0]}' in log else []
+    return found + ([APPROXIMATE] if 'transient op' in log.lower() else [])
 
 
 def _run_deck(source, cancel, seconds, row_limit):
@@ -264,7 +278,8 @@ def _run_deck(source, cancel, seconds, row_limit):
     settling = (rows, log) if timed and failure is None else None
     for aid in SOLVER_AIDS:
         try:
-            helped = _solve(f'{title}\n.options {aid}\n{rest}', cancel, seconds, row_limit)
+            values, said = _solve(f'{title}\n.options {aid}\n{rest}', cancel, seconds, row_limit)
+            helped = values, f'{said}\nTAPE aid: {aid}\n'
         except ValueError as error:
             if not str(error).startswith('ngspice did not converge'):
                 raise
@@ -273,12 +288,38 @@ def _run_deck(source, cancel, seconds, row_limit):
             return helped
         if timed and settling is None:
             settling = helped
+        # On a large circuit every further attempt costs most of a minute: a transient that
+        # starts from a transient operating point settles by itself.
+        if settling is not None and patience(source) >= 3:
+            break
     if settling is not None:
         return settling
     if failure is not None:
         raise failure
     raise ValueError('ngspice did not converge on a DC operating point, so no result is shown. '
                      'Check ideal parts, feedback loops and floating nodes.')
+
+
+# Words of the ngspice control language: a net with one of these names is only readable in quotes.
+# `noise v(net)` is the exception and must stay bare: quoted, ngspice 47 reports zeros.
+_OPERATORS = 'le|lt|gt|ge|eq|ne|and|or|not'
+_VOLTAGE = re.compile(r'\bv\(([a-z0-9_]+)(?:,([a-z0-9_]+))?\)')
+
+
+def readable(source):
+    """The deck with those nets quoted where the control language reads them back."""
+    def quoted(match):
+        names = [n for n in match.groups() if n]
+        if any(n in ('all', 'allv', 'alli') for n in names):
+            raise ValueError('ngspice reserves the net names all, allv and alli. Rename the net')
+        if not any(re.fullmatch(_OPERATORS, n) for n in names):
+            return match[0]
+        return 'v(' + ','.join(f'"{n}"' for n in names) + ')'
+
+    head, mark, control = source.partition('\n.control\n')
+    lines = [line if line.startswith('noise ') else _VOLTAGE.sub(quoted, line)
+             for line in control.split('\n')]
+    return head + mark + '\n'.join(lines)
 
 
 def _solve(source, cancel, seconds, row_limit):
@@ -289,7 +330,7 @@ def _solve(source, cancel, seconds, row_limit):
         raise ValueError('ngspice unavailable')
     with tempfile.TemporaryDirectory() as d:
         path = pathlib.Path(d)
-        (path/'run.cir').write_text(source)
+        (path/'run.cir').write_text(readable(source))
         with subprocess.Popen([binary,'-n','-b','run.cir'],cwd=d,stdout=subprocess.PIPE,
                               stderr=subprocess.STDOUT,text=True,errors='replace') as run:
             try:
@@ -306,8 +347,11 @@ def _solve(source, cancel, seconds, row_limit):
                 if run.poll() is None:
                     run.kill()
                     run.wait()
+        # ngspice warns of a singular matrix while it is still searching for the bias point, then
+        # finds it: a warning alone is not a failure when the run ends well.
+        said = '\n'.join(line for line in log.lower().split('\n') if not line.startswith('warning:'))
         if run.returncode or not (path/'data').exists() or any(
-            x in log.lower() for x in ('error:', 'singular matrix','aborted','timestep too small',
+            x in said for x in ('error:', 'singular matrix','aborted','timestep too small',
                                        'unknown parameter','unrecognized parameter','no convergence')):
             if any(x in log.lower() for x in ('timestep too small', 'no convergence', 'singular matrix')):
                 raise ValueError('ngspice did not converge. Try a smaller maximum step, check ideal parts '

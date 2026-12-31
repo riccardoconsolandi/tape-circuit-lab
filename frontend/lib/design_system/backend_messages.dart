@@ -1356,6 +1356,12 @@ const _fixed = <String, String>{
   'Too many archive members': 'Troppi file nell’archivio',
   'Project images are too large for one archive':
       'Le immagini del progetto sono troppo grandi per un solo archivio',
+  'ngspice reserves the net names all, allv and alli. Rename the net':
+      'ngspice riserva i nomi di rete all, allv e alli. Rinomina la rete',
+  'ngspice needed a looser convergence test (0.5 %) to solve this circuit':
+      'Per risolvere questo circuito ngspice ha dovuto usare un criterio di convergenza più largo (0,5 %)',
+  'The DC operating point was not found directly: the run starts from an approximate one. Check the first part of the trace':
+      'Il punto di lavoro non è stato trovato direttamente: l’analisi parte da un punto approssimato. Controlla la prima parte della traccia',
   'Choose a component to vary': 'Scegli un componente da variare',
   'Invalid probe': 'Nodo di misura non valido',
   'harmonics go from 2 to 20': 'Le armoniche vanno da 2 a 20',

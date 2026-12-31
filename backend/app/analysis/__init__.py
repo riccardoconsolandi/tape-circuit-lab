@@ -3,7 +3,7 @@ import hashlib
 import math
 import numpy as np
 from ..audio_parts import reading, stimulus
-from ..engine import deck, run_deck
+from ..engine import cautions, deck, run_deck
 from ..models import component
 
 
@@ -257,5 +257,5 @@ def measure(c, mode, probe, options=None, cancel=None):
         curve=np.minimum(out-lo,hi-out)
         metrics['minimum_margin_V']=float(curve.min())
     return dict(mode=mode,probe=probe,rows=np.column_stack((t,curve)).tolist(),metrics=metrics,
-                components=stats,source_A=current,warnings=warnings,netlist=source,
+                components=stats,source_A=current,warnings=warnings+cautions(log),netlist=source,
                 sha256=hashlib.sha256(source.encode()).hexdigest(),log=log)
