@@ -116,7 +116,10 @@ void main() {
     final result = fixture();
     final curve = (result['curves'] as List).single as Map<String, dynamic>;
     result['view'] = '3d';
-    result['curves'] = [curve, {...curve, 'frequency_hz': 4000}];
+    result['curves'] = [
+      curve,
+      {...curve, 'frequency_hz': 4000},
+    ];
     await tester.pumpWidget(app(DynamicTransferResult(result: result)));
     await tester.pumpAndSettle();
     final plot = find.byKey(const ValueKey('dynamic-transfer-plot'));

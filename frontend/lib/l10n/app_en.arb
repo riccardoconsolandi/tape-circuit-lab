@@ -2314,5 +2314,6 @@
   "variantBbdClock": "Two-phase clock driver",
   "variantDigitalDelay": "Digital delay IC",
   "fieldBbdFrequency": "Clock frequency (Hz)",
-  "fieldDigitalDelay": "Delay (ms)"
+  "fieldDigitalDelay": "Delay (ms)",
+  "imageStale": "out of date: the circuit changed"
 }

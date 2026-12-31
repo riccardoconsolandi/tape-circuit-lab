@@ -15,7 +15,7 @@ transport = None
 Operation = Literal[
     'state', 'replace', 'create', 'value', 'simulate', 'save', 'open', 'list',
     'example', 'transaction', 'schema', 'validate', 'check', 'netlist', 'start', 'job',
-    'cancel', 'history', 'compare_revisions', 'read_models', 'undo', 'redo', 'recover', 'export', 'import', 'health', 'library',
+    'cancel', 'history', 'compare_revisions', 'read_models', 'undo', 'redo', 'recover', 'export', 'import', 'analyses', 'health', 'library',
     'attach_audio', 'get_audio', 'clear_audio', 'import_netlist', 'auto_layout', 'apply_layout', 'highlight_component', 'highlight_net',
     'highlight_signal_path', 'show_equations', 'show_plot', 'show_operating_point', 'open_view',
     'set_presentation_mode', 'get_presentation', 'set_agent_activity',

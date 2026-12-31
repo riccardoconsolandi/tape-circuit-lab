@@ -62,6 +62,7 @@ class Jobs:
     def __init__(self, notify):
         self.records = {}
         self.notify = notify
+        self.on_done = None
 
     def start(self, revision, circuit, mode, probe, options):
         if not isinstance(options, dict):
@@ -139,6 +140,11 @@ class Jobs:
             if not job.stop.is_set():
                 job.result = await cancellable_worker(execute, job.stop)
             job.status = 'done'
+            if self.on_done is not None and job.result is not None and not job.stop.is_set():
+                try:
+                    self.on_done(circuit, job.result)
+                except Exception as exc:  # A finished analysis stays finished if it cannot be filed.
+                    log.warning('analysis not kept: %s', type(exc).__name__)
         except asyncio.CancelledError:
             job.stop.set()
             raise

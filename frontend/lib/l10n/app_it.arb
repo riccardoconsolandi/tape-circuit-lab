@@ -2298,5 +2298,6 @@
   "variantBbdClock": "Generatore di clock a due fasi",
   "variantDigitalDelay": "Ritardo digitale integrato",
   "fieldBbdFrequency": "Frequenza di clock (Hz)",
-  "fieldDigitalDelay": "Ritardo (ms)"
+  "fieldDigitalDelay": "Ritardo (ms)",
+  "imageStale": "non aggiornata: il circuito è cambiato"
 }

@@ -1352,6 +1352,10 @@ const _fixed = <String, String>{
       'ngspice non è arrivato al tempo richiesto',
   'Start dynamic transfer as a background job':
       'Avvia la curva di compressione come calcolo in background',
+  'Expected named PNG images': 'Sono attese immagini PNG con un nome valido',
+  'Too many archive members': 'Troppi file nell’archivio',
+  'Project images are too large for one archive':
+      'Le immagini del progetto sono troppo grandi per un solo archivio',
   'Choose a component to vary': 'Scegli un componente da variare',
   'Invalid probe': 'Nodo di misura non valido',
   'harmonics go from 2 to 20': 'Le armoniche vanno da 2 a 20',

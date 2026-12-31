@@ -8,10 +8,13 @@ import sqlite3
 import zipfile
 
 from .core import AudioAttachment, AudioOptions, Circuit, lowpass
+from .record import fingerprint
 
 MAX_WAV_BYTES = 5_000_000
 MAX_ARCHIVE_BASE64 = 16_000_000
 MAX_ARCHIVE_EXPANDED = 12_000_000
+MAX_ARCHIVE_MEMBERS = 96
+IMAGE_NAME = re.compile('[a-z0-9_-]{1,48}')
 AUDIO_MEMBER = 'media/source.wav'
 
 
@@ -51,6 +54,8 @@ class Store:
             CREATE TABLE IF NOT EXISTS projects(name TEXT PRIMARY KEY, rev INTEGER, body TEXT);
             CREATE TABLE IF NOT EXISTS versions(rev INTEGER PRIMARY KEY, body TEXT NOT NULL);
             CREATE TABLE IF NOT EXISTS timeline(seq INTEGER PRIMARY KEY, stack TEXT, rev INTEGER);
+            CREATE TABLE IF NOT EXISTS analyses(name TEXT, mode TEXT, body TEXT NOT NULL,
+                                                PRIMARY KEY(name, mode));
             CREATE TABLE IF NOT EXISTS audio_media(digest TEXT PRIMARY KEY, body BLOB NOT NULL);
         """)
         with self.write():
@@ -90,6 +95,18 @@ class Store:
         return [r[0] for r in self.db.execute(
             "SELECT name FROM projects WHERE name!='current' ORDER BY rowid DESC")]
 
+    def analyses(self, name):
+        return self.db.execute('SELECT mode,body FROM analyses WHERE name=? ORDER BY mode',
+                               (name,)).fetchall()
+
+    def put_analysis(self, name, mode, body):
+        self.db.execute('INSERT OR REPLACE INTO analyses VALUES(?,?,?)', (name, mode, body))
+
+    def replace_analyses(self, name, rows):
+        self.db.execute('DELETE FROM analyses WHERE name=?', (name,))
+        for mode, body in rows:
+            self.put_analysis(name, mode, body)
+
     def media(self, digest):
         row = self.db.execute('SELECT body FROM audio_media WHERE digest=?', (digest,)).fetchone()
         if row is None:
@@ -123,7 +140,7 @@ class Store:
                 self.db.execute("UPDATE projects SET body=? WHERE name='current'", (body,))
                 self.db.execute('UPDATE versions SET body=? WHERE rev=?', (body, rev))
 
-    def change(self, rev, op, data, circuit, *, media=None, checked=None):
+    def change(self, rev, op, data, circuit, *, media=None, checked=None, analyses=()):
         """`checked` pairs the stored circuit seen before the write with its refreshed copy."""
         with self.write():
             current_revision, previous = self.read()
@@ -142,8 +159,14 @@ class Store:
                     # Replacing also brings the project to the top of the recent list.
                     self.db.execute('INSERT OR REPLACE INTO projects VALUES(?,?,?)',
                                     (name, rev, circuit.model_dump_json()))
+                    self.replace_analyses(name, self.analyses('current'))
                     return rev, circuit
                 circuit = self.read(name)[1]
+            # Another project brings its own analyses, or none.
+            if op == 'open':
+                self.replace_analyses('current', self.analyses(data['name']))
+            elif op in ('create', 'example', 'import', 'import_netlist'):
+                self.replace_analyses('current', analyses)
             if op == 'recover':
                 circuit = self.version(data['target'])
             if op in ('undo', 'redo'):
@@ -179,7 +202,7 @@ class Store:
         return rev+1, circuit
 
 
-def export_zip(circuit, results=None, *, media=None):
+def export_zip(circuit, results=None, *, media=None, analyses=None, images=None):
     """ZIP with circuit.json. `results` (mode -> simulate() output) adds a self-contained
     record: manifest.json with SHA-256 of every file, the ngspice netlist that produced
     each result, and the result rows as CSV, so the archive can be checked or re-run alone."""
@@ -207,13 +230,29 @@ def export_zip(circuit, results=None, *, media=None):
             writer.writerow(header)
             writer.writerows(result['rows'])
             files[f'results/{mode}.csv'] = out.getvalue().encode()
-        if results or media is not None:
+        for mode, entry in (analyses or {}).items():
+            result = entry['result']
+            files[f'results/{mode}.json'] = json.dumps(entry, allow_nan=False).encode()
+            if result.get('netlist') and f'netlists/{mode}.cir' not in files:
+                files[f'netlists/{mode}.cir'] = result['netlist'].encode()
+            rows = result.get('rows')
+            if rows and f'results/{mode}.csv' not in files:
+                out = io.StringIO()
+                csv.writer(out, lineterminator='\n').writerows(rows)
+                files[f'results/{mode}.csv'] = out.getvalue().encode()
+        for name, raw in (images or {}).items():
+            if not IMAGE_NAME.fullmatch(name) or not raw.startswith(b'\x89PNG\r\n\x1a\n'):
+                raise ValueError('Expected named PNG images')
+            files[f'images/{name}.png'] = raw
+        if results or analyses or images or media is not None:
             files['manifest.json'] = json.dumps(dict(
                 format='tape-circuit-lab-archive-1',
                 engine=next(iter((results or {}).values()), {}).get('engine', 'ngspice'),
                 note='Simulation output, not laboratory validation. Model limits: docs/VALIDATION_REPORT.md',
                 files={name: hashlib.sha256(raw).hexdigest() for name, raw in files.items()},
             ), indent=1).encode()
+        if len(files) > MAX_ARCHIVE_MEMBERS:
+            raise ValueError('Too many archive members')
         if sum(map(len, files.values())) > MAX_ARCHIVE_EXPANDED:
             raise ValueError('Archive expanded size exceeds limit')
         for name, raw in files.items():
@@ -226,7 +265,8 @@ def export_zip(circuit, results=None, *, media=None):
     return encoded
 
 
-ARCHIVE_EXTRAS = re.compile(r'^(manifest\.json|netlists/[a-z]+\.cir|results/[a-z]+\.csv)$')
+ARCHIVE_EXTRAS = re.compile(r'^(manifest\.json|netlists/[a-z_]+\.cir|results/[a-z_]+\.(csv|json)'
+                            r'|images/[a-z0-9_-]{1,48}\.png)$')
 
 
 def import_zip(encoded, *, with_media=False):
@@ -241,7 +281,7 @@ def import_zip(encoded, *, with_media=False):
             names = archive.namelist()
             if 'circuit.json' not in names or len(set(names)) != len(names):
                 raise ValueError('Expected circuit.json')
-            if len(names) > 12 or any(n not in ('circuit.json', AUDIO_MEMBER) and not ARCHIVE_EXTRAS.fullmatch(n) for n in names):
+            if len(names) > MAX_ARCHIVE_MEMBERS or any(n not in ('circuit.json', AUDIO_MEMBER) and not ARCHIVE_EXTRAS.fullmatch(n) for n in names):
                 raise ValueError('Unexpected archive member')
             blobs = {}
             expanded = 0
@@ -272,3 +312,25 @@ def import_zip(encoded, *, with_media=False):
     except Exception as exc:
         raise ValueError('Invalid TAPE archive') from exc
     return (circuit, media) if with_media else circuit
+
+
+def archive_analyses(encoded):
+    """The analyses of an archive that import_zip has accepted, as rows for the store."""
+    import json
+    rows = []
+    with zipfile.ZipFile(io.BytesIO(base64.b64decode(encoded))) as archive:
+        circuit = Circuit.model_validate_json(archive.read('circuit.json'))
+        for name in archive.namelist():
+            found = re.fullmatch(r'results/([a-z_]+)\.json', name)
+            if not found:
+                continue
+            try:
+                entry = json.loads(archive.read(name))
+                result, stale = entry['result'], entry['stale']
+                if result['mode'] != found[1] or not isinstance(result.get('rows', []), list):
+                    raise ValueError
+                body = dict(fingerprint='' if stale else fingerprint(circuit), result=result)
+                rows.append((found[1], json.dumps(body, allow_nan=False)))
+            except (ValueError, KeyError, TypeError) as exc:
+                raise ValueError('Invalid TAPE archive') from exc
+    return rows

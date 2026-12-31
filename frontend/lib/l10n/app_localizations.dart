@@ -8273,6 +8273,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Delay (ms)'**
   String get fieldDigitalDelay;
+
+  /// No description provided for @imageStale.
+  ///
+  /// In en, this message translates to:
+  /// **'out of date: the circuit changed'**
+  String get imageStale;
 }
 
 class _AppLocalizationsDelegate

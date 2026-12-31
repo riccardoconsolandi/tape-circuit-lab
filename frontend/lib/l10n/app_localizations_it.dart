@@ -4637,4 +4637,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get fieldDigitalDelay => 'Ritardo (ms)';
+
+  @override
+  String get imageStale => 'non aggiornata: il circuito è cambiato';
 }

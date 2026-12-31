@@ -38,8 +38,9 @@ from threading import Event
 routing={}
 from .persistence import (
     Conflict, Store, export_zip, import_zip, checked_attachment, decode_media,
-    MAX_ARCHIVE_BASE64,
+    MAX_ARCHIVE_BASE64, archive_analyses,
 )
+from . import record
 from . import probe_layout
 from .spice import deck, simulate
 
@@ -133,6 +134,7 @@ def notify(event, job=None, **extra):
 
 
 jobs = Jobs(notify)
+jobs.on_done = lambda circuit, result: record.keep(store, circuit, result)
 
 
 async def follow_owner(pid):
@@ -248,7 +250,7 @@ def save_export(data):
     return dict(path=str(candidate), size=len(payload))
 
 
-def build_export(circuit, modes, probe, attached, cancel):
+def build_export(circuit, modes, probe, attached, cancel, analyses=None, images=None):
     results = {}
     if not isinstance(modes, list):
         raise ValueError('Expected list of archive results')
@@ -259,7 +261,12 @@ def build_export(circuit, modes, probe, attached, cancel):
             results[mode] = simulate(circuit, mode, probe,
                                      options=circuit.analysis_settings.get(mode),
                                      cancel=cancel)
-    return export_zip(circuit, results, media=attached)
+    pictures = None
+    if images is not None:
+        if not isinstance(images, dict):
+            raise ValueError('Expected named PNG images')
+        pictures = {name: base64.b64decode(raw, validate=True) for name, raw in images.items()}
+    return export_zip(circuit, results, media=attached, analyses=analyses, images=pictures)
 
 
 def searched_layout(circuit, job_id, rev):
@@ -451,15 +458,21 @@ async def dispatch(op, data, *, on_analysis_job=None):
     if op == 'export':
         attached = store.media(circuit.audio.digest) if circuit.audio else None
         stop = Event()
+        kept = record.analyses(store, circuit)
         archive = await cancellable_worker(
             lambda: build_export(circuit, data.get('include', []),
-                                 data.get('probe', 'out'), attached, stop),
+                                 data.get('probe', 'out'), attached, stop, kept,
+                                 data.get('images')),
             stop,
         )
         return dict(revision=rev, archive=archive)
+    if op == 'analyses':
+        return dict(revision=rev, analyses=record.analyses(store, circuit))
     report = None
+    kept = ()
     if op == 'import':
         circuit, media = await asyncio.to_thread(import_zip, data['archive'], with_media=True)
+        kept = await asyncio.to_thread(archive_analyses, data['archive'])
     elif op == 'apply_layout':
         circuit = searched_layout(circuit, data['job'], rev)
     elif op == 'auto_layout':
@@ -495,7 +508,8 @@ async def dispatch(op, data, *, on_analysis_job=None):
         stored = store.stored(op, data)
         if stored is not None and stored.layouts:
             checked = stored, await asyncio.to_thread(refresh_layouts, stored)
-    rev, circuit = store.change(rev, op, data, circuit, media=media, checked=checked)
+    rev, circuit = store.change(rev, op, data, circuit, media=media, checked=checked,
+                                analyses=kept)
     notify({'save': 'project.saved', 'open': 'project.opened'}.get(op, 'circuit.updated'))
     if op != 'save':
         for event, extra in changes(previous, circuit, op):

@@ -39,7 +39,7 @@ _NAMED = {
                  'get_component_current get_component_power get_power_consumption '
                  'get_component_dissipation'),
     'audio': 'attach_audio get_audio clear_audio load_audio simulate_audio export_audio compare_audio',
-    'exports': ('export save_file export_physical_layout generate_bill_of_materials '
+    'exports': ('analyses export save_file export_physical_layout generate_bill_of_materials '
                 'generate_assembly_instructions'),
     'settings': 'external_access probe_layout save_probe_layout',
 }

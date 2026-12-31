@@ -266,6 +266,14 @@ class _DynamicTransferDialogState extends State<DynamicTransferDialog> {
   }
 }
 
+const transferColors = [
+  Color(0xff70ead1),
+  Color(0xfffbc169),
+  Color(0xff9fbcff),
+  Color(0xffff9fb7),
+  Color(0xffe6b2ff),
+];
+
 class DynamicTransferResult extends StatelessWidget {
   const DynamicTransferResult({super.key, required this.result});
 
@@ -298,13 +306,7 @@ class DynamicTransferResult extends StatelessWidget {
     };
     String number(dynamic value, String unit) =>
         value is num ? '${value.toStringAsFixed(2)} $unit' : state('');
-    final colors = [
-      const Color(0xff70ead1),
-      const Color(0xfffbc169),
-      const Color(0xff9fbcff),
-      const Color(0xffff9fb7),
-      const Color(0xffe6b2ff),
-    ];
+    const colors = transferColors;
     final settling = result['settling'] as Map;
     final is3d = result['view'] == '3d';
     return ListView(
@@ -694,5 +696,38 @@ void _paintCurve(
     if (previous != null) canvas.drawLine(previous, here, pen);
     canvas.drawCircle(here, 2.2, pen);
     previous = here;
+  }
+}
+
+/// The compression plot of a result, for an image drawn outside the panel.
+void paintTransfer(Canvas canvas, Size size, Map data, AppLocalizations l) {
+  final it = l.localeName.startsWith('it');
+  final labels = (it ? 'Ingresso' : 'Input', it ? 'Uscita' : 'Output');
+  final curves = [for (final c in data['curves'] as List) _Map.from(c as Map)];
+  final painter = data['view'] == '3d'
+      ? _Transfer3dPainter(
+          curves,
+          transferColors,
+          labels,
+          it ? 'Frequenza · Hz (log)' : 'Frequency · Hz (log)',
+          const PreviewCamera(yaw: .6, pitch: 1.15),
+        )
+      : _TransferPainter(curves, transferColors, labels);
+  painter.paint(canvas, size);
+  // The colour of each frequency, which the panel lists beside the plot.
+  var left = 60.0;
+  for (final (i, curve) in curves.indexed) {
+    _axisText(
+      canvas,
+      '${_tick((curve['frequency_hz'] as num).toDouble())} Hz',
+      Offset(left + 10, 28),
+    );
+    canvas.drawCircle(
+      Offset(left, 35),
+      4,
+      Paint()..color = transferColors[i % transferColors.length],
+    );
+    left += 76;
+    if (left > size.width - 80) break;
   }
 }

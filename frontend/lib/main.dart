@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:math' as math;
 import 'dart:io';
+import 'dart:ui' as ui;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/foundation.dart' show ValueListenable, listEquals;
 import 'package:flutter/gestures.dart';
@@ -60,9 +61,11 @@ import 'l10n/app_localizations.dart';
 import 'multipin_symbols.dart';
 import 'part_types.dart';
 import 'physical_editor/editor.dart' show PhysicalEditor;
+import 'physical_editor/render.dart' show BoardGeometry, PhysicalPainter;
 part 'drawing.dart';
 part 'plot_panel.dart';
 part 'external_analysis.dart';
+part 'project_images.dart';
 part 'interactive_lab/controls.dart';
 
 typedef Json = Map<String, dynamic>;
@@ -1060,6 +1063,7 @@ class _Desk extends ConsumerState<Desk> {
           }
         }
       });
+      if (op == 'open' || op == 'import') await restoreAnalyses();
     } catch (e) {
       error(e);
     } finally {
@@ -2074,7 +2078,7 @@ class _Desk extends ConsumerState<Desk> {
           });
         }
       } else if (action == 'Export ZIP') {
-        final d = await send('export');
+        final d = await send('export', {'images': await projectImages()});
         final saved = await native('save', {
           'name': 'project.zip',
           'bytes': base64Decode(d['archive']),
@@ -2089,6 +2093,7 @@ class _Desk extends ConsumerState<Desk> {
         // Circuit, netlists, CSV and SHA-256 manifest from fresh OP and AC runs.
         final d = await send('export', {
           'include': ['op', 'ac'],
+          'images': await projectImages(),
         });
         final saved = await native('save', {
           'name': 'project-results.zip',
@@ -2306,8 +2311,9 @@ class _Desk extends ConsumerState<Desk> {
   }
 
   Future<void> configure([String? analysis]) async {
-    if ((analysis ?? this.mode) == 'dynamic_transfer')
+    if ((analysis ?? this.mode) == 'dynamic_transfer') {
       return runDynamicTransfer();
+    }
     final mode = analysis ?? (this.mode == 'op_details' ? 'op' : this.mode);
     try {
       final configured = await showDialog<Json>(

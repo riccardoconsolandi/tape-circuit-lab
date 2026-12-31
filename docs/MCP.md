@@ -132,6 +132,11 @@ For long runs call start with the same payload. Pass the returned job identifier
 `run_dynamic_transfer` starts a background job that measures the steady output level for each input level of a
 single sine. The options and the limits of the measurement are in [DYNAMIC_TRANSFER.md](DYNAMIC_TRANSFER.md).
 
+## Project export
+
+`export` returns the project archive with the circuit and the analyses run on it. Images of the schematic and the
+boards are drawn by the window only: see [PROJECT_EXPORT.md](PROJECT_EXPORT.md).
+
 ## Wiring integrated circuits and switches
 
 `list_components` gives the terminals of the named parts in the order of the fields `a`, `b`, `c` and so on. Use `W` with model `that2180` or `lm3914` (value 1), `A` with model `tl072`, and `S` with model `rotary4`, `rotary6` or `rotary12`. The ideal op amp `U` has no supply pins and cannot be mounted on a board.
