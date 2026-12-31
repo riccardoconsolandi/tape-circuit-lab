@@ -4043,19 +4043,24 @@ class _Desk extends ConsumerState<Desk> {
                   onChanged: (n) => setState(() => measure(n!)),
                 ),
                 const SizedBox(height: TapeSpace.sm),
-                TapeToggle(
-                  switchKey: const ValueKey('real-conditions'),
-                  label: l.realConditions,
-                  tooltip: l.realConditionsHelp,
-                  value: realConditions,
-                  onChanged: (on) => setState(() => realConditions = on),
-                ),
-                const SizedBox(height: TapeSpace.sm),
-                SideButton(
-                  key: const ValueKey('real-settings'),
-                  label: l.realSettings,
-                  icon: Icons.tune,
-                  onPressed: busy || rev < 0 || probe.isEmpty ? null : openHum,
+                Row(
+                  children: [
+                    Expanded(
+                      child: TapeToggle(
+                        switchKey: const ValueKey('real-conditions'),
+                        label: l.realConditions,
+                        tooltip: l.realConditionsHelp,
+                        value: realConditions,
+                        onChanged: (on) => setState(() => realConditions = on),
+                      ),
+                    ),
+                    RealSettingsButton(
+                      key: const ValueKey('real-settings'),
+                      onPressed: busy || rev < 0 || probe.isEmpty
+                          ? null
+                          : openHum,
+                    ),
+                  ],
                 ),
                 const SizedBox(height: TapeSpace.sm),
                 KeyedSubtree(

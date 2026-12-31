@@ -393,19 +393,23 @@ class _ScopePanelState extends State<ScopePanel>
         10,
         (v) => amplitude = v,
       ),
-      TapeToggle(
-        switchKey: const ValueKey('scope-real'),
-        label: l.scopeReal,
-        value: widget.real,
-        onChanged: widget.onReal,
+      Row(
+        children: [
+          Expanded(
+            child: TapeToggle(
+              switchKey: const ValueKey('scope-real'),
+              label: l.scopeReal,
+              value: widget.real,
+              onChanged: widget.onReal,
+            ),
+          ),
+          if (widget.onSettings != null)
+            RealSettingsButton(
+              key: const ValueKey('scope-real-settings'),
+              onPressed: widget.onSettings,
+            ),
+        ],
       ),
-      if (widget.onSettings != null)
-        SideButton(
-          key: const ValueKey('scope-real-settings'),
-          label: l.realSettings,
-          icon: Icons.tune,
-          onPressed: widget.onSettings,
-        ),
       TapeToggle(
         label: l.scopeOwnScale,
         value: ownScale,

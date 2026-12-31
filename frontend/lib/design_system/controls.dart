@@ -626,6 +626,20 @@ class TapeToggle extends StatelessWidget {
   }
 }
 
+/// Opens the settings of real conditions, on the line of their switch.
+class RealSettingsButton extends StatelessWidget {
+  final VoidCallback? onPressed;
+  const RealSettingsButton({required this.onPressed, super.key});
+
+  @override
+  Widget build(BuildContext context) => IconButton(
+    tooltip: AppLocalizations.of(context).realSettings,
+    visualDensity: VisualDensity.compact,
+    icon: const Icon(Icons.tune, size: 18),
+    onPressed: onPressed,
+  );
+}
+
 const _buttonSize = WidgetStatePropertyAll(Size(72, TapeSize.control));
 const _buttonPadding = WidgetStatePropertyAll<EdgeInsetsGeometry>(
   EdgeInsets.symmetric(horizontal: 14),
