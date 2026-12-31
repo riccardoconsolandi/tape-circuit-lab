@@ -30,6 +30,6 @@ do {
     }
     task.waitUntilExit()
     if task.terminationStatus != 0 {
-        failure("Verify that Python 3.13 and ngspice are available, or run the bundled Runtime/Start.command in Terminal for diagnostics.")
+        failure("Run Contents/Resources/Runtime/Start.command --headless in Terminal for diagnostics.")
     }
 } catch { failure(error.localizedDescription) }

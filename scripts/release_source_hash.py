@@ -6,7 +6,8 @@ ROOT = Path(__file__).resolve().parents[1]
 TREES = ('backend/app', 'library', 'frontend/lib', 'frontend/macos/Runner',
          'frontend/macos/Runner.xcodeproj', 'frontend/macos/Runner.xcworkspace', 'docs/licenses')
 FILES = ('frontend/pubspec.yaml', 'frontend/pubspec.lock', 'scripts/start.py',
-         'scripts/mcp.py', 'scripts/python.sh', 'scripts/bundle_packages.py', 'scripts/check_rc.py', 'scripts/start-bundled.command',
+         'scripts/mcp.py', 'scripts/python.sh', 'scripts/bundle_runtime.py',
+         'scripts/macos-runtime-requirements.txt', 'scripts/check_rc.py', 'scripts/start-bundled.command',
          'scripts/launcher.swift', 'scripts/build-local.sh', 'scripts/release_source_hash.py',
          'LICENSE', 'docs/THIRD_PARTY_LICENSES.md', 'docs/THIRD_PARTY_NOTICES.md',
          'frontend/macos/Flutter/GeneratedPluginRegistrant.swift')

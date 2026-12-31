@@ -209,7 +209,7 @@ def main():
     native_bundle()
     bundle_personal_data()
     if not quick:
-        run('packaged-runtime', [sys.executable, 'scripts/verify_packaged_runtime.py'],
+        run('packaged-runtime', [sys.executable, 'scripts/verify_packaged_runtime.py', 'TAPE Circuit Lab.app'],
             must=r'(?s)PASS: packaged external access.*PASS: relocated package session and loopback port closed')
     if not automated_only:
         manual_release()

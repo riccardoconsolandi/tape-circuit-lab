@@ -132,11 +132,13 @@ The valve models are generic, not a commercial type, so check currents and power
 
 Step-by-step guide for Mac, and what to know on Windows: [English](docs/INSTALL.md) · [Italiano](docs/INSTALL.it.md). In short:
 
-1. Get the zip from the [latest release](../../releases/latest) and open it.
-2. Install Python 3.13 and ngspice, if they are missing: the app uses the ones on the Mac.
-3. Open **TAPE Circuit Lab.app**. It is not notarized by Apple: if macOS blocks it, allow it in **System Settings → Privacy & Security**.
+Requires Apple Silicon and macOS 12.3 or later. Python 3.13, ngspice and
+their libraries come with the app.
 
-Nothing is downloaded at launch. There is no Windows version yet.
+1. Get the zip from the [latest release](../../releases/latest) and open it.
+2. Open **TAPE Circuit Lab.app**. The app is unnotarized. If macOS blocks
+   it, choose **Open Anyway** in **System Settings → Privacy & Security**.
+   On macOS Monterey, use **System Preferences → Security & Privacy → General**.
 
 ### Your first circuit in one minute
 
@@ -156,13 +158,25 @@ New to electronics? Press **Tutorial**: it lights what to click, from an empty s
 | Flutter and Xcode | building the editor |
 | Packages in [`backend/requirements.txt`](backend/requirements.txt) | expected in `backend/.venv` |
 
-Python is found through the `TAPE_PYTHON` variable, an untracked `.python-path` file, the project environment or the usual install locations. A fresh clone builds once the Flutter packages are resolved (`flutter pub get --enforce-lockfile` in `frontend`) and the Python environment is prepared.
+Python is found through the `TAPE_PYTHON` variable, an untracked `.python-path` file, the project environment or the usual install locations. A fresh clone builds once the Flutter packages are resolved (`flutter pub get --enforce-lockfile` in `frontend`) and the development Python environment is prepared.
+
+Prepare `build/deps` with `scripts/fetch_macos_deps.sh` when you intend to
+download and stage the pinned runtime. The packaging step works offline from
+that directory.
 
 ```bash
 ./scripts/build-local.sh
+python3.13 scripts/verify_packaged_runtime.py "TAPE Circuit Lab.app"
 ```
 
-Then open **TAPE Circuit Lab.app**, or run `./Start.command`. Use one launcher at a time and keep the app inside the project folder.
+Set `TAPE_APP_OUT` to build a separate copy. Set `TAPE_EDITOR_PREBUILT` to an
+existing editor bundle to skip building Flutter. The optional
+`TAPE_BUNDLE_PYTHON` and `TAPE_BUNDLE_NGSPICE` overrides point to an expanded
+Python framework payload and an ngspice installation prefix, respectively.
+The build reports the highest ARM64 minimum macOS version and records it in
+both application plists.
+
+Open the built app from Applications, or use `./Start.command` for development.
 
 <details>
 <summary><b>Command line</b></summary>

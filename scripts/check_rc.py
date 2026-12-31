@@ -34,7 +34,8 @@ async def check(client):
 
 async def main():
     root=Path(os.environ.get('TAPE_SESSION_ROOT', '.')).expanduser()
-    env={k:os.environ[k] for k in ('PATH','HOME','PYTHONPATH','PYTHONDONTWRITEBYTECODE','TAPE_SESSION_ROOT') if k in os.environ}
+    env={k:os.environ[k] for k in ('PATH', 'HOME', 'PYTHONPATH', 'PYTHONHOME', 'PYTHONNOUSERSITE',
+            'PYTHONDONTWRITEBYTECODE', 'TAPE_SESSION_ROOT') if k in os.environ}
     params=StdioServerParameters(command=sys.executable,args=['scripts/mcp.py'],env=env)
     if not (root/'.external-access').exists():
         session=root/'.session'
