@@ -48,6 +48,7 @@ def stage(api):
 def test_limits_of_the_clients():
     assert len(guidance.INSTRUCTIONS) <= 2000
     assert len(guidance.CIRCUIT_TOOL) <= 2048 and len(guidance.GUIDE_TOOL) <= 2048
+    assert guidance.CIRCUIT_TOOL.isascii() and guidance.GUIDE_TOOL.isascii()
     # Codex: the first 512 characters hold a complete text.
     first = guidance.INSTRUCTIONS.split('\n\n')[0]
     assert len(first) <= 512
@@ -66,6 +67,30 @@ def test_the_design_questions_are_asked_for_everywhere():
     for text in (guidance.GUIDES['start'], guidance.GUIDE_TOOL, guidance.DESIGN_PROMPT):
         assert 'questions' in text
     assert 'questions' in guidance.TOPICS
+
+
+def test_source_and_supply_questions_drive_the_design():
+    questions = guidance.GUIDES['questions']
+    for prompt in (guidance.INSTRUCTIONS, questions):
+        assert 'always ask about sources and supply' in prompt.lower()
+        assert 'details already given' in prompt and 'decide yourself' in prompt
+
+    sources, supply = questions.split('- Sources: ')[1].split('- Supply: ')
+    supply, examples = supply.split('Typical values to propose')
+    for detail in ('how many', 'guitar, bass', 'dynamic or condenser microphone',
+                   'line, sensor, generator', 'typical and maximum level', 'explicit unit',
+                   'output impedance', 'frequency range', 'sine, several tones, or audio file'):
+        assert detail in sources
+    for detail in ('voltage', 'single or dual', 'battery or certified isolated adapter',
+                   'current', 'voltage tolerance or flat-battery voltage'):
+        assert detail in supply
+    assert "not specifications for the person's device" in examples
+    assert '0.1 V peak typical' in examples and 'single 9 V battery' in examples
+    assert 'Use the answers in the schematic' in examples
+    assert 'Use the agreed levels' in examples
+    assert 'peak volts for transient amplitudes' in ' '.join(examples.split())
+    assert 'pascal (Pa)' in examples
+    assert '`run_dynamic_transfer` (dBV RMS' in examples
 
 
 def test_every_named_operation_exists():

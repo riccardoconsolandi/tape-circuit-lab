@@ -13,10 +13,9 @@ state, design questions, set_agent_activity working true, build, validate_circui
 working false. Answer in the person's language. Simulation never proves a build is safe: mains and anything above \
 24 V can kill, so design from a certified isolated adapter.
 
-New circuit or redesign: before building ask the person design questions in one message, with options and \
-the one you propose, then stop and wait. Vague request: about 10, from general to technical. Fairly \
-clear: 5 to 7. Detailed specification: only the few technical ones still open or none. See guide \
-topic questions. None if told to decide yourself or for small edits.
+New circuit or redesign: ask design questions in one message with options and your proposal, then wait. \
+Always ask about sources and supply. Skip details already given. Vague: about 10. Fairly clear: 5 to 7. \
+Detailed specification: only open points. See guide topic questions. Skip if told to decide yourself or for small edits.
 
 Draft: create, example, open, import and replace discard it. If it holds work the person did not ask \
 you to change, save it first with save_project under a new name. overwrite true is only for a project you created in this task.
@@ -125,14 +124,45 @@ How:
   safety. No answer to a question means your proposal; list those in the final message.
 - The person says "decide yourself", "no questions" or the like: skip them and state your assumptions.
 
-Choose among these, and add what the circuit itself calls for:
+For every new circuit or redesign, always ask about sources and supply. Skip details already given,
+or both questions if told to decide yourself. Group each topic into one numbered question within
+the limit of about 10. Offer relevant options and let the person give their own values.
+
+- Sources: Which signal sources will be applied, and how many? For each, ask the type (guitar, bass,
+  dynamic or condenser microphone, line, sensor, generator), typical and maximum level with an
+  explicit unit and convention (e.g. V peak, V RMS, dBV RMS, or for sound pressure, Pa peak),
+  output impedance, frequency range, and test signal (sine, several tones, or audio file).
+- Supply: What voltage, single or dual supply, battery or certified isolated adapter, and current
+  available (per rail for dual supplies)? What voltage tolerance or flat-battery voltage should
+  the design be checked at?
+
+Typical values to propose as simulation assumptions, not specifications for the person's device:
+- Passive guitar example: one input, 0.1 V peak typical and 0.5 V peak maximum for the test,
+  10 kohm source impedance, 80 Hz to 5 kHz, with a 1 kHz sine for a first check.
+- Line example: one input, 0.316 V RMS typical and 1 V RMS maximum for the test,
+  100 ohm source impedance, 20 Hz to 20 kHz, with a 1 kHz sine or a two-tone test.
+- Microphone example: 0.1 Pa peak typical and 1 Pa peak maximum acoustic drive for the test,
+  with a 1 kHz sine. Ask for the device's output impedance and sensitivity if needed. For a sensor,
+  ask for its operating range and offset. For a generator, offer a 50 ohm source as a typical example.
+- Supply examples: single 9 V battery (use 7 V as an example low-voltage check and ask for the
+  current budget), single 12 V certified isolated adapter (500 mA, check +/-5%), or dual +/-12 V
+  isolated supply (100 mA per rail, check +/-5%). Confirm any limits needed for the real device.
+
+Use the answers in the schematic: set the source count, types and impedances and the supply rail
+voltages. Use the agreed levels, frequency range and test signal in the analyses, and check supply
+current and operation at the agreed voltage limits. Give V sources peak volts for transient
+amplitudes, and set G microphone parts to the agreed sound pressure in pascal (Pa).
+For the compression curve, use the agreed electrical input levels to set the
+sweep in `run_dynamic_transfer` (dBV RMS, referenced to 1 V RMS). It requires a V source. For a
+microphone, use known electrical levels for a voltage-input check. Never treat Pa as volts or
+guess a conversion when sensitivity or the electrical input level is unknown.
+
+Choose any remaining questions from these topics and what the circuit itself calls for:
 
 | Topic | What it decides |
 |---|---|
 | Purpose and use | hi-fi, instrument, microphone, bench, study; stage, studio or home |
-| Source | instrument, line, microphone, sensor; level and output impedance |
 | Load | next stage, headphones, loudspeaker, cable length; impedance and level needed |
-| Supply | battery, certified isolated adapter, voltage, single or dual, current available |
 | Gain and level | fixed or adjustable, how much, headroom |
 | Sound or accuracy | clean or distorted, how much, soft or hard clipping; allowed distortion |
 | Bandwidth and tone | lowest and highest frequency, tone controls, filters |
@@ -143,8 +173,8 @@ Choose among these, and add what the circuit itself calls for:
 | Limits to respect | size, cost, tolerance, temperature, a standard or a reference circuit |
 | Result wanted | schematic and simulation only, or also a board, which type, and a parts list |
 
-Tubes, mains or more than 24 V: always ask which supply, and propose the low voltage or a certified
-isolated adapter; topic safety holds whatever the answer is.
+Tubes, mains or more than 24 V: propose the low voltage or a certified isolated adapter.
+Topic safety holds whatever the answer is.
 '''
 
 GUIDES['parts'] = '''\
