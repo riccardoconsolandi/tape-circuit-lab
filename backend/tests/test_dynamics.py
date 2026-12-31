@@ -171,3 +171,125 @@ def test_log_frequency_range_is_inclusive_and_solves_every_curve():
         measure(demo('rc'), 'out', dict(options, frequency_count=25))
     if path := os.environ.get('TAPE_TRANSFER_3D'):
         Path(path).write_text(json.dumps(result))
+
+
+def test_parallel_matches_serial_in_frequency_and_level_order(monkeypatch):
+    from app import dynamics
+
+    options = dict(BASE, view='overlay', frequencies_hz=[200, 3000], max_dbv=-18)
+    monkeypatch.setattr(dynamics, '_worker_count', lambda: 1)
+    serial = measure(demo('rc'), 'out', options)
+    monkeypatch.setattr(dynamics, '_worker_count', lambda: 4)
+    updates = []
+    assert measure(demo('rc'), 'out', options, progress=lambda *pair: updates.append(pair)) == serial
+    assert updates == [(i, 8) for i in range(9)]
+
+
+@pytest.mark.parametrize('external_cancel', [False, True])
+def test_parallel_stops_active_siblings(monkeypatch, external_cancel):
+    from threading import Barrier, Event
+    from app import dynamics
+
+    ready = Barrier(3, timeout=3)
+    cancel = Event()
+    exited = []
+
+    def solve(_circuit, _source, _probe, _frequency, dbv, _offset, _first, _limit,
+              stop, preferred_aid=None, remember=lambda _: None):
+        remember(None)
+        ready.wait()
+        if dbv == -12:
+            if not external_cancel:
+                raise RuntimeError('point failed')
+            cancel.set()
+        try:
+            while not stop.is_set():
+                time.sleep(.005)
+            dynamics.check_cancel(stop)
+        finally:
+            exited.append(dbv)
+
+    monkeypatch.setattr(dynamics, '_worker_count', lambda: 3)
+    monkeypatch.setattr(dynamics, '_point', solve)
+    error, message = ((ValueError, 'Simulation cancelled') if external_cancel
+                      else (RuntimeError, 'point failed'))
+    with pytest.raises(error, match=message):
+        measure(divider(), 'out', dict(BASE, min_dbv=-12, max_dbv=0), cancel=cancel)
+    assert sorted(exited) == ([-12, -6, 0] if external_cancel else [-6, 0])
+
+
+def test_working_bias_aid_is_discovered_once_and_reused(monkeypatch):
+    from contextlib import contextmanager
+    from app import engine
+
+    real = engine._checkpoint_process
+    attempts = []
+
+    @contextmanager
+    def need_aid(source, *args):
+        aided = f'.options {engine.SOLVER_AIDS[0]}' in source
+        attempts.append(aided)
+        if not aided:
+            raise ValueError('ngspice did not converge (test fixture)')
+        with real(source, *args) as read:
+            yield read
+
+    monkeypatch.setattr(engine, '_checkpoint_process', need_aid)
+    result = measure(divider(), 'out', dict(BASE, min_dbv=-18, max_dbv=0))
+    assert attempts == [False, True, True, True, True]
+    assert all(p['status'] == 'settled' for p in result['curves'][0]['points'])
+
+
+def test_remembered_approximate_bias_retries_original_ladder():
+    from app import engine
+
+    attempts = []
+
+    def solve(source, *_):
+        aid = next((aid for aid in engine.SOLVER_AIDS if f'.options {aid}' in source), None)
+        attempts.append(aid)
+        return [[0., 0.]], 'transient op' if aid else 'exact operating point'
+
+    rows, said = engine.run_deck('title\ntran 1 2', preferred_aid=engine.SOLVER_AIDS[0], solve=solve)
+    assert attempts == [engine.SOLVER_AIDS[0], None]
+    assert (rows, said) == ([[0., 0.]], 'exact operating point')
+
+
+def test_checkpoint_continuation_matches_separate_runs_and_stops_early(monkeypatch):
+    from contextlib import contextmanager
+    from app import dynamics, engine
+
+    circuit = demo('rc')
+    circuit.parts[-1].value = 1e-5
+    circuit.parts[-1].a = circuit.parts[-2].b = 'or'
+    step = .005/128
+    source = engine.deck(circuit, 'tran', 'or', dict(
+        source='V1', waveform='sine', frequency=200, amplitude=1, stop=.005, maxstep=step))
+    head, _, command = source.partition('\ntran ')
+    tail = command.split('\n', 1)[1]
+    cycles = [16, 32, 64, 128, 256, 400]
+    windows = [((count-9)*.005, count*.005) for count in cycles]
+    spawned = []
+    real = engine._process
+
+    @contextmanager
+    def track(*args, **kwargs):
+        with real(*args, **kwargs) as (process, directory):
+            spawned.append(process)
+            yield process, directory
+
+    monkeypatch.setattr(engine, '_process', track)
+    traces = engine.run_checkpoints(source, windows, step, None)
+    try:
+        continued = [next(traces)[0] for _ in cycles[:4]]
+        assert len(spawned) == 1
+        assert spawned[0].poll() is None
+    finally:
+        traces.close()
+    assert spawned[0].poll() is not None
+    for count, (start, stop), rows in zip(cycles, windows, continued):
+        standalone, _ = engine.run_deck(
+            f'{head}\ntran {step:.17g} {stop:.17g} {start:.17g} {step:.17g}\n{tail}')
+        assert stop-1e-12 <= rows[-1][0] <= stop+step
+        np.testing.assert_allclose(dynamics._periods(rows, count, .005),
+                                   dynamics._periods(standalone, count, .005), atol=5e-6)
