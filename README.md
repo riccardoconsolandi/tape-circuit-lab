@@ -51,17 +51,29 @@ The interface is in English and Italian, with light and dark themes, a Beginner 
 - Undo and redo, revision history, autosave and recovery
 - Resistors, capacitors, inductors, potentiometers, transformers, diodes, BJTs, JFETs, MOSFETs, op amps and teaching valve models
 - Loudspeakers, microphones, jacks, XLR, RCA and meters
-- Import of `.model` files and of a documented subset of SPICE netlists; no pasted directive is ever run
+- Comparators, timers, regulators, logic, analog switches, optocouplers, temperature sensors and cables
+- Every net has its own wire colour, and parts can be grouped in named, coloured areas drawn with the mouse
+- Import of `.model` files, SPICE subcircuits and a documented subset of SPICE netlists; no pasted directive is ever run
 - **Information** on any part opens a short lesson: theory, formulas, types and use
+
+### Component library
+
+- About 1400 records of real components with the sources they were read from: semiconductors, integrated circuits, valves, loudspeakers, pickups, transformers, connectors and more
+- Search by maker or part number and link a record to a part: it brings its values, pinout and board body where the record has them
+- Not every record can be simulated: some are there to be consulted, and the models are approximations
+- Save components of your own
 
 ### Simulation and measurement
 
 - **Live oscilloscope**: turn frequency and amplitude, and ngspice solves the circuit again
 - Operating point, DC sweep, AC magnitude and phase, transient, noise
 - Spectrum with signal, harmonics and noise together, THD, IMD, impedance, headroom, power and energy
-- Parameter and temperature sweeps, Monte Carlo, sensitivity, curve families
+- **Compression curve**: output level against input level, with threshold, knee and ratio when they can be determined
+- The compression curve at one frequency, up to five frequencies overlaid, or a **3D view** across a frequency range with 2 to 24 frequencies on a logarithmic scale
+- Parameter and temperature sweeps, Monte Carlo and worst case on tolerances, sensitivity, curve families
 - Symbolic transfer function `H(s)` with poles and zeros for supported linear circuits
 - **Smart Probe** panels on any net, in frequency or in time
+- Analyses are saved with the project, and boards and plots can be exported as images
 
 ### Hum and grounding
 
@@ -87,6 +99,7 @@ The interface is in English and Italian, with light and dark themes, a Beginner 
 
 - A built-in **MCP server** lets an assistant read, edit and simulate the project you see on screen
 - Access is off until you turn it on, read-only or with editing, and can be revoked at any time
+- The assistant asks about sources and supply before a new circuit, and its analyses are shown in the window
 - Every change goes through revision checks, so two editors cannot silently overwrite each other
 
 | Hum, with its causes | A short lesson on every part |
@@ -132,8 +145,9 @@ The valve models are generic, not a commercial type, so check currents and power
 
 Step-by-step guide for Mac, and what to know on Windows: [English](docs/INSTALL.md) · [Italiano](docs/INSTALL.it.md). In short:
 
-Requires Apple Silicon and macOS 12.3 or later. Python 3.13, ngspice and
-their libraries come with the app.
+Requires Apple Silicon. Builds made from the current source include Python
+3.13, ngspice and their libraries, and need macOS 12.3 or later. The 1.1
+download is older: it needs Python 3.13 and ngspice installed on the Mac.
 
 1. Get the zip from the [latest release](../../releases/latest) and open it.
 2. Open **TAPE Circuit Lab.app**. The app is unnotarized. If macOS blocks
@@ -220,9 +234,9 @@ The backend is the single source of truth: the editor and the MCP bridge use the
 
 ## Project status
 
-**Version 1.1**, for Mac with Apple Silicon. Before the release 1120 backend tests and 789 Flutter tests passed, with live checks against ngspice. See the [changelog](CHANGELOG.md) and the [model limits](docs/VALIDATION_REPORT.md).
+**Version 1.1**, for Mac with Apple Silicon. Before the release 1120 backend tests and 789 Flutter tests passed, with live checks against ngspice. See the [changelog](CHANGELOG.md) and the [model limits](docs/VALIDATION_REPORT.md). This page describes the current source, which has features that the 1.1 download does not.
 
-Next on the list: more transformers, inductors and wirewound resistors in the component library.
+Next on the list: a release of the current source.
 
 ## Limits and safety
 
@@ -239,4 +253,4 @@ Designed and directed by its author, who used artificial intelligence tools to h
 
 TAPE Circuit Lab is free software under the [GNU General Public License, version 3](LICENSE) (`GPL-3.0-only`). You may use, study, change and share it, also commercially; if you distribute it or a modified version, you must provide the source under the same license. It comes with **no warranty**.
 
-Third-party components keep [their own licenses](docs/THIRD_PARTY_LICENSES.md).
+Third-party components keep [their own licenses](docs/THIRD_PARTY_LICENSES.md). The component library quotes figures from datasheets, which remain [their owners'](docs/THIRD_PARTY_LICENSES.md#component-library-data).
